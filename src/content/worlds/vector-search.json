@@ -1,0 +1,1532 @@
+{
+  "world": {
+    "id": "vector-search",
+    "order": 4,
+    "title": "Vector Search & ANN",
+    "blurb": "Finding nearest neighbors at planetary scale.",
+    "hue": "agentic"
+  },
+  "items": [
+    {
+      "id": "vector-search.d1.s1",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Find a toy like your dinosaur without digging through every box.",
+      "situation": "The playroom has one magic rule: toys that are alike always end up sitting close together on the same shelf. You want a new dinosaur friend, and there are a thousand boxes you could dig through.",
+      "options": [
+        {
+          "label": "Walk to the dinosaur shelf and pick a nearby friend",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.15,
+            "latencyMs": -400,
+            "costUsdPer1k": -0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Dig through every box one by one until something looks right",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 800,
+            "costUsdPer1k": 0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Close your eyes and grab any toy at random",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": -300,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Alike things live close together here. Look nearby first — that is the whole trick.",
+      "xpBase": 20
+    },
+    {
+      "id": "vector-search.d1.s2",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "A brand-new robot toy arrives tonight. Where should it sleep?",
+      "situation": "The magic shelf already keeps all robots huddled in one corner, cars in another, dinosaurs in a third. Tomorrow morning a kid will ask for 'a robot just like this picture.'",
+      "options": [
+        {
+          "label": "Tuck it in beside the other robots",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
+          },
+          "best": true
+        },
+        {
+          "label": "Park it with the cars so they can race",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Hide it in the toy chest until someone asks",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.2,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "New things join their look-alikes. Future searches stay fast when neighborhoods stay tidy.",
+      "xpBase": 20
+    },
+    {
+      "id": "vector-search.d1.s3",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Your helper checks every single toy before answering. Way too slow.",
+      "situation": "To find 'a truck like mine,' the helper marches past all 900 toys — dolls and blocks included — every single time. Requests pile up while kids wait.",
+      "options": [
+        {
+          "label": "Send the helper straight to the truck shelf and check only nearby toys",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.1,
+            "latencyMs": -500,
+            "costUsdPer1k": -0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Tell the helper to walk faster between shelves",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": 0,
+            "latencyMs": 100,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Buy three helpers so three slow sweeps happen at once",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 150,
+            "costUsdPer1k": 1.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Skipping most shelves keeps replies quick. Nearby-first beats check-everything.",
+      "xpBase": 20
+    },
+    {
+      "id": "vector-search.d1.q1",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does the magic shelf love to do?",
+      "choices": [
+        "Keep toys that are alike sitting close together",
+        "Mix every toy up on purpose",
+        "Sell the oldest toys first"
+      ],
+      "answerIndex": 0,
+      "explanation": "Similar toys become shelf neighbors, so a look-alike is never far away.",
+      "xpBase": 10
+    },
+    {
+      "id": "vector-search.d1.q2",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "You want a toy like your spaceship. Where do you look first?",
+      "choices": [
+        "The snack table",
+        "Right beside the other spaceships",
+        "Under the rug"
+      ],
+      "answerIndex": 1,
+      "explanation": "Look-alikes live side by side. Start at your own toy and glance nearby.",
+      "xpBase": 10
+    },
+    {
+      "id": "vector-search.d1.q3",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Where would a rocket ship and a rubber duck sit?",
+      "choices": [
+        "Stacked on the same spot",
+        "On whatever shelf has free space",
+        "Far apart, on different shelves"
+      ],
+      "answerIndex": 2,
+      "explanation": "Very unlike toys get distant spots. Distance hints at how alike things are.",
+      "xpBase": 10
+    },
+    {
+      "id": "vector-search.d1.q4",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why does looking nearby work on the magic shelf?",
+      "choices": [
+        "Nearby toys are cheaper to buy",
+        "The shelf puts look-alikes close together",
+        "Distant shelves are locked at night"
+      ],
+      "answerIndex": 1,
+      "explanation": "Closeness means resemblance. Neighbors are the best place to hunt for matches.",
+      "xpBase": 10
+    },
+    {
+      "id": "vector-search.d1.q5",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO moves that help you find a look-alike fast.",
+      "choices": [
+        "Go straight to your toy's corner",
+        "Check the toys standing closest to it",
+        "Rattle every box in the room",
+        "Wait for the shelf to shuffle itself"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Start at the right neighborhood, then scan outward a little. Skip everything else.",
+      "xpBase": 12
+    },
+    {
+      "id": "vector-search.d1.q6",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the look-alike hunt in order.",
+      "steps": [
+        "Peek at the toys standing closest",
+        "Hold up your favorite toy",
+        "Pick the nearest match",
+        "Find the shelf corner where its kind lives"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Hold yours, find its corner, scan the closest few, take the winner.",
+      "xpBase": 14
+    },
+    {
+      "id": "vector-search.d1.q7",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each newcomer with its best shelf spot.",
+      "pairs": [
+        {
+          "left": "A new teddy bear",
+          "right": "Beside the teddy bear pile"
+        },
+        {
+          "left": "A shiny fire truck",
+          "right": "With the rescue vehicles"
+        },
+        {
+          "left": "A wobbly robot",
+          "right": "In the robot row"
+        }
+      ],
+      "explanation": "Every arrival joins its own kind. That keeps each neighborhood easy to search.",
+      "xpBase": 12
+    },
+    {
+      "id": "vector-search.d1.q8",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The toy room doubles in size overnight. What happens to a nearby-first search?",
+      "choices": [
+        "It must visit every new toy to stay honest",
+        "It stays quick because good corners still exist",
+        "It breaks completely and stops working"
+      ],
+      "answerIndex": 1,
+      "explanation": "Grouping scales: bigger room, same trick. You still visit only a small corner.",
+      "xpBase": 10
+    },
+    {
+      "id": "vector-search.d1.q9",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A helper checks all 900 toys one at a time, every request. As the collection grows…",
+      "choices": [
+        "It speeds up magically",
+        "Its waiting line gets longer and longer",
+        "It needs fewer shelves somehow"
+      ],
+      "answerIndex": 1,
+      "explanation": "Check-everything grows one-to-one with toys. Slow today, glacial tomorrow.",
+      "xpBase": 10
+    },
+    {
+      "id": "vector-search.d1.q10",
+      "worldId": "vector-search",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which new arrival will fans find fastest tomorrow?",
+      "choices": [
+        "The one tucked beside its look-alikes",
+        "The one buried under the bed",
+        "The one floating in the fish tank"
+      ],
+      "answerIndex": 0,
+      "explanation": "Placement is a promise: sit near your kind and future searches stay snappy.",
+      "xpBase": 10
+    },
+    {
+      "id": "vector-search.d2.s1",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Your playlist app suggests songs by comparing secret scorecards.",
+      "situation": "Each song gets a list of numbers describing its vibe. To recommend tracks like your current favorite, the app must decide which stored songs count as close.",
+      "options": [
+        {
+          "label": "Rank songs by how close their numbers sit to your favorite's",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.12,
+            "latencyMs": -100,
+            "costUsdPer1k": 0
+          },
+          "best": true
+        },
+        {
+          "label": "Recommend songs whose titles share letters with your favorite",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Rotate recommendations alphabetically for fairness",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -250,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Numbers capture vibe. Closeness between lists predicts songs you will both enjoy.",
+      "xpBase": 36
+    },
+    {
+      "id": "vector-search.d2.s2",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Two candidate songs, one slot. Pick the closer scorecard.",
+      "situation": "Your song scores [5, 3, 8]. Song A scores [5, 3, 9]. Song B scores [9, 9, 1]. The app must choose which candidate feels more alike and take that slot.",
+      "options": [
+        {
+          "label": "Song A — its total difference is one point; B's is thirteen",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.15,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": true
+        },
+        {
+          "label": "Song B — bigger numbers feel more exciting",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Flip a coin — both are equally close",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.2,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Add up per-position differences. The smallest total distance wins the slot.",
+      "xpBase": 36
+    },
+    {
+      "id": "vector-search.d2.s3",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Comparing against all 40 million tracks now takes seconds per user.",
+      "situation": "At launch, sweeping 500 songs felt instant. The catalog exploded to 40 million and every suggestion still checks each track's list, one by one, before replying.",
+      "options": [
+        {
+          "label": "Pre-group similar tracks, then compare inside promising groups only",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.08,
+            "latencyMs": -2800,
+            "costUsdPer1k": -0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Double-check every track twice to catch missed matches",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0,
+            "latencyMs": 4000,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Cap suggestions to the first 500 tracks forever",
+          "metrics": {
+            "recallAtK": -0.3,
+            "faithfulness": -0.1,
+            "latencyMs": -2900,
+            "costUsdPer1k": -0.6
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Grouping first turns an impossible sweep into a handful of comparisons.",
+      "xpBase": 36
+    },
+    {
+      "id": "vector-search.d2.q1",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "How does the app describe each item before comparing?",
+      "choices": [
+        "As a list of numbers capturing its vibe",
+        "As a random lucky guess",
+        "By counting its letters twice"
+      ],
+      "answerIndex": 0,
+      "explanation": "Meaning becomes numbers. Once items are lists, closeness is simple arithmetic.",
+      "xpBase": 18
+    },
+    {
+      "id": "vector-search.d2.q2",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Two lists differ by a tiny amount overall. Their items are…",
+      "choices": [
+        "Probably unrelated",
+        "Probably very alike",
+        "Impossible to compare"
+      ],
+      "answerIndex": 1,
+      "explanation": "A small total difference signals strong similarity. Distance doubles as a likeness meter.",
+      "xpBase": 18
+    },
+    {
+      "id": "vector-search.d2.q3",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why does checking every item fall behind as the library grows?",
+      "choices": [
+        "Lists shrink when libraries grow",
+        "Apps refuse to hold big libraries",
+        "Comparisons grow in lockstep with items"
+      ],
+      "answerIndex": 2,
+      "explanation": "Twice the items, twice the comparisons. Full sweeps scale badly by design.",
+      "xpBase": 18
+    },
+    {
+      "id": "vector-search.d2.q4",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Item X's list sits extremely far from everything else. X is probably…",
+      "choices": [
+        "An exact copy of a popular item",
+        "A typo that fixes itself",
+        "A viral remix of yesterday's hit",
+        "Off topic compared with the rest"
+      ],
+      "answerIndex": 3,
+      "explanation": "Distance maps to difference. Outliers sit alone because nothing resembles them.",
+      "xpBase": 18
+    },
+    {
+      "id": "vector-search.d2.q5",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO truths about list-closeness comparisons.",
+      "choices": [
+        "Same-topic items land near each other",
+        "Tiny totals mean strong similarity",
+        "Only identical lists ever match",
+        "Position order inside a list never matters"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Positions pair up, differences add up. Close totals mean close meanings.",
+      "xpBase": 20
+    },
+    {
+      "id": "vector-search.d2.q6",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the recipe for measuring closeness.",
+      "steps": [
+        "Add up all the position-by-position gaps",
+        "Turn each item into a list of numbers",
+        "Whichever total is smallest wins",
+        "Pair the lists up position by position"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Numbers first, pair positions, sum the gaps, crown the smallest total.",
+      "xpBase": 22
+    },
+    {
+      "id": "vector-search.d2.q7",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each situation to its verdict.",
+      "pairs": [
+        {
+          "left": "Gap of almost zero",
+          "right": "Near-twin items"
+        },
+        {
+          "left": "Gap of enormous size",
+          "right": "Total strangers"
+        },
+        {
+          "left": "Checking every single item",
+          "right": "Simple but slow at scale"
+        }
+      ],
+      "explanation": "Read the gap like a ruler: small gap, close kin; huge gap, no relation.",
+      "xpBase": 20
+    },
+    {
+      "id": "vector-search.d2.q8",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The catalog doubles from one million lists to two million. A full sweep now costs…",
+      "choices": [
+        "About twice as much work",
+        "Exactly the same effort",
+        "Half the effort somehow"
+      ],
+      "answerIndex": 0,
+      "explanation": "Full sweeps grow in lockstep with the catalog. Linear cost, no mercy.",
+      "xpBase": 18
+    },
+    {
+      "id": "vector-search.d2.q9",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What lets a search skip whole crowds of items at once?",
+      "choices": [
+        "Comparing in strict alphabetical order",
+        "Grouping similar items ahead of time",
+        "Deleting half the catalog nightly"
+      ],
+      "answerIndex": 1,
+      "explanation": "Pre-grouped neighborhoods mean one glance rules out millions in a hop.",
+      "xpBase": 18
+    },
+    {
+      "id": "vector-search.d2.q10",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your query list lands between two groups, nearer Group 2's middle. Check first?",
+      "choices": [
+        "Group 1, since it was listed first",
+        "Group 2 — nearer middles promise nearer members",
+        "Both groups, always, no exceptions"
+      ],
+      "answerIndex": 1,
+      "explanation": "Group middles act as shortcuts. Start nearest and widen only if needed.",
+      "xpBase": 18
+    },
+    {
+      "id": "vector-search.d3.s1",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "p95 search latency hit 800ms on 50M vectors. Your SLA allows 50ms.",
+      "situation": "Exhaustive scans return exact top-10 results but read all 50 million vectors per query. Traffic doubled this quarter and the latency error budget is gone.",
+      "options": [
+        {
+          "label": "Deploy an ANN index; accept roughly 98% top-10 recall at 15ms p95",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": 0,
+            "latencyMs": -785,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Shard the exhaustive scan across 16 replicas and merge partials",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -350,
+            "costUsdPer1k": 3.5
+          },
+          "best": false
+        },
+        {
+          "label": "Rewrite the SLA document to allow 900ms",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Approximate structure skips most comparisons. Two percent recall buys forty-fold latency.",
+      "xpBase": 40
+    },
+    {
+      "id": "vector-search.d3.s2",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "After migrating to an ANN index, eval recall fell from 0.99 to 0.91.",
+      "situation": "Latency improved thirty-fold, but golden-set recall@10 dropped six points below your 0.97 bar. Product wants speed without silently losing relevant hits.",
+      "options": [
+        {
+          "label": "Sweep the search-width parameter upward until recall clears 0.97, then pin it",
+          "metrics": {
+            "recallAtK": 0.06,
+            "faithfulness": 0,
+            "latencyMs": 12,
+            "costUsdPer1k": 0.02
+          },
+          "best": true
+        },
+        {
+          "label": "Ship it — users rarely notice missing neighbors",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Revert to exhaustive scans permanently",
+          "metrics": {
+            "recallAtK": 0.09,
+            "faithfulness": 0,
+            "latencyMs": 780,
+            "costUsdPer1k": 2.4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Tuning knobs trade latency back for recall. Measure both on a fixed eval set.",
+      "xpBase": 40
+    },
+    {
+      "id": "vector-search.d3.s3",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Answers cite stale context because top-k=3 keeps missing the key passage.",
+      "situation": "The generator reads only what retrieval hands it. With k=3 the decisive chunk ranks fourth; raising k blindly floods the prompt and inflates token cost.",
+      "options": [
+        {
+          "label": "Raise k to 10 and trim by relevance before generation",
+          "metrics": {
+            "recallAtK": 0.18,
+            "faithfulness": 0.12,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        },
+        {
+          "label": "Drop k to 1 so the model focuses harder",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.15,
+            "latencyMs": -30,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Repeat the same three chunks twice for emphasis",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.2,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        }
+      ],
+      "explanation": "k sets the recall floor. Overfetch, then prune — the generator sees less, the pipeline catches more.",
+      "xpBase": 40
+    },
+    {
+      "id": "vector-search.d3.q1",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Top-k vector search returns…",
+      "choices": [
+        "The k vectors closest to the query embedding",
+        "k random vectors for diversity",
+        "Vectors sorted alphabetically by id"
+      ],
+      "answerIndex": 0,
+      "explanation": "Rank stored vectors by similarity, keep the k nearest. That shortlist feeds RAG.",
+      "xpBase": 24
+    },
+    {
+      "id": "vector-search.d3.q2",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Exact nearest-neighbor search collapses at web scale because…",
+      "choices": [
+        "Distance math overflows at 64 bits",
+        "Every query compares against all N vectors",
+        "Indexes cannot store floating-point values"
+      ],
+      "answerIndex": 1,
+      "explanation": "Linear scans cost O(N) per query. Billions of vectors mean billions of operations.",
+      "xpBase": 24
+    },
+    {
+      "id": "vector-search.d3.q3",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Approximate nearest-neighbor search trades…",
+      "choices": [
+        "Storage capacity for security patches",
+        "A little recall for orders-of-magnitude speed",
+        "Accuracy for larger context windows"
+      ],
+      "answerIndex": 1,
+      "explanation": "Skip most comparisons via clever structure. Miss a rare neighbor, save milliseconds.",
+      "xpBase": 24
+    },
+    {
+      "id": "vector-search.d3.q4",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Recall@10 equal to 0.90 means…",
+      "choices": [
+        "Nine of ten queries came back empty",
+        "Latency stayed under 90ms",
+        "90% of the true top-10 appears in the results"
+      ],
+      "answerIndex": 2,
+      "explanation": "Compare approximate results against exact ground truth. The recovered fraction is recall.",
+      "xpBase": 24
+    },
+    {
+      "id": "vector-search.d3.q5",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO properties that make ANN indexes production-viable.",
+      "choices": [
+        "Build once offline, serve millions of queries",
+        "Sublinear per-query comparisons",
+        "Guaranteed identical results to brute force",
+        "Recall that improves as the corpus shrinks"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Pay indexing cost upfront; each query then touches a tiny fraction of vectors.",
+      "xpBase": 26
+    },
+    {
+      "id": "vector-search.d3.q6",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the ANN serving pipeline.",
+      "steps": [
+        "Traverse the index to gather candidates",
+        "Embed the incoming query",
+        "Return the top-k ranked hits",
+        "Score candidates by exact distance"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "explanation": "Embed, traverse, rescore, return. Approximation proposes; exact distance disposes.",
+      "xpBase": 28
+    },
+    {
+      "id": "vector-search.d3.q7",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each approach to its signature move.",
+      "pairs": [
+        {
+          "left": "Brute-force kNN",
+          "right": "Compares every vector, every query"
+        },
+        {
+          "left": "Graph-based ANN",
+          "right": "Hops between neighboring nodes"
+        },
+        {
+          "left": "Cluster-based ANN",
+          "right": "Inspects only nearby partitions"
+        }
+      ],
+      "explanation": "Three routes to one goal: examine less, retrieve almost as well.",
+      "xpBase": 26
+    },
+    {
+      "id": "vector-search.d3.q8",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Raising k from 5 to 50 most directly…",
+      "choices": [
+        "Improves the chance the crucial passage is included",
+        "Shrinks the index on disk",
+        "Removes duplicate documents automatically"
+      ],
+      "answerIndex": 0,
+      "explanation": "Larger nets catch more — plus some noise. Later stages must absorb the extra context.",
+      "xpBase": 24
+    },
+    {
+      "id": "vector-search.d3.q9",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your corpus is 800 vectors and traffic is tiny. Sensible choice?",
+      "choices": [
+        "A five-layer ANN index for future-proofing",
+        "Random sampling to save microseconds",
+        "Exact scan — approximation buys nothing here"
+      ],
+      "answerIndex": 2,
+      "explanation": "Below tens of thousands of vectors, brute force wins on simplicity and exactness.",
+      "xpBase": 24
+    },
+    {
+      "id": "vector-search.d3.q10",
+      "worldId": "vector-search",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does an offline-built index buy online queries?",
+      "choices": [
+        "Fresh embeddings computed per query",
+        "A precomputed structure that prunes most comparisons",
+        "Automatic retraining of the embedding model"
+      ],
+      "answerIndex": 1,
+      "explanation": "Heavy lifting happens at build time; queries just navigate the finished structure.",
+      "xpBase": 24
+    },
+    {
+      "id": "vector-search.d4.s1",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Choose an index: 20M vectors, <10ms p99, recall@10 ≥ 0.95, RAM available.",
+      "situation": "Traffic is read-heavy with bursty QPS spikes. The memory budget allows roughly 2× raw vector storage, and full rebuilds happen weekly off-peak.",
+      "options": [
+        {
+          "label": "HNSW (M=16, efConstruction=200); serve with efSearch tuned to the recall bar",
+          "metrics": {
+            "recallAtK": 0.03,
+            "faithfulness": 0,
+            "latencyMs": -20,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "IVF-Flat with nprobe=1 to squeeze memory even further",
+          "metrics": {
+            "recallAtK": -0.08,
+            "faithfulness": 0,
+            "latencyMs": 5,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        },
+        {
+          "label": "GPU-accelerated brute force on every query",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0,
+            "latencyMs": 25,
+            "costUsdPer1k": 1.8
+          },
+          "best": false
+        }
+      ],
+      "explanation": "HNSW dominates the recall-latency curve when RAM affords graph links.",
+      "xpBase": 46
+    },
+    {
+      "id": "vector-search.d4.s2",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Filtered search returns 2 results instead of k=50 when the filter bites.",
+      "situation": "Users filter by region; only 0.5% of vectors qualify. Post-filtering ANN output starves result pages, while naive pre-filtering degenerates toward brute force on selective predicates.",
+      "options": [
+        {
+          "label": "Use filtered-aware graph traversal that routes around excluded nodes",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.05,
+            "latencyMs": 8,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Overfetch k=5000 then post-filter down to 50",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0,
+            "latencyMs": 240,
+            "costUsdPer1k": 0.9
+          },
+          "best": false
+        },
+        {
+          "label": "Ignore region filters and show global results",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.25,
+            "latencyMs": -12,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Filters change the search problem. Traversal-aware strategies preserve both recall and k.",
+      "xpBase": 46
+    },
+    {
+      "id": "vector-search.d4.s3",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Recall slid from 0.97 to 0.93 after the corpus tripled; p99 must stay under 12ms.",
+      "situation": "The HNSW graph grew denser and greedy entry paths now miss distant true neighbors. You control efSearch per query and can afford one tuning cycle this sprint.",
+      "options": [
+        {
+          "label": "Sweep efSearch 32–256 on the eval set; pin the smallest value clearing 0.97",
+          "metrics": {
+            "recallAtK": 0.04,
+            "faithfulness": 0,
+            "latencyMs": 3,
+            "costUsdPer1k": 0.01
+          },
+          "best": true
+        },
+        {
+          "label": "Max efSearch on every query, whatever the latency budget says",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Rebuild with efConstruction=16 to shrink the graph",
+          "metrics": {
+            "recallAtK": -0.06,
+            "faithfulness": 0,
+            "latencyMs": -2,
+            "costUsdPer1k": -0.05
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Recall-latency curves shift as corpora grow. Re-sweep the knobs; pin the elbow.",
+      "xpBase": 46
+    },
+    {
+      "id": "vector-search.d4.q1",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "HNSW answers queries by…",
+      "choices": [
+        "Greedy descent through layered proximity graphs",
+        "Hashing vectors into fixed-size buckets",
+        "Sorting the entire corpus on every request"
+      ],
+      "answerIndex": 0,
+      "explanation": "Skip across sparse upper layers, refine in dense lower ones — logarithmic-ish hops.",
+      "xpBase": 30
+    },
+    {
+      "id": "vector-search.d4.q2",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Raising efSearch primarily increases…",
+      "choices": [
+        "Vector dimensionality at query time",
+        "The number of shards holding the index",
+        "Candidate frontier width — recall rises, latency follows"
+      ],
+      "answerIndex": 2,
+      "explanation": "efSearch widens the beam the graph explores. Diminishing returns define the elbow.",
+      "xpBase": 30
+    },
+    {
+      "id": "vector-search.d4.q3",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "IVF assigns each indexed vector to…",
+      "choices": [
+        "A random shard decided by hash",
+        "The nearest of k-means-trained centroids",
+        "The graph layer matching its norm"
+      ],
+      "answerIndex": 1,
+      "explanation": "The coarse quantizer carves space into cells; each vector posts to one cell's list.",
+      "xpBase": 30
+    },
+    {
+      "id": "vector-search.d4.q4",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Doubling nprobe typically…",
+      "choices": [
+        "Halves the index footprint",
+        "Boosts recall and roughly doubles scanned postings",
+        "Corrupts centroid assignments permanently"
+      ],
+      "answerIndex": 1,
+      "explanation": "More cells probed, more candidates scored. Recall climbs while latency pays the bill.",
+      "xpBase": 30
+    },
+    {
+      "id": "vector-search.d4.q5",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO accurate contrasts between HNSW and IVF.",
+      "choices": [
+        "HNSW usually wins recall-per-millisecond but spends extra memory on links",
+        "IVF depends on trained centroids; distribution drift degrades assignments",
+        "IVF graphs require efSearch tuning out of the box",
+        "HNSW stores no auxiliary structures beyond raw vectors"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Graphs buy speed with memory; inverted files buy memory efficiency with training upkeep.",
+      "xpBase": 32
+    },
+    {
+      "id": "vector-search.d4.q6",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order an IVF query's execution.",
+      "steps": [
+        "Merge candidates and return top-k",
+        "Compute distances from query to centroids",
+        "Scan posting lists of the chosen cells",
+        "Select the nprobe closest cells"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "explanation": "Centroid shortlist, cell selection, posting scan, merge. nprobe sizes step two.",
+      "xpBase": 36
+    },
+    {
+      "id": "vector-search.d4.q7",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each knob to what it tunes.",
+      "pairs": [
+        {
+          "left": "efConstruction",
+          "right": "Effort spent building graph edges"
+        },
+        {
+          "left": "efSearch",
+          "right": "Beam width while serving queries"
+        },
+        {
+          "left": "nprobe",
+          "right": "Cells visited per IVF query"
+        }
+      ],
+      "explanation": "Build knob, query knob, cluster knob — each shifts its own recall-latency point.",
+      "xpBase": 34
+    },
+    {
+      "id": "vector-search.d4.q8",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Recall-versus-latency curves typically show…",
+      "choices": [
+        "Diminishing returns — early gains are cheap, the last points are dear",
+        "Perfectly straight-line trade-offs throughout",
+        "Recall falling whenever latency falls"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cheap recall comes first; squeezing the final points costs exponential patience.",
+      "xpBase": 30
+    },
+    {
+      "id": "vector-search.d4.q9",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Post-filtering 10,000 ANN hits by a 0.1%-selective predicate often yields…",
+      "choices": [
+        "Higher recall than pre-filtering, always",
+        "Zero additional latency cost",
+        "Far fewer than k survivors — effective starvation"
+      ],
+      "answerIndex": 2,
+      "explanation": "When nearly everything is filtered out, approximate candidates rarely survive.",
+      "xpBase": 30
+    },
+    {
+      "id": "vector-search.d4.q10",
+      "worldId": "vector-search",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "HNSW's main memory overhead beyond raw vectors comes from…",
+      "choices": [
+        "Nightly checkpoint archives",
+        "Per-node neighbor link lists",
+        "Duplicate copies of every vector"
+      ],
+      "answerIndex": 1,
+      "explanation": "Each node keeps M links per layer. Graphs spend memory to buy milliseconds.",
+      "xpBase": 30
+    },
+    {
+      "id": "vector-search.d5.s1",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "1B vectors × 1536-dim float32 ≈ 6TB. You have eight 256GB nodes.",
+      "situation": "Full-precision residency is impossible and disk-backed exact search torches latency. Quality floor: recall@10 ≥ 0.90 against exact ground truth on your eval set.",
+      "options": [
+        {
+          "label": "IVF-PQ with m=64 8-bit subquantizer codes plus float32 rescore of top-200",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": 0,
+            "latencyMs": 6,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Keep float32 on NVMe and lean on the OS page cache",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0,
+            "latencyMs": 45,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Scalar int8 quantization alone — still 1.5TB total",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": 0,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "64-byte codes shrink memory about 96×; rescoring recovers most lost precision.",
+      "xpBase": 52
+    },
+    {
+      "id": "vector-search.d5.s2",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Bulk-loading 300M vectors into HNSW took 11 hours; upserts queue behind rebuilds.",
+      "situation": "Insertion-heavy workload at efConstruction=400, M=32. Build threads contend, and streaming random inserts from object storage thrashes the page cache.",
+      "options": [
+        {
+          "label": "Immutable segments: buffer writes, index offline, merge on schedule",
+          "metrics": {
+            "recallAtK": 0.01,
+            "faithfulness": 0,
+            "latencyMs": -80,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Raise efConstruction to 800 for sturdier graphs during ingestion",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.6
+          },
+          "best": false
+        },
+        {
+          "label": "Disable durability so crash replays finish faster",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.15,
+            "latencyMs": -60,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Segments decouple ingest from graph building; scheduled compaction amortizes merges.",
+      "xpBase": 52
+    },
+    {
+      "id": "vector-search.d5.s3",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Enterprise tenants demand hard isolation; one shared index mixes everyone today.",
+      "situation": "50k SaaS tenants share a single HNSW. Tenant filters add latency, noisy neighbors spike tails, and compliance rejects any cross-tenant data residency.",
+      "options": [
+        {
+          "label": "Per-tenant namespaces with independent indexes and quotas; route by claim",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.2,
+            "latencyMs": 4,
+            "costUsdPer1k": 0.6
+          },
+          "best": true
+        },
+        {
+          "label": "One index; attach tenant_id payloads and trust post-filters",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.25,
+            "latencyMs": 15,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Stay global but encrypt everything at rest",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Namespaces isolate data planes: independent scaling, clean deletes, auditable residency.",
+      "xpBase": 52
+    },
+    {
+      "id": "vector-search.d5.q1",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Product quantization compresses a vector by…",
+      "choices": [
+        "Splitting into m subvectors, each replaced by a codebook id",
+        "XOR-ing adjacent dimensions into bit pairs",
+        "Keeping only every other dimension outright"
+      ],
+      "answerIndex": 0,
+      "explanation": "Each chunk swaps continuous coordinates for one learned codeword identifier.",
+      "xpBase": 40
+    },
+    {
+      "id": "vector-search.d5.q2",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "With m=64 8-bit codes, storage per vector drops to…",
+      "choices": [
+        "64 kilobytes — roughly 48× smaller",
+        "64 bytes — roughly 96× smaller than 1536-dim float32",
+        "512 bytes — roughly 6× smaller"
+      ],
+      "answerIndex": 1,
+      "explanation": "1536 dims × 4 bytes = 6KB. Sixty-four one-byte codes replace it: a 96× cut.",
+      "xpBase": 42
+    },
+    {
+      "id": "vector-search.d5.q3",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Asymmetric distance computation estimates query-to-code distance via…",
+      "choices": [
+        "Fully decompressing every code back to float32",
+        "Summing precomputed subquantizer table lookups",
+        "Exact dot products on residual error terms"
+      ],
+      "answerIndex": 1,
+      "explanation": "Query subvectors against codebook entries: m table hits per comparison, no decode.",
+      "xpBase": 40
+    },
+    {
+      "id": "vector-search.d5.q4",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Re-scoring PQ candidates with original float32 vectors matters because…",
+      "choices": [
+        "Codebook identifiers carry no distance information at all",
+        "Product quantization cannot encode negative coordinates",
+        "Quantization noise otherwise reorders near-tie neighbors"
+      ],
+      "answerIndex": 2,
+      "explanation": "Codes approximate; ties flip. A cheap float pass on survivors restores true ranking.",
+      "xpBase": 40
+    },
+    {
+      "id": "vector-search.d5.q5",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO situations where brute force remains the right call.",
+      "choices": [
+        "Corpus under ~100K vectors resident in RAM",
+        "Selective metadata filters collapse the candidate set anyway",
+        "Billion-scale corpus with sub-millisecond SLAs",
+        "Recall targets below 0.5 signed off by product"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Tiny corpora and tiny filtered sets both shrink N until scanning simply wins.",
+      "xpBase": 42
+    },
+    {
+      "id": "vector-search.d5.q6",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the IVF-PQ training and encoding flow.",
+      "steps": [
+        "Run k-means per subspace to learn codebooks",
+        "Split sampled vectors into coarse cells (k-means)",
+        "Encode residuals into codeword sequences",
+        "Sample representative training vectors"
+      ],
+      "correctOrder": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "explanation": "Sample, coarsen, learn codebooks, encode. Residual coding sharpens reconstruction.",
+      "xpBase": 44
+    },
+    {
+      "id": "vector-search.d5.q7",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each mechanism to its role.",
+      "pairs": [
+        {
+          "left": "mmap-backed index files",
+          "right": "Page-cache reads without heap copies"
+        },
+        {
+          "left": "Residual encoding",
+          "right": "Stores offsets from cell centroids"
+        },
+        {
+          "left": "Namespace",
+          "right": "Isolation boundary for tenants or datasets"
+        }
+      ],
+      "explanation": "Zero-copy reads, sharper codes, cleaner isolation — expert levers across the stack.",
+      "xpBase": 38
+    },
+    {
+      "id": "vector-search.d5.q8",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Primary risk of leaning on mmap for hot-shard reads?",
+      "choices": [
+        "Page-fault storms inflate tail latency under cache pressure",
+        "Memory-mapped files bypass CPU caches entirely",
+        "mmap cannot represent float32 payloads"
+      ],
+      "answerIndex": 0,
+      "explanation": "When working sets exceed RAM, minor faults become p99 murder. Pre-warm or pin.",
+      "xpBase": 40
+    },
+    {
+      "id": "vector-search.d5.q9",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Raising HNSW M from 16 to 64 chiefly…",
+      "choices": [
+        "Reduces graph connectivity for quicker hops",
+        "Improves recall headroom but multiplies memory and build time",
+        "Converts the index into an IVF-style variant"
+      ],
+      "answerIndex": 1,
+      "explanation": "Denser links resist clustering artifacts — paid for in RAM, build time, and fan-out.",
+      "xpBase": 40
+    },
+    {
+      "id": "vector-search.d5.q10",
+      "worldId": "vector-search",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A tenant filter selects 0.01% of a shared billion-vector index. Fastest correct path?",
+      "choices": [
+        "Global nprobe sweep politely ignoring the predicate",
+        "Random sampling with confidence intervals",
+        "Filter-aware traversal, or brute force over the filtered subset"
+      ],
+      "answerIndex": 2,
+      "explanation": "Extreme selectivity empties graph neighborhoods; scan exactly what qualifies.",
+      "xpBase": 40
+    }
+  ]
+}

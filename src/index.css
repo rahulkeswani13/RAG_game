@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+/* ── RAG Quest design tokens (PLAN.md §5) ─────────────────────────── */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --rq-base: #0b0e14;
+  --rq-raised: #131824;
+  --rq-line: rgba(244, 246, 252, 0.08);
+
+  /* text */
+  --rq-text-hi: rgba(244, 246, 252, 0.95);
+  --rq-text-mid: rgba(244, 246, 252, 0.62);
+
+  /* cluster hues (fixed brand accents) */
+  --rq-retrieval: #4c8dff;
+  --rq-generation: #ffb454;
+  --rq-evalmint: #3ecfa3;
+  --rq-agentic: #e86aa6;
+  --rq-medal: #ffd84d;
+  --rq-danger: #ff5d5d;
+
+  /* motion */
+  --rq-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --rq-ease-inout: cubic-bezier(0.77, 0, 0.175, 1);
+  --rq-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --rq-base: #f4f2ec;
+  --rq-raised: #ffffff;
+  --rq-line: rgba(23, 28, 38, 0.1);
+  --rq-text-hi: #171c26;
+  --rq-text-mid: rgba(23, 28, 38, 0.64);
+}
+
+@theme inline {
+  --color-base: var(--rq-base);
+  --color-raised: var(--rq-raised);
+  --color-line: var(--rq-line);
+  --color-hi: var(--rq-text-hi);
+  --color-mid: var(--rq-text-mid);
+  --color-retrieval: var(--rq-retrieval);
+  --color-generation: var(--rq-generation);
+  --color-evalmint: var(--rq-evalmint);
+  --color-agentic: var(--rq-agentic);
+  --color-medal: var(--rq-medal);
+  --color-danger: var(--rq-danger);
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-ui: "Instrument Sans", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background: var(--rq-base);
+  color: var(--rq-text-hi);
+  font-family: var(--font-ui);
+  transition:
+    background-color 200ms var(--rq-ease-out),
+    color 200ms var(--rq-ease-out);
+}
+
+/* ── themed atmosphere (anti-flat): aurora field + grain + vignette ── */
+/* Fixed, pointer-transparent layers behind the whole app. Pure CSS so
+   reduced-motion and low-power devices pay nothing. */
+
+.app-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.app-atmosphere::before {
+  /* three soft cluster glows — the "vector field energy" of the brand */
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(38rem 26rem at 12% -6%, color-mix(in srgb, var(--rq-retrieval) 13%, transparent), transparent 62%),
+    radial-gradient(30rem 22rem at 96% 14%, color-mix(in srgb, var(--rq-generation) 9%, transparent), transparent 60%),
+    radial-gradient(34rem 30rem at 55% 112%, color-mix(in srgb, var(--rq-evalmint) 10%, transparent), transparent 64%);
+  animation: aura-drift 46s var(--rq-ease-inout) infinite alternate;
+}
+
+.app-atmosphere::after {
+  /* fine grain kills the "flat solid" banding + adds print texture */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  mix-blend-mode: overlay;
+}
+
+@keyframes aura-drift {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  to { transform: translate3d(1.5%, 1.5%, 0) scale(1.04); }
+}
+
+.vignette::after {
+  /* edge darkening for focus — subtle, only on immersive screens */
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 58%, rgba(0, 0, 0, 0.32));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-atmosphere::before {
+    animation: none;
+  }
+}
+
+/* motion primitives - de-slop: single entrance, not per-card stagger */
+.press {
+  transition:
+    transform 140ms var(--rq-ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+.card-in {
+  animation: card-in 240ms var(--rq-ease-out) both;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+/* stagger removed: was P1 M1 tell. Use single .card-in on page shell, not lists. */
+
+.highlight-sweep {
+  position: relative;
+  isolation: isolate;
+}
+.highlight-sweep::before {
+  content: "";
+  position: absolute;
+  inset: -2px -4px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--rq-evalmint) 38%, transparent);
+  transform-origin: left center;
+  animation: sweep 260ms var(--rq-ease-out) both;
+}
+@keyframes sweep {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes drawer-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* a11y floor */
+:focus-visible {
+  outline: 2px solid var(--rq-retrieval);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

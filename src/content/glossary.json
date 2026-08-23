@@ -1,0 +1,242 @@
+[
+  {
+    "tag": "rag",
+    "term": "RAG",
+    "shortDef": "Retrieval-Augmented Generation — look up real docs before answering.",
+    "longDef": "Retrieval-Augmented Generation grounds an LLM by fetching relevant passages first, then generating a cited answer from that context. Turns a closed-book test into an open-book one.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 1 },
+    "related": ["retrieval", "generation", "citation"]
+  },
+  {
+    "tag": "retrieval",
+    "term": "Retrieval",
+    "shortDef": "Finding the few passages that matter for a question.",
+    "longDef": "Retrieval searches the indexed chunks for the highest-ranked candidates for a query. Good retrieval puts the gold passage in top-k; without it, generation has nothing to be faithful to.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 1 },
+    "related": ["top-k", "vector", "bm25"]
+  },
+  {
+    "tag": "generation",
+    "term": "Generation",
+    "shortDef": "Writing the answer from retrieved context.",
+    "longDef": "Generation is the LLM step that drafts the answer using only the retrieved passages (ideally) plus the question, with citations and a fallback when context is missing.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 1 },
+    "related": ["citation", "faithfulness"]
+  },
+  {
+    "tag": "citation",
+    "term": "Citation",
+    "shortDef": "Pointer to the source passage that supports a claim.",
+    "longDef": "Citations let readers verify each claim against its source. They are the trust layer of RAG — without them, grounded answers look like guesses.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 2 },
+    "related": ["faithfulness"]
+  },
+  {
+    "tag": "hallucination",
+    "term": "Hallucination",
+    "shortDef": "Confident answer that invents facts not in context.",
+    "longDef": "Hallucination is when the generator fills gaps with plausible fiction from weights instead of saying I don't know. Faithfulness metrics catch it.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 1 },
+    "related": ["faithfulness"]
+  },
+  {
+    "tag": "chunk",
+    "term": "Chunk",
+    "shortDef": "One idea-shaped slice of a document that makes sense alone.",
+    "longDef": "A chunk is a stored unit for retrieval. Idea-shaped, not max tokens — paragraph-ish, with heading metadata so it stands alone cold. Sets the ceiling for recall.",
+    "firstIntroduced": { "worldId": "chunking", "depth": 1 },
+    "related": ["ingestion", "context-window"]
+  },
+  {
+    "tag": "ingestion",
+    "term": "Ingestion",
+    "shortDef": "Parsing, cleaning, chunking, embedding, and indexing.",
+    "longDef": "Ingestion is the offline pipeline that turns raw files into searchable vectors. Quality here determines retrieval — you can’t retrieve what you never indexed.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 2 },
+    "related": ["chunk", "embedding"]
+  },
+  {
+    "tag": "context-window",
+    "term": "Context window",
+    "shortDef": "How much text the model can see at once.",
+    "longDef": "Context window is the token budget for question + retrieved passages + answer. Top-k must fit inside it; bigger k isn’t free.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 3 },
+    "related": ["top-k"]
+  },
+  {
+    "tag": "top-k",
+    "term": "Top-k",
+    "shortDef": "The k best-ranked passages you keep for the prompt.",
+    "longDef": "Top-k is the cut-off after ranking. Recall rises with k, then noise and cost dominate. 3-7 is the production sweet spot.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 2 },
+    "related": ["retrieval", "rerank"]
+  },
+  {
+    "tag": "embedding",
+    "term": "Embedding",
+    "shortDef": "Numbers that mean something — same model for docs and query.",
+    "longDef": "An embedding turns text into a vector where meaning ≈ distance. Index and query must use the same model or cosine comparison is noise.",
+    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "related": ["vector", "cosine"]
+  },
+  {
+    "tag": "vector",
+    "term": "Vector",
+    "shortDef": "A point in high-dimensional space representing meaning.",
+    "longDef": "Vectors store semantic positions for similarity search. Closer vectors mean closer meaning, letting retrieval handle paraphrase.",
+    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "related": ["embedding", "cosine"]
+  },
+  {
+    "tag": "cosine",
+    "term": "Cosine similarity",
+    "shortDef": "Angle between vectors — closer angle = closer meaning.",
+    "longDef": "Cosine judges closeness by direction, not length. After normalizing vectors, cosine and dot-product rank alike for retrieval.",
+    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "related": ["embedding", "vector"]
+  },
+  {
+    "tag": "vector-search",
+    "term": "Vector search",
+    "shortDef": "Nearest-neighbor search over embeddings.",
+    "longDef": "Vector search finds semantically close chunks via approximate nearest neighbors (HNSW/ANN). Fast, handles paraphrase, weak on exact codes.",
+    "firstIntroduced": { "worldId": "vector-search", "depth": 1 },
+    "related": ["hnsw", "ann"]
+  },
+  {
+    "tag": "hnsw",
+    "term": "HNSW",
+    "shortDef": "Hierarchical Navigable Small World — fast graph index.",
+    "longDef": "HNSW is the dominant ANN graph that turns a linear scan into a sub-second hop search. Params M and ef tune recall vs memory.",
+    "firstIntroduced": { "worldId": "vector-search", "depth": 3 },
+    "related": ["ann", "vector-search"]
+  },
+  {
+    "tag": "ann",
+    "term": "ANN",
+    "shortDef": "Approximate nearest neighbors — fast but not exact.",
+    "longDef": "ANN trades a little recall for massive speed. HNSW and IVF are ANN families; they organize vectors so retrieval stays fast at 1M+ scale.",
+    "firstIntroduced": { "worldId": "vector-search", "depth": 3 },
+    "related": ["hnsw"]
+  },
+  {
+    "tag": "bm25",
+    "term": "BM25",
+    "shortDef": "Keyword scorer that loves exact codes and rare terms.",
+    "longDef": "BM25 ranks by term frequency and rarity. Vectors blur rare codes like E-4471; BM25 nails them. Together they cover each other’s blind spots.",
+    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "related": ["hybrid", "rrf"]
+  },
+  {
+    "tag": "hybrid",
+    "term": "Hybrid search",
+    "shortDef": "Vector + BM25 in parallel, fused with RRF.",
+    "longDef": "Hybrid runs dense and sparse retrieval together and merges rankings. Strictly better than either alone for the cost of a little plumbing.",
+    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 1 },
+    "related": ["bm25", "rrf"]
+  },
+  {
+    "tag": "rrf",
+    "term": "RRF",
+    "shortDef": "Reciprocal Rank Fusion — merges two ranked lists fairly.",
+    "longDef": "RRF fuses rankings by reciprocal rank, not raw scores. Lets dense and sparse votes count without comparing incomparable scores.",
+    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 3 },
+    "related": ["hybrid"]
+  },
+  {
+    "tag": "rerank",
+    "term": "Rerank",
+    "shortDef": "Cross-encoder that re-scores top candidates precisely.",
+    "longDef": "Rerank reads query+doc together, judging relevance far better than cosine. Retrieve 50 cheaply, rerank to 5 the model actually sees.",
+    "firstIntroduced": { "worldId": "reranking", "depth": 1 },
+    "related": ["cross-encoder"]
+  },
+  {
+    "tag": "cross-encoder",
+    "term": "Cross-encoder",
+    "shortDef": "Joint query-doc reader for precise scoring.",
+    "longDef": "A cross-encoder scores each candidate against the query as a pair, not as separate vectors. Highest leverage upgrade after hybrid.",
+    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "related": ["rerank"]
+  },
+  {
+    "tag": "faithfulness",
+    "term": "Faithfulness",
+    "shortDef": "Are claims supported by retrieved context?",
+    "longDef": "Faithfulness is the flagship anti-hallucination metric: fraction of answer claims inferable from the retrieved passages (RAGAS). High faith ≠ true if retriever was wrong.",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 1 },
+    "related": ["hallucination", "context-recall"]
+  },
+  {
+    "tag": "context-recall",
+    "term": "Context recall",
+    "shortDef": "Did retrieval surface everything needed?",
+    "longDef": "Context recall is what fraction of ground-truth claims can be attributed to retrieved context. Low recall means you left evidence on the table.",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 1 },
+    "related": ["faithfulness"]
+  },
+  {
+    "tag": "context-precision",
+    "term": "Context precision",
+    "shortDef": "Are relevant chunks ranked on top?",
+    "longDef": "Context precision is mean precision@k weighted toward the top. Relevant buried at #8 is almost as bad as missing.",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 2 },
+    "related": ["rerank"]
+  },
+  {
+    "tag": "hyde",
+    "term": "HyDE",
+    "shortDef": "Hypothetical document — embed a guessed answer to retrieve real docs.",
+    "longDef": "HyDE generates a hypothetical answer, embeds that, and uses its vector to find real documents that live nearby. Helps when question and passages use different vocabularies.",
+    "firstIntroduced": { "worldId": "query-rewrite", "depth": 4 },
+    "related": ["query-rewrite"]
+  },
+  {
+    "tag": "query-rewrite",
+    "term": "Query rewriting",
+    "shortDef": "Rewrite follow-ups into standalone queries.",
+    "longDef": "Query rewriting turns what about annual? into a standalone question with context. Small fast model handles this hop cheaply; otherwise follow-ups are unretrievable.",
+    "firstIntroduced": { "worldId": "query-rewrite", "depth": 1 },
+    "related": ["hyde"]
+  },
+  {
+    "tag": "agentic-rag",
+    "term": "Agentic RAG",
+    "shortDef": "Let the model decide when/how to retrieve.",
+    "longDef": "Agentic RAG adds routing, iterative retrieve-and-refine, and self-checks instead of fixed retrieve→generate. Good for multi-hop tasks.",
+    "firstIntroduced": { "worldId": "agentic-rag", "depth": 1 },
+    "related": ["query-rewrite"]
+  },
+  {
+    "tag": "context-eng",
+    "term": "Context engineering",
+    "shortDef": "Assembling the best prompt from retrieved pieces.",
+    "longDef": "Context engineering orders, deduplicates, and compresses chunks so the generator sees the few most useful sentences, not the biggest dump.",
+    "firstIntroduced": { "worldId": "context-eng", "depth": 1 },
+    "related": ["citation", "context-window"]
+  },
+  {
+    "tag": "production",
+    "term": "Production RAG",
+    "shortDef": "Caching, cost, permissions, freshness SLOs.",
+    "longDef": "Production means ACL-filtered retrieval, cache per-user, freshness SLOs, and eval gates that block regressions before users see them.",
+    "firstIntroduced": { "worldId": "production", "depth": 1 },
+    "related": ["faithfulness", "context-recall"]
+  },
+  {
+    "tag": "fine-tuning",
+    "term": "Fine-tuning",
+    "shortDef": "Shaping style/behavior in weights, not facts.",
+    "longDef": "Fine-tuning adapts format and tone. Fresh or private facts belong in the index — indexes update in minutes, weights in weeks.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 5 },
+    "related": ["rag"]
+  },
+  {
+    "tag": "index",
+    "term": "Index",
+    "shortDef": "Prebuilt map so queries don’t scan every doc.",
+    "longDef": "An index precomputes where content lives. HNSW/ANN graphs make a linear scan a sub-second hop search.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 3 },
+    "related": ["vector-search"]
+  }
+]

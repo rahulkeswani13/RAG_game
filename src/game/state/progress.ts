@@ -1,0 +1,200 @@
+import { create } from 'zustand'
+import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware'
+import {
+  migrateProgress,
+  PROGRESS_VERSION,
+  type NodeProgress,
+  type ProgressShape,
+} from '../progression/migrations'
+import { advanceStreak, dayKey } from '../progression/streaks'
+import { generateQuests, evaluateQuests, type DayCounters } from '../progression/quests'
+import { evaluateMedals } from '../progression/medals'
+
+export interface LessonResult {
+  nodeId: string
+  depth: number
+  scorePct: number
+  xpEarned: number
+  answers: number
+  correct: number
+  bestCombo: number
+}
+
+interface Actions {
+  recordLesson: (r: LessonResult) => void
+  recordActivity: (r: { answers: number; correct: number; xpEarned: number }) => void
+  recordBoss: (worldId: string, scorePct: number) => void
+  recordLessonSeen: (nodeId: string, depth: number) => void
+  addMiss: (itemId: string, tag: string) => void
+  clearMisses: (itemIds: string[]) => void
+  recordBossRubric: (worldId: string, score: number) => void
+  setSkin: (skinId: string) => void
+  toggleSound: () => void
+  reset: () => void
+}
+
+type Store = ProgressShape & Actions
+
+function freshState(): ProgressShape {
+  return migrateProgress(undefined, 0)
+}
+
+function withMeta(progress: ProgressShape): ProgressShape {
+  const next = { ...progress }
+  next.medals = [...next.medals, ...evaluateMedals(next)]
+  return next
+}
+
+function rollDay(quests: ProgressShape['quests']) {
+  const t = dayKey(new Date())
+  return quests.dayKey === t ? quests : { dayKey: t, completed: [] as string[] }
+}
+
+function bumpStreak(p: ProgressShape): ProgressShape {
+  return { ...p, streak: advanceStreak(p.streak, p.streak.lastDay, dayKey(new Date())) }
+}
+
+function addQuestProgress(p: ProgressShape, counters: DayCounters): ProgressShape {
+  const base = rollDay(p.quests)
+  const completed = new Set(base.completed)
+  for (const q of evaluateQuests(generateQuests(base.dayKey!), counters)) completed.add(q.id)
+  return { ...p, quests: { ...base, completed: [...completed] } }
+}
+
+export function createProgressStore(storage: StateStorage) {
+  return create<Store>()(
+    persist(
+      (set) => ({
+        ...freshState(),
+
+        recordLesson: (r) =>
+          set((s) => {
+            const base: NodeProgress = s.nodes[r.nodeId] ?? { depthsCleared: [], bestScore: {}, attempts: 0 }
+            const isFirstClear = !base.depthsCleared.includes(r.depth) && r.scorePct >= 70
+            // XP retune: repeats 20% (Q16:A)
+            const xpAward = isFirstClear ? r.xpEarned : Math.round(r.xpEarned * 0.2)
+            // soft gate: must have seen lesson to clear (Q9) - still allow but we track separately
+            const seen = (s.lessonsSeen[r.nodeId] ?? []).includes(r.depth)
+            const canClear = r.scorePct >= 70 && seen
+            let next: ProgressShape = {
+              ...s,
+              xp: s.xp + xpAward,
+              nodes: {
+                ...s.nodes,
+                [r.nodeId]: {
+                  depthsCleared: canClear && !base.depthsCleared.includes(r.depth)
+                    ? [...base.depthsCleared, r.depth].sort((a, b) => a - b)
+                    : base.depthsCleared,
+                  bestScore: { ...base.bestScore, [r.depth]: Math.max(base.bestScore[r.depth] ?? 0, r.scorePct) },
+                  attempts: base.attempts + 1,
+                },
+              },
+              streak: advanceStreak(s.streak, s.streak.lastDay, dayKey(new Date())),
+              stats: {
+                bestCombo: Math.max(s.stats.bestCombo, r.bestCombo),
+                lessons: s.stats.lessons + 1,
+                perfectLessons: s.stats.perfectLessons + (r.scorePct === 100 ? 1 : 0),
+                answers: s.stats.answers + r.answers,
+              },
+            }
+            next = addQuestProgress(next, {
+              answers: r.answers,
+              correct: r.correct,
+              xp: xpAward,
+              lessons: 1,
+              maxDepth: canClear ? r.depth : 0,
+            })
+            return withMeta(next)
+          }),
+
+        recordLessonSeen: (nodeId, depth) =>
+          set((s) => {
+            const seen = s.lessonsSeen[nodeId] ?? []
+            if (seen.includes(depth)) return s
+            return { ...s, lessonsSeen: { ...s.lessonsSeen, [nodeId]: [...seen, depth].sort((a, b) => a - b) } }
+          }),
+
+        addMiss: (itemId, tag) =>
+          set((s) => {
+            // dedupe: same item already queued (any due) -> no dup
+            if (s.misses.some((m) => m.itemId === itemId)) return s
+            const today = dayKey(new Date())
+            const d = new Date()
+            d.setDate(d.getDate() + 1)
+            const due = dayKey(d)
+            return { ...s, misses: [...s.misses, { itemId, tag, due, created: today }] }
+          }),
+
+        clearMisses: (itemIds) =>
+          set((s) => ({
+            ...s,
+            misses: s.misses.filter((m) => !itemIds.includes(m.itemId)),
+          })),
+
+        recordBossRubric: (worldId, score) =>
+          set((s) => ({
+            ...s,
+            bossesRubric: { ...s.bossesRubric, [worldId]: Math.max(s.bossesRubric[worldId] ?? 0, score) },
+          })),
+
+        recordActivity: (r) =>
+          set((s) => {
+            let next: ProgressShape = {
+              ...bumpStreak(s),
+              xp: s.xp + r.xpEarned,
+              stats: {
+                ...s.stats,
+                answers: s.stats.answers + r.answers,
+              },
+            }
+            next = addQuestProgress(next, {
+              answers: r.answers,
+              correct: r.correct,
+              xp: r.xpEarned,
+              lessons: 0,
+              maxDepth: 0,
+            })
+            return withMeta(next)
+          }),
+
+        recordBoss: (worldId, scorePct) =>
+          set((s) => {
+            const next: ProgressShape = {
+              ...bumpStreak(s),
+              bosses: { ...s.bosses, [worldId]: Math.max(s.bosses[worldId] ?? 0, scorePct) },
+            }
+            return withMeta(next)
+          }),
+
+        setSkin: (skinId) =>
+          set((s) => ({ skins: { ...s.skins, active: skinId } })),
+
+        toggleSound: () =>
+          set((s) => ({ settings: { ...s.settings, sound: !s.settings.sound } })),
+
+        reset: () => freshState(),
+      }),
+      {
+        name: 'ragquest-progress',
+        version: PROGRESS_VERSION,
+        storage: createJSONStorage(() => storage),
+        partialize: (s) => ({ progress: s as ProgressShape }) as never,
+        merge: (persisted, current) => {
+          const p = (persisted as { progress?: Partial<ProgressShape> })?.progress
+          return { ...current, ...(p ? migrateProgress(p, PROGRESS_VERSION) : {}) }
+        },
+      },
+    ),
+  )
+}
+
+const memoryStub: StateStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+}
+
+const browserStorage: StateStorage | undefined =
+  typeof window !== 'undefined' ? window.localStorage : undefined
+
+export const useProgress = createProgressStore(browserStorage ?? memoryStub)

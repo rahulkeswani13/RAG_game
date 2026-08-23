@@ -1,0 +1,1566 @@
+{
+  "world": {
+    "id": "query-rewrite",
+    "order": 7,
+    "title": "Query Rewriting & HyDE",
+    "blurb": "Fix the question before you search it.",
+    "hue": "generation"
+  },
+  "items": [
+    {
+      "id": "query-rewrite.d1.s1",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Your helper heard a mixed-up question and got lost.",
+      "situation": "You ask: 'the thing with the kite that time at the park when it rained?' The helper shrugs and finds nothing, because nobody can tell what is being asked.",
+      "options": [
+        {
+          "label": "Say it plainly first: 'When did it rain on kite day at the park?'",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.15,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Repeat the same confusing words, just louder",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Search for every single word apart, even 'the' and 'with'",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": 600,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A clear restatement tells the search what to look for. Clear ask, better finds.",
+      "xpBase": 20
+    },
+    {
+      "id": "query-rewrite.d1.s2",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "One giant question hides three little ones.",
+      "situation": "Maya asks: 'dogs, cats, and parrots — which one, why, and how much do they eat?' The helper mixes all three animal answers into one big muddle.",
+      "options": [
+        {
+          "label": "Break it into three small questions, one per animal",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.2,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Answer all three at once from one messy search",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.2,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Pick a random animal and hope it is the right one",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Big mashed-up questions hide small ones. Split them so each gets its own hunt.",
+      "xpBase": 20
+    },
+    {
+      "id": "query-rewrite.d1.s3",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "A friend's question uses a nickname nobody knows.",
+      "situation": "Leo asks about 'the red speedy guy', but the library pages call him 'the Flash'. Searching for the nickname finds nothing helpful at all.",
+      "options": [
+        {
+          "label": "Rewrite it as 'How fast is the Flash superhero?' using the real name",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.12,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Search for 'red speedy guy' exactly as spoken",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": 0,
+            "latencyMs": -80,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Add ten extra color questions just in case",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 700,
+            "costUsdPer1k": 1.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Swap nicknames for the words the pages actually use, and the right page appears.",
+      "xpBase": 20
+    },
+    {
+      "id": "query-rewrite.d1.q1",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your friend asks a wobbly, confusing question. What helps most before searching?",
+      "choices": [
+        "Search faster",
+        "Guess the answer",
+        "Say the question again in clear words",
+        "Skip ahead"
+      ],
+      "answerIndex": 2,
+      "explanation": "Restating clearly shows what to actually look for.",
+      "xpBase": 10
+    },
+    {
+      "id": "query-rewrite.d1.q2",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why repeat a question in clear words before looking it up?",
+      "choices": [
+        "Clear words point straight to the right pages",
+        "Questions must be long",
+        "Robots dislike short questions",
+        "It makes searching slower on purpose"
+      ],
+      "answerIndex": 0,
+      "explanation": "A tidy question matches tidy pages. Clear in, found fast.",
+      "xpBase": 10
+    },
+    {
+      "id": "query-rewrite.d1.q3",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which question is easiest to find an answer for?",
+      "choices": [
+        "That thing from before, you know?",
+        "What time does the pool close on Sunday?",
+        "The usual one, please",
+        "Stuff about yesterday at the place"
+      ],
+      "answerIndex": 1,
+      "explanation": "Specific words give search something solid to grab.",
+      "xpBase": 10
+    },
+    {
+      "id": "query-rewrite.d1.q4",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "One question mashes dogs, cats, and parrots together. Best fix?",
+      "choices": [
+        "Shout the question louder",
+        "Add five more animals",
+        "Answer with a story",
+        "Make three little questions, one per animal"
+      ],
+      "answerIndex": 3,
+      "explanation": "Small questions get small, right answers. Splitting keeps facts untangled.",
+      "xpBase": 10
+    },
+    {
+      "id": "query-rewrite.d1.q5",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO signs that a question needs a clearer version.",
+      "choices": [
+        "Three questions are mashed together",
+        "It uses a nickname nobody knows",
+        "It fits in one short breath",
+        "The answer is a single number"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Mashed questions and mystery nicknames both hide what is really being asked.",
+      "xpBase": 12
+    },
+    {
+      "id": "query-rewrite.d1.q6",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the helper's four steps in the right order.",
+      "steps": [
+        "Say it back in clear words",
+        "Hear the mixed-up question",
+        "Answer using the found pages",
+        "Look for pages matching the clear words"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "explanation": "Hear, restate, search, answer — the friendly loop.",
+      "xpBase": 14
+    },
+    {
+      "id": "query-rewrite.d1.q7",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each mixed-up question to its clear rewrite.",
+      "pairs": [
+        {
+          "left": "The slide place?",
+          "right": "Where is the playground?"
+        },
+        {
+          "left": "That cake from the party!",
+          "right": "What cake did we eat at the party?"
+        },
+        {
+          "left": "Red fast car movie?",
+          "right": "What is the race-car movie called?"
+        }
+      ],
+      "explanation": "Each rewrite names the thing plainly so search can find it.",
+      "xpBase": 12
+    },
+    {
+      "id": "query-rewrite.d1.q8",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Searching for a nickname finds nothing useful. Why?",
+      "choices": [
+        "The pages do not use that nickname",
+        "Libraries close early",
+        "The question was too polite",
+        "Someone deleted the letter N"
+      ],
+      "answerIndex": 0,
+      "explanation": "Search can only match words the pages actually contain.",
+      "xpBase": 10
+    },
+    {
+      "id": "query-rewrite.d1.q9",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A question is missing a key detail. Best move?",
+      "choices": [
+        "Invent the detail silently",
+        "Notice the gap and fix the question first",
+        "Refuse forever",
+        "Search for emojis instead"
+      ],
+      "answerIndex": 1,
+      "explanation": "Spotting what is missing comes before finding anything.",
+      "xpBase": 10
+    },
+    {
+      "id": "query-rewrite.d1.q10",
+      "worldId": "query-rewrite",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "After restating the question clearly, the helper should…",
+      "choices": [
+        "Take a nap",
+        "Change the subject",
+        "Search for matching pages",
+        "Tell a joke"
+      ],
+      "answerIndex": 2,
+      "explanation": "Clear question first, then hunt for pages that match it.",
+      "xpBase": 10
+    },
+    {
+      "id": "query-rewrite.d2.s1",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Casual chat-style queries defeat the support search.",
+      "situation": "Support logs fill with queries like 'hey umm my order never came?? whats up with that'. Keyword search chokes on filler and returns unrelated shipping pages.",
+      "options": [
+        {
+          "label": "Add a quick cleanup pass that strips filler and states intent: track order status",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.1,
+            "latencyMs": 250,
+            "costUsdPer1k": 0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Search the raw text including 'umm' and '??'",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": 0,
+            "latencyMs": -100,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Block users who type casually",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Stripping filler and stating intent turns chat-slop into something search can match.",
+      "xpBase": 36
+    },
+    {
+      "id": "query-rewrite.d2.s2",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Pronouns make follow-up questions unanswerable alone.",
+      "situation": "A user asks 'Who directed Inception?' then 'how old was he during filming?'. The second message alone names nobody, so retrieval fetches random actor pages.",
+      "options": [
+        {
+          "label": "Rewrite follow-ups with context baked in: 'How old was Christopher Nolan during Inception filming?'",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.15,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Treat every message as brand new and ignore the conversation",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.1,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Paste both messages into search exactly as typed",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.05,
+            "latencyMs": 400,
+            "costUsdPer1k": 0.6
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Follow-ups work only once pronouns become names the index knows.",
+      "xpBase": 36
+    },
+    {
+      "id": "query-rewrite.d2.s3",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "One tidy guess cannot cover a vague question's meanings.",
+      "situation": "'Best laptop for school stuff' might mean cheap, light, or powerful. A single rewrite picks one reading, and half the students get wrong suggestions.",
+      "options": [
+        {
+          "label": "Generate a few rewrites, one per likely meaning, and combine their results",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.08,
+            "latencyMs": 450,
+            "costUsdPer1k": 1
+          },
+          "best": true
+        },
+        {
+          "label": "Keep the single guess and ship it",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.4
+          },
+          "best": false
+        },
+        {
+          "label": "Return raw results plus an apology banner",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Several tidy rewrites hedge rival meanings; combining their results covers the spread.",
+      "xpBase": 36
+    },
+    {
+      "id": "query-rewrite.d2.q1",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "\"Messy question in, tidy question out\" describes…",
+      "choices": [
+        "Voice dictation",
+        "Query rewriting before retrieval",
+        "Image compression",
+        "Password reset flows"
+      ],
+      "answerIndex": 1,
+      "explanation": "Rewriting normalizes the ask so search receives something clean.",
+      "xpBase": 18
+    },
+    {
+      "id": "query-rewrite.d2.q2",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why drop filler words like \"umm\" before a keyword search?",
+      "choices": [
+        "Filler words pollute keyword matches",
+        "Logs look nicer",
+        "Punctuation is expensive",
+        "Users prefer lowercase"
+      ],
+      "answerIndex": 0,
+      "explanation": "Every stray token competes with the words that matter.",
+      "xpBase": 18
+    },
+    {
+      "id": "query-rewrite.d2.q3",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The follow-up \"and how old was he?\" fails alone because…",
+      "choices": [
+        "It lacks a question mark",
+        "\"He\" names nothing a search can find",
+        "It is too polite",
+        "Indexes ban short questions"
+      ],
+      "answerIndex": 1,
+      "explanation": "Retrieval needs concrete entities, not dangling pronouns.",
+      "xpBase": 18
+    },
+    {
+      "id": "query-rewrite.d2.q4",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Golden rule for rewriting follow-up questions:",
+      "choices": [
+        "Capitalize every noun",
+        "Ignore all previous turns",
+        "Resolve pronouns from chat history first",
+        "Translate everything to French"
+      ],
+      "answerIndex": 2,
+      "explanation": "Recent turns supply the names that make a follow-up searchable.",
+      "xpBase": 18
+    },
+    {
+      "id": "query-rewrite.d2.q5",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO marks of a good rewrite.",
+      "choices": [
+        "Stands on its own without earlier messages",
+        "Preserves the user's actual intent",
+        "Adds as many synonyms as possible",
+        "Sounds fancier than the user"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "A good rewrite is self-contained and faithful — never embellished.",
+      "xpBase": 20
+    },
+    {
+      "id": "query-rewrite.d2.q6",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the rewrite flow for a follow-up question.",
+      "steps": [
+        "Write one self-contained query",
+        "Pull in the last few chat turns",
+        "Search using the rewritten query",
+        "Find what \"it\" or \"he\" refers to"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "History → resolve references → compose → retrieve.",
+      "xpBase": 22
+    },
+    {
+      "id": "query-rewrite.d2.q7",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match the messy query to its tidy rewrite.",
+      "pairs": [
+        {
+          "left": "order late??? angry",
+          "right": "Why is my order delayed?"
+        },
+        {
+          "left": "boat movie sad guy",
+          "right": "Sad films about shipwrecks"
+        },
+        {
+          "left": "cheep flight plz",
+          "right": "Book cheap flights"
+        }
+      ],
+      "explanation": "Fix typos, drop filler, state the intent — then search.",
+      "xpBase": 20
+    },
+    {
+      "id": "query-rewrite.d2.q8",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A one-word query like \"jaguar\" (car or cat?) risks retrieving…",
+      "choices": [
+        "The wrong meaning entirely",
+        "Only images",
+        "Duplicate rows",
+        "Cached translations"
+      ],
+      "answerIndex": 0,
+      "explanation": "Ambiguous words split results across senses; disambiguate before searching.",
+      "xpBase": 18
+    },
+    {
+      "id": "query-rewrite.d2.q9",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "When rewriting is optional, the cheapest sensible policy:",
+      "choices": [
+        "Rewrite every query ten times",
+        "Turn search off",
+        "Rewrite only ambiguous or context-dependent queries",
+        "Ban casual typing"
+      ],
+      "answerIndex": 2,
+      "explanation": "Spending the extra step only where messiness actually hurts.",
+      "xpBase": 18
+    },
+    {
+      "id": "query-rewrite.d2.q10",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A rewrite that swaps the user's real question for a different one is…",
+      "choices": [
+        "An upgrade",
+        "Intent corruption — worse than no rewrite",
+        "A free win",
+        "Required for citations"
+      ],
+      "answerIndex": 1,
+      "explanation": "Fidelity to the ask outranks tidiness. Changed meaning, broken system.",
+      "xpBase": 18
+    },
+    {
+      "id": "query-rewrite.d3.s1",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Single-query retrieval misses documents phrased differently.",
+      "situation": "Query 'how do heat pumps work' returns few hits, though your corpus explains vapor-compression and refrigeration cycles under completely different headings.",
+      "options": [
+        {
+          "label": "Expand into several paraphrases and take the union of retrieved sets",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.05,
+            "latencyMs": 350,
+            "costUsdPer1k": 0.8
+          },
+          "best": true
+        },
+        {
+          "label": "Lower the similarity threshold to admit weaker matches",
+          "metrics": {
+            "recallAtK": 0.08,
+            "faithfulness": -0.15,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Duplicate the top result until k slots are filled",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": -100,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Paraphrase variants catch documents describing the same idea differently; the union lifts recall.",
+      "xpBase": 40
+    },
+    {
+      "id": "query-rewrite.d3.s2",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "A compound research question swamps single-shot retrieval.",
+      "situation": "'Compare battery cost, charging speed, and lifespan across EV makers' retrieves generic EV overviews that answer none of the three sub-parts properly.",
+      "options": [
+        {
+          "label": "Decompose into three sub-questions, retrieve per sub-question, then synthesize",
+          "metrics": {
+            "recallAtK": 0.32,
+            "faithfulness": 0.18,
+            "latencyMs": 600,
+            "costUsdPer1k": 1.2
+          },
+          "best": true
+        },
+        {
+          "label": "Raise top-k to 50 and dump everything into context",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.2,
+            "latencyMs": 900,
+            "costUsdPer1k": 2
+          },
+          "best": false
+        },
+        {
+          "label": "Skip retrieval and answer from model memory",
+          "metrics": {
+            "recallAtK": -0.3,
+            "faithfulness": -0.25,
+            "latencyMs": -800,
+            "costUsdPer1k": -1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Each sub-question earns targeted retrieval, so synthesis rests on evidence for every part.",
+      "xpBase": 40
+    },
+    {
+      "id": "query-rewrite.d3.s3",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "The union of expanded queries floods context with duplicates.",
+      "situation": "After expanding to six variants you concatenate all 60 chunks. Near-identical passages crowd out unique evidence, and the generator starts rambling.",
+      "options": [
+        {
+          "label": "Merge the lists, drop near-duplicate chunks, keep top-k by fused rank",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.25,
+            "latencyMs": -300,
+            "costUsdPer1k": -0.6
+          },
+          "best": true
+        },
+        {
+          "label": "Feed all 60 chunks — more context cannot hurt",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.2,
+            "latencyMs": 500,
+            "costUsdPer1k": 1.4
+          },
+          "best": false
+        },
+        {
+          "label": "Keep only chunk #1 from each variant, duplicates included",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": 0.05,
+            "latencyMs": -400,
+            "costUsdPer1k": -0.8
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Deduplication keeps diverse evidence inside a tight window instead of six copies of one chunk.",
+      "xpBase": 40
+    },
+    {
+      "id": "query-rewrite.d3.q1",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Multi-query expansion works by…",
+      "choices": [
+        "Generating several paraphrases and merging their retrievals",
+        "Tripling the index size",
+        "Re-embedding every document",
+        "Asking users to repeat themselves"
+      ],
+      "answerIndex": 0,
+      "explanation": "Variants of the query cast a wider net; merged results raise coverage.",
+      "xpBase": 24
+    },
+    {
+      "id": "query-rewrite.d3.q2",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Taking the union of results across expansions chiefly lifts…",
+      "choices": [
+        "Faithfulness directly",
+        "Recall over differently-worded evidence",
+        "Model parameter count",
+        "Citation formatting"
+      ],
+      "answerIndex": 1,
+      "explanation": "More phrasings surface more relevant passages — a recall play.",
+      "xpBase": 24
+    },
+    {
+      "id": "query-rewrite.d3.q3",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Query decomposition shines when a request…",
+      "choices": [
+        "Has one famous fact",
+        "Is a single keyword",
+        "Arrives offline",
+        "Contains several independently answerable parts"
+      ],
+      "answerIndex": 3,
+      "explanation": "Compound questions need per-part evidence before synthesis.",
+      "xpBase": 24
+    },
+    {
+      "id": "query-rewrite.d3.q4",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The classic cost of aggressive expansion:",
+      "choices": [
+        "Broken embeddings",
+        "Context dilution plus higher latency and spend",
+        "Smaller effective vocabulary",
+        "Fewer candidate chunks"
+      ],
+      "answerIndex": 1,
+      "explanation": "Each variant costs a retrieval pass, and merged noise taxes the generator.",
+      "xpBase": 24
+    },
+    {
+      "id": "query-rewrite.d3.q5",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO legitimate query transformations.",
+      "choices": [
+        "Paraphrasing to bridge wording gaps",
+        "Splitting compound asks into sub-questions",
+        "Padding queries to a fixed token length",
+        "Hashing queries for the cache key"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Paraphrase and decomposition change what retrieval sees; padding and hashing do not.",
+      "xpBase": 26
+    },
+    {
+      "id": "query-rewrite.d3.q6",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Arrange an expand-and-fuse pipeline in order.",
+      "steps": [
+        "Retrieve separately for each variant",
+        "Produce N query paraphrases",
+        "Rank the merged context set",
+        "Fuse lists and drop near-duplicates"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "explanation": "Expand → retrieve per variant → fuse and dedupe → rank.",
+      "xpBase": 26
+    },
+    {
+      "id": "query-rewrite.d3.q7",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each technique to its aim.",
+      "pairs": [
+        {
+          "left": "Expansion",
+          "right": "Cover alternate phrasings"
+        },
+        {
+          "left": "Decomposition",
+          "right": "Isolate answerable sub-parts"
+        },
+        {
+          "left": "Fusion",
+          "right": "Merge lists into one ranking"
+        }
+      ],
+      "explanation": "Widen, split, then combine — the three moves of query transformation.",
+      "xpBase": 24
+    },
+    {
+      "id": "query-rewrite.d3.q8",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Deduplicating fused results primarily defends…",
+      "choices": [
+        "The disk array",
+        "Embedding dimensions",
+        "The context window's chunk budget",
+        "The API key rotation"
+      ],
+      "answerIndex": 2,
+      "explanation": "Duplicates waste context slots that unique evidence needs.",
+      "xpBase": 26
+    },
+    {
+      "id": "query-rewrite.d3.q9",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which request most needs decomposition?",
+      "choices": [
+        "Define entropy.",
+        "Who wrote Hamlet?",
+        "Show the current UTC time.",
+        "Compare pricing, SLAs, and onboarding across three vendors"
+      ],
+      "answerIndex": 3,
+      "explanation": "Three vendors times three criteria is nine retrievals wearing one trench coat.",
+      "xpBase": 26
+    },
+    {
+      "id": "query-rewrite.d3.q10",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Union-based recall gains typically trade away…",
+      "choices": [
+        "Nothing at all",
+        "License compliance",
+        "Embedding resolution",
+        "Extra retrieval passes — latency and money"
+      ],
+      "answerIndex": 3,
+      "explanation": "Every added variant is another round trip; budget the fan-out.",
+      "xpBase": 24
+    },
+    {
+      "id": "query-rewrite.d4.s1",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Questions and passages live in different vocabularies.",
+      "situation": "Domain experts wrote terse internal notes; user questions arrive verbose. Question-to-passage similarity stays low even when a note holds the exact answer.",
+      "options": [
+        {
+          "label": "Apply HyDE: generate a hypothetical answer passage, embed it, retrieve its neighbors",
+          "metrics": {
+            "recallAtK": 0.35,
+            "faithfulness": 0.05,
+            "latencyMs": 700,
+            "costUsdPer1k": 1.5
+          },
+          "best": true
+        },
+        {
+          "label": "Fall back to exact keyword matching only",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        },
+        {
+          "label": "Double top-k to compensate for weak similarity",
+          "metrics": {
+            "recallAtK": 0.12,
+            "faithfulness": -0.18,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.9
+          },
+          "best": false
+        }
+      ],
+      "explanation": "HyDE closes the question–passage gap: embed a fictional answer, land next to real answers.",
+      "xpBase": 46
+    },
+    {
+      "id": "query-rewrite.d4.s2",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "HyDE hallucinations occasionally mislead retrieval.",
+      "situation": "On niche regulatory questions the hypothetical passages invent clause numbers, steering retrieval toward plausible-but-wrong sections of the handbook.",
+      "options": [
+        {
+          "label": "Blend hypothetical-document neighbors with the original query's own results",
+          "metrics": {
+            "recallAtK": 0.15,
+            "faithfulness": 0.2,
+            "latencyMs": 250,
+            "costUsdPer1k": 0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Trust HyDE exclusively — it usually works",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.2,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Regenerate hypotheticals repeatedly until they look right",
+          "metrics": {
+            "recallAtK": 0.03,
+            "faithfulness": 0.02,
+            "latencyMs": 1800,
+            "costUsdPer1k": 4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Hypotheticals can fabricate specifics; interleaving raw-query retrieval keeps errors from compounding.",
+      "xpBase": 46
+    },
+    {
+      "id": "query-rewrite.d4.s3",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Step-back prompting blurs concrete factual questions.",
+      "situation": "Step-back abstraction lifts broad 'why' questions, but applied to 'What year did the X1 launch?', it retrieves survey chapters instead of the one fact-bearing page.",
+      "options": [
+        {
+          "label": "Route: apply step-back to conceptual questions, pass factual ones through untouched",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.15,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Apply step-back prompting to every incoming query",
+          "metrics": {
+            "recallAtK": -0.18,
+            "faithfulness": -0.05,
+            "latencyMs": 400,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Disable step-back everywhere after this one failure",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Abstraction helps conceptual asks and blurs factual ones; route instead of applying it blindly.",
+      "xpBase": 46
+    },
+    {
+      "id": "query-rewrite.d4.q1",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "HyDE retrieves neighbors of…",
+      "choices": [
+        "The bare user query",
+        "A cached cluster centroid",
+        "A generated hypothetical answer passage",
+        "A random projection"
+      ],
+      "answerIndex": 2,
+      "explanation": "Answers resemble answers: the fictional passage lands near real ones.",
+      "xpBase": 30
+    },
+    {
+      "id": "query-rewrite.d4.q2",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Step-back prompting first writes…",
+      "choices": [
+        "An abstracted question answered alongside the original",
+        "A shorter URL slug",
+        "A refusal template",
+        "A glossary entry"
+      ],
+      "answerIndex": 0,
+      "explanation": "The abstract twin supplies principles; the original pins down specifics.",
+      "xpBase": 30
+    },
+    {
+      "id": "query-rewrite.d4.q3",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "HyDE's premise: similarity in answer space bridges…",
+      "choices": [
+        "Index sharding limits",
+        "Question–document vocabulary gaps",
+        "Network jitter",
+        "Tokenizer drift"
+      ],
+      "answerIndex": 1,
+      "explanation": "Questions and answers rarely share words; hypothetical answers share more with real answers.",
+      "xpBase": 32
+    },
+    {
+      "id": "query-rewrite.d4.q4",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The direct price of an LLM rewrite on every request:",
+      "choices": [
+        "Lower storage bills",
+        "Fewer parameters",
+        "Reduced recall ceiling",
+        "Higher tail latency and per-query cost"
+      ],
+      "answerIndex": 3,
+      "explanation": "A serial generation step sits on the critical path before retrieval even starts.",
+      "xpBase": 32
+    },
+    {
+      "id": "query-rewrite.d4.q5",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO settings where HyDE pays off.",
+      "choices": [
+        "Questions and passages use different vocabularies",
+        "No labeled queries exist for tuning a rewriter",
+        "Queries quote exact document phrases",
+        "Latency budget sits under 50 ms"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "HyDE is a zero-shot fix for vocabulary mismatch — not for exact-match queries or hard latency caps.",
+      "xpBase": 34
+    },
+    {
+      "id": "query-rewrite.d4.q6",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Sequence the HyDE retrieval flow.",
+      "steps": [
+        "Embed that hypothetical passage",
+        "Have an LLM draft a hypothetical answer",
+        "Generate the grounded reply",
+        "Fetch nearest real passages"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "explanation": "Draft → embed → retrieve → answer grounded in the fetched passages.",
+      "xpBase": 36
+    },
+    {
+      "id": "query-rewrite.d4.q7",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each method to its mechanism.",
+      "pairs": [
+        {
+          "left": "HyDE",
+          "right": "Embeds a fictional answer"
+        },
+        {
+          "left": "Step-back",
+          "right": "Adds an abstract guide question"
+        },
+        {
+          "left": "Multi-query",
+          "right": "Unions paraphrase retrievals"
+        }
+      ],
+      "explanation": "Three rewrites, three mechanisms: pretend-answer, zoom-out, fan-out.",
+      "xpBase": 32
+    },
+    {
+      "id": "query-rewrite.d4.q8",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "HyDE invents a fake clause number. Soundest mitigation:",
+      "choices": [
+        "Raise sampling temperature",
+        "Strip all citations",
+        "Fold original-query results back into the candidate pool",
+        "Shrink the index"
+      ],
+      "answerIndex": 2,
+      "explanation": "Grounding the blend in the unaugmented retrieval caps the damage of invented details.",
+      "xpBase": 32
+    },
+    {
+      "id": "query-rewrite.d4.q9",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Least costly way to add rewrites without slowing everyone:",
+      "choices": [
+        "Rewrite synchronously on every request",
+        "Route only ambiguous-looking queries to the rewriter",
+        "Queue queries nightly",
+        "Drop first-stage retrieval"
+      ],
+      "answerIndex": 1,
+      "explanation": "A cheap router spends rewrite latency only where ambiguity warrants it.",
+      "xpBase": 32
+    },
+    {
+      "id": "query-rewrite.d4.q10",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Ship a rewriter change only after it improves…",
+      "choices": [
+        "End-to-end retrieval quality on held-out queries",
+        "Prompt character count",
+        "Embedding norm distribution",
+        "Server uptime"
+      ],
+      "answerIndex": 0,
+      "explanation": "Rewrites are a means; judge them by downstream retrieval, not elegance.",
+      "xpBase": 32
+    },
+    {
+      "id": "query-rewrite.d5.s1",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Semantic search ignores hard constraints living in metadata.",
+      "situation": "'Wireless headphones under $50 released this year, in stock' retrieves popular $300 flagship models — price, recency, and availability sit in metadata fields, not prose.",
+      "options": [
+        {
+          "label": "Self-query: extract structured filters (price < 50, release_year, stock) plus a semantic string",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.2,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.7
+          },
+          "best": true
+        },
+        {
+          "label": "Concatenate prices into indexed text and hope embeddings notice",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Post-filter the semantic top-k after retrieval",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0.1,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Filters enforce constraints exactly; semantics ranks within the eligible set. Post-filtering starves top-k.",
+      "xpBase": 52
+    },
+    {
+      "id": "query-rewrite.d5.s2",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Forty regex rewrite heuristics now conflict with each other.",
+      "situation": "Each new vertical adds edge cases; inter-rule conflicts regress precision monthly, and nobody can say which heuristic fired on a given query.",
+      "options": [
+        {
+          "label": "Train a lightweight policy offline against end-to-end retrieval reward",
+          "metrics": {
+            "recallAtK": 0.18,
+            "faithfulness": 0.12,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Add the 41st heuristic and expand the test suite",
+          "metrics": {
+            "recallAtK": 0.01,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Funnel every query through a frontier LLM rewriter",
+          "metrics": {
+            "recallAtK": 0.15,
+            "faithfulness": 0.05,
+            "latencyMs": 800,
+            "costUsdPer1k": 3.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A policy optimized end-to-end replaces conflicting rules and generalizes across verticals.",
+      "xpBase": 52
+    },
+    {
+      "id": "query-rewrite.d5.s3",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Traces show rewriting already-specific queries lowers accuracy.",
+      "situation": "Review finds that for ID-shaped queries ('ERR-2041 refund status'), rewrites paraphrase identifiers, corrupting exact-match retrieval and breaking citation fidelity.",
+      "options": [
+        {
+          "label": "Gate the rewriter: bypass entirely for high-confidence exact-match query classes",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.25,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Rewrite uniformly — consistency beats exceptions",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.7
+          },
+          "best": false
+        },
+        {
+          "label": "Lower the rewriter's temperature slightly",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.02,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Identifiers must survive verbatim; gating preserves precision and saves the rewrite call.",
+      "xpBase": 52
+    },
+    {
+      "id": "query-rewrite.d5.q1",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Self-query retrieval converts a natural-language ask into…",
+      "choices": [
+        "SQL join trees",
+        "A structured filter plus semantic query pair",
+        "Fresh document embeddings",
+        "A longer prompt suffix"
+      ],
+      "answerIndex": 1,
+      "explanation": "Constraints become predicates; the remainder becomes the similarity query.",
+      "xpBase": 38
+    },
+    {
+      "id": "query-rewrite.d5.q2",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A learned rewrite policy is trained to maximize…",
+      "choices": [
+        "Grammar scores alone",
+        "Query brevity",
+        "End-to-end retrieval reward",
+        "Embedding norms"
+      ],
+      "answerIndex": 2,
+      "explanation": "Optimize the objective the user feels: final retrieval quality, not proxy aesthetics.",
+      "xpBase": 38
+    },
+    {
+      "id": "query-rewrite.d5.q3",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Strongest signal that rewriting will hurt:",
+      "choices": [
+        "The query is already precise — IDs, titles, exact terms",
+        "The query reads conversationally",
+        "The corpus refreshes daily",
+        "Most users are on mobile"
+      ],
+      "answerIndex": 0,
+      "explanation": "Exact tokens are retrieval gold; paraphrase destroys them.",
+      "xpBase": 40
+    },
+    {
+      "id": "query-rewrite.d5.q4",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A query router exists to…",
+      "choices": [
+        "Balance HTTP load across replicas",
+        "Rank final chunks",
+        "Summarize retrieved sources",
+        "Classify each query and choose its retrieval path"
+      ],
+      "answerIndex": 3,
+      "explanation": "Routing sends each query down the cheapest sufficient pipeline branch.",
+      "xpBase": 40
+    },
+    {
+      "id": "query-rewrite.d5.q5",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO outputs of a self-query extractor.",
+      "choices": [
+        "A semantic search string",
+        "A metadata filter expression",
+        "A random-seed cache entry",
+        "A stopword inventory"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Self-query splits the ask into what to match semantically and what to filter structurally.",
+      "xpBase": 42
+    },
+    {
+      "id": "query-rewrite.d5.q6",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order a routing-aware serving path.",
+      "steps": [
+        "Extract metadata filters",
+        "Classify the query type",
+        "Run filtered hybrid retrieval",
+        "Bypass the rewriter for exact-match classes"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Classify → gate the rewrite → extract filters → retrieve.",
+      "xpBase": 44
+    },
+    {
+      "id": "query-rewrite.d5.q7",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each failure mode to its countermeasure.",
+      "pairs": [
+        {
+          "left": "Identifier corrupted by rewrite",
+          "right": "Exact-match bypass"
+        },
+        {
+          "left": "Constraints ignored by embeddings",
+          "right": "Self-query structured filters"
+        },
+        {
+          "left": "Heuristic pileup",
+          "right": "Learned rewrite policy"
+        }
+      ],
+      "explanation": "Each failure names its own fix — preserve, structure, learn.",
+      "xpBase": 40
+    },
+    {
+      "id": "query-rewrite.d5.q8",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Best source of training signal for a rewrite policy:",
+      "choices": [
+        "Logged sessions labeled by downstream success",
+        "Synthetic typos only",
+        "A competitor's public logs",
+        "Team intuition in a doc"
+      ],
+      "answerIndex": 0,
+      "explanation": "Reward from real outcomes teaches the policy what actually retrieves well.",
+      "xpBase": 40
+    },
+    {
+      "id": "query-rewrite.d5.q9",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Rewriting is hardest to justify when…",
+      "choices": [
+        "The reranker is slow",
+        "First-stage recall is already saturated",
+        "Chunks exceed 512 tokens",
+        "The corpus is tiny"
+      ],
+      "answerIndex": 1,
+      "explanation": "If recall already captures the evidence, rewrites add cost without headroom.",
+      "xpBase": 40
+    },
+    {
+      "id": "query-rewrite.d5.q10",
+      "worldId": "query-rewrite",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Prudent production guardrail against rewrite regressions:",
+      "choices": [
+        "Deleting evaluation dashboards",
+        "Disabling all caches",
+        "Shadow-mode diffs of rewrite-vs-raw retrieval",
+        "Freezing prompts indefinitely"
+      ],
+      "answerIndex": 2,
+      "explanation": "Silent comparison catches regressions before users do.",
+      "xpBase": 40
+    }
+  ]
+}

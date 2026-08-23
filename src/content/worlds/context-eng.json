@@ -1,0 +1,1484 @@
+{
+  "world": {
+    "id": "context-eng",
+    "order": 10,
+    "title": "Context Engineering & Citations",
+    "blurb": "What goes in the prompt decides what comes out.",
+    "hue": "agentic"
+  },
+  "items": [
+    {
+      "id": "context-eng.d1.s1",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Your robot draws only with what you hand it. Pack its tray.",
+      "situation": "You ask the drawing robot to paint a beach picture. Its tray fits six crayons, but you pour in the whole toy box. Now socks and blocks bury the blue crayon it needs for the sea.",
+      "options": [
+        {
+          "label": "Hand it six crayons: blues, yellows, and sandy colors",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.3,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Pour everything in twice so nothing can be missing",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.15,
+            "latencyMs": 800,
+            "costUsdPer1k": 1.2
+          },
+          "best": false
+        },
+        {
+          "label": "Give it one black crayon and hope for the best",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.05,
+            "latencyMs": -250,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Pack only the crayons this picture needs. The right few beat the whole toy bin.",
+      "xpBase": 20
+    },
+    {
+      "id": "context-eng.d1.s2",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "One robot shows its work. The other just shouts answers.",
+      "situation": "Robot A yells 'The sun is purple today!' Robot B hands over a drawing plus a sticky note that says 'copied from Mom's beach photo.' You must pick one drawing to keep for show-and-tell.",
+      "options": [
+        {
+          "label": "Keep B's, because the sticky note says where its idea came from",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.35,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Keep A's, because shouting means confidence",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.3,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Tape both drawings together so nobody loses",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.15,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A note naming its source turns 'trust me' into 'check me.' Show-your-work wins.",
+      "xpBase": 20
+    },
+    {
+      "id": "context-eng.d1.s3",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The story helper reads the wrong page first, every time.",
+      "situation": "You ask how tall giraffes are, but a pizza menu sits on top of the page stack. The helper reads the menu first and starts talking about pizza toppings instead of giraffes.",
+      "options": [
+        {
+          "label": "Put the giraffe page on top and move the menu out of the stack",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.25,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Add nine more food menus so the stack looks organized",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.1,
+            "latencyMs": 500,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Tell the helper to read much faster",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.2,
+            "latencyMs": -400,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Helpers read the top of the stack first. Lead with the page that matters.",
+      "xpBase": 20
+    },
+    {
+      "id": "context-eng.d1.q1",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does 'pack light' mean for a question-answerer?",
+      "choices": [
+        "Bring only pages that help with this question",
+        "Bring every book you own",
+        "Bring no pages at all",
+        "Bring pages in random order"
+      ],
+      "answerIndex": 0,
+      "explanation": "Only helpful pages go in the pack. Extra stuff buries the useful bits.",
+      "xpBase": 12
+    },
+    {
+      "id": "context-eng.d1.q2",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Too many pages in the pack cause…",
+      "choices": [
+        "Happier answers",
+        "Important clues getting buried",
+        "Faster reading",
+        "Better spelling"
+      ],
+      "answerIndex": 1,
+      "explanation": "Overflow hides the good stuff and confuses the helper.",
+      "xpBase": 12
+    },
+    {
+      "id": "context-eng.d1.q3",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why tape a sticky note saying where a fact came from?",
+      "choices": [
+        "Sticky notes look nice",
+        "Others can check the fact later",
+        "Notes make pages heavier",
+        "Robots collect stickers"
+      ],
+      "answerIndex": 1,
+      "explanation": "Naming the source lets anyone verify the fact instead of taking its word.",
+      "xpBase": 12
+    },
+    {
+      "id": "context-eng.d1.q4",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Where should the most important page sit in the stack?",
+      "choices": [
+        "Hidden in the middle",
+        "On top where reading starts",
+        "Torn into pieces",
+        "Under the table"
+      ],
+      "answerIndex": 1,
+      "explanation": "Reading starts at the top. Important pages lead the stack.",
+      "xpBase": 10
+    },
+    {
+      "id": "context-eng.d1.q5",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO things worth packing for a dog-care question.",
+      "choices": [
+        "A vet checklist for feeding dogs",
+        "A rocket blueprint",
+        "A dog-grooming guide",
+        "A poem about clouds"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Pack dog sources: vet checklist and grooming guide. Rockets and poems stay home.",
+      "xpBase": 14
+    },
+    {
+      "id": "context-eng.d1.q6",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the packing steps in the right order.",
+      "steps": [
+        "Drop pages that don't belong",
+        "Read the question",
+        "Put the best page on top",
+        "Pick pages that match it"
+      ],
+      "correctOrder": [1, 3, 0, 2],
+      "explanation": "Question first, choose matching pages, trim extras, then lead with the strongest page.",
+      "xpBase": 14
+    },
+    {
+      "id": "context-eng.d1.q7",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each packing helper to its job.",
+      "pairs": [
+        { "left": "Blue crayon", "right": "Colors part of the beach" },
+        { "left": "Sticky note", "right": "Says where an idea came from" },
+        { "left": "Toy box lid", "right": "Keeps unneeded toys packed away" }
+      ],
+      "explanation": "Right supplies, named sources, and a lid on the clutter — that's a tidy pack.",
+      "xpBase": 12
+    },
+    {
+      "id": "context-eng.d1.q8",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your helper answered from memory and got it wrong. Best fix?",
+      "choices": [
+        "Ask louder",
+        "Hand it the right page before asking again",
+        "Hide all pages forever",
+        "Ask twice as fast"
+      ],
+      "answerIndex": 1,
+      "explanation": "Wrong memory means it needed better notes. Give the right page first.",
+      "xpBase": 12
+    },
+    {
+      "id": "context-eng.d1.q9",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which pack helps answer 'what do pandas eat?'",
+      "choices": [
+        "A panda book page",
+        "A car manual",
+        "Ten fairy tales",
+        "An empty lunchbox"
+      ],
+      "answerIndex": 0,
+      "explanation": "Match the pack to the question. Panda questions need panda pages.",
+      "xpBase": 12
+    },
+    {
+      "id": "context-eng.d1.q10",
+      "worldId": "context-eng",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does 'show your work' mean here?",
+      "choices": [
+        "Draw bigger pictures",
+        "Point to the page each fact came from",
+        "Write messier",
+        "Skip the checking part"
+      ],
+      "answerIndex": 1,
+      "explanation": "Showing work means naming sources so anyone can check them.",
+      "xpBase": 10
+    },
+    {
+      "id": "context-eng.d2.s1",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "The study bot missed your instructions hidden under random notes.",
+      "situation": "You paste essay rules, then forty saved tabs, then the essay topic. The bot summarizes tab trivia and ignores your rules — they're buried mid-pile with no labels.",
+      "options": [
+        {
+          "label": "Lead with labeled instructions, then trimmed notes, then the topic",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.3,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Paste everything again in the same order but in louder caps",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Delete the instructions; the bot can guess the format",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.25,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Sections with labels beat a wall of paste. Instructions first, notes next, task last.",
+      "xpBase": 36
+    },
+    {
+      "id": "context-eng.d2.s2",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Two saved pages disagree about the exam date.",
+      "situation": "Note A says the history exam is June 3; Note B says June 13 and mentions it was updated after a room change. Your bot quotes the wrong date confidently.",
+      "options": [
+        {
+          "label": "Keep the updated note, archive the stale one, and say which you used",
+          "metrics": {
+            "recallAtK": 0.15,
+            "faithfulness": 0.35,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": true
+        },
+        {
+          "label": "Feed both and let the bot pick randomly",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.3,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Delete both notes and hope the bot remembers",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.15,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Prefer the freshest source and say so. Stale notes poison tidy essays.",
+      "xpBase": 36
+    },
+    {
+      "id": "context-eng.d2.s3",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Your question got swallowed by the giant quote you pasted.",
+      "situation": "You paste a 900-word article and end with 'so what's the thesis?' The bot replies with a generic summary and never finds your one-line ask at the bottom.",
+      "options": [
+        {
+          "label": "Trim the article to key paragraphs and end with a clearly marked question",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.25,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Paste three more full articles around it",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 600,
+            "costUsdPer1k": 0.9
+          },
+          "best": false
+        },
+        {
+          "label": "Move your question into the middle of the article",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Cut filler, keep the ask visible. A tidy desk ends with the actual assignment.",
+      "xpBase": 36
+    },
+    {
+      "id": "context-eng.d2.q1",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Tidy desk, tidy essay. What belongs at the top of your paste?",
+      "choices": [
+        "Labeled instructions",
+        "Forty open tabs",
+        "Yesterday's memes",
+        "A blank line"
+      ],
+      "answerIndex": 0,
+      "explanation": "Instructions set the rules before any notes appear.",
+      "xpBase": 20
+    },
+    {
+      "id": "context-eng.d2.q2",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Best way to mark where each saved note came from?",
+      "choices": [
+        "Tiny labels like [school-site]",
+        "Emoji rain",
+        "No marks at all",
+        "Highlight everything"
+      ],
+      "answerIndex": 0,
+      "explanation": "Small labels keep sources straight without bloating the paste.",
+      "xpBase": 20
+    },
+    {
+      "id": "context-eng.d2.q3",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your notes repeat the same fact five times. What helps most?",
+      "choices": [
+        "Keep one clean copy",
+        "Repeat it ten times instead",
+        "Split it across tabs",
+        "Rename the file twice"
+      ],
+      "answerIndex": 0,
+      "explanation": "Duplicates waste space and drift apart. One clean copy stays consistent.",
+      "xpBase": 20
+    },
+    {
+      "id": "context-eng.d2.q4",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Where should the actual question sit for a busy reader-bot?",
+      "choices": [
+        "Hidden mid-paragraph",
+        "Clearly at the end",
+        "Inside an image",
+        "Split across two topics"
+      ],
+      "answerIndex": 1,
+      "explanation": "End with the task, plainly stated, so it can't be missed.",
+      "xpBase": 18
+    },
+    {
+      "id": "context-eng.d2.q5",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO habits that keep a pasted prompt tidy.",
+      "choices": [
+        "Label each section",
+        "Trim repeated filler",
+        "Paste entire browser history",
+        "Mix three assignments together"
+      ],
+      "answerIndices": [0, 1],
+      "explanation": "Labels and trims create order; history dumps and mixed tasks create mush.",
+      "xpBase": 22
+    },
+    {
+      "id": "context-eng.d2.q6",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Arrange this prompt the way a tidy student would.",
+      "steps": [
+        "Task: answer using only these notes",
+        "Rules: cite each note you use",
+        "Note [b]: gym closed Fridays",
+        "Note [a]: club meets Tuesdays"
+      ],
+      "correctOrder": [1, 3, 2, 0],
+      "explanation": "Rules, then labeled notes, then the task last. Same skeleton every time.",
+      "xpBase": 22
+    },
+    {
+      "id": "context-eng.d2.q7",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each desk item to its prompt role.",
+      "pairs": [
+        { "left": "Instruction card", "right": "Sets the rules" },
+        { "left": "Source note", "right": "Provides facts" },
+        { "left": "Task slip", "right": "States the question" }
+      ],
+      "explanation": "Every block has one job: rules, facts, ask.",
+      "xpBase": 20
+    },
+    {
+      "id": "context-eng.d2.q8",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A bot answer cites '[b]' but your notes only had [a] and [c]. This means…",
+      "choices": [
+        "The bot invented a source",
+        "Note [b] was deleted by you",
+        "Labels are optional",
+        "Everything worked fine"
+      ],
+      "answerIndex": 0,
+      "explanation": "A cited label that doesn't exist is a fabricated source. Check every tag.",
+      "xpBase": 20
+    },
+    {
+      "id": "context-eng.d2.q9",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which paste earns faster, cheaper answers?",
+      "choices": [
+        "Six tight paragraphs",
+        "Sixty rambling ones",
+        "Same paragraph six times",
+        "A screenshot of a screenshot"
+      ],
+      "answerIndex": 0,
+      "explanation": "Less relevant text costs less and reads faster. Trim pays twice.",
+      "xpBase": 18
+    },
+    {
+      "id": "context-eng.d2.q10",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Notes cover half the question. Ask the bot to…",
+      "choices": [
+        "Answer only from notes and flag the rest",
+        "Freestyle the missing half quietly",
+        "Pretend the gap is filled",
+        "Skip the whole question"
+      ],
+      "answerIndex": 0,
+      "explanation": "Grounded answers plus flagged gaps keep the essay honest.",
+      "xpBase": 18
+    },
+    {
+      "id": "context-eng.d3.s1",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Retrieval finds the gold passage, but the model ignores it mid-context.",
+      "situation": "Your RAG demo stuffs 12 passages into one block. Evaluation shows answers lean on the first and last passages while evidence sitting sixth gets skipped. Accuracy dips whenever gold lands in the middle.",
+      "options": [
+        {
+          "label": "Number each passage, separate them clearly, and cap how many you include",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.2,
+            "latencyMs": -50,
+            "costUsdPer1k": -0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Concatenate all passages into one giant paragraph",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.15,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Duplicate the middle passages three times each",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Structured, bounded context fights positional bias. Delimiters give every passage an address.",
+      "xpBase": 40
+    },
+    {
+      "id": "context-eng.d3.s2",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Answers arrive with no traceable sources. Legal blocks launch.",
+      "situation": "Users ask where each claim came from; your app prints prose with zero references. Nobody can tell which of the 12 retrieved PDFs produced any given sentence.",
+      "options": [
+        {
+          "label": "Tag each passage [1]…[12] and instruct: cite IDs per claim, abstain if unsupported",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.35,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        },
+        {
+          "label": "Ask the model to include source URLs from memory",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.3,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Ship without references; add them after launch",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.2,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Passage IDs plus an explicit citation instruction turn prose into auditable output.",
+      "xpBase": 40
+    },
+    {
+      "id": "context-eng.d3.s3",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Prompt surgery time: impose a layout on prototype mush.",
+      "situation": "Your prototype prompt is one paragraph mixing persona, 14 raw excerpts, and three different asks. Output style swings run-to-run and citations almost never appear.",
+      "options": [
+        {
+          "label": "Restructure: system role → delimited passages with IDs → one question → citation rule",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.3,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Move the entire blob into the system message verbatim",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Add 'be accurate' to the end and ship as-is",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A stable skeleton — role, sourced context, single question — makes behavior predictable.",
+      "xpBase": 40
+    },
+    {
+      "id": "context-eng.d3.q1",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Canonical RAG prompt layout, top to bottom?",
+      "choices": [
+        "Question, context, role, output",
+        "Role or system message, delimited context passages, question, citation instruction",
+        "Context, citations, role",
+        "Whatever fits first"
+      ],
+      "answerIndex": 1,
+      "explanation": "Role frames behavior, context supplies evidence, question focuses, citation rule enforces receipts.",
+      "xpBase": 24
+    },
+    {
+      "id": "context-eng.d3.q2",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does 'lost in the middle' describe?",
+      "choices": [
+        "Models attend least to content in the middle of long contexts",
+        "Models delete middle passages during retrieval",
+        "Queries split themselves in half",
+        "Context windows shrink per request"
+      ],
+      "answerIndex": 0,
+      "explanation": "Attention concentrates on context edges; middles get skimmed. Position deliberately.",
+      "xpBase": 26
+    },
+    {
+      "id": "context-eng.d3.q3",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why wrap each retrieved passage in delimiters with an ID?",
+      "choices": [
+        "Delimiters burn tokens for fun",
+        "They mark boundaries and give citations a stable target like [3]",
+        "IDs speed up retrieval",
+        "Delimiters encrypt the context"
+      ],
+      "answerIndex": 1,
+      "explanation": "Clear boundaries prevent passage bleed; IDs give every claim a referenceable home.",
+      "xpBase": 24
+    },
+    {
+      "id": "context-eng.d3.q4",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Strongest citation instruction for grounded answers?",
+      "choices": [
+        "'Cite whatever seems relevant'",
+        "'For each claim, cite the passage ID supporting it; if none does, say so'",
+        "'Never mention sources'",
+        "'Cite once per answer'"
+      ],
+      "answerIndex": 1,
+      "explanation": "Claim-level references plus permission to abstain keep outputs honest.",
+      "xpBase": 26
+    },
+    {
+      "id": "context-eng.d3.q5",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO placement tactics against mid-context neglect.",
+      "choices": [
+        "Put the highest-ranked passage first or last",
+        "Bury the query between two long passages",
+        "Repeat critical instructions after the context block",
+        "Shuffle passage order randomly each request"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Lead with strongest evidence and restate key instructions post-context to counter drift.",
+      "xpBase": 28
+    },
+    {
+      "id": "context-eng.d3.q6",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Assemble this grounded prompt in order.",
+      "steps": [
+        "User: 'Which plan covers dental care? Cite passage IDs.'",
+        "System: 'Answer strictly from provided passages'",
+        "[doc2] …second passage… [/doc2]",
+        "[doc1] …first passage… [/doc1]"
+      ],
+      "correctOrder": [1, 3, 2, 0],
+      "explanation": "Role first, delimited evidence next, focused citing question last.",
+      "xpBase": 28
+    },
+    {
+      "id": "context-eng.d3.q7",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each component to its job.",
+      "pairs": [
+        { "left": "System message", "right": "Fixes persona and constraints" },
+        { "left": "Delimiter plus passage ID", "right": "Marks boundaries and enables citation" },
+        { "left": "Trailing instruction", "right": "Restates the contract after long context" },
+        { "left": "Single focused question", "right": "Prevents task drift" }
+      ],
+      "explanation": "Each slot does one job; predictability comes from keeping slots stable.",
+      "xpBase": 26
+    },
+    {
+      "id": "context-eng.d3.q8",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Answers cite [doc7], but you passed six docs. Diagnosis?",
+      "choices": [
+        "Retrieval silently returned seven docs",
+        "Fabricated ID — validate citations against the provided set",
+        "[doc7] expired",
+        "IDs auto-increment per token"
+      ],
+      "answerIndex": 1,
+      "explanation": "Check emitted IDs against provided ones; mismatches expose hallucinated references.",
+      "xpBase": 26
+    },
+    {
+      "id": "context-eng.d3.q9",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Best query placement for long contexts?",
+      "choices": [
+        "Before the passages, always",
+        "After the passages, close to generation time",
+        "Inside the system message only",
+        "Placement never matters"
+      ],
+      "answerIndex": 1,
+      "explanation": "Recency wins: questions placed after context stay salient through generation.",
+      "xpBase": 24
+    },
+    {
+      "id": "context-eng.d3.q10",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Context budget is tight. Which cut hurts least?",
+      "choices": [
+        "Drop boilerplate and duplicated chunks first",
+        "Drop the citation instruction",
+        "Drop the system message",
+        "Drop half of every passage blindly"
+      ],
+      "answerIndex": 0,
+      "explanation": "Trim redundancy before touching instructions or evidence integrity.",
+      "xpBase": 24
+    },
+    {
+      "id": "context-eng.d4.s1",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Citations arrive as plausible URLs that 404.",
+      "situation": "You asked the model to append source links inline. It fabricates convincing URLs mixing real domains with fake paths. You already hold the true mapping from passage IDs to URLs.",
+      "options": [
+        {
+          "label": "Emit symbolic refs like [src:12]; resolve to real URLs post-hoc from your map",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.3,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.05
+          },
+          "best": true
+        },
+        {
+          "label": "Fine-tune the model until it memorizes the URL table",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 2
+          },
+          "best": false
+        },
+        {
+          "label": "Trust URLs whose domains look official",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.35,
+            "latencyMs": -50,
+            "costUsdPer1k": -0.05
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Models shouldn't emit ground-truth pointers. Resolve IDs to links yourself after generation.",
+      "xpBase": 46
+    },
+    {
+      "id": "context-eng.d4.s2",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Auditors need claim-level provenance, not vibes.",
+      "situation": "Your summarizer returns flowing paragraphs; fact-checkers can't map sentences to sources, and downstream tooling wants machine-checkable output with explicit support links.",
+      "options": [
+        {
+          "label": "Constrain output to JSON: claims[], each with text plus ref_ids validated against sources",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.3,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Request footnotes politely inside free prose",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Generate twice and keep whichever sounds surer",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.1,
+            "latencyMs": 1200,
+            "costUsdPer1k": 1.8
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Schema-bound claims with ref arrays make provenance computable, not decorative.",
+      "xpBase": 46
+    },
+    {
+      "id": "context-eng.d4.s3",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Context exceeds budget before the question even fits.",
+      "situation": "Top-k retrieval returns 40k tokens; window and latency allow 12k. Naive truncation slices passages mid-thought and drops entity definitions the answer depends on.",
+      "options": [
+        {
+          "label": "Compress extractively: dedupe chunks, strip boilerplate, keep entities and numbers intact",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.15,
+            "latencyMs": -400,
+            "costUsdPer1k": -1.2
+          },
+          "best": true
+        },
+        {
+          "label": "Hard-truncate every chunk at a fixed character count",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": -300,
+            "costUsdPer1k": -0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Raise top-k further for safety",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.2,
+            "latencyMs": 800,
+            "costUsdPer1k": 2.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Compress semantically: dedupe, summarize boilerplate, preserve load-bearing details.",
+      "xpBase": 46
+    },
+    {
+      "id": "context-eng.d4.q1",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why resolve citation IDs to URLs post-hoc?",
+      "choices": [
+        "URLs shorten prompts",
+        "Models memorize URLs reliably",
+        "Ground truth lives in your systems; models only need stable local IDs",
+        "Post-hoc resolution trains the retriever"
+      ],
+      "answerIndex": 2,
+      "explanation": "Keep authoritative mappings server-side; swap IDs for links after generation.",
+      "xpBase": 32
+    },
+    {
+      "id": "context-eng.d4.q2",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Structured outputs of claims plus refs primarily buy…",
+      "choices": [
+        "Lower token counts",
+        "Machine-verifiable provenance per claim",
+        "Faster embeddings",
+        "Automatic reranking"
+      ],
+      "answerIndex": 1,
+      "explanation": "Typed fields turn provenance into something tests and UIs can consume.",
+      "xpBase": 34
+    },
+    {
+      "id": "context-eng.d4.q3",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Generated ref_id='doc_42' isn't in your source set. Treat it as…",
+      "choices": [
+        "A valid niche source",
+        "A hallucinated citation; fail validation and retry or abstain",
+        "Proof the corpus grew",
+        "An alias to accept silently"
+      ],
+      "answerIndex": 1,
+      "explanation": "Refs outside the provided set are fabrications — gate them in validation.",
+      "xpBase": 32
+    },
+    {
+      "id": "context-eng.d4.q4",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Extractive compression differs from abstractive because it…",
+      "choices": [
+        "Rewrites passages freely",
+        "Selects existing sentences verbatim, preserving entities and numbers",
+        "Always drops numbers",
+        "Requires fine-tuning"
+      ],
+      "answerIndex": 1,
+      "explanation": "Extraction keeps original spans; abstraction paraphrases and risks distorting specifics.",
+      "xpBase": 34
+    },
+    {
+      "id": "context-eng.d4.q5",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Select TWO safe context-compression moves.",
+      "choices": [
+        "Deduplicate near-identical chunks",
+        "Drop every numeric value",
+        "Strip repeated headers and boilerplate",
+        "Replace entity names with pronouns"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Remove redundancy and scaffolding; never sacrifice entities, figures, or definitions.",
+      "xpBase": 36
+    },
+    {
+      "id": "context-eng.d4.q6",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Pipeline these steps for verifiable answers.",
+      "steps": [
+        "Generate structured claims with ref_ids",
+        "Resolve surviving IDs to human-readable links",
+        "Retrieve and rank passages",
+        "Validate refs are within the provided source set"
+      ],
+      "correctOrder": [2, 0, 3, 1],
+      "explanation": "Retrieve, generate with refs, validate membership, then render links.",
+      "xpBase": 36
+    },
+    {
+      "id": "context-eng.d4.q7",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match term to definition.",
+      "pairs": [
+        { "left": "Claim-level citation", "right": "Each atomic statement carries its own refs" },
+        { "left": "Post-hoc resolution", "right": "Mapping symbolic IDs to real URLs after generation" },
+        { "left": "Extractive compression", "right": "Keeping verbatim high-value spans, dropping the rest" },
+        { "left": "Grounding constraint", "right": "Restricting answers to provided context" }
+      ],
+      "explanation": "Four building blocks of audit-friendly RAG output.",
+      "xpBase": 34
+    },
+    {
+      "id": "context-eng.d4.q8",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Schema-constrained JSON occasionally fails validation. Best response?",
+      "choices": [
+        "Ignore schema errors",
+        "Retry with error feedback, then fall back to abstention",
+        "Parse leniently with regex",
+        "Disable validation in prod"
+      ],
+      "answerIndex": 1,
+      "explanation": "Repair loops plus graceful abstention beat silent corruption.",
+      "xpBase": 32
+    },
+    {
+      "id": "context-eng.d4.q9",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why keep entity mentions intact during compression?",
+      "choices": [
+        "Entities tokenize cheaply",
+        "Verification matches claims against source entities",
+        "Entities boost style scores",
+        "Pronouns compress better"
+      ],
+      "answerIndex": 1,
+      "explanation": "Swapping names for pronouns breaks the link between claim and source.",
+      "xpBase": 32
+    },
+    {
+      "id": "context-eng.d4.q10",
+      "worldId": "context-eng",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Claim-level versus answer-level citations: claim-level…",
+      "choices": [
+        "Costs more tokens but pinpoints support per statement",
+        "Is always cheaper",
+        "Eliminates hallucination entirely",
+        "Works only with fine-tuning"
+      ],
+      "answerIndex": 0,
+      "explanation": "Finer granularity raises overhead yet makes auditing surgical.",
+      "xpBase": 34
+    },
+    {
+      "id": "context-eng.d5.s1",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "You enabled provider caching, but the bill barely moved.",
+      "situation": "Each request mutates a timestamp and user avatar into the prefix before the static system preamble and few-shot exemplars. Cache hit rate sits near zero despite identical payloads otherwise.",
+      "options": [
+        {
+          "label": "Reorder: immutable prefix first (system, tools, exemplars), volatile fields last",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -800,
+            "costUsdPer1k": -3
+          },
+          "best": true
+        },
+        {
+          "label": "Cache the whole conversation including live timestamps",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -100,
+            "costUsdPer1k": 0.5
+          },
+          "best": false
+        },
+        {
+          "label": "Drop caching and negotiate a volume discount instead",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Prefix stability drives hit rate: static content leads, dynamic tail follows.",
+      "xpBase": 52
+    },
+    {
+      "id": "context-eng.d5.s2",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Two retrieved docs disagree on refund windows. The model coin-flips.",
+      "situation": "Policy v2 says 30 days; a stale mirror says 90. Both rank highly, answers alternate unpredictably, and ticket volume spikes whenever users receive the outdated figure.",
+      "options": [
+        {
+          "label": "Attach version/date/authority metadata and instruct: prefer authority then recency, surface conflicts",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.35,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        },
+        {
+          "label": "Average the two numbers into one safe figure",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.3,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Demote older docs below rank 50 in the index",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Arbitration needs provenance signals plus an explicit precedence policy stated up front.",
+      "xpBase": 52
+    },
+    {
+      "id": "context-eng.d5.s3",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "A 60-turn agent degrades: early constraints vanish, costs balloon.",
+      "situation": "You resend the full transcript every turn. Early constraints scroll out of effective attention, raw tool results dominate tokens, and p95 latency breaches SLA.",
+      "options": [
+        {
+          "label": "Partition context: pinned system, rolling summary of old turns, verbatim recent k, tool scratchpad",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.25,
+            "latencyMs": -1200,
+            "costUsdPer1k": -2.5
+          },
+          "best": true
+        },
+        {
+          "label": "Summarize every turn immediately, including in-flight tool calls",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.15,
+            "latencyMs": -600,
+            "costUsdPer1k": -1
+          },
+          "best": false
+        },
+        {
+          "label": "Extend the max-window setting and resend everything verbatim",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 2000,
+            "costUsdPer1k": 4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Layer memory: durable pins, compact summary, hot verbatim tail, disposable scratch.",
+      "xpBase": 52
+    },
+    {
+      "id": "context-eng.d5.q1",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Provider prompt-caching discounts apply when…",
+      "choices": [
+        "Any tokens overlap across requests",
+        "The longest identical prefix matches a cached entry within TTL",
+        "Responses are byte-identical",
+        "Temperature equals zero"
+      ],
+      "answerIndex": 1,
+      "explanation": "Providers match exact prefixes; any early divergence forfeits cached-token pricing.",
+      "xpBase": 40
+    },
+    {
+      "id": "context-eng.d5.q2",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Cache-friendliest ordering of prompt sections?",
+      "choices": [
+        "Static system preamble, then tools, exemplars, dynamic user content",
+        "Timestamps first so they're read sooner",
+        "User content interleaved through the preamble",
+        "Random shuffle maximizes overlap"
+      ],
+      "answerIndex": 0,
+      "explanation": "Anything immutable goes first; volatile data rides the tail.",
+      "xpBase": 40
+    },
+    {
+      "id": "context-eng.d5.q3",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Trade-off when tuning cache TTL for a RAG corpus updated hourly?",
+      "choices": [
+        "Short TTL wastes refresh budget; long TTL serves stale prefixes",
+        "TTL only affects latency, never correctness",
+        "Longer TTL always improves faithfulness",
+        "Corpus updates invalidate nothing"
+      ],
+      "answerIndex": 0,
+      "explanation": "Balance hit rate against staleness risk; align TTL with update cadence.",
+      "xpBase": 42
+    },
+    {
+      "id": "context-eng.d5.q4",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Soundest arbitration policy for conflicting retrieved docs?",
+      "choices": [
+        "Average numeric values across documents",
+        "Prefer highest authority tier, then recency; surface unresolved conflicts explicitly",
+        "Always trust the first chunk retrieved",
+        "Pick whichever document is longer"
+      ],
+      "answerIndex": 1,
+      "explanation": "Encode precedence rules in metadata plus instructions, and never hide disagreements.",
+      "xpBase": 42
+    },
+    {
+      "id": "context-eng.d5.q5",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Select TWO patterns that break prompt caches.",
+      "choices": [
+        "Embedding a fresh timestamp early in the prompt",
+        "Editing the shared system preamble",
+        "Appending new turns after a fixed prefix",
+        "Reusing stable tool schemas"
+      ],
+      "answerIndices": [0, 1],
+      "explanation": "Mutations anywhere before the cache breakpoint invalidate everything downstream.",
+      "xpBase": 44
+    },
+    {
+      "id": "context-eng.d5.q6",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Assemble a partitioned multi-turn context in assembly order.",
+      "steps": [
+        "Keep the last k turns verbatim",
+        "Pin durable system and tool instructions",
+        "Route tool output to a disposable buffer",
+        "Fold aged turns into a rolling summary"
+      ],
+      "correctOrder": [1, 3, 0, 2],
+      "explanation": "Pin permanents, compress history, hold the hot tail verbatim, quarantine ephemera.",
+      "xpBase": 44
+    },
+    {
+      "id": "context-eng.d5.q7",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match concept to definition.",
+      "pairs": [
+        { "left": "Cache breakpoint", "right": "Prefix boundary where identical content starts billing less" },
+        { "left": "Staleness risk", "right": "Cached prefix serving facts superseded by newer corpus updates" },
+        { "left": "Authority tiering", "right": "Ranking sources by trustworthiness for arbitration" },
+        { "left": "Context partitioning", "right": "Splitting memory into pinned, summarized, verbatim, and ephemeral zones" }
+      ],
+      "explanation": "Four levers for cost-aware, trustworthy multi-turn context.",
+      "xpBase": 42
+    },
+    {
+      "id": "context-eng.d5.q8",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Two same-authority docs differ only by date. Tiebreak?",
+      "choices": [
+        "Prefer the more recent effective date",
+        "Concatenate both verbatim and stop",
+        "Discard both as unreliable",
+        "Let sampling temperature decide"
+      ],
+      "answerIndex": 0,
+      "explanation": "Recency breaks authority ties; quote the winner and disclose the conflict.",
+      "xpBase": 40
+    },
+    {
+      "id": "context-eng.d5.q9",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Main failure mode of rolling summaries in long chats?",
+      "choices": [
+        "Summaries cost more than raw turns",
+        "Drift: small distortions accumulate until pinned facts get contradicted",
+        "Summaries cannot be generated incrementally",
+        "Models refuse to read their own summaries"
+      ],
+      "answerIndex": 1,
+      "explanation": "Anchor summaries to durable pins and periodically re-ground against sources.",
+      "xpBase": 40
+    },
+    {
+      "id": "context-eng.d5.q10",
+      "worldId": "context-eng",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Raising cache hit rate from 60% to 90% on a mostly-static workload…",
+      "choices": [
+        "Cuts billed input tokens roughly in half for the static share",
+        "Doubles inference latency",
+        "Forces re-embedding of the corpus",
+        "Has no billing effect"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cached prefix tokens bill at a steep discount, so hits translate near-linearly to savings.",
+      "xpBase": 38
+    }
+  ]
+}

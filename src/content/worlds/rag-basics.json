@@ -1,0 +1,1520 @@
+{
+  "world": {
+    "id": "rag-basics",
+    "order": 1,
+    "title": "What is RAG?",
+    "blurb": "Why smart machines still need to look things up.",
+    "hue": "retrieval"
+  },
+  "items": [
+    {
+      "id": "rag-basics.d1.s1",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Your toy-room robot keeps making things up. Fix it.",
+      "situation": "You ask the toy-room robot who broke the kite. It proudly says 'a dragon!' — but no dragon ever visited. It answered from imagination instead of looking around the room first.",
+      "options": [
+        {
+          "label": "Give it a louder voice so guesses sound surer",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": -100,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Let it look around the room and find real clues before answering",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.3,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Ask it to answer even faster without looking",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.2,
+            "latencyMs": -300,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Checking real clues first beats confident guessing. That's retrieval before generation.",
+      "xpBase": 20
+    },
+    {
+      "id": "rag-basics.d1.s2",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The class album is out of date. Answers come out wrong.",
+      "situation": "The class album still says Mia loves dinosaurs, but now she loves space. Every answer about Mia comes out wrong because the robot trusts the old album page.",
+      "options": [
+        {
+          "label": "Add new space stickers so the album shows what she loves now",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.25,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Tell the robot to stop talking about Mia",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Teach the robot to guess harder about dinosaurs",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.25,
+            "latencyMs": -100,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Update the source of truth. Fresh notes in, right answers out.",
+      "xpBase": 20
+    },
+    {
+      "id": "rag-basics.d1.s3",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "You handed the helper the whole bookshelf for one question.",
+      "situation": "To answer 'when was the kite invented?', you dump every book you own in front of the helper. It gets tired, mixes up pages, and takes forever.",
+      "options": [
+        {
+          "label": "Hand over just the 3 pages that talk about kites",
+          "metrics": {
+            "recallAtK": 0.15,
+            "faithfulness": 0.2,
+            "latencyMs": -400,
+            "costUsdPer1k": -0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Hand over every book twice to be safe",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.15,
+            "latencyMs": 900,
+            "costUsdPer1k": 1.5
+          },
+          "best": false
+        },
+        {
+          "label": "Tear out random half-pages to make books thinner",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.1,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A few well-chosen pages beat a mountain of paper. Small, relevant context wins.",
+      "xpBase": 20
+    },
+    {
+      "id": "rag-basics.d1.q1",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does the R in RAG stand for?",
+      "choices": [
+        "Retrieval",
+        "Resting",
+        "Roaring",
+        "Racing"
+      ],
+      "answerIndex": 0,
+      "explanation": "Retrieval means fetching helpful info before answering.",
+      "xpBase": 10
+    },
+    {
+      "id": "rag-basics.d1.q2",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why shouldn't a helper trust only its memory?",
+      "choices": [
+        "Memory can be old or made up",
+        "Memory is too colorful",
+        "Books are boring",
+        "Helpers hate questions"
+      ],
+      "answerIndex": 0,
+      "explanation": "Trained memory can be stale or invented. Looking things up grounds the answer.",
+      "xpBase": 10
+    },
+    {
+      "id": "rag-basics.d1.q3",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which is the best first move before answering?",
+      "choices": [
+        "Shrug politely",
+        "Find real information",
+        "Guess extra loudly",
+        "Close your eyes"
+      ],
+      "answerIndex": 1,
+      "explanation": "Retrieve first, generate second. That order is the whole trick.",
+      "xpBase": 10
+    },
+    {
+      "id": "rag-basics.d1.q4",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "In RAG land, a source is…",
+      "choices": [
+        "A type of shoe",
+        "Where a fact came from",
+        "A computer game",
+        "A magic spell"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sources are where facts live: documents, pages, notes.",
+      "xpBase": 10
+    },
+    {
+      "id": "rag-basics.d1.q5",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO good places to fetch real facts from.",
+      "choices": [
+        "Library books",
+        "Invented dragon stories",
+        "Today's news page",
+        "Last night's dream"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Facts come from trustworthy places — books and fresh news, not fiction or dreams.",
+      "xpBase": 12
+    },
+    {
+      "id": "rag-basics.d1.q6",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the helper's steps in the right order.",
+      "steps": [
+        "Look for information",
+        "Hear the question",
+        "Answer using what you found",
+        "Say where it came from"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "explanation": "Question → look up → answer → show your source. RAG in four steps.",
+      "xpBase": 14
+    },
+    {
+      "id": "rag-basics.d1.q7",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each helper to its job on the RAG team.",
+      "pairs": [
+        {
+          "left": "Librarian robot",
+          "right": "Fetches the right pages"
+        },
+        {
+          "left": "Writer robot",
+          "right": "Answers using those pages"
+        },
+        {
+          "left": "Checker robot",
+          "right": "Confirms the answer matches the pages"
+        }
+      ],
+      "explanation": "RAG is a tiny team: fetch, write, verify.",
+      "xpBase": 12
+    },
+    {
+      "id": "rag-basics.d1.q8",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The helper read an OLD book with wrong facts. Its answer will be…",
+      "choices": [
+        "Perfect forever",
+        "Wrong in the same way",
+        "Automatically fixed",
+        "Louder than before"
+      ],
+      "answerIndex": 1,
+      "explanation": "Bad sources poison good answers. Garbage in, garbage out.",
+      "xpBase": 10
+    },
+    {
+      "id": "rag-basics.d1.q9",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "RAG turns a closed-book test into…",
+      "choices": [
+        "A nap",
+        "An open-book test",
+        "A shouting match",
+        "A guessing game"
+      ],
+      "answerIndex": 1,
+      "explanation": "With sources allowed, answers get checkable instead of memorized.",
+      "xpBase": 10
+    },
+    {
+      "id": "rag-basics.d1.q10",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The book has no answer to the question. Best response?",
+      "choices": [
+        "Invent something fun",
+        "Say \"I don't know yet\"",
+        "Blame the book loudly",
+        "Change the question"
+      ],
+      "answerIndex": 1,
+      "explanation": "Honest gaps beat confident inventions. 'I don't know' is a valid answer.",
+      "xpBase": 10
+    },
+    {
+      "id": "rag-basics.d2.s1",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "A support bot invents a return policy that doesn't exist.",
+      "situation": "Your company's chatbot tells customers 'returns are free for a year.' The real policy is 30 days. Customers are furious and screenshots are spreading. The bot was never given the policy document.",
+      "options": [
+        {
+          "label": "Add the real policy doc to its knowledge base and cite it in answers",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.3,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Prompt it harder: 'NEVER make things up'",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.08,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Fine the model for every wrong answer",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": 0,
+            "latencyMs": 50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Grounding beats pleading. Give it the source and require citations.",
+      "xpBase": 36
+    },
+    {
+      "id": "rag-basics.d2.s2",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Prices changed last week; the bot still quotes last month's prices.",
+      "situation": "Your pricing page updated Monday. The assistant confidently answers with old prices because its training data predates the change and nothing was re-indexed.",
+      "options": [
+        {
+          "label": "Re-run ingestion so the index holds current pages",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.18,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Retrain the whole model on new prices",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.15,
+            "latencyMs": 3000,
+            "costUsdPer1k": 8
+          },
+          "best": false
+        },
+        {
+          "label": "Apologize to users about stale answers",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "RAG's superpower: update the index, not the model. Fresh data without retraining.",
+      "xpBase": 36
+    },
+    {
+      "id": "rag-basics.d2.s3",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "You paste the entire wiki into the prompt as 'context'.",
+      "situation": "To be safe, your teammate includes all 4,000 wiki pages' text with every question. Answers get slower, costlier, and somehow worse — key facts drown in noise.",
+      "options": [
+        {
+          "label": "Retrieve only the top few relevant passages per question",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.2,
+            "latencyMs": -2500,
+            "costUsdPer1k": -6
+          },
+          "best": true
+        },
+        {
+          "label": "Paste even more pages for extra safety",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 2000,
+            "costUsdPer1k": 5
+          },
+          "best": false
+        },
+        {
+          "label": "Delete half of every page at random",
+          "metrics": {
+            "recallAtK": -0.3,
+            "faithfulness": 0,
+            "latencyMs": -500,
+            "costUsdPer1k": -1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Relevant beats exhaustive. Retrieval exists to pick the few passages that matter.",
+      "xpBase": 36
+    },
+    {
+      "id": "rag-basics.d2.q1",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "In one sentence, what does RAG do?",
+      "choices": [
+        "Compresses models to run faster",
+        "Fetches relevant knowledge, then generates an answer from it",
+        "Translates code between languages",
+        "Remembers everything forever"
+      ],
+      "answerIndex": 1,
+      "explanation": "Retrieve relevant context, generate grounded output — that loop is RAG.",
+      "xpBase": 18
+    },
+    {
+      "id": "rag-basics.d2.q2",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What problem does grounding in retrieved text mainly fix?",
+      "choices": [
+        "Slow typing speed",
+        "Confident hallucination",
+        "Small hard drives",
+        "Boring UI"
+      ],
+      "answerIndex": 1,
+      "explanation": "Answers anchored to sources stop the model inventing plausible nonsense.",
+      "xpBase": 18
+    },
+    {
+      "id": "rag-basics.d2.q3",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why is updating an index usually better than retraining?",
+      "choices": [
+        "Indexes look cooler",
+        "Minutes and cents instead of weeks and dollars",
+        "Retraining is illegal",
+        "Models refuse updates"
+      ],
+      "answerIndex": 1,
+      "explanation": "Knowledge lives outside the model now: swap documents, not weights.",
+      "xpBase": 18
+    },
+    {
+      "id": "rag-basics.d2.q4",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "\"Context\" in a RAG prompt means…",
+      "choices": [
+        "The vibe of the app",
+        "The retrieved passages placed next to the question",
+        "The user's location",
+        "A coding contest"
+      ],
+      "answerIndex": 1,
+      "explanation": "Context = the fetched material the generator should base its answer on.",
+      "xpBase": 18
+    },
+    {
+      "id": "rag-basics.d2.q5",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO things citations add to an answer.",
+      "choices": [
+        "Verifiability",
+        "Free pizza",
+        "Trust",
+        "Longer load times by design"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Citations let anyone check claims — the trust layer of RAG.",
+      "xpBase": 20
+    },
+    {
+      "id": "rag-basics.d2.q6",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the pipeline from raw docs to cited answer.",
+      "steps": [
+        "Search for the best passages",
+        "Store docs so they're findable",
+        "Write the answer from those passages",
+        "Attach sources to the answer"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "explanation": "Index → retrieve → generate → cite. The canonical RAG flow.",
+      "xpBase": 22
+    },
+    {
+      "id": "rag-basics.d2.q7",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each failure to its symptom.",
+      "pairs": [
+        {
+          "left": "No retrieval",
+          "right": "Model invents facts"
+        },
+        {
+          "left": "Stale index",
+          "right": "Answers use outdated info"
+        },
+        {
+          "left": "Overstuffed context",
+          "right": "Slow, costly, muddled answers"
+        }
+      ],
+      "explanation": "Diagnosing RAG failures starts with asking which stage broke.",
+      "xpBase": 20
+    },
+    {
+      "id": "rag-basics.d2.q8",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A \"document\" becomes useful context after being…",
+      "choices": [
+        "Printed",
+        "Split into pieces and stored where search can reach it",
+        "Emailed to the CEO",
+        "Renamed twice"
+      ],
+      "answerIndex": 1,
+      "explanation": "Ingestion makes content retrievable: split, store, index.",
+      "xpBase": 18
+    },
+    {
+      "id": "rag-basics.d2.q9",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which question does RAG answer that plain LLMs can't?",
+      "choices": [
+        "What's 2+2?",
+        "\"What did our policy say LAST Tuesday?\"",
+        "Write me a haiku",
+        "Name a primary color"
+      ],
+      "answerIndex": 1,
+      "explanation": "Private or changing facts need lookup; static skills don't.",
+      "xpBase": 18
+    },
+    {
+      "id": "rag-basics.d2.q10",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Retrieval returns five passages; only #2 matters. Best system behavior?",
+      "choices": [
+        "Feed all five and hope",
+        "Rank #2 first and trim the rest",
+        "Delete passage #2 as noise",
+        "Ask another question"
+      ],
+      "answerIndex": 1,
+      "explanation": "Good retrieval puts the right passage on top — ranking quality is the game.",
+      "xpBase": 18
+    },
+    {
+      "id": "rag-basics.d3.s1",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "The demo retrieves everything. Pick a sane top-k.",
+      "situation": "Your study-bot pulls 200 passages for every flashcard question. Answers crawl, and grading shows the right fact buried near position 150 of the stuffed context.",
+      "options": [
+        {
+          "label": "Cap context at the top 5 highest-ranked passages",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.15,
+            "latencyMs": -1800,
+            "costUsdPer1k": -2.5
+          },
+          "best": true
+        },
+        {
+          "label": "Keep retrieving all 200 so nothing is ever missed",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": -0.1,
+            "latencyMs": 2200,
+            "costUsdPer1k": 4
+          },
+          "best": false
+        },
+        {
+          "label": "Set k to zero and let the model freestyle from memory",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.2,
+            "latencyMs": -400,
+            "costUsdPer1k": -1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "top-k caps context to the k best-ranked hits: focused, fast, and cheap.",
+      "xpBase": 40
+    },
+    {
+      "id": "rag-basics.d3.s2",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Citations point at pages that never mention the topic.",
+      "situation": "Users ask the campus FAQ bot about financial aid and get citations to parking pages. The parking text genuinely never discusses aid — something upstream failed.",
+      "options": [
+        {
+          "label": "Re-run ingestion; the aid pages were never indexed",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.15,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Tell the generator to cite more persuasively",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Remove the parking pages from the corpus",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": 0,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Wrong-source citations usually mean an indexing gap: the right page was never made findable.",
+      "xpBase": 40
+    },
+    {
+      "id": "rag-basics.d3.s3",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Spring course times changed overnight. What gets updated?",
+      "situation": "The department swapped two seminar slots. Your catalog assistant pairs a frozen base model with a vector index built last month. Leadership demands a fix today.",
+      "options": [
+        {
+          "label": "Re-index the catalog pages; leave the weights alone",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.18,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Retrain the base model on the new schedule",
+          "metrics": {
+            "recallAtK": 0.08,
+            "faithfulness": 0.1,
+            "latencyMs": 5000,
+            "costUsdPer1k": 12
+          },
+          "best": false
+        },
+        {
+          "label": "Add a banner warning that times may be wrong",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Knowledge updates belong in the index, not the weights: minutes of work instead of weeks.",
+      "xpBase": 40
+    },
+    {
+      "id": "rag-basics.d3.q1",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does top-k control in retrieval?",
+      "choices": [
+        "How many users can chat at once",
+        "How fast the GPU spins",
+        "How many passages retrieval keeps",
+        "How long the final answer must be"
+      ],
+      "answerIndex": 2,
+      "explanation": "Top-k is the cut-off rank: only the k best-scoring passages reach the prompt.",
+      "xpBase": 24
+    },
+    {
+      "id": "rag-basics.d3.q2",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The context window defines…",
+      "choices": [
+        "A browser pop-up",
+        "How long the server stays online",
+        "A camera viewfinder",
+        "How much text the model can consider at once"
+      ],
+      "answerIndex": 3,
+      "explanation": "Question, retrieved passages, and draft answer must all fit inside the context window.",
+      "xpBase": 24
+    },
+    {
+      "id": "rag-basics.d3.q3",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why does grounding beat pure memorization for factual Q&A?",
+      "choices": [
+        "Memorized facts can be stale or invented",
+        "Grounding removes all latency",
+        "Models prefer reading to remembering",
+        "It makes answers shorter"
+      ],
+      "answerIndex": 0,
+      "explanation": "Retrieved evidence is current and checkable; parametric memory drifts and confabulates.",
+      "xpBase": 24
+    },
+    {
+      "id": "rag-basics.d3.q4",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "An index makes retrieval fast because it…",
+      "choices": [
+        "Compresses PDFs for storage",
+        "Precomputes where content lives before queries arrive",
+        "Translates documents automatically",
+        "Hides private files from users"
+      ],
+      "answerIndex": 1,
+      "explanation": "Index-time work front-loads structure so query-time search skips scanning every document.",
+      "xpBase": 24
+    },
+    {
+      "id": "rag-basics.d3.q5",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO jobs performed during ingestion.",
+      "choices": [
+        "Split raw documents into chunks",
+        "Grade answer quality against rubrics",
+        "Store chunks where search can reach them",
+        "Write the user-facing response"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Ingestion prepares knowledge: chunk it and store it. Retrieval finds it; generation writes later.",
+      "xpBase": 26
+    },
+    {
+      "id": "rag-basics.d3.q6",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Arrange all five pipeline stages in order.",
+      "steps": [
+        "Retrieve top-k passages",
+        "Ingest raw documents",
+        "Generate the grounded answer",
+        "Cite the sources used",
+        "Index the chunks"
+      ],
+      "correctOrder": [1, 4, 0, 2, 3],
+      "explanation": "Ingest, index, retrieve, generate, cite — the full RAG pipeline from raw files to sourced answers.",
+      "xpBase": 28
+    },
+    {
+      "id": "rag-basics.d3.q7",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each pipeline stage to the job it owns.",
+      "pairs": [
+        { "left": "Ingest", "right": "Clean and chunk raw documents" },
+        { "left": "Retrieve", "right": "Fetch the top-k relevant chunks" },
+        { "left": "Generate", "right": "Write the answer from context" },
+        { "left": "Cite", "right": "Attach sources to claims" }
+      ],
+      "explanation": "Each stage owns one job; debugging starts by asking which job broke.",
+      "xpBase": 26
+    },
+    {
+      "id": "rag-basics.d3.q8",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Documents get split into chunks because…",
+      "choices": [
+        "Whole books rarely fit or rank cleanly as context",
+        "Screenshots of chunks look tidy",
+        "Databases legally require small rows",
+        "Models cannot read titles"
+      ],
+      "answerIndex": 0,
+      "explanation": "Small coherent chunks rank better and leave room in the window for question and answer.",
+      "xpBase": 24
+    },
+    {
+      "id": "rag-basics.d3.q9",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The real job of a citation is to…",
+      "choices": [
+        "Make answers look longer",
+        "Let readers verify claims against their source",
+        "Decorate the chat interface",
+        "Speed up token generation"
+      ],
+      "answerIndex": 1,
+      "explanation": "Citations make claims checkable — trust comes from verifiability, not confidence.",
+      "xpBase": 24
+    },
+    {
+      "id": "rag-basics.d3.q10",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Half your documents never show up in results. Fix which stage?",
+      "choices": [
+        "Generation",
+        "Citation formatting",
+        "Ingestion",
+        "Answer-length tuning"
+      ],
+      "answerIndex": 2,
+      "explanation": "Unindexed text is unreachable — no prompt engineering recovers what ingestion skipped.",
+      "xpBase": 24
+    },
+    {
+      "id": "rag-basics.d4.s1",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "First token takes 2.5 seconds. Budget allows 800ms.",
+      "situation": "Profiling your naive pipeline: query embedding 20ms, index search 70ms, then prefill chews through 12k tokens of retrieved context before generation begins.",
+      "options": [
+        {
+          "label": "Cut top-k from 20 to 5 and tighten chunks, then re-measure prefill",
+          "metrics": {
+            "recallAtK": -0.03,
+            "faithfulness": 0.05,
+            "latencyMs": -1400,
+            "costUsdPer1k": -3
+          },
+          "best": true
+        },
+        {
+          "label": "Swap in a larger flagship model for smarter reading",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.05,
+            "latencyMs": 600,
+            "costUsdPer1k": 5
+          },
+          "best": false
+        },
+        {
+          "label": "Precompute cached answers for every likely question",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.15,
+            "latencyMs": -2000,
+            "costUsdPer1k": 2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Prefill over oversized context dominates first-token latency. Retrieve less, retrieve better.",
+      "xpBase": 46
+    },
+    {
+      "id": "rag-basics.d4.s2",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Eval says recall@k is 0.92 but faithfulness is only 0.55.",
+      "situation": "The golden set confirms the right passages usually reach the prompt, yet the generator keeps adding fluent claims the context never supports. Which stage do you invest in?",
+      "options": [
+        {
+          "label": "Tighten generation: stricter grounding instructions, lower temperature",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.25,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Double k to 40 so even more evidence arrives",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.1,
+            "latencyMs": 900,
+            "costUsdPer1k": 4
+          },
+          "best": false
+        },
+        {
+          "label": "Replace the embedding model immediately",
+          "metrics": {
+            "recallAtK": 0.01,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "High recall with low faithfulness attributes the failure to generation, not retrieval.",
+      "xpBase": 46
+    },
+    {
+      "id": "rag-basics.d4.s3",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Semantic search whiffs on the exact code E-4471.",
+      "situation": "Agents querying your support retriever get near-miss tickets for literal error codes, while pure keyword search nails codes but collapses on paraphrased natural-language questions.",
+      "options": [
+        {
+          "label": "Run lexical and vector search together, merging both rankings",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.1,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Purge error-code tickets from the index as noise",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": 0,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Require users to describe codes in flowing prose",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Hybrid search pairs exact-match strength with meaning-matching strength; each covers the other's blind spot.",
+      "xpBase": 46
+    },
+    {
+      "id": "rag-basics.d4.q1",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Typical retrieval time in a modest RAG stack is roughly…",
+      "choices": [
+        "50–150ms per query",
+        "5–10 minutes per query",
+        "Under one microsecond",
+        "One training epoch"
+      ],
+      "answerIndex": 0,
+      "explanation": "Embedding the query plus an index lookup lands in the tens-to-low-hundreds of milliseconds.",
+      "xpBase": 30
+    },
+    {
+      "id": "rag-basics.d4.q2",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "First-token latency in naive pipelines is dominated by…",
+      "choices": [
+        "The citation-rendering step",
+        "Prefill across long retrieved context",
+        "Database connection setup",
+        "User typing speed"
+      ],
+      "answerIndex": 1,
+      "explanation": "Of the ~300–800ms before the first token, most goes to processing thousands of context tokens.",
+      "xpBase": 30
+    },
+    {
+      "id": "rag-basics.d4.q3",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Recall@k answers which question?",
+      "choices": [
+        "Does the answer sound confident?",
+        "Did the needed passage make the top-k cut?",
+        "Is server uptime above 99%?",
+        "What does a token cost?"
+      ],
+      "answerIndex": 1,
+      "explanation": "Recall@k scores retrieval coverage: how often the gold passage survives into the kept set.",
+      "xpBase": 30
+    },
+    {
+      "id": "rag-basics.d4.q4",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Faithfulness measures whether…",
+      "choices": [
+        "Latency stayed under the SLA",
+        "Chunks share a uniform size",
+        "Generated claims hold up given the context",
+        "Users enjoy the interface"
+      ],
+      "answerIndex": 2,
+      "explanation": "Faithfulness audits generation against evidence; it can sink even with perfect retrieval.",
+      "xpBase": 30
+    },
+    {
+      "id": "rag-basics.d4.q5",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO findings that implicate retrieval quality.",
+      "choices": [
+        "Gold facts missing from fetched passages",
+        "Answers routinely exceed 100 words",
+        "Swapping LLMs leaves failures unchanged",
+        "The UI theme clashes with branding"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Evidence never arriving — and model swaps not helping — points the blame upstream at retrieval.",
+      "xpBase": 32
+    },
+    {
+      "id": "rag-basics.d4.q6",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Sequence one query's journey through the stack.",
+      "steps": [
+        "Assemble passages into the prompt",
+        "Embed the question",
+        "Stream the first generated token",
+        "Search the index for nearest chunks"
+      ],
+      "correctOrder": [1, 3, 0, 2],
+      "explanation": "Embed, search, assemble, generate: every hop contributes its slice of the latency budget.",
+      "xpBase": 36
+    },
+    {
+      "id": "rag-basics.d4.q7",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each symptom to the stage that owns it.",
+      "pairs": [
+        { "left": "Query returns zero chunks", "right": "Ingestion or index gap" },
+        { "left": "Fluent claims absent from context", "right": "Generator grounding" },
+        { "left": "Gold fact sits just past the cut", "right": "Retrieval ranking" },
+        { "left": "First token arrives late", "right": "Oversized-context prefill" }
+      ],
+      "explanation": "Attribution means pairing the observed symptom with the single stage responsible for it.",
+      "xpBase": 32
+    },
+    {
+      "id": "rag-basics.d4.q8",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Raising k from 5 to 50 without reranking tends to…",
+      "choices": [
+        "Halve end-to-end latency",
+        "Improve faithfulness automatically",
+        "Add cost and noise as recall gains flatten",
+        "Compact the index"
+      ],
+      "answerIndex": 2,
+      "explanation": "Diminishing recall meets linear token cost, and filler dilutes the generator's attention.",
+      "xpBase": 30
+    },
+    {
+      "id": "rag-basics.d4.q9",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why track retrieval and generation metrics separately?",
+      "choices": [
+        "They fail independently and demand different fixes",
+        "Dashboards benefit from extra charts",
+        "Both run on the same GPU anyway",
+        "It doubles reported benchmark scores"
+      ],
+      "answerIndex": 0,
+      "explanation": "A fluent hallucination and a faithful miss require opposite repairs; blended scores hide both.",
+      "xpBase": 30
+    },
+    {
+      "id": "rag-basics.d4.q10",
+      "worldId": "rag-basics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Hybrid (lexical + vector) retrieval earns its complexity because…",
+      "choices": [
+        "Two stores halve infrastructure bills",
+        "Vectors cannot represent text",
+        "Keyword search is unfashionable",
+        "Lexical and semantic modes fail on opposite cases"
+      ],
+      "answerIndex": 3,
+      "explanation": "Exact identifiers defeat embeddings; paraphrase defeats keywords — together they raise worst-case recall.",
+      "xpBase": 30
+    },
+    {
+      "id": "rag-basics.d5.s1",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Vendor demo says long-context replaces retrieval. Agree?",
+      "situation": "Pitch: load the whole corpus into a million-token window, delete the vector store. Reality check: 2M documents, growing daily, serving roughly 40k queries per day.",
+      "options": [
+        {
+          "label": "Keep RAG; pay per-query retrieval instead of full-corpus context per call",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.15,
+            "latencyMs": -2500,
+            "costUsdPer1k": -18
+          },
+          "best": true
+        },
+        {
+          "label": "Adopt the long-context approach corpus-wide",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.05,
+            "latencyMs": 4000,
+            "costUsdPer1k": 40
+          },
+          "best": false
+        },
+        {
+          "label": "Schedule weekly fine-tunes on corpus snapshots",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 30000,
+            "costUsdPer1k": 60
+          },
+          "best": false
+        }
+      ],
+      "explanation": "At query volume, amortized indexing beats re-shipping the entire corpus in every request.",
+      "xpBase": 52
+    },
+    {
+      "id": "rag-basics.d5.s2",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "An intern just saw executive compensation data. How?",
+      "situation": "Your assistant retrieves across all Confluence spaces regardless of reader permissions. A routine intern question surfaced a restricted comp document. ACLs exist in Confluence, not in your index.",
+      "options": [
+        {
+          "label": "Filter candidates by per-user permissions inside retrieval, before ranking",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.1,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Append a system prompt asking the model to respect confidentiality",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Evacuate all sensitive docs from every search system",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": 0,
+            "latencyMs": -30,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Permissions-aware retrieval enforces ACLs at query time; prompts are not access control.",
+      "xpBase": 52
+    },
+    {
+      "id": "rag-basics.d5.s3",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Teammate wants to swap the embedder before Friday's demo.",
+      "situation": "The candidate model tops a public leaderboard. You froze no evaluation set; your last intuition-driven change silently regressed two product-doc families for six weeks.",
+      "options": [
+        {
+          "label": "Freeze a golden Q&A set, score baseline versus candidate, ship only on a win",
+          "metrics": {
+            "recallAtK": 0.08,
+            "faithfulness": 0.08,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Ship Friday and let user complaints serve as the evaluation",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Freeze all future retrieval changes indefinitely",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Eval-gated iteration turns retriever swaps into measured decisions instead of gambles.",
+      "xpBase": 52
+    },
+    {
+      "id": "rag-basics.d5.q1",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Fine-tuning outperforms RAG chiefly when adapting…",
+      "choices": [
+        "Yesterday's stock prices",
+        "Style and output format rather than fresh facts",
+        "Which users may read a file",
+        "This week's chunk sizes"
+      ],
+      "answerIndex": 1,
+      "explanation": "Weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
+      "xpBase": 38
+    },
+    {
+      "id": "rag-basics.d5.q2",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Long-context's structural cost disadvantage versus RAG:",
+      "choices": [
+        "Every query re-pays tokens for the whole context",
+        "Windows require on-premises GPUs",
+        "Long prompts void vendor warranties",
+        "RAG simply markets better"
+      ],
+      "answerIndex": 0,
+      "explanation": "Corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
+      "xpBase": 38
+    },
+    {
+      "id": "rag-basics.d5.q3",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Enterprise permissions-aware retrieval applies filters…",
+      "choices": [
+        "After answers reach end users",
+        "During annual access reviews",
+        "Only while the model trains",
+        "To candidates per user before ranking"
+      ],
+      "answerIndex": 3,
+      "explanation": "Query-time ACL filtering guarantees forbidden chunks never become retrievable context.",
+      "xpBase": 38
+    },
+    {
+      "id": "rag-basics.d5.q4",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A freshness SLA for a RAG system specifies…",
+      "choices": [
+        "The model's parameter count",
+        "Font rendering speed",
+        "Worst-case delay from content publish to retrievable",
+        "The number of citations per answer"
+      ],
+      "answerIndex": 2,
+      "explanation": "SLAs convert vague staleness complaints into measurable pipeline contracts with owners.",
+      "xpBase": 38
+    },
+    {
+      "id": "rag-basics.d5.q5",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO requirements that favor RAG over fine-tuning.",
+      "choices": [
+        "Knowledge changes frequently",
+        "Output must always rhyme",
+        "Every claim needs traceable provenance",
+        "Cold-start speed outweighs correctness"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Frequently updated, auditable knowledge is precisely what retrieval delivers and weights cannot.",
+      "xpBase": 40
+    },
+    {
+      "id": "rag-basics.d5.q6",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order a disciplined retrieval-change rollout.",
+      "steps": [
+        "Compare the candidate against that baseline",
+        "Freeze a golden evaluation set",
+        "Promote only after measured wins",
+        "Score the incumbent system's baseline",
+        "Ship behind a feature flag and monitor"
+      ],
+      "correctOrder": [1, 3, 0, 4, 2],
+      "explanation": "Freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
+      "xpBase": 44
+    },
+    {
+      "id": "rag-basics.d5.q7",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each enterprise constraint to the fitting strategy.",
+      "pairs": [
+        { "left": "Compliance pages update hourly", "right": "Index freshness SLA" },
+        { "left": "Brand voice must stay exact", "right": "Fine-tune model behavior" },
+        { "left": "One-off review of a giant contract", "right": "Single long-context session" },
+        { "left": "HR files must stay confidential", "right": "ACL-filtered retrieval" }
+      ],
+      "explanation": "Constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
+      "xpBase": 40
+    },
+    {
+      "id": "rag-basics.d5.q8",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A frozen golden evaluation set exists to provide…",
+      "choices": [
+        "Stable comparisons across retriever changes",
+        "Executive-impressive dataset size",
+        "A substitute for production monitoring",
+        "Extra supervised training signal"
+      ],
+      "answerIndex": 0,
+      "explanation": "Without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
+      "xpBase": 38
+    },
+    {
+      "id": "rag-basics.d5.q9",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Proprietary knowledge that shifts daily belongs in…",
+      "choices": [
+        "Base model weights",
+        "A quarterly fine-tuning cadence",
+        "The continuously refreshed index",
+        "Senior engineers' memory"
+      ],
+      "answerIndex": 2,
+      "explanation": "Update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
+      "xpBase": 38
+    },
+    {
+      "id": "rag-basics.d5.q10",
+      "worldId": "rag-basics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The sneakiest cost of skipping evaluation gates:",
+      "choices": [
+        "Slightly slower deployment pipelines",
+        "Silent quality regressions found by users",
+        "Additional dashboards to maintain",
+        "More meetings about embedding models"
+      ],
+      "answerIndex": 1,
+      "explanation": "Ungated changes trade guaranteed friction now for unbounded breakage later.",
+      "xpBase": 38
+    }
+  ]
+}

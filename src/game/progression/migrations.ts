@@ -1,0 +1,190 @@
+export interface ProgressShape {
+  version: number
+  xp: number
+  nodes: Record<string, NodeProgress>
+  streak: Streak
+  bosses: Record<string, number>
+  medals: string[]
+  skins: { unlocked: string[]; active: string }
+  quests: { dayKey: string | null; completed: string[] }
+  settings: Settings
+  stats: Stats
+  // v2 learn-first extensions
+  lessonsSeen: Record<string, number[]>
+  misses: MissItem[]
+  bossesRubric: Record<string, number>
+}
+
+export interface MissItem {
+  itemId: string
+  tag: string
+  due: string // dayKey YYYY-MM-DD
+  created: string // dayKey
+}
+
+export interface Stats {
+  bestCombo: number
+  lessons: number
+  perfectLessons: number
+  answers: number
+}
+
+export interface NodeProgress {
+  depthsCleared: number[]
+  bestScore: Record<number, number>
+  attempts: number
+}
+
+export interface Streak {
+  current: number
+  best: number
+  lastDay: string | null
+  freezes: number
+}
+
+export interface Settings {
+  sound: boolean
+  theme: 'dark' | 'light'
+}
+
+export const PROGRESS_VERSION = 2
+
+const DEFAULTS: Omit<ProgressShape, 'version'> = {
+  xp: 0,
+  nodes: {},
+  streak: { current: 0, best: 0, lastDay: null, freezes: 0 },
+  bosses: {},
+  medals: [],
+  skins: { unlocked: ['cluster-default'], active: 'cluster-default' },
+  quests: { dayKey: null, completed: [] },
+  settings: { sound: true, theme: 'dark' },
+  stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
+  lessonsSeen: {},
+  misses: [],
+  bossesRubric: {},
+}
+
+function num(v: unknown, fallback = 0): number {
+  return typeof v === 'number' && Number.isFinite(v) ? v : fallback
+}
+
+function str(v: unknown): string | null {
+  return typeof v === 'string' ? v : null
+}
+
+function bool(v: unknown, fallback: boolean): boolean {
+  return typeof v === 'boolean' ? v : fallback
+}
+
+function rawNodes(v: unknown): Record<string, NodeProgress> {
+  if (typeof v !== 'object' || v === null) return {}
+  const out: Record<string, NodeProgress> = {}
+  for (const [key, value] of Object.entries(v as Record<string, unknown>)) {
+    const n = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
+    out[key] = {
+      depthsCleared: Array.isArray(n.depthsCleared)
+        ? n.depthsCleared.filter((d): d is number => typeof d === 'number')
+        : [],
+      bestScore: numRecord(n.bestScore),
+      attempts: num(n.attempts),
+    }
+  }
+  return out
+}
+
+function numRecord(v: unknown): Record<string, number> {
+  if (typeof v !== 'object' || v === null) return {}
+  return Object.fromEntries(
+    Object.entries(v as Record<string, unknown>)
+      .filter(([k, val]) => /^\d+$/.test(k) && typeof val === 'number')
+      .map(([k, val]) => [k, val as number]),
+  )
+}
+
+function stringNumRecord(v: unknown): Record<string, number> {
+  if (typeof v !== 'object' || v === null) return {}
+  return Object.fromEntries(
+    Object.entries(v as Record<string, unknown>)
+      .filter(([, val]) => typeof val === 'number' && Number.isFinite(val as number))
+      .map(([k, val]) => [k, val as number]),
+  )
+}
+
+function lessonsSeenRecord(v: unknown): Record<string, number[]> {
+  if (typeof v !== 'object' || v === null) return {}
+  const out: Record<string, number[]> = {}
+  for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+    if (Array.isArray(val)) out[k] = val.filter((n): n is number => typeof n === 'number' && n >= 1 && n <= 5)
+  }
+  return out
+}
+
+function missesArray(v: unknown): MissItem[] {
+  if (!Array.isArray(v)) return []
+  return v.filter((m): m is MissItem => {
+    if (typeof m !== 'object' || m === null) return false
+    const r = m as Record<string, unknown>
+    return typeof r.itemId === 'string' && typeof r.tag === 'string' && typeof r.due === 'string' && typeof r.created === 'string'
+  })
+}
+
+export function migrateProgress(raw: unknown, _fromVersion: number): ProgressShape {
+  void _fromVersion
+  const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
+  const skinsRaw = (typeof r.skins === 'object' && r.skins !== null ? r.skins : {}) as Record<string, unknown>
+  const questsRaw = (typeof r.quests === 'object' && r.quests !== null ? r.quests : {}) as Record<string, unknown>
+  const settingsRaw = (typeof r.settings === 'object' && r.settings !== null ? r.settings : {}) as Record<string, unknown>
+  const streakRaw = (typeof r.streak === 'object' && r.streak !== null ? r.streak : {}) as Record<string, unknown>
+
+  return {
+    version: PROGRESS_VERSION,
+    xp: num(r.xp),
+    nodes: rawNodes(r.nodes),
+    streak: {
+      current: num(streakRaw.current),
+      best: num(streakRaw.best),
+      lastDay: str(streakRaw.lastDay),
+      freezes: num(streakRaw.freezes),
+    },
+    bosses: stringNumRecord(r.bosses),
+    medals: Array.isArray(r.medals) ? r.medals.filter((m): m is string => typeof m === 'string') : [],
+    skins: {
+      unlocked: Array.isArray(skinsRaw.unlocked)
+        ? skinsRaw.unlocked.filter((s): s is string => typeof s === 'string')
+        : [...DEFAULTS.skins.unlocked],
+      active: str(skinsRaw.active) ?? DEFAULTS.skins.active,
+    },
+    quests: {
+      dayKey: str(questsRaw.dayKey),
+      completed: Array.isArray(questsRaw.completed)
+        ? questsRaw.completed.filter((q): q is string => typeof q === 'string')
+        : [],
+    },
+    settings: {
+      sound: bool(settingsRaw.sound, true),
+      theme: settingsRaw.theme === 'light' ? 'light' : 'dark',
+    },
+    stats: (() => {
+      const s = (typeof r.stats === 'object' && r.stats !== null ? r.stats : {}) as Record<string, unknown>
+      return {
+        bestCombo: num(s.bestCombo),
+        lessons: num(s.lessons),
+        perfectLessons: num(s.perfectLessons),
+        answers: num(s.answers),
+      }
+    })(),
+    lessonsSeen: lessonsSeenRecord(r.lessonsSeen),
+    misses: missesArray(r.misses),
+    bossesRubric: stringNumRecord(r.bossesRubric),
+  }
+}
+
+export function coveragePct(shape: ProgressShape): number {
+  const total = 12 * 5
+  const seen = Object.values(shape.lessonsSeen).reduce((acc, arr) => acc + arr.length, 0)
+  return Math.round((seen / total) * 100)
+}
+
+export function isLessonSeen(shape: ProgressShape, nodeId: string, depth: number): boolean {
+  return (shape.lessonsSeen[nodeId] ?? []).includes(depth)
+}

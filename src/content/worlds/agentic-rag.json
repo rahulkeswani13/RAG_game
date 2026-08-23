@@ -1,0 +1,1261 @@
+{
+  "world": {
+    "id": "agentic-rag",
+    "order": 11,
+    "title": "Agentic RAG",
+    "blurb": "When retrieval becomes a loop.",
+    "hue": "retrieval"
+  },
+  "items": [
+    {
+      "id": "agentic-rag.d1.s1",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The helper answered too fast and got it wrong.",
+      "situation": "You ask the helper which bird is on the stamp. It shouts 'a parrot!' from a wild guess. The picture shows a penguin. One quick peek was not enough, and it never checked its work.",
+      "options": [
+        {
+          "label": "Reward it for answering fast, even when wrong",
+          "metrics": { "recallAtK": -0.05, "faithfulness": -0.15, "latencyMs": -200, "costUsdPer1k": -0.1 },
+          "best": false
+        },
+        {
+          "label": "Teach it to look again after answering and fix mistakes before showing you",
+          "metrics": { "recallAtK": 0.25, "faithfulness": 0.35, "latencyMs": 400, "costUsdPer1k": 0.6 },
+          "best": true
+        },
+        {
+          "label": "Hand it five questions at once so it has less time per question",
+          "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": -100, "costUsdPer1k": -0.2 },
+          "best": false
+        }
+      ],
+      "explanation": "Looking again catches silly mistakes. Each extra look costs time, and that trade buys truth.",
+      "xpBase": 20
+    },
+    {
+      "id": "agentic-rag.d1.s2",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The helper found one page and stopped, but missed half the question.",
+      "situation": "You asked what bears eat AND where they sleep. The helper found a page about food, told you just that part, and called it done. The sleeping part never showed up.",
+      "options": [
+        {
+          "label": "Only ask one-part questions from now on",
+          "metrics": { "recallAtK": -0.25, "faithfulness": 0.05, "latencyMs": -300, "costUsdPer1k": -0.3 },
+          "best": false
+        },
+        {
+          "label": "Teach it to notice missing pieces and look again for each part",
+          "metrics": { "recallAtK": 0.3, "faithfulness": 0.2, "latencyMs": 500, "costUsdPer1k": 0.7 },
+          "best": true
+        },
+        {
+          "label": "Have it copy the first page three times so the answer looks longer",
+          "metrics": { "recallAtK": 0, "faithfulness": -0.2, "latencyMs": 200, "costUsdPer1k": 0.1 },
+          "best": false
+        }
+      ],
+      "explanation": "Big questions have parts. A good helper spots what is missing and goes back for it.",
+      "xpBase": 20
+    },
+    {
+      "id": "agentic-rag.d1.s3",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Now the helper keeps looking forever and never tells you.",
+      "situation": "After learning to double-check, the helper re-reads the whole shelf every time. Even tiny questions take ages. You just wanted to know if whales are fish, and lunch is getting cold.",
+      "options": [
+        {
+          "label": "Let it keep reading forever; patience is free",
+          "metrics": { "recallAtK": 0.05, "faithfulness": 0.1, "latencyMs": 900, "costUsdPer1k": 1.5 },
+          "best": false
+        },
+        {
+          "label": "Give it a stop rule: quit once the pages agree, or after three tries",
+          "metrics": { "recallAtK": 0.15, "faithfulness": 0.25, "latencyMs": 150, "costUsdPer1k": 0.2 },
+          "best": true
+        },
+        {
+          "label": "Ban all looking; guessing only",
+          "metrics": { "recallAtK": -0.3, "faithfulness": -0.3, "latencyMs": -600, "costUsdPer1k": -0.8 },
+          "best": false
+        }
+      ],
+      "explanation": "Checking helps until it doesn't. A stop rule keeps quality up without endless waiting.",
+      "xpBase": 20
+    },
+    {
+      "id": "agentic-rag.d1.q1",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "In this world, what makes the helper smarter?",
+      "choices": [
+        "Looking things up again and again until it really knows",
+        "Answering as fast as possible",
+        "Using bigger words",
+        "Closing its eyes and concentrating harder"
+      ],
+      "answerIndex": 0,
+      "explanation": "This world is about going around again: search, check, search once more if unsure.",
+      "xpBase": 12
+    },
+    {
+      "id": "agentic-rag.d1.q2",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "When should the helper go look a second time?",
+      "choices": [
+        "Never, one look is always plenty",
+        "Only on weekends",
+        "When the pages it found do not really tell the answer",
+        "When it feels bored"
+      ],
+      "answerIndex": 2,
+      "explanation": "Weak or missing clues mean it is time for another look.",
+      "xpBase": 10
+    },
+    {
+      "id": "agentic-rag.d1.q3",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does an extra look-around cost?",
+      "choices": [
+        "It makes answers worse",
+        "It breaks the helper",
+        "A little extra time and effort",
+        "Nothing at all"
+      ],
+      "answerIndex": 2,
+      "explanation": "Every extra look takes time. That is the price of being surer.",
+      "xpBase": 12
+    },
+    {
+      "id": "agentic-rag.d1.q4",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Two pages say opposite things. What should the helper do?",
+      "choices": [
+        "Look for another page to break the tie",
+        "Pick whichever page looks prettier",
+        "Say both are true",
+        "Stop playing"
+      ],
+      "answerIndex": 0,
+      "explanation": "Clashing clues mean the job is not done. Keep looking until the story agrees.",
+      "xpBase": 11
+    },
+    {
+      "id": "agentic-rag.d1.q5",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick every good reason for the helper to look again.",
+      "choices": [
+        "Its first look found nothing useful",
+        "Two pages disagree",
+        "The question has two parts and it only found one",
+        "It already answered and everything matched"
+      ],
+      "answerIndices": [0, 1, 2],
+      "explanation": "Missing bits, clashes, or empty hands all mean: go around once more.",
+      "xpBase": 14
+    },
+    {
+      "id": "agentic-rag.d1.q6",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "How does the helper know it can stop searching?",
+      "choices": [
+        "A timer yells at it",
+        "The clues agree and truly answer the question",
+        "It gets tired of reading",
+        "Someone claps twice"
+      ],
+      "answerIndex": 1,
+      "explanation": "Done means the clues line up and really settle the question.",
+      "xpBase": 11
+    },
+    {
+      "id": "agentic-rag.d1.q7",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your friend asks the helper something easy: 'Is 2 plus 2 four?' Best move?",
+      "choices": [
+        "Search the whole library ten times",
+        "Refuse to answer easy questions",
+        "Look up what 'plus' means first",
+        "Just answer; easy stuff needs no deep digging"
+      ],
+      "answerIndex": 3,
+      "explanation": "Save the extra looks for tricky questions. Easy ones deserve quick, calm replies.",
+      "xpBase": 13
+    },
+    {
+      "id": "agentic-rag.d1.q8",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the helper's habit in the right order.",
+      "steps": [
+        "Tell the answer with the good clues",
+        "Look for clues about the question",
+        "Look again if something is missing or wrong",
+        "Check if the clues really answer it"
+      ],
+      "correctOrder": [1, 3, 2, 0],
+      "explanation": "Find clues, test them, fill gaps with another look, then speak up.",
+      "xpBase": 14
+    },
+    {
+      "id": "agentic-rag.d1.q9",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why can the helper get it wrong even after trying hard?",
+      "choices": [
+        "The right page might not be on the shelf yet",
+        "Helpers are lazy",
+        "Wrong uses less energy",
+        "Questions are illegal"
+      ],
+      "answerIndex": 0,
+      "explanation": "Looking again and again only helps if the truth is there to find.",
+      "xpBase": 12
+    },
+    {
+      "id": "agentic-rag.d1.q10",
+      "worldId": "agentic-rag",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each moment with the helper's smart move.",
+      "pairs": [
+        { "left": "Pages disagree", "right": "Look again" },
+        { "left": "Clues clearly answer it", "right": "Say the answer" },
+        { "left": "No clues found yet", "right": "Try new search words" }
+      ],
+      "explanation": "Different problems call for different moves: re-search, reply, or rephrase.",
+      "xpBase": 14
+    },
+
+    {
+      "id": "agentic-rag.d2.s1",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "One quick search gave a shaky answer. Search once more or post it?",
+      "situation": "For the school blog you need the year the arcade opened. The top result is a forum post from 2009 saying 'I think 1994'. Everyone in school will read whatever you publish.",
+      "options": [
+        {
+          "label": "Post 'probably 1994' and move on",
+          "metrics": { "recallAtK": -0.05, "faithfulness": -0.25, "latencyMs": -150, "costUsdPer1k": -0.1 },
+          "best": false
+        },
+        {
+          "label": "Run one more search targeting the arcade's own site, then post what it confirms",
+          "metrics": { "recallAtK": 0.3, "faithfulness": 0.35, "latencyMs": 350, "costUsdPer1k": 0.4 },
+          "best": true
+        },
+        {
+          "label": "Cut the history section from the blog entirely",
+          "metrics": { "recallAtK": -0.3, "faithfulness": 0, "latencyMs": -250, "costUsdPer1k": -0.2 },
+          "best": false
+        }
+      ],
+      "explanation": "Shaky sources flop in public. One targeted follow-up turns a guess into a fact.",
+      "xpBase": 36
+    },
+    {
+      "id": "agentic-rag.d2.s2",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Half your answer is solid, half is missing. What do you do?",
+      "situation": "A group project asks which planet is the hottest AND why. Your notes nail Venus but the why part is blank, and practice starts in five minutes.",
+      "options": [
+        {
+          "label": "Turn in just the planet's name and shrug",
+          "metrics": { "recallAtK": -0.2, "faithfulness": 0.1, "latencyMs": -200, "costUsdPer1k": -0.1 },
+          "best": false
+        },
+        {
+          "label": "Spend two minutes finding why Venus wins, then hand in both halves",
+          "metrics": { "recallAtK": 0.3, "faithfulness": 0.25, "latencyMs": 300, "costUsdPer1k": 0.3 },
+          "best": true
+        },
+        {
+          "label": "Invent a reason that sounds scientific",
+          "metrics": { "recallAtK": -0.05, "faithfulness": -0.4, "latencyMs": -100, "costUsdPer1k": 0 },
+          "best": false
+        }
+      ],
+      "explanation": "Track open parts of the question and fetch only for those. Cheap, targeted, complete.",
+      "xpBase": 36
+    },
+    {
+      "id": "agentic-rag.d2.s3",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "You searched twice and got the same useless results.",
+      "situation": "Both searches for 'best study tips' return the same five listicles. Running the identical search a third time feels pointless, but your exam is tomorrow.",
+      "options": [
+        {
+          "label": "Repeat the exact search until the internet changes its mind",
+          "metrics": { "recallAtK": 0.02, "faithfulness": 0, "latencyMs": 700, "costUsdPer1k": 0.8 },
+          "best": false
+        },
+        {
+          "label": "Change the wording — try 'spaced repetition schedule' instead",
+          "metrics": { "recallAtK": 0.3, "faithfulness": 0.1, "latencyMs": 250, "costUsdPer1k": 0.3 },
+          "best": true
+        },
+        {
+          "label": "Declare studying pointless and nap",
+          "metrics": { "recallAtK": -0.3, "faithfulness": -0.1, "latencyMs": -400, "costUsdPer1k": -0.4 },
+          "best": false
+        }
+      ],
+      "explanation": "Same query, same results. Rewrite the question between rounds instead of repeating yourself.",
+      "xpBase": 36
+    },
+    {
+      "id": "agentic-rag.d2.q1",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Each turn, an agent faces one core decision. Which one?",
+      "choices": [
+        "Whether to search again or answer with what it has",
+        "Whether to erase its memory",
+        "Which color theme to display",
+        "How many people are watching"
+      ],
+      "answerIndex": 0,
+      "explanation": "The agentic move is judging, every turn, between another lookup and committing to an answer.",
+      "xpBase": 20
+    },
+    {
+      "id": "agentic-rag.d2.q2",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your results contradict each other. Cheapest sensible next step?",
+      "choices": [
+        "Flip a coin publicly",
+        "Search once more with a narrower query",
+        "Ship both claims unexplained",
+        "Restart the device"
+      ],
+      "answerIndex": 1,
+      "explanation": "Conflict demands evidence, and one sharper search usually settles it.",
+      "xpBase": 18
+    },
+    {
+      "id": "agentic-rag.d2.q3",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What signal says 'good enough — answer now'?",
+      "choices": [
+        "The sources cover every part of the question and agree",
+        "Exactly one result exists, whatever it says",
+        "Ten results exist",
+        "The loading bar finished"
+      ],
+      "answerIndex": 0,
+      "explanation": "Coverage plus agreement is the green light. Raw result counts mean nothing.",
+      "xpBase": 19
+    },
+    {
+      "id": "agentic-rag.d2.q4",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick every moment that calls for another retrieval round.",
+      "choices": [
+        "A key sub-question came back empty",
+        "Two strong sources conflict",
+        "Everything needed is already collected",
+        "The user added new constraints mid-task"
+      ],
+      "answerIndices": [0, 1, 3],
+      "explanation": "Gaps, conflicts, and changed requirements reopen the loop. Complete evidence closes it.",
+      "xpBase": 22
+    },
+    {
+      "id": "agentic-rag.d2.q5",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Round two returned nothing new. An identical round three would return…",
+      "choices": [
+        "Brand-new documents",
+        "Guaranteed perfection",
+        "Roughly the same thing",
+        "Nothing; searches stop existing"
+      ],
+      "answerIndex": 2,
+      "explanation": "Identical inputs yield identical outputs. Change the input or stop spending.",
+      "xpBase": 18
+    },
+    {
+      "id": "agentic-rag.d2.q6",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Best way to escape a loop of junk results?",
+      "choices": [
+        "Rewrite the query with different, sharper terms",
+        "Type the same words in ALL CAPS",
+        "Pile on exclamation marks",
+        "Wait a year and retry"
+      ],
+      "answerIndex": 0,
+      "explanation": "Reformulating the query is the lever that actually changes what comes back.",
+      "xpBase": 20
+    },
+    {
+      "id": "agentic-rag.d2.q7",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Searching again costs time. When is that price clearly worth it?",
+      "choices": [
+        "Never",
+        "When the current answer misses part of the question",
+        "Always, without exception",
+        "Only when somebody else is waiting"
+      ],
+      "answerIndex": 1,
+      "explanation": "Pay for another round when coverage is incomplete; pocket the savings otherwise.",
+      "xpBase": 21
+    },
+    {
+      "id": "agentic-rag.d2.q8",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the agent's decision cycle from first to last.",
+      "steps": [
+        "Decide: enough evidence, or search again?",
+        "Commit to the best-supported answer",
+        "Read what came back",
+        "Fire the next query"
+      ],
+      "correctOrder": [3, 2, 0, 1],
+      "explanation": "Query, absorb, judge coverage, commit. That cycle is the heart of agentic retrieval.",
+      "xpBase": 22
+    },
+    {
+      "id": "agentic-rag.d2.q9",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each situation with the right move.",
+      "pairs": [
+        { "left": "Half the question unanswered", "right": "Targeted follow-up search" },
+        { "left": "Sources fully cover it", "right": "Answer and cite" },
+        { "left": "Same junk twice", "right": "Rewrite the query" }
+      ],
+      "explanation": "Fill gaps narrowly, commit when covered, and reformulate when stuck.",
+      "xpBase": 21
+    },
+    {
+      "id": "agentic-rag.d2.q10",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "An agent that never weighs searching against answering behaves most like…",
+      "choices": [
+        "A thoughtful researcher",
+        "A calculator",
+        "Someone refreshing the same feed forever",
+        "A printer with a jammed tray"
+      ],
+      "answerIndex": 2,
+      "explanation": "Without a stopping judgment, the loop burns time without converging on anything.",
+      "xpBase": 18
+    },
+
+    {
+      "id": "agentic-rag.d3.s1",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "A multi-hop question breaks your single-shot RAG pipeline. Fix the architecture.",
+      "situation": "'Who was president when the company behind the GameCube was founded?' needs entity resolution, then a second lookup. Your retrieve-once pipeline grabs Nintendo chunks and guesses a president.",
+      "options": [
+        {
+          "label": "Raise top-k to 50 and hope both hops fit into one context window",
+          "metrics": { "recallAtK": 0.1, "faithfulness": -0.05, "latencyMs": 200, "costUsdPer1k": 0.5 },
+          "best": false
+        },
+        {
+          "label": "Loop: resolve the company, retrieve its founding year, retrieve that era's president, then answer",
+          "metrics": { "recallAtK": 0.35, "faithfulness": 0.3, "latencyMs": 800, "costUsdPer1k": 1.1 },
+          "best": true
+        },
+        {
+          "label": "Fine-tune the generator on history trivia so it can skip retrieval",
+          "metrics": { "recallAtK": 0.05, "faithfulness": 0, "latencyMs": 100, "costUsdPer1k": 2.0 },
+          "best": false
+        }
+      ],
+      "explanation": "Hop two depends on hop one's output. Iterative retrieval feeds intermediate findings into the next query.",
+      "xpBase": 40
+    },
+    {
+      "id": "agentic-rag.d3.s2",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Sketch the control flow of a ReAct-style RAG agent.",
+      "situation": "Your team adopts the pattern think → search → check. You must define what happens between 'I need evidence about X' and a final grounded answer.",
+      "options": [
+        {
+          "label": "Emit every planned search upfront in parallel, ignoring findings along the way",
+          "metrics": { "recallAtK": 0.05, "faithfulness": 0, "latencyMs": 300, "costUsdPer1k": 0.7 },
+          "best": false
+        },
+        {
+          "label": "Thought picks the next query, action calls the retriever, observation enters context; repeat until sufficient",
+          "metrics": { "recallAtK": 0.3, "faithfulness": 0.35, "latencyMs": 650, "costUsdPer1k": 0.9 },
+          "best": true
+        },
+        {
+          "label": "Let the model imagine plausible observations to save API calls",
+          "metrics": { "recallAtK": -0.15, "faithfulness": -0.45, "latencyMs": -200, "costUsdPer1k": -0.5 },
+          "best": false
+        }
+      ],
+      "explanation": "ReAct interleaves reasoning with tool calls. Each observation grounds the next thought; faking it invites hallucination.",
+      "xpBase": 40
+    },
+    {
+      "id": "agentic-rag.d3.s3",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Answers drift past the evidence. Add a self-check to the loop.",
+      "situation": "Your agent retrieves well but paraphrases beyond what the passages support. Users flag invented details. Your latency budget tolerates roughly one extra model call.",
+      "options": [
+        {
+          "label": "Grade each claim against retrieved chunks after drafting; retry once on unsupported claims",
+          "metrics": { "recallAtK": 0.1, "faithfulness": 0.4, "latencyMs": 500, "costUsdPer1k": 0.6 },
+          "best": true
+        },
+        {
+          "label": "Add 'BE FAITHFUL' in bold caps to the system prompt",
+          "metrics": { "recallAtK": 0, "faithfulness": 0.05, "latencyMs": 30, "costUsdPer1k": 0.02 },
+          "best": false
+        },
+        {
+          "label": "Drop citations so unsupported claims attract less attention",
+          "metrics": { "recallAtK": 0, "faithfulness": -0.35, "latencyMs": -100, "costUsdPer1k": -0.1 },
+          "best": false
+        }
+      ],
+      "explanation": "Reflection converts spare budget into faithfulness. One graded retry beats vibes-based prompting.",
+      "xpBase": 40
+    },
+    {
+      "id": "agentic-rag.d3.q1",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Core difference between single-shot RAG and an agentic loop?",
+      "choices": [
+        "Loops skip retrieval entirely",
+        "Single-shot is always more accurate",
+        "Single-shot retrieves once; a loop decides repeatedly whether to retrieve again",
+        "Loops cannot cite their sources"
+      ],
+      "answerIndex": 2,
+      "explanation": "Agency lives in the repeated retrieve-or-answer decision, not in any single call.",
+      "xpBase": 26
+    },
+    {
+      "id": "agentic-rag.d3.q2",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Select every legitimate job of the 'think' step in ReAct.",
+      "choices": [
+        "Decompose the question into sub-queries",
+        "Judge whether current evidence suffices",
+        "Fabricate observation text to save latency",
+        "Choose the next tool to call"
+      ],
+      "answerIndices": [0, 1, 3],
+      "explanation": "Thinking decomposes, evaluates sufficiency, and selects actions. Fabricating observations corrupts the loop.",
+      "xpBase": 28
+    },
+    {
+      "id": "agentic-rag.d3.q3",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Arrange one full ReAct cycle.",
+      "steps": [
+        "Observation joins the context",
+        "Thought names what is missing",
+        "Action calls the retriever",
+        "Loop repeats or the agent produces its answer"
+      ],
+      "correctOrder": [1, 2, 0, 3],
+      "explanation": "Reason, act, observe, then either iterate or terminate with a grounded answer.",
+      "xpBase": 27
+    },
+    {
+      "id": "agentic-rag.d3.q4",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why does iterative retrieval help multi-hop questions specifically?",
+      "choices": [
+        "It shortens the final prompt",
+        "Later hops depend on entities discovered by earlier ones",
+        "It removes the need for embeddings",
+        "Errors cancel out statistically across hops"
+      ],
+      "answerIndex": 1,
+      "explanation": "Dependent sub-questions force sequencing: each hop consumes the previous hop's findings.",
+      "xpBase": 25
+    },
+    {
+      "id": "agentic-rag.d3.q5",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Designing termination conditions matters because…",
+      "choices": [
+        "Unbounded loops burn tokens and latency without guaranteed gains",
+        "Models secretly enjoy infinite loops",
+        "APIs forbid more than one call per session",
+        "Termination logic changes font rendering"
+      ],
+      "answerIndex": 0,
+      "explanation": "Every extra iteration has a price tag; explicit stop criteria keep the loop honest.",
+      "xpBase": 24
+    },
+    {
+      "id": "agentic-rag.d3.q6",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Each round retrieves nearly identical chunks. Most effective fix?",
+      "choices": [
+        "Raise sampling temperature",
+        "Retrieve fewer documents overall",
+        "Remove the retriever from the loop",
+        "Rewrite queries between rounds and dedupe against seen chunks"
+      ],
+      "answerIndex": 3,
+      "explanation": "Novel queries surface novel evidence; dedupe stops the loop from rereading itself.",
+      "xpBase": 26
+    },
+    {
+      "id": "agentic-rag.d3.q7",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A reflection pass trades what for what?",
+      "choices": [
+        "Extra latency and tokens for higher faithfulness",
+        "Accuracy for silence",
+        "Cost for a smaller index",
+        "Recall for compression"
+      ],
+      "answerIndex": 0,
+      "explanation": "Self-checking is a purchased property: you spend runtime to catch unsupported claims.",
+      "xpBase": 27
+    },
+    {
+      "id": "agentic-rag.d3.q8",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each concept to its definition.",
+      "pairs": [
+        { "left": "Single-shot pipeline", "right": "Retrieve once, generate once" },
+        { "left": "ReAct loop", "right": "Think, act, observe, repeat" },
+        { "left": "Multi-hop question", "right": "Needs intermediate results as inputs" }
+      ],
+      "explanation": "Three building blocks: the fixed pipeline, the interleaved loop, and the query shape that demands iteration.",
+      "xpBase": 28
+    },
+    {
+      "id": "agentic-rag.d3.q9",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Where should intermediate findings live between hops?",
+      "choices": [
+        "Appended to working memory and reused in later queries",
+        "Discarded; every hop starts cold",
+        "Printed to server logs only",
+        "Baked into the vector index permanently"
+      ],
+      "answerIndex": 0,
+      "explanation": "Working memory carries discoveries forward; losing them forces the loop to rediscover what it knew.",
+      "xpBase": 24
+    },
+    {
+      "id": "agentic-rag.d3.q10",
+      "worldId": "agentic-rag",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Cheapest credible way to prove your loop beats single-shot retrieval?",
+      "choices": [
+        "Demo-day vibes",
+        "Count lines of agent code",
+        "Evaluate both on multi-hop benchmarks with the same corpus and budget",
+        "Ask the agent to self-report accuracy"
+      ],
+      "answerIndex": 2,
+      "explanation": "Matched-budget evaluation isolates the loop's real contribution from raw spending.",
+      "xpBase": 26
+    },
+
+    {
+      "id": "agentic-rag.d4.s1",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Route queries: one-shot for easy, agent loop for hard.",
+      "situation": "Seventy percent of traffic is simple factual lookups that one retrieval round handles. Thirty percent is comparative research. Today every query runs the full loop and your inference bill tripled.",
+      "options": [
+        {
+          "label": "Run the loop on everything; correctness outranks economics",
+          "metrics": { "recallAtK": 0.03, "faithfulness": 0.03, "latencyMs": 1200, "costUsdPer1k": 2.2 },
+          "best": false
+        },
+        {
+          "label": "Classify complexity at entry; send easy queries one-shot, escalate hard ones, and re-route low-confidence outputs once",
+          "metrics": { "recallAtK": 0.15, "faithfulness": 0.1, "latencyMs": -600, "costUsdPer1k": -1.4 },
+          "best": true
+        },
+        {
+          "label": "Cap every query at one retrieval round and retire the loop",
+          "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": -900, "costUsdPer1k": -1.8 },
+          "best": false
+        }
+      ],
+      "explanation": "Routing spends compute where difficulty lives. Confidence-triggered escalation preserves quality on the tail.",
+      "xpBase": 46
+    },
+    {
+      "id": "agentic-rag.d4.s2",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "p95 latency violates your SLO. Tune the loop, not the marketing.",
+      "situation": "Median answers finish in one hop, but the tail runs six-plus hops. Product requires p95 under four seconds, and quality may not regress more than two points.",
+      "options": [
+        {
+          "label": "Hard-cap iterations at three and stream partial answers early",
+          "metrics": { "recallAtK": -0.03, "faithfulness": -0.02, "latencyMs": -1400, "costUsdPer1k": -0.9 },
+          "best": true
+        },
+        {
+          "label": "Raise the cap to ten so slow queries get extra thoroughness",
+          "metrics": { "recallAtK": 0.04, "faithfulness": 0.03, "latencyMs": 2200, "costUsdPer1k": 1.6 },
+          "best": false
+        },
+        {
+          "label": "Delete the evaluation harness to reclaim measurement time",
+          "metrics": { "recallAtK": -0.1, "faithfulness": -0.15, "latencyMs": -200, "costUsdPer1k": -0.3 },
+          "best": false
+        }
+      ],
+      "explanation": "Caps cut the tail where hops add little. Early streaming hides residual latency from users.",
+      "xpBase": 46
+    },
+    {
+      "id": "agentic-rag.d4.s3",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Marginal quality collapses after hop two. Pick the operating point.",
+      "situation": "Evals show answer quality by hop count: 71%, 84%, 86%, 86.5%. Every extra hop costs about 400 ms and $0.004 per query at your volume.",
+      "options": [
+        {
+          "label": "Standardize on four hops to chase the last half point",
+          "metrics": { "recallAtK": 0.01, "faithfulness": 0.01, "latencyMs": 1600, "costUsdPer1k": 1.6 },
+          "best": false
+        },
+        {
+          "label": "Default to two hops; allow a third only when hop-two confidence is low",
+          "metrics": { "recallAtK": 0.02, "faithfulness": 0.08, "latencyMs": 400, "costUsdPer1k": 0.4 },
+          "best": true
+        },
+        {
+          "label": "Cut to one hop; the curve looks flat enough from here",
+          "metrics": { "recallAtK": -0.13, "faithfulness": -0.05, "latencyMs": -400, "costUsdPer1k": -0.4 },
+          "best": false
+        }
+      ],
+      "explanation": "Diminishing returns define the frontier: buy a hop only where marginal quality clears marginal cost.",
+      "xpBase": 46
+    },
+    {
+      "id": "agentic-rag.d4.q1",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Adaptive retrieval means…",
+      "choices": [
+        "Setting top-k to the maximum on every request",
+        "Scaling retrieval effort with query difficulty",
+        "Randomizing iteration counts for fairness",
+        "Disabling retrieval whenever latency spikes"
+      ],
+      "answerIndex": 1,
+      "explanation": "Effort follows difficulty: cheap paths for easy queries, deeper loops where evidence is thin.",
+      "xpBase": 32
+    },
+    {
+      "id": "agentic-rag.d4.q2",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which features make sense for a difficulty router?",
+      "choices": [
+        "Query entropy, named-entity count, and classifier confidence",
+        "The user's remaining battery",
+        "Preferred font size",
+        "Day of week, by itself"
+      ],
+      "answerIndex": 0,
+      "explanation": "Signals tied to linguistic complexity predict hop counts; device cosmetics do not.",
+      "xpBase": 30
+    },
+    {
+      "id": "agentic-rag.d4.q3",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "When does the agent loop justify its premium?",
+      "choices": [
+        "Comparative questions spanning several documents",
+        "Simple single-fact key-value lookups",
+        "Questions that require decomposition",
+        "Latency-critical autocomplete suggestions"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Loops earn their cost on synthesis and decomposition, not on lookups or sub-second UX paths.",
+      "xpBase": 36
+    },
+    {
+      "id": "agentic-rag.d4.q4",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Loop cost scales primarily with…",
+      "choices": [
+        "Corpus size in gigabytes",
+        "Iterations multiplied by per-iteration cost",
+        "System-prompt length alone",
+        "How fast users type"
+      ],
+      "answerIndex": 1,
+      "explanation": "Each iteration repeats the expensive calls, so budget grows linearly with hops.",
+      "xpBase": 31
+    },
+    {
+      "id": "agentic-rag.d4.q5",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your cascade sends eighty percent of traffic down cheap paths. Total spend…",
+      "choices": [
+        "Drops even though hard queries pay for extra hops",
+        "Must rise by definition",
+        "Becomes legally fixed",
+        "Turns immeasurable"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cheap defaults dominate volume; premiums apply only to the difficult minority.",
+      "xpBase": 33
+    },
+    {
+      "id": "agentic-rag.d4.q6",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which failure mode should escalation policies watch?",
+      "choices": [
+        "Padding tokens arriving too rarely",
+        "Easy queries leaking into expensive loops via misclassification",
+        "Vector indexes quietly shrinking",
+        "Log rotation running slowly"
+      ],
+      "answerIndex": 1,
+      "explanation": "False escalations silently inflate cost; audit router decisions against realized difficulty.",
+      "xpBase": 32
+    },
+    {
+      "id": "agentic-rag.d4.q7",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Sequence the build-out of an adaptive retrieval system.",
+      "steps": [
+        "Label queries with difficulty tiers and route them",
+        "Measure per-tier quality and cost baselines",
+        "Log outcomes and recalibrate the router over time",
+        "Derive escalation triggers from confidence scores"
+      ],
+      "correctOrder": [1, 3, 0, 2],
+      "explanation": "Measure first, set triggers second, route third, then close the feedback loop with telemetry.",
+      "xpBase": 34
+    },
+    {
+      "id": "agentic-rag.d4.q8",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Quality-neutral ways to cut loop latency include…",
+      "choices": [
+        "Deleting the evaluation suite",
+        "Dropping temperature to zero only",
+        "Parallelizing independent sub-queries and caching repeated lookups",
+        "Removing the reranker untested"
+      ],
+      "answerIndex": 2,
+      "explanation": "Concurrency and caching remove idle time without touching what the loop computes.",
+      "xpBase": 35
+    },
+    {
+      "id": "agentic-rag.d4.q9",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The 'is the loop worth it' heuristic distills to…",
+      "choices": [
+        "Always loop; accuracy is priceless",
+        "Loop while expected marginal quality exceeds expected marginal cost",
+        "Loop only on Mondays",
+        "Never loop; latency is priceless"
+      ],
+      "answerIndex": 1,
+      "explanation": "Treat hops as purchases. Buy while the expected gain clears the price; stop when it doesn't.",
+      "xpBase": 36
+    },
+    {
+      "id": "agentic-rag.d4.q10",
+      "worldId": "agentic-rag",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each query class with its cheapest sufficient path.",
+      "pairs": [
+        { "left": "Single-fact lookup", "right": "One-shot path" },
+        { "left": "Multi-document comparison", "right": "Agent loop path" },
+        { "left": "Confidence below threshold", "right": "Escalate once" }
+      ],
+      "explanation": "Route by difficulty, escalate on doubt, and reserve the loop for work that needs it.",
+      "xpBase": 34
+    },
+
+    {
+      "id": "agentic-rag.d5.s1",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Interleaved thinking thrashes on long tasks. Restructure to plan-and-execute.",
+      "situation": "On twelve-step research tasks your ReAct agent re-deliberates every turn, revisits completed subtasks, and blows budgets. You want stable plans with replanning reserved for genuine surprises.",
+      "options": [
+        {
+          "label": "Planner emits a task DAG upfront; the executor runs steps and recalls the planner only when reality invalidates one",
+          "metrics": { "recallAtK": 0.15, "faithfulness": 0.1, "latencyMs": -300, "costUsdPer1k": -0.6 },
+          "best": true
+        },
+        {
+          "label": "Keep pure interleaving but upgrade the model size at every step",
+          "metrics": { "recallAtK": 0.05, "faithfulness": 0.05, "latencyMs": 900, "costUsdPer1k": 2.4 },
+          "best": false
+        },
+        {
+          "label": "Freeze one hardcoded plan per query template; forbid replanning",
+          "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -700, "costUsdPer1k": -1.2 },
+          "best": false
+        }
+      ],
+      "explanation": "Plan-and-execute pays for deliberation once, then reacts only when a plan step fails validation.",
+      "xpBase": 52
+    },
+    {
+      "id": "agentic-rag.d5.s2",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Production incident: the agent looped on one query for forty minutes.",
+      "situation": "A paraphrase defect made the agent rewrite one subquery endlessly, re-retrieving identical chunks. Engineering wants guarantees this dies in seconds, not minutes, next time.",
+      "options": [
+        {
+          "label": "Layer defenses: max-step budget, per-tool rate limits, duplicate-query detection, global token ceiling with graceful exit",
+          "metrics": { "recallAtK": 0.02, "faithfulness": 0.05, "latencyMs": -1800, "costUsdPer1k": -2.5 },
+          "best": true
+        },
+        {
+          "label": "Trust the prompt; strong instructions prevent loops",
+          "metrics": { "recallAtK": -0.05, "faithfulness": -0.1, "latencyMs": 200, "costUsdPer1k": 0.5 },
+          "best": false
+        },
+        {
+          "label": "Retry the entire run three times whenever it fails",
+          "metrics": { "recallAtK": 0.01, "faithfulness": 0, "latencyMs": 2400, "costUsdPer1k": 3.0 },
+          "best": false
+        }
+      ],
+      "explanation": "Defense in depth: budgets bound damage, duplicate detection kills the mechanism, graceful exits salvage partial work.",
+      "xpBase": 52
+    },
+    {
+      "id": "agentic-rag.d5.s3",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Retrieval is now one tool among six. Attribute failures per hop.",
+      "situation": "Your agent also calls calculators, SQL, and internal APIs. End-to-end scores hide which tool failed. After a failed multi-hop task you must assign blame and patch the right component.",
+      "options": [
+        {
+          "label": "Trace per step: log each tool call with inputs, outputs, and hop-level support judgments; evaluate intermediates",
+          "metrics": { "recallAtK": 0.1, "faithfulness": 0.2, "latencyMs": 250, "costUsdPer1k": 0.5 },
+          "best": true
+        },
+        {
+          "label": "Score only final answers; ship faster",
+          "metrics": { "recallAtK": 0, "faithfulness": 0, "latencyMs": -250, "costUsdPer1k": -0.5 },
+          "best": false
+        },
+        {
+          "label": "Consolidate every tool into one mega-model call",
+          "metrics": { "recallAtK": -0.15, "faithfulness": -0.2, "latencyMs": -600, "costUsdPer1k": -1.0 },
+          "best": false
+        }
+      ],
+      "explanation": "Per-hop attribution converts mystery failures into targeted fixes; intermediate supervision anchors multi-hop eval.",
+      "xpBase": 52
+    },
+    {
+      "id": "agentic-rag.d5.q1",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Plan-and-execute differs from interleaved ReAct chiefly in…",
+      "choices": [
+        "Separating upfront planning from execution, replanning on invalidation",
+        "Employing no executor at all",
+        "Prohibiting external tools",
+        "Executing exactly one step per session"
+      ],
+      "answerIndex": 0,
+      "explanation": "Deliberation happens once at planning time; the executor adapts only when a step fails.",
+      "xpBase": 42
+    },
+    {
+      "id": "agentic-rag.d5.q2",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Strongest production guardrail against runaway loops?",
+      "choices": [
+        "Longer system prompts",
+        "Higher sampling temperature",
+        "Layered budgets: max steps, token ceilings, duplicate-query detection, wall-clock limits",
+        "Turning off logging to reduce overhead"
+      ],
+      "answerIndex": 2,
+      "explanation": "Redundant mechanical bounds survive model misbehavior; prose instructions do not.",
+      "xpBase": 40
+    },
+    {
+      "id": "agentic-rag.d5.q3",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Evaluating multi-hop agents properly requires…",
+      "choices": [
+        "BLEU on final answers only",
+        "Judging intermediate hops: was each step's output supported and useful",
+        "Manual impressions after launch",
+        "Measuring index size weekly"
+      ],
+      "answerIndex": 1,
+      "explanation": "Final-answer metrics mask compounding hop errors. Score each link in the chain.",
+      "xpBase": 40
+    },
+    {
+      "id": "agentic-rag.d5.q4",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Treating retrieval as a tool changes the system how?",
+      "choices": [
+        "The model must decide when to invoke retrieval at all",
+        "Tool schemas become part of the interface contract",
+        "Retrieval failures surface as agent failures, demanding tracing",
+        "Embeddings stop being necessary"
+      ],
+      "answerIndices": [0, 1, 2],
+      "explanation": "Agency moves invocation decisions to the model and exposes retrieval faults through the agent's own traces.",
+      "xpBase": 44
+    },
+    {
+      "id": "agentic-rag.d5.q5",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the incident response for a looping agent in production.",
+      "steps": [
+        "Trip the kill-switch and degrade gracefully for affected users",
+        "Add regression tests replaying the captured trace",
+        "Diff the trace to isolate the failing mechanism",
+        "Ship the targeted guardrail"
+      ],
+      "correctOrder": [0, 2, 3, 1],
+      "explanation": "Contain, diagnose, fix, then lock the door with a replay test so it cannot recur silently.",
+      "xpBase": 43
+    },
+    {
+      "id": "agentic-rag.d5.q6",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Sound state management across a long agent run should…",
+      "choices": [
+        "Persist intermediate findings with provenance so later steps can cite them",
+        "Wipe memory every step to conserve RAM",
+        "Concatenate everything into one giant string",
+        "Entrust state to a browser tab nobody refreshes"
+      ],
+      "answerIndex": 0,
+      "explanation": "Provenance-tracked state lets later hops reuse and cite earlier evidence without re-deriving it.",
+      "xpBase": 41
+    },
+    {
+      "id": "agentic-rag.d5.q7",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Parallelizing independent sub-plans primarily attacks…",
+      "choices": [
+        "Wall-clock latency, not token cost",
+        "Faithfulness directly",
+        "Index freshness",
+        "Chunk overlap ratios"
+      ],
+      "answerIndex": 0,
+      "explanation": "Concurrent branches shorten elapsed time while consuming the same total tokens.",
+      "xpBase": 42
+    },
+    {
+      "id": "agentic-rag.d5.q8",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which classic multi-hop failure must your eval suite catch?",
+      "choices": [
+        "Float32 vectors rounding incorrectly",
+        "Drift: later hops silently abandoning the original question",
+        "Prompts exceeding 280 characters",
+        "Citations rendered in a serif font"
+      ],
+      "answerIndex": 1,
+      "explanation": "Question drift derails long chains; hop-level checks catch the divergence before scoring suffers.",
+      "xpBase": 40
+    },
+    {
+      "id": "agentic-rag.d5.q9",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each expert concern to its standard countermeasure.",
+      "pairs": [
+        { "left": "Plan-and-execute", "right": "Planner-executor split" },
+        { "left": "Runaway loop", "right": "Budgets plus duplicate detection" },
+        { "left": "Multi-hop evaluation", "right": "Per-hop support judgments" },
+        { "left": "Retrieval-as-tool", "right": "Model decides when to retrieve" }
+      ],
+      "explanation": "Architecture, containment, evaluation, and invocation — the four pillars of agentic RAG in production.",
+      "xpBase": 43
+    },
+    {
+      "id": "agentic-rag.d5.q10",
+      "worldId": "agentic-rag",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Inside broader agent stacks, retrieval competes for…",
+      "choices": [
+        "Disk space exclusively",
+        "Tool-call slots within step and token budgets",
+        "GPU clock multiplier settings",
+        "Nothing; retrieval is always free"
+      ],
+      "answerIndex": 1,
+      "explanation": "Every tool call draws from shared budgets, so retrieval must justify its slot like any other tool.",
+      "xpBase": 44
+    }
+  ]
+}

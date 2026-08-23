@@ -1,0 +1,141 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { performance } from 'node:perf_hooks'
+import { worldFileSchema, type ContentItem, glossaryFileSchema } from '../src/content/schema'
+import { checkTagPrerequisites } from '../src/content/prerequisites'
+
+const WORLDS_DIR = join(import.meta.dirname!, '..', 'src', 'content', 'worlds')
+
+const JARGON = [
+  'ann',
+  'rrf',
+  'hnsw',
+  'ndcg',
+  'mrr',
+  'recall@k',
+  'precision@k',
+  'hyde',
+  'bm25',
+  'cross-encoder',
+  'bi-encoder',
+  'quantiz',
+  'ivf',
+]
+
+function containsJargon(text: string): string | null {
+  const lower = text.toLowerCase()
+  for (const term of JARGON) {
+    const re = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i')
+    if (re.test(lower)) return term
+  }
+  return null
+}
+
+interface Finding {
+  level: 'error' | 'warn'
+  where: string
+  message: string
+}
+
+function shingles(text: string, k = 3): Set<string> {
+  const words = text.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean)
+  const out = new Set<string>()
+  for (let i = 0; i <= words.length - k; i++) out.add(words.slice(i, i + k).join(' '))
+  return out
+}
+
+function jaccard(a: Set<string>, b: Set<string>): number {
+  if (a.size === 0 || b.size === 0) return 0
+  let inter = 0
+  for (const s of a) if (b.has(s)) inter++
+  return inter / (a.size + b.size - inter)
+}
+
+const findings: Finding[] = []
+const allIds = new Map<string, string>()
+const allItems: ContentItem[] = []
+const orderByWorld = new Map<string, number>()
+
+let files: string[] = []
+try {
+  files = readdirSync(WORLDS_DIR).filter((f) => f.endsWith('.json'))
+} catch {
+  console.error(`worlds directory missing: ${WORLDS_DIR}`)
+  process.exit(1)
+}
+
+if (files.length === 0) {
+  console.error('no world JSON files found — generate content first')
+  process.exit(1)
+}
+
+for (const file of files) {
+  const path = join(WORLDS_DIR, file)
+  const parsed = worldFileSchema.safeParse(JSON.parse(readFileSync(path, 'utf8')))
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      findings.push({ level: 'error', where: file, message: `${issue.path.join('.')}: ${issue.message}` })
+    }
+    continue
+  }
+  const { world, items } = parsed.data
+  orderByWorld.set(world.id, world.order)
+  if (!file.startsWith(world.id)) {
+    findings.push({ level: 'warn', where: file, message: `filename "${file}" does not start with world id "${world.id}"` })
+  }
+  for (const item of items) {
+    const w = `${file}:${item.id}`
+    if (allIds.has(item.id)) findings.push({ level: 'error', where: w, message: `duplicate id (also in ${allIds.get(item.id)})` })
+    allIds.set(item.id, file)
+    allItems.push(item)
+
+    if (item.worldId !== world.id) {
+      findings.push({ level: 'error', where: w, message: `item.worldId "${item.worldId}" ≠ world.id "${world.id}"` })
+    }
+    if (item.kind === 'scenario') {
+      const bestCount = item.options.filter((o) => o.best).length
+      if (bestCount !== 1) findings.push({ level: 'error', where: w, message: `scenario needs exactly one best option, found ${bestCount}` })
+    }
+    if (item.depth <= 2 && !item.explanation.startsWith('http')) {
+      const hit = containsJargon(`${item.prompt} ${item.explanation}`)
+      if (hit) findings.push({ level: 'warn', where: w, message: `jargon "${hit}" at depth ${item.depth}` })
+    }
+  }
+}
+
+for (let i = 0; i < allItems.length; i++) {
+  for (let j = i + 1; j < allItems.length; j++) {
+    const a = allItems[i]
+    const b = allItems[j]
+    if (a.worldId !== b.worldId || a.depth !== b.depth) continue
+    const sim = jaccard(shingles(a.prompt), shingles(b.prompt))
+    if (sim >= 0.85) {
+      findings.push({ level: 'warn', where: `${a.id} ~ ${b.id}`, message: `near-duplicate prompts (similarity ${(sim * 100).toFixed(0)}%)` })
+    }
+  }
+}
+
+// — prereq guarantee: every tagged item's glossary entry was introduced earlier (Q5:C, Q12) —
+try {
+  const glossPath = join(import.meta.dirname!, '..', 'src', 'content', 'glossary.json')
+  const raw = JSON.parse(readFileSync(glossPath, 'utf8'))
+  const parsedGloss = glossaryFileSchema.safeParse(raw)
+  if (!parsedGloss.success) {
+    for (const iss of parsedGloss.error.issues) findings.push({ level: 'error', where: 'glossary.json', message: `${iss.path.join('.')}: ${iss.message}` })
+  } else {
+    const glossary = Array.isArray(parsedGloss.data) ? parsedGloss.data : parsedGloss.data.terms
+    const prereqFindings = checkTagPrerequisites(allItems, glossary, orderByWorld)
+    // respect A warn-first: missing glossary is already handled above; prereq errors stay errors
+    findings.push(...prereqFindings)
+  }
+} catch {
+  findings.push({ level: 'warn', where: 'glossary.json', message: 'missing — prerequisite checks skipped until glossary ships' })
+}
+
+const errors = findings.filter((f) => f.level === 'error')
+const warns = findings.filter((f) => f.level === 'warn')
+for (const f of warns) console.warn(`WARN [${f.where}] ${f.message}`)
+for (const f of errors) console.error(`ERROR [${f.where}] ${f.message}`)
+
+console.log(`\nvalidated ${files.length} worlds, ${allItems.length} items — ${errors.length} errors, ${warns.length} warnings (${Math.round(performance.now())}ms)`)
+if (errors.length > 0) process.exit(1)

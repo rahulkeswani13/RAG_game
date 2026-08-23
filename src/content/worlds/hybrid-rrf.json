@@ -1,0 +1,1566 @@
+{
+  "world": {
+    "id": "hybrid-rrf",
+    "order": 5,
+    "title": "Hybrid Search & RRF",
+    "blurb": "Keywords and vectors, fused into one ranking.",
+    "hue": "medal"
+  },
+  "items": [
+    {
+      "id": "hybrid-rrf.d1.s1",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "You remember the exact title 'The Purple Kite'. Who finds it fastest?",
+      "situation": "Two friends help you find library books. Mia remembers titles word for word. Zoe remembers how stories felt. You know the exact title you want.",
+      "options": [
+        {
+          "label": "Ask Mia and say the title exactly",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.1,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Describe a purple feeling to Zoe",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0,
+            "latencyMs": 30,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Shout random titles until one sticks",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.1,
+            "latencyMs": -20,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Mia matches exact words, so give her exact words. Right finder for the clue.",
+      "xpBase": 20
+    },
+    {
+      "id": "hybrid-rrf.d1.s2",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "No title comes back — only a snowy, hopeful feeling.",
+      "situation": "You loved a book with deep snow and a fox who waits, but the title is gone. Mia shrugs without exact words. Zoe listens for moods.",
+      "options": [
+        {
+          "label": "Tell Zoe the mood: quiet, snowy, hopeful",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.05,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Repeat the word 'book' louder at Mia",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.05,
+            "latencyMs": 10,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Grab any book with a blue spine",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.1,
+            "latencyMs": 5,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "When only the feeling survives, the feeling-finder takes the lead.",
+      "xpBase": 20
+    },
+    {
+      "id": "hybrid-rrf.d1.s3",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Mia and Zoe each hand you one book. Pick smart.",
+      "situation": "Mia's pick matches your exact words. Zoe's pick feels right but reads differently. You may borrow only one book today.",
+      "options": [
+        {
+          "label": "Peek inside both, then keep the better fit",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.15,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        },
+        {
+          "label": "Take Mia's pick without a glance",
+          "metrics": {
+            "recallAtK": 0.08,
+            "faithfulness": 0,
+            "latencyMs": 20,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Stack them and grab whichever sits on top",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 15,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Combining both lists beats trusting either friend alone. That is the team trick.",
+      "xpBase": 20
+    },
+    {
+      "id": "hybrid-rrf.d1.q1",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What should you hand Mia so she nails the right book?",
+      "choices": [
+        "The exact title words",
+        "A snack for the road",
+        "A map of the town",
+        "A random page number"
+      ],
+      "answerIndex": 0,
+      "explanation": "Mia's memory keys on exact titles, so exact words unlock it.",
+      "xpBase": 10
+    },
+    {
+      "id": "hybrid-rrf.d1.q2",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What helps Zoe find the story you half-remember?",
+      "choices": [
+        "Its page count",
+        "How the story felt",
+        "The printer's name",
+        "Today's weather"
+      ],
+      "answerIndex": 1,
+      "explanation": "Zoe files stories by mood, so describe the feeling.",
+      "xpBase": 10
+    },
+    {
+      "id": "hybrid-rrf.d1.q3",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why do two finders beat one?",
+      "choices": [
+        "They take turns resting",
+        "Two lists look fancier",
+        "Each catches books the other misses",
+        "Libraries require pairs"
+      ],
+      "answerIndex": 2,
+      "explanation": "Exact-word memory and mood memory miss different things; together they cover more.",
+      "xpBase": 10
+    },
+    {
+      "id": "hybrid-rrf.d1.q4",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Searching by exact title is most like…",
+      "choices": [
+        "Looking up a name on a class list",
+        "Humming a made-up song",
+        "Guessing a secret code",
+        "Drawing from memory"
+      ],
+      "answerIndex": 0,
+      "explanation": "Exact-word finding checks whether the very same words appear.",
+      "xpBase": 12
+    },
+    {
+      "id": "hybrid-rrf.d1.q5",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Searching by mood is most like…",
+      "choices": [
+        "Counting shelf inches",
+        "Asking for 'something cozy like that bear tale'",
+        "Copying the alphabet",
+        "Weighing a backpack"
+      ],
+      "answerIndex": 1,
+      "explanation": "Feeling-finding compares the vibe of your ask with the vibe of stories.",
+      "xpBase": 12
+    },
+    {
+      "id": "hybrid-rrf.d1.q6",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO jobs where Mia shines.",
+      "choices": [
+        "Fetching 'Green Eggs and Ham' by name",
+        "Finding a tale that feels spooky",
+        "Pulling the sheet titled 'Homework Plan'",
+        "Choosing any book about being brave"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Exact names are Mia's lane; moods belong to Zoe.",
+      "xpBase": 14
+    },
+    {
+      "id": "hybrid-rrf.d1.q7",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the team search in order.",
+      "steps": [
+        "Mix both lists into one pile",
+        "You ask both friends",
+        "Pick the best book from the pile",
+        "Each friend brings a short list"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Ask both, merge their finds, then choose together.",
+      "xpBase": 14
+    },
+    {
+      "id": "hybrid-rrf.d1.q8",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each finder to its strength.",
+      "pairs": [
+        {
+          "left": "Mia",
+          "right": "Finds exact titles"
+        },
+        {
+          "left": "Zoe",
+          "right": "Finds matching moods"
+        },
+        {
+          "left": "The duo",
+          "right": "Covers both kinds of clues"
+        }
+      ],
+      "explanation": "Two memories, two strengths — the pair catches what either alone drops.",
+      "xpBase": 12
+    },
+    {
+      "id": "hybrid-rrf.d1.q9",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Both friends rank the SAME book first. What does that tell you?",
+      "choices": [
+        "It must be misplaced",
+        "Skip it to be safe",
+        "Likely a great match — show it proudly",
+        "Read it upside down"
+      ],
+      "answerIndex": 2,
+      "explanation": "Agreement from both kinds of finding is strong evidence.",
+      "xpBase": 10
+    },
+    {
+      "id": "hybrid-rrf.d1.q10",
+      "worldId": "hybrid-rrf",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Zoe's pick feels right though its words don't match yours. Best move?",
+      "choices": [
+        "Trash it unseen",
+        "Ban Zoe from suggesting",
+        "Demand the exact title exist somewhere else",
+        "Keep it in the running and peek inside"
+      ],
+      "answerIndex": 3,
+      "explanation": "Different wording can still hide the right story; check before dropping.",
+      "xpBase": 10
+    },
+    {
+      "id": "hybrid-rrf.d2.s1",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Players type 'boss won't die' and your guide app returns nothing.",
+      "situation": "Search matches exact words only. Your guide says 'defeating the final boss', so reworded player questions hit zero results and support floods up.",
+      "options": [
+        {
+          "label": "Add meaning-based search beside word matching",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.02,
+            "latencyMs": 140,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Post a rule telling players to quote the guide",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0,
+            "latencyMs": -20,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Pad the guide with hundreds of repeated phrases",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.15,
+            "latencyMs": 90,
+            "costUsdPer1k": 0.4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Rewording breaks exact matching; a meaning channel catches paraphrases.",
+      "xpBase": 36
+    },
+    {
+      "id": "hybrid-rrf.d2.s2",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "After switching fully to meaning search, exact error codes fetch wrong pages.",
+      "situation": "A player pastes ERR_SAVE_404. Meaning search surfaces friendly articles about saving games generally; the one page naming that exact code sinks.",
+      "options": [
+        {
+          "label": "Keep exact-word matching next to meaning search for code-like asks",
+          "metrics": {
+            "recallAtK": 0.26,
+            "faithfulness": 0.05,
+            "latencyMs": 110,
+            "costUsdPer1k": 0.25
+          },
+          "best": true
+        },
+        {
+          "label": "Delete the error page so nothing distracts",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.1,
+            "latencyMs": 30,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Ask players to describe codes by their vibes",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.15,
+            "latencyMs": 10,
+            "costUsdPer1k": -0.05
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Exact codes deserve exact matching; running both ways keeps both doors open.",
+      "xpBase": 36
+    },
+    {
+      "id": "hybrid-rrf.d2.s3",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Both searches now run, but users face two stacked lists.",
+      "situation": "Word results sit on top, meaning results below. Duplicates repeat, strong pages hide at the bottom of list two, and players stop scrolling.",
+      "options": [
+        {
+          "label": "Fuse both lists into one fair merged ranking",
+          "metrics": {
+            "recallAtK": 0.24,
+            "faithfulness": 0.06,
+            "latencyMs": 70,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Render every result twice for emphasis",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Swap which list leads every midnight",
+          "metrics": {
+            "recallAtK": 0.03,
+            "faithfulness": -0.05,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        }
+      ],
+      "explanation": "One merged ranking ends duplicate clutter and rescues buried gems.",
+      "xpBase": 36
+    },
+    {
+      "id": "hybrid-rrf.d2.q1",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Word-matching search rewards pages that…",
+      "choices": [
+        "Feel warm and cozy",
+        "Share the exact words you typed",
+        "Load the fastest",
+        "Own the longest title"
+      ],
+      "answerIndex": 1,
+      "explanation": "It counts overlapping terms, not meanings.",
+      "xpBase": 18
+    },
+    {
+      "id": "hybrid-rrf.d2.q2",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Meaning search rewards pages that…",
+      "choices": [
+        "Spell your query letter for letter",
+        "Carry the biggest font",
+        "Discuss the same idea in other words",
+        "Were edited most recently"
+      ],
+      "answerIndex": 2,
+      "explanation": "Similarity of sense survives rewording.",
+      "xpBase": 18
+    },
+    {
+      "id": "hybrid-rrf.d2.q3",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Word-only search flops when…",
+      "choices": [
+        "Users reword or swap synonyms",
+        "Queries arrive inside quotation marks",
+        "Documents stay short",
+        "Servers hum softly"
+      ],
+      "answerIndex": 0,
+      "explanation": "No shared words means no match, even for the right page.",
+      "xpBase": 18
+    },
+    {
+      "id": "hybrid-rrf.d2.q4",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Meaning-only search wobbles on…",
+      "choices": [
+        "Questions about feelings",
+        "Exact codes and rare product names",
+        "Everyday chit-chat",
+        "Long sentences"
+      ],
+      "answerIndex": 1,
+      "explanation": "Unusual strings sit far from anything the model learned to neighbor.",
+      "xpBase": 18
+    },
+    {
+      "id": "hybrid-rrf.d2.q5",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO asks where exact-word matching should lead.",
+      "choices": [
+        "ERR_BATTERY_DRAIN",
+        "'a film like summer camp'",
+        "PS5 firmware 7.01 patch notes",
+        "'music that feels golden-hour'"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Codes and version tags live and die by exact characters.",
+      "xpBase": 20
+    },
+    {
+      "id": "hybrid-rrf.d2.q6",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order a combined search from click to screen.",
+      "steps": [
+        "Show one merged results page",
+        "Run the word-match lane",
+        "Blend both lanes fairly",
+        "Run the meaning lane"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "explanation": "Both lanes run, ranks blend, one page renders.",
+      "xpBase": 22
+    },
+    {
+      "id": "hybrid-rrf.d2.q7",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Send each question down the right lane.",
+      "pairs": [
+        {
+          "left": "Pasted serial number",
+          "right": "Exact-word search"
+        },
+        {
+          "left": "'Something like that heist flick'",
+          "right": "Meaning search"
+        },
+        {
+          "left": "Question phrased unlike any doc",
+          "right": "Meaning search"
+        }
+      ],
+      "explanation": "Match the lane to the shape of the question.",
+      "xpBase": 20
+    },
+    {
+      "id": "hybrid-rrf.d2.q8",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Both lanes rank the same page first. Treat it as…",
+      "choices": [
+        "A bug to file",
+        "Noise to auto-filter",
+        "A reason to restart the app",
+        "A strong candidate worth the top slot"
+      ],
+      "answerIndex": 3,
+      "explanation": "Independent agreement signals quality — a core payoff of running both.",
+      "xpBase": 18
+    },
+    {
+      "id": "hybrid-rrf.d2.q9",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What fixes duplicate clutter between two lists?",
+      "choices": [
+        "Print both lists twice",
+        "Hide the second list forever",
+        "Merge and dedupe into one ranking",
+        "Sort lists by color"
+      ],
+      "answerIndex": 2,
+      "explanation": "Blending merges lanes, collapses repeats, and lifts buried hits.",
+      "xpBase": 18
+    },
+    {
+      "id": "hybrid-rrf.d2.q10",
+      "worldId": "hybrid-rrf",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Words failed, meaning succeeded. What did pairing lanes buy you?",
+      "choices": [
+        "Twice the server bills for nothing",
+        "A miss either lane alone would have dropped",
+        "A slower dead end",
+        "One lane switched off"
+      ],
+      "answerIndex": 1,
+      "explanation": "Covering complementary weaknesses is exactly why teams run both.",
+      "xpBase": 18
+    },
+    {
+      "id": "hybrid-rrf.d3.s1",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Dense-only retrieval whiffs on SKUs like AXL-2200X.",
+      "situation": "Catalog queries for exact SKUs return near-neighbors instead of the item. Embeddings blur token identity; customers add the wrong part to carts.",
+      "options": [
+        {
+          "label": "Add a lexical channel such as BM25 and fuse its ranking with dense",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0,
+            "latencyMs": 55,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        },
+        {
+          "label": "Grow dense top-k to 500 and sort client-side",
+          "metrics": {
+            "recallAtK": 0.04,
+            "faithfulness": -0.05,
+            "latencyMs": 320,
+            "costUsdPer1k": 0.6
+          },
+          "best": false
+        },
+        {
+          "label": "Strip SKU fields from the documents",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.05,
+            "latencyMs": -30,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Rare tokens need lexical precision; fusion restores exact-hit recall.",
+      "xpBase": 40
+    },
+    {
+      "id": "hybrid-rrf.d3.s2",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Lexical-only search can't bridge 'turn light into food' to photosynthesis.",
+      "situation": "Support docs say 'photosynthesis'; users ask in everyday words. BM25 shares no terms with the gold passage, so recall on conceptual questions craters.",
+      "options": [
+        {
+          "label": "Fuse dense scores with lexical ranks so paraphrases resurface",
+          "metrics": {
+            "recallAtK": 0.27,
+            "faithfulness": 0.02,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Hand-enumerate synonyms into every document",
+          "metrics": {
+            "recallAtK": 0.06,
+            "faithfulness": 0,
+            "latencyMs": 400,
+            "costUsdPer1k": 0.5
+          },
+          "best": false
+        },
+        {
+          "label": "Force users to pick from canned question forms",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": 0,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Dense retrieval carries synonymy; fused with lexical, coverage widens.",
+      "xpBase": 40
+    },
+    {
+      "id": "hybrid-rrf.d3.s3",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "k=0 in reciprocal rank fusion makes tomorrow's top-10 flip daily.",
+      "situation": "With score 1/(k+rank) and k=0, rank 1 earns double the weight of rank 2. Minor crawl reshuffles swing the fused head badly between deploys.",
+      "options": [
+        {
+          "label": "Raise k toward common defaults (for example 60) and re-validate offline",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": true
+        },
+        {
+          "label": "Push k negative to punish top ranks",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Rotate retrievers on odd days only",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "k controls decay steepness; moderate values damp rank jitter without flattening signal.",
+      "xpBase": 40
+    },
+    {
+      "id": "hybrid-rrf.d3.q1",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A sparse representation is…",
+      "choices": [
+        "Nonzero in every dimension",
+        "A compressed model checkpoint",
+        "Zero everywhere except matched term weights",
+        "A thumbnail image of the doc"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sparse vectors activate only on present terms; dense ones light every dimension.",
+      "xpBase": 24
+    },
+    {
+      "id": "hybrid-rrf.d3.q2",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "State the core argument for hybrid retrieval.",
+      "choices": [
+        "Two indexes halve storage costs",
+        "Sparse and dense fail in different places",
+        "It removes ranking entirely",
+        "Embeddings violate privacy"
+      ],
+      "answerIndex": 1,
+      "explanation": "Complementary failure modes are the whole pitch.",
+      "xpBase": 24
+    },
+    {
+      "id": "hybrid-rrf.d3.q3",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Reciprocal rank fusion computes…",
+      "choices": [
+        "A sum of 1/(k+rank) over contributing systems",
+        "Mean cosine multiplied by IDF",
+        "Median document age",
+        "Maximum term frequency"
+      ],
+      "answerIndex": 0,
+      "explanation": "Each system contributes 1/(k+rank); totals fuse the lists.",
+      "xpBase": 26
+    },
+    {
+      "id": "hybrid-rrf.d3.q4",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Raising k in 1/(k+rank)…",
+      "choices": [
+        "Steepens the drop after rank 1",
+        "Disables the weaker retriever",
+        "Flattens the falloff across ranks",
+        "Rescales corpus statistics"
+      ],
+      "answerIndex": 2,
+      "explanation": "Larger k softens rank dominance; smaller k concentrates it.",
+      "xpBase": 26
+    },
+    {
+      "id": "hybrid-rrf.d3.q5",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO honest properties of rank-based fusion.",
+      "choices": [
+        "Needs no score calibration across systems",
+        "Stays robust when similarity scales clash",
+        "Beats linear fusion by guarantee",
+        "Eliminates the need for rerankers"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Ranks dodge calibration; promises of guaranteed superiority are myths.",
+      "xpBase": 28
+    },
+    {
+      "id": "hybrid-rrf.d3.q6",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Assemble hybrid retrieval end to end.",
+      "steps": [
+        "Retrieve from both channels",
+        "Index terms and vectors side by side",
+        "Turn each result list into rank scores",
+        "Sum per document, truncate at k"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "explanation": "Dual index, dual retrieval, rank transform, fuse and cut.",
+      "xpBase": 28
+    },
+    {
+      "id": "hybrid-rrf.d3.q7",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each primitive to its role.",
+      "pairs": [
+        {
+          "left": "Sparse vector",
+          "right": "Mostly zeros, term-weighted"
+        },
+        {
+          "left": "Dense vector",
+          "right": "Signal in every dimension"
+        },
+        {
+          "left": "k in RRF",
+          "right": "Rank-decay smoother"
+        }
+      ],
+      "explanation": "Three primitives of hybrid retrieval, one line each.",
+      "xpBase": 26
+    },
+    {
+      "id": "hybrid-rrf.d3.q8",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "One document appears in both systems' lists. Fusion will…",
+      "choices": [
+        "Keep only the stronger rank",
+        "Add a contribution per appearance",
+        "Flag it as duplicate spam",
+        "Halve its fused score"
+      ],
+      "answerIndex": 1,
+      "explanation": "Evidence from both lists compounds; dedupe belongs at presentation time.",
+      "xpBase": 24
+    },
+    {
+      "id": "hybrid-rrf.d3.q9",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Dense-only is often sufficient when…",
+      "choices": [
+        "Queries are mostly part numbers",
+        "Users paraphrase and vocabulary stays ordinary",
+        "Every document is a statute cite",
+        "Grep-style logs rule the corpus"
+      ],
+      "answerIndex": 1,
+      "explanation": "Without rare-token pressure, semantic search alone holds up.",
+      "xpBase": 24
+    },
+    {
+      "id": "hybrid-rrf.d3.q10",
+      "worldId": "hybrid-rrf",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Cosine 0.83 versus BM25 12.4 — why not sum the raw scores?",
+      "choices": [
+        "Floats overflow past 1.0",
+        "BM25 rejects addition",
+        "Cosine scores expire weekly",
+        "Scales differ — calibrate or fuse by rank instead"
+      ],
+      "answerIndex": 3,
+      "explanation": "Incomparable magnitudes make naive linear sums meaningless.",
+      "xpBase": 26
+    },
+    {
+      "id": "hybrid-rrf.d4.s1",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "E-discovery hinges on cites like 14 CFR 121.5; semantics smears them.",
+      "situation": "Queries pivot on citations and defined terms. Dense neighbors pull related-but-wrong sections. Both channels show stable score distributions across your labeled set.",
+      "options": [
+        {
+          "label": "Weighted linear fusion with calibrated normalization, sparse weight dominant",
+          "metrics": {
+            "recallAtK": 0.26,
+            "faithfulness": 0.04,
+            "latencyMs": 65,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Sum raw cosine and raw term scores untouched",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.05,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Dense-only with tripled top-k",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.02,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.7
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Calibrated distributions justify learned weights; raw sums mix incompatible units.",
+      "xpBase": 46
+    },
+    {
+      "id": "hybrid-rrf.d4.s2",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "On-call pastes K8S_OOMKILLED; semantic hits bury the exact-code runbook.",
+      "situation": "Hybrid runs, but code-shaped queries drown in conceptual neighbors. You own channel weights and can boost exact field matches per query shape.",
+      "options": [
+        {
+          "label": "Raise sparse weight on code-like queries and boost exact fields",
+          "metrics": {
+            "recallAtK": 0.29,
+            "faithfulness": 0.03,
+            "latencyMs": 35,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Fine-tune the embedding model on raw logs",
+          "metrics": {
+            "recallAtK": 0.07,
+            "faithfulness": 0,
+            "latencyMs": 2400,
+            "costUsdPer1k": 6
+          },
+          "best": false
+        },
+        {
+          "label": "Cap results at three to hide the noise",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0,
+            "latencyMs": -60,
+            "costUsdPer1k": -0.15
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Route query shape to the channel that respects exact strings.",
+      "xpBase": 46
+    },
+    {
+      "id": "hybrid-rrf.d4.s3",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Equal-rank fusion lets a weak retriever tie its junk to the strong one's #1.",
+      "situation": "Eval shows retriever B's precision at the top lags far behind A while its tail results help. Vanilla RRF hands B's top slot the same 1/(k+1) credit.",
+      "options": [
+        {
+          "label": "Shift to weighted fusion, downweighting B after checking calibration",
+          "metrics": {
+            "recallAtK": 0.16,
+            "faithfulness": 0.06,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Leave equal ranks untouched",
+          "metrics": {
+            "recallAtK": -0.04,
+            "faithfulness": 0.01,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Cut B entirely",
+          "metrics": {
+            "recallAtK": -0.08,
+            "faithfulness": 0,
+            "latencyMs": -30,
+            "costUsdPer1k": -0.12
+          },
+          "best": false
+        }
+      ],
+      "explanation": "RRF discards score confidence; weighted schemes reclaim it when distributions behave.",
+      "xpBase": 46
+    },
+    {
+      "id": "hybrid-rrf.d4.q1",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Exact-string intents favor the lexical channel because…",
+      "choices": [
+        "Embeddings preserve punctuation best",
+        "Semantic search bans symbols",
+        "SKU, error-code, and acronym identity survives indexing verbatim",
+        "Lexical search lowercases everything away"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sublexical fidelity is the lexical channel's home turf.",
+      "xpBase": 30
+    },
+    {
+      "id": "hybrid-rrf.d4.q2",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "α·sparse + (1−α)·dense only means something when…",
+      "choices": [
+        "Channel scores share a calibrated scale",
+        "α stays fixed at 0.5",
+        "Both models share a tokenizer",
+        "Latency budgets align"
+      ],
+      "answerIndex": 0,
+      "explanation": "Weights multiply meaningless units unless normalization precedes them.",
+      "xpBase": 32
+    },
+    {
+      "id": "hybrid-rrf.d4.q3",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "RRF trades away…",
+      "choices": [
+        "Tokenization consistency",
+        "Query understanding",
+        "Index size",
+        "Score magnitude info, in exchange for rank robustness"
+      ],
+      "answerIndex": 3,
+      "explanation": "Ranks discard how confident each system was.",
+      "xpBase": 32
+    },
+    {
+      "id": "hybrid-rrf.d4.q4",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Per-query min-max normalization collapses when…",
+      "choices": [
+        "Queries exceed 512 tokens",
+        "One outlier stretches the range, crushing every peer",
+        "Documents arrive pre-chunked",
+        "k surpasses corpus size"
+      ],
+      "answerIndex": 1,
+      "explanation": "A single extreme score flattens all other normalized values toward zero.",
+      "xpBase": 34
+    },
+    {
+      "id": "hybrid-rrf.d4.q5",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO red flags that your fusion weight α is mis-set.",
+      "choices": [
+        "p99 latency moves 3 ms",
+        "Exact-term queries slip past page one",
+        "Disk usage dips overnight",
+        "String-match noise crowns conceptual queries"
+      ],
+      "answerIndices": [
+        1,
+        3
+      ],
+      "explanation": "Wrong α pushes each intent toward the channel that serves it worst.",
+      "xpBase": 34
+    },
+    {
+      "id": "hybrid-rrf.d4.q6",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Sequence an eval-driven weight tune.",
+      "steps": [
+        "Sweep α on a frozen holdout",
+        "Freeze labeled queries per intent",
+        "Ship behind slice-level monitors",
+        "Compare ranking metrics per slice"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "explanation": "Labels, sweep, sliced read-out, then a guarded ship.",
+      "xpBase": 36
+    },
+    {
+      "id": "hybrid-rrf.d4.q7",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Prescribe the fix for each symptom.",
+      "pairs": [
+        {
+          "left": "Acronym asks tanking",
+          "right": "Raise sparse weight"
+        },
+        {
+          "left": "Paraphrase recall sagging",
+          "right": "Raise dense weight"
+        },
+        {
+          "left": "Channels fight over scale",
+          "right": "Normalize or fuse by rank"
+        }
+      ],
+      "explanation": "Diagnose the slice, then steer the weight — not the corpus.",
+      "xpBase": 34
+    },
+    {
+      "id": "hybrid-rrf.d4.q8",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Embeddings may pull 'RAG' toward fleece blankets because…",
+      "choices": [
+        "Acronyms lack legal vectors",
+        "Uppercase breaks encoders",
+        "Co-occurrence tugs the token toward fabric senses",
+        "Vectors cap at 26 letters"
+      ],
+      "answerIndex": 2,
+      "explanation": "Distributional neighbors mirror co-occurrence, not intended expansions.",
+      "xpBase": 32
+    },
+    {
+      "id": "hybrid-rrf.d4.q9",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Novel part codes favor lexical search since…",
+      "choices": [
+        "Unseen rare tokens still carry decisive IDF through the index",
+        "Embeddings interpolate any string perfectly",
+        "Codes arrive pre-embedded",
+        "IDF saturates at zero"
+      ],
+      "answerIndex": 0,
+      "explanation": "Lexical lookup needs no prior exposure to the exact string.",
+      "xpBase": 32
+    },
+    {
+      "id": "hybrid-rrf.d4.q10",
+      "worldId": "hybrid-rrf",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A new product line shifts the corpus; static α rots. First response?",
+      "choices": [
+        "Pin α higher on principle",
+        "Re-tune weights on freshly labeled traffic",
+        "Freeze ingestion pipelines",
+        "Delete stale slices"
+      ],
+      "answerIndex": 1,
+      "explanation": "Fusion parameters are living config tied to distribution health.",
+      "xpBase": 34
+    },
+    {
+      "id": "hybrid-rrf.d5.s1",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Swap hand-tuned BM25 for SPLADE in the hybrid path?",
+      "situation": "Offline, SPLADE's learned expansion lifts tail recall six points. Expansion terms balloon candidate sets; retriever p99 sits at 74 ms against an 80 ms SLO.",
+      "options": [
+        {
+          "label": "Canary SPLADE with budgeted top-k and a latency kill-switch",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Enable maximum expansion fleet-wide at once",
+          "metrics": {
+            "recallAtK": 0.16,
+            "faithfulness": -0.02,
+            "latencyMs": 260,
+            "costUsdPer1k": 0.9
+          },
+          "best": false
+        },
+        {
+          "label": "Fall back to dense-only to defend the SLO",
+          "metrics": {
+            "recallAtK": -0.12,
+            "faithfulness": 0.01,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Learned sparse pays when budgeted; guardrails keep p99 honest.",
+      "xpBase": 52
+    },
+    {
+      "id": "hybrid-rrf.d5.s2",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Aggregate nDCG held flat after the dense upgrade, yet tail queries regressed.",
+      "situation": "A tokenizer change silently crippled the sparse channel mid-sprint. Fusion absorbed the loss, hiding a seven-point slice drop from every dashboard.",
+      "options": [
+        {
+          "label": "Stand up per-channel evals with slice-level alerting on fusion inputs",
+          "metrics": {
+            "recallAtK": 0.14,
+            "faithfulness": 0.05,
+            "latencyMs": 25,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        },
+        {
+          "label": "Watch the aggregate metric harder",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Expose raw failures to users as a detector",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.1,
+            "latencyMs": -10,
+            "costUsdPer1k": -0.05
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Fusion masks component rot; only channel-isolated evals catch it early.",
+      "xpBase": 52
+    },
+    {
+      "id": "hybrid-rrf.d5.s3",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "k=10 spikes rank-1 noise; k=200 flattens fused separation. Now what?",
+      "situation": "Your sweep traces a U curve: tiny k overweights jitter at the head, huge k washes out the gap between good and great. A weighted-RRF variant is available.",
+      "options": [
+        {
+          "label": "Grid k and per-retriever weights against holdout nDCG@10, then freeze",
+          "metrics": {
+            "recallAtK": 0.12,
+            "faithfulness": 0.04,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.05
+          },
+          "best": true
+        },
+        {
+          "label": "Adopt the library default permanently",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Tie k to nightly corpus size for adaptivity",
+          "metrics": {
+            "recallAtK": -0.06,
+            "faithfulness": -0.02,
+            "latencyMs": 5,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Treat k as a tuned hyperparameter validated on held-out ranking data.",
+      "xpBase": 52
+    },
+    {
+      "id": "hybrid-rrf.d5.q1",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "SPLADE improves on BM25 chiefly via…",
+      "choices": [
+        "GPU-exclusive execution",
+        "Learned, context-aware term-expansion weights",
+        "Abandoning inverted indexes",
+        "Needing no training data"
+      ],
+      "answerIndex": 1,
+      "explanation": "Neural expansion stays sparse and index-friendly while learning what terms matter.",
+      "xpBase": 38
+    },
+    {
+      "id": "hybrid-rrf.d5.q2",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "'Correlated channel failure' describes…",
+      "choices": [
+        "Shared preprocessing bugs hiding inside fusion",
+        "One channel lagging the other",
+        "Tie-breaking disagreements",
+        "Cost doubling per query"
+      ],
+      "answerIndex": 0,
+      "explanation": "If both eyes share the same cataract, averaging changes nothing.",
+      "xpBase": 40
+    },
+    {
+      "id": "hybrid-rrf.d5.q3",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Very low k in RRF invites…",
+      "choices": [
+        "Underflow exceptions",
+        "Embedding cache thrash",
+        "Head-heavy scores that amplify rank jitter",
+        "Corpus truncation"
+      ],
+      "answerIndex": 2,
+      "explanation": "Small k concentrates weight at rank 1, so tiny reshuffles rock the fused head.",
+      "xpBase": 42
+    },
+    {
+      "id": "hybrid-rrf.d5.q4",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Weighted RRF augments the sum of 1/(k+rank) with…",
+      "choices": [
+        "A learned scalar per document",
+        "Position-free constants",
+        "Token-frequency priors",
+        "A per-retriever weight on each rank term"
+      ],
+      "answerIndex": 3,
+      "explanation": "Weights restore eval-driven channel steering while keeping rank robustness.",
+      "xpBase": 42
+    },
+    {
+      "id": "hybrid-rrf.d5.q5",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO defensible reasons to choose rank fusion over linear score fusion.",
+      "choices": [
+        "It strictly dominates linear fusion in accuracy",
+        "Scorers are heterogeneous and uncalibrated",
+        "It obviates reranking stages",
+        "Retriever swaps land often; recalibration tax is real"
+      ],
+      "answerIndices": [
+        1,
+        3
+      ],
+      "explanation": "Rank fusion buys robustness under churn, not guaranteed superiority.",
+      "xpBase": 44
+    },
+    {
+      "id": "hybrid-rrf.d5.q6",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Stage an expert-grade hybrid rollout.",
+      "steps": [
+        "Shadow the candidate channel on live traffic",
+        "Report per-channel metrics offline",
+        "Canary with interleaving before widening",
+        "Sweep fusion parameters on holdout slices"
+      ],
+      "correctOrder": [
+        0,
+        1,
+        3,
+        2
+      ],
+      "explanation": "Shadow, isolate channels, sweep parameters, then interleave in canary.",
+      "xpBase": 44
+    },
+    {
+      "id": "hybrid-rrf.d5.q7",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each artifact to its role.",
+      "pairs": [
+        {
+          "left": "SPLADE",
+          "right": "Learned sparse expansion"
+        },
+        {
+          "left": "Interleaving",
+          "right": "Online preference signal"
+        },
+        {
+          "left": "Fusion k",
+          "right": "Rank smoothing dial"
+        }
+      ],
+      "explanation": "Model, measurement method, hyperparameter — three levers, one stack.",
+      "xpBase": 42
+    },
+    {
+      "id": "hybrid-rrf.d5.q8",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Ablations show hybrid gains evaporate under your cross-encoder. Honest call?",
+      "choices": [
+        "Keep the simpler dense-plus-rerank path if quality holds",
+        "Ship every channel for resume value",
+        "Retire the evaluation harness",
+        "Randomize routing per user"
+      ],
+      "answerIndex": 0,
+      "explanation": "Architectural simplicity is a feature when measured parity exists.",
+      "xpBase": 40
+    },
+    {
+      "id": "hybrid-rrf.d5.q9",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Tuning k on the same queries you report on yields…",
+      "choices": [
+        "Slower grid sweeps",
+        "Leaked, optimistic quality estimates",
+        "Smaller serving indexes",
+        "Higher reported faithfulness"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hyperparameters must meet data they have never seen.",
+      "xpBase": 40
+    },
+    {
+      "id": "hybrid-rrf.d5.q10",
+      "worldId": "hybrid-rrf",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Strongest structural defense against fusion masking regressions?",
+      "choices": [
+        "Isolated per-channel eval gates in CI",
+        "A larger k",
+        "Quarterly manual reviews only",
+        "Disabling canaries"
+      ],
+      "answerIndex": 0,
+      "explanation": "Component visibility is the antidote to blended-metric blindness.",
+      "xpBase": 38
+    }
+  ]
+}

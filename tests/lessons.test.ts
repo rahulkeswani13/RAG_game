@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { getLesson, hasLesson, lessons } from '../src/content/lessons'
+import { lessonSchema } from '../src/content/schema'
+
+describe('lessons data', () => {
+  it('has at least 5 pilot lessons for W1-3 tracer', () => {
+    expect(lessons.length).toBeGreaterThanOrEqual(5)
+  })
+  it('each lesson validates against zod and respects no-wall-text caps', () => {
+    for (const l of lessons) {
+      const parsed = lessonSchema.safeParse(l)
+      expect(parsed.success, `lesson ${l.worldId} d${l.depth} failed zod: ${JSON.stringify((parsed as { error?: unknown }).error)}`).toBe(true)
+      for (const p of l.panels) {
+        expect(p.body.length, `${l.worldId} d${p.title} body too long`).toBeLessThanOrEqual(400)
+        expect(p.title.length).toBeLessThanOrEqual(80)
+      }
+      expect(l.panels.length).toBeGreaterThanOrEqual(2)
+      expect(l.panels.length).toBeLessThanOrEqual(3)
+    }
+  })
+  it('getLesson finds existing and missing', () => {
+    expect(getLesson('rag-basics', 1)?.worldId).toBe('rag-basics')
+    expect(getLesson('rag-basics', 99)).toBeUndefined()
+    expect(hasLesson('chunking', 3)).toBe(true)
+    expect(hasLesson('nope', 1)).toBe(false)
+  })
+  it('sandboxes are valid enum', () => {
+    const valid = new Set(['chunkSlicer', 'embedScatter', 'hybridRrf', 'rerank', 'none', undefined])
+    for (const l of lessons) expect(valid.has(l.sandbox as string)).toBe(true)
+  })
+  it('visuals are among allowed set and captions <=120', () => {
+    const visuals = new Set(['pipeline', 'chunks', 'embed-scatter', 'hybrid-venn', 'rerank-bars', 'metrics-radar', 'none', undefined])
+    for (const l of lessons) for (const p of l.panels) {
+      expect(visuals.has(p.visual as string)).toBe(true)
+      if (p.caption) expect(p.caption.length).toBeLessThanOrEqual(120)
+    }
+  })
+})

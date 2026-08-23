@@ -1,0 +1,1582 @@
+{
+  "world": {
+    "id": "eval-metrics",
+    "order": 8,
+    "title": "Evaluation Metrics",
+    "blurb": "Prove your pipeline works — with numbers.",
+    "hue": "medal"
+  },
+  "items": [
+    {
+      "id": "eval-metrics.d1.s1",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Your robot helper grades homework from memory. Fix it.",
+      "situation": "The class robot grades spelling tests by guessing how it feels. Some right answers get marked wrong and some wrong ones pass. You have the official answer list taped to your desk.",
+      "options": [
+        {
+          "label": "Let it keep guessing from memory but act more confident",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.15,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Grade every paper against the official answer list",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.35,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.05
+          },
+          "best": true
+        },
+        {
+          "label": "Ask kids to grade their own papers quietly",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.1,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.02
+          },
+          "best": false
+        }
+      ],
+      "explanation": "An answer key turns opinions into counts. Right over total beats vibes every time.",
+      "xpBase": 20
+    },
+    {
+      "id": "eval-metrics.d1.s2",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Two helpers share one grade. Find out who slipped.",
+      "situation": "Finder fetches book pages. Writer turns pages into an answer. Their team grade dropped this week and you don't know which half failed first.",
+      "options": [
+        {
+          "label": "Blame whichever helper seems older",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Check Finder's page picks first, then Writer's answers against those pages",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.25,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Give both helpers extra paper forever",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Finding and answering are different jobs. Check them one at a time to see who slipped.",
+      "xpBase": 20
+    },
+    {
+      "id": "eval-metrics.d1.s3",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Aces its practice sheet, fails brand-new questions.",
+      "situation": "You quiz the robot using the same ten questions it practiced on all week. Perfect score again! On fresh questions it misses most of them.",
+      "options": [
+        {
+          "label": "Run the practice sheet again until it's perfect",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Make a small new test it has never seen",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.2,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.05
+          },
+          "best": true
+        },
+        {
+          "label": "Stop testing; trust the perfect score",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": -100,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A real test needs fresh questions. Memorizing old ones hides what actually breaks.",
+      "xpBase": 20
+    },
+    {
+      "id": "eval-metrics.d1.q1",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does grading with an answer key mean?",
+      "choices": [
+        "Checking work against a known-right list",
+        "Copying the smartest kid",
+        "Guessing really hard",
+        "Making tests longer"
+      ],
+      "answerIndex": 0,
+      "explanation": "A key holds the right answers already. Compare and count — no feelings involved.",
+      "xpBase": 10
+    },
+    {
+      "id": "eval-metrics.d1.q2",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why test a helper instead of just reading its answers?",
+      "choices": [
+        "Smooth sentences can still hide mistakes",
+        "Tests look fancy",
+        "Helpers dislike praise",
+        "Reading takes too long"
+      ],
+      "answerIndex": 0,
+      "explanation": "Confident wording can still be wrong. Numbers catch what your eyes miss.",
+      "xpBase": 10
+    },
+    {
+      "id": "eval-metrics.d1.q3",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The finder brought back 3 pages, and 2 were useful. How much good stuff did it find?",
+      "choices": [
+        "All of it",
+        "Half of it",
+        "Two thirds of it",
+        "None of it"
+      ],
+      "answerIndex": 2,
+      "explanation": "Two useful out of three fetched — counting finds like this shows fetch quality simply.",
+      "xpBase": 10
+    },
+    {
+      "id": "eval-metrics.d1.q4",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The answer sounds lovely but uses facts from nowhere. Score it as…",
+      "choices": [
+        "Perfect",
+        "Pretty good",
+        "Too short",
+        "Not backed by your papers"
+      ],
+      "answerIndex": 3,
+      "explanation": "If claims don't come from the given pages, the answer isn't trustworthy yet.",
+      "xpBase": 12
+    },
+    {
+      "id": "eval-metrics.d1.q5",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO things a fair report card checks.",
+      "choices": [
+        "Did it find helpful pages?",
+        "Was its typing fast?",
+        "Does the answer match those pages?",
+        "Did it use big words?"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Two checks first: finding the right stuff, then sticking to it.",
+      "xpBase": 12
+    },
+    {
+      "id": "eval-metrics.d1.q6",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the grading steps from first to last.",
+      "steps": [
+        "Get the helper's answer",
+        "Have questions and the answer key ready",
+        "Compare the answer with the key",
+        "Write down the score"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "explanation": "Prepare key, run helper, compare, record score. Same order every time keeps grades fair.",
+      "xpBase": 14
+    },
+    {
+      "id": "eval-metrics.d1.q7",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each check to what it asks.",
+      "pairs": [
+        {
+          "left": "Page check",
+          "right": "Did we fetch the useful pages?"
+        },
+        {
+          "left": "Answer check",
+          "right": "Does the reply stick to those pages?"
+        },
+        {
+          "left": "Fresh-question check",
+          "right": "Does it work on asks it has never seen?"
+        }
+      ],
+      "explanation": "Each check watches one thing. Together they cover the whole little pipeline.",
+      "xpBase": 12
+    },
+    {
+      "id": "eval-metrics.d1.q8",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Practicing the same ten questions over and over makes scores…",
+      "choices": [
+        "More honest",
+        "Look better than real life",
+        "Slower",
+        "Cheaper"
+      ],
+      "answerIndex": 1,
+      "explanation": "Repeating old questions lets the helper memorize them. Fresh questions reveal truth.",
+      "xpBase": 10
+    },
+    {
+      "id": "eval-metrics.d1.q9",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which helper deserves the better grade?",
+      "choices": [
+        "Quiet answers matched to its pages",
+        "Loud answers with no checking",
+        "Longest answers",
+        "Fastest typer"
+      ],
+      "answerIndex": 0,
+      "explanation": "Matching the source beats sounding sure. That's what fair numbers reward.",
+      "xpBase": 10
+    },
+    {
+      "id": "eval-metrics.d1.q10",
+      "worldId": "eval-metrics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The score card says 9/10. The miss happened because a page was never found. Whose job broke?",
+      "choices": [
+        "The writer's",
+        "Nobody's",
+        "The finder's",
+        "Everyone's equally"
+      ],
+      "answerIndex": 2,
+      "explanation": "A missing page points at fetching. Each kind of miss points at a different job.",
+      "xpBase": 10
+    },
+    {
+      "id": "eval-metrics.d2.s1",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "'It worked great in my demo!' Your boss wants proof.",
+      "situation": "Your teammate showed the bot nailing one hard question live. Leadership cheers. One lucky demo told you almost nothing about the other hundred questions customers actually ask.",
+      "options": [
+        {
+          "label": "Do three more live demos, picking questions on the spot",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": -50,
+            "costUsdPer1k": -0.02
+          },
+          "best": false
+        },
+        {
+          "label": "Run a fixed set of real questions with known good answers, then count",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.25,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        },
+        {
+          "label": "Ship it and let customer complaints be the test",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.2,
+            "latencyMs": -200,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "One demo is luck. A fixed question set turns 'seems fine' into measured results.",
+      "xpBase": 36
+    },
+    {
+      "id": "eval-metrics.d2.s2",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Right page fetched, wrong answer given. Find the culprit.",
+      "situation": "Logs show the refund policy passage appeared in context. The bot still told a customer 'no refunds after 60 days' when the page clearly says 90 days.",
+      "options": [
+        {
+          "label": "Rebuild the whole search stack from scratch",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0,
+            "latencyMs": 2000,
+            "costUsdPer1k": 3
+          },
+          "best": false
+        },
+        {
+          "label": "Add even more retrieved passages just in case",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.05,
+            "latencyMs": 400,
+            "costUsdPer1k": 0.6
+          },
+          "best": false
+        },
+        {
+          "label": "Score fetching and answering separately; this failure sits in answering",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.3,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Good fetch plus bad write points at the writer, not the finder. Score stages apart.",
+      "xpBase": 36
+    },
+    {
+      "id": "eval-metrics.d2.s3",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Scores were green last month. Support tickets doubled today.",
+      "situation": "Nobody touched the test set in weeks while someone quietly changed chunk sizes last Tuesday. Tickets doubled before anyone thought to re-check anything.",
+      "options": [
+        {
+          "label": "Assume small tweaks can't break anything",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -100,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Delete the outdated test set entirely",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.2,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Make rerunning the same test set part of every change",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Every change can quietly break things. Re-measure after each change, not monthly.",
+      "xpBase": 36
+    },
+    {
+      "id": "eval-metrics.d2.q1",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What are the two big questions every RAG check splits into?",
+      "choices": [
+        "Price and color scheme",
+        "Did we find the right pages? Did we write a good answer?",
+        "Model size and speed limits",
+        "Font choice and logo placement"
+      ],
+      "answerIndex": 1,
+      "explanation": "Stage one judges the fetch. Stage two judges the writing. Different stages fail differently.",
+      "xpBase": 18
+    },
+    {
+      "id": "eval-metrics.d2.q2",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A test set is…",
+      "choices": [
+        "Fixed questions with expected answers you rerun",
+        "Whatever users typed today",
+        "A random chat log",
+        "The model's training data"
+      ],
+      "answerIndex": 0,
+      "explanation": "Saved inputs plus expected outputs make runs comparable over time.",
+      "xpBase": 18
+    },
+    {
+      "id": "eval-metrics.d2.q3",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why fix the question set instead of inventing fresh ones every run?",
+      "choices": [
+        "Fresh ideas are overrated",
+        "Same yardstick lets you compare runs fairly",
+        "Models refuse new questions",
+        "It hides regressions nicely"
+      ],
+      "answerIndex": 1,
+      "explanation": "Identical inputs turn changes into measurable differences instead of vibes.",
+      "xpBase": 18
+    },
+    {
+      "id": "eval-metrics.d2.q4",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "In plain terms, a retrieval hit rate tracks…",
+      "choices": [
+        "How often a needed passage shows up in what was fetched",
+        "Battery percentage of servers",
+        "Number of emojis per reply",
+        "Total words written daily"
+      ],
+      "answerIndex": 0,
+      "explanation": "Needed passage present in what was fetched? That's a hit. Hit rate counts hits across tries.",
+      "xpBase": 18
+    },
+    {
+      "id": "eval-metrics.d2.q5",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO signs the WRITING stage broke even when fetching worked.",
+      "choices": [
+        "The answer contradicts its own source page",
+        "Answers arrive slowly",
+        "The answer asserts details absent from sources",
+        "Queries contain typos"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Contradicting or inventing beyond sources are writing failures. Speed and typos aren't accuracy.",
+      "xpBase": 20
+    },
+    {
+      "id": "eval-metrics.d2.q6",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order building your first evaluation loop.",
+      "steps": [
+        "Run the system on every question",
+        "Collect real user questions",
+        "Compare each output with the expected answer",
+        "Write the expected answer next to it"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Collect, label, run, compare. A loop you rerun beats a one-off demo.",
+      "xpBase": 22
+    },
+    {
+      "id": "eval-metrics.d2.q7",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each symptom to its likely broken stage.",
+      "pairs": [
+        {
+          "left": "Needed page never appears in results",
+          "right": "Fetching problem"
+        },
+        {
+          "left": "Page present, answer invents details",
+          "right": "Writing problem"
+        },
+        {
+          "left": "Same question scores differently after a tweak",
+          "right": "Missing regression check"
+        }
+      ],
+      "explanation": "Symptoms map to stages. Naming the stage names the fix.",
+      "xpBase": 20
+    },
+    {
+      "id": "eval-metrics.d2.q8",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Cherry-picking demos means…",
+      "choices": [
+        "Choosing fruit at a market",
+        "Showing only the cases that flatter the system",
+        "Testing during cherry season",
+        "Picking random users to interview"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hand-picked wins hide the average case. Fixed sets remove the temptation.",
+      "xpBase": 18
+    },
+    {
+      "id": "eval-metrics.d2.q9",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which claim about quality survives a skeptical manager?",
+      "choices": [
+        "The bot feels smarter this week",
+        "Hit rate fell from 82% to 64% on our fixed set",
+        "Vibes are immaculate",
+        "Everyone loves it now"
+      ],
+      "answerIndex": 1,
+      "explanation": "Numbers on a fixed set can drop or climb. Feelings can't be compared fairly.",
+      "xpBase": 18
+    },
+    {
+      "id": "eval-metrics.d2.q10",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Users report failures your test set passes. First move?",
+      "choices": [
+        "Ignore them; numbers disagree",
+        "Blame user keyboards",
+        "Add those failing cases to the set and investigate",
+        "Restart the server and hope"
+      ],
+      "answerIndex": 2,
+      "explanation": "Real failures are free test data. Folding them in keeps the same bug from sneaking back.",
+      "xpBase": 18
+    },
+    {
+      "id": "eval-metrics.d3.s1",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Recall@50 looks amazing. Users complain answers got worse.",
+      "situation": "Raising retrieved passages from 5 to 50 pushed recall@50 near 0.98. Answers got slower, pricier, and mushier — the generator drowns in filler before reaching the good chunk.",
+      "options": [
+        {
+          "label": "Push k to 200 so recall approaches perfection",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.2,
+            "latencyMs": 900,
+            "costUsdPer1k": 1.8
+          },
+          "best": false
+        },
+        {
+          "label": "Track precision@k beside recall@k and tune k where both stay healthy",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.2,
+            "latencyMs": -350,
+            "costUsdPer1k": -0.7
+          },
+          "best": true
+        },
+        {
+          "label": "Report only recall since it's the impressive chart",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "High recall with junk-heavy context trades quality for cost. Precision keeps the number honest.",
+      "xpBase": 40
+    },
+    {
+      "id": "eval-metrics.d3.s2",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Both retrievers find the gold doc. Scores tie. Something's off.",
+      "situation": "Retriever A returns the gold document at rank 1. Retriever B buries it at rank 10. Your dashboard marks both as successes because presence-or-absence ignores position.",
+      "options": [
+        {
+          "label": "Keep presence-only scoring; rank order is cosmetic",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Adopt MRR so rank 1 earns full credit and rank 10 earns little",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.05,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Increase k until B also ranks first sometimes",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Users click early hits. Reciprocal rank pays 1/rank — first place wins, tenth scrapes by.",
+      "xpBase": 40
+    },
+    {
+      "id": "eval-metrics.d3.s3",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Reviewers say binary labels hide nuance. Rankings stall.",
+      "situation": "Your golden set tags docs relevant or not. One tagged doc fully answers the query; another only helps halfway. Both earn equal credit, so rankings can't improve meaningfully.",
+      "options": [
+        {
+          "label": "Force reviewers to stick with yes/no labels forever",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.02
+          },
+          "best": false
+        },
+        {
+          "label": "Relabel with graded relevance 0–3 and switch the headline metric to NDCG",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.1,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Drop every ambiguous doc until the set is pure",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0.02,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Graded labels let NDCG give full credit to perfect docs and partial credit to partial ones.",
+      "xpBase": 40
+    },
+    {
+      "id": "eval-metrics.d3.q1",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "precision@k measures…",
+      "choices": [
+        "Share of top-k results that are relevant",
+        "Share of all relevant docs ever found",
+        "Time until the k-th result arrives",
+        "Cost per thousand queries"
+      ],
+      "answerIndex": 0,
+      "explanation": "Precision asks: of the k results returned, how many were actually wanted?",
+      "xpBase": 24
+    },
+    {
+      "id": "eval-metrics.d3.q2",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "recall@k measures…",
+      "choices": [
+        "Latency budget spent fetching",
+        "Average chunk length",
+        "Share of all relevant documents captured within top-k",
+        "Judge calibration error"
+      ],
+      "answerIndex": 2,
+      "explanation": "Recall asks: of everything relevant out there, how much did top-k manage to catch?",
+      "xpBase": 24
+    },
+    {
+      "id": "eval-metrics.d3.q3",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "precision@5 = 0.8 means…",
+      "choices": [
+        "Five docs were relevant out of eight",
+        "Four of the top five results were relevant",
+        "Eighty percent of users were happy",
+        "The fifth result took 0.8 seconds"
+      ],
+      "answerIndex": 1,
+      "explanation": "Read it plainly: within the top five slots, four held relevant material.",
+      "xpBase": 24
+    },
+    {
+      "id": "eval-metrics.d3.q4",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "MRR rewards systems that…",
+      "choices": [
+        "Place their first relevant hit high",
+        "Return enormous result lists",
+        "Use the biggest model available",
+        "Cache aggressively"
+      ],
+      "answerIndex": 0,
+      "explanation": "Mean Reciprocal Rank averages 1/rank of the first relevant hit — first place wins.",
+      "xpBase": 26
+    },
+    {
+      "id": "eval-metrics.d3.q5",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "NDCG improves on binary ranking metrics by…",
+      "choices": [
+        "Ignoring position entirely",
+        "Using graded relevance with position discounting",
+        "Deleting ambiguous documents",
+        "Measuring only speed"
+      ],
+      "answerIndex": 1,
+      "explanation": "Higher-labeled docs contribute more gain, discounted logarithmically down the ranks.",
+      "xpBase": 26
+    },
+    {
+      "id": "eval-metrics.d3.q6",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO properties of a trustworthy golden set.",
+      "choices": [
+        "Questions sampled from real traffic",
+        "Labels written by humans against a rubric",
+        "Regenerated randomly every run",
+        "Only easy questions, to keep morale up"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Representative queries plus careful human labels make golden-set numbers meaningful.",
+      "xpBase": 26
+    },
+    {
+      "id": "eval-metrics.d3.q7",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order building and using a golden evaluation suite.",
+      "steps": [
+        "Freeze it as a versioned suite",
+        "Sample real user queries",
+        "Rerun the suite after every change",
+        "Label relevant passages for each query"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Sample, label, freeze, rerun forever. Versioned suites keep history comparable.",
+      "xpBase": 28
+    },
+    {
+      "id": "eval-metrics.d3.q8",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why average MRR over many queries?",
+      "choices": [
+        "A single query's rank is noise",
+        "Averages hide weaknesses",
+        "Big models require it",
+        "Databases round decimals"
+      ],
+      "answerIndex": 0,
+      "explanation": "One query proves nothing. Averaging characterizes behavior across the whole distribution.",
+      "xpBase": 24
+    },
+    {
+      "id": "eval-metrics.d3.q9",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "k rose from 5 to 50: recall climbed, precision sank. Interpretation?",
+      "choices": [
+        "The retriever improved unambiguously",
+        "More junk entered top-k alongside extra relevant hits",
+        "Precision is broken; ignore it",
+        "Users won't notice either way"
+      ],
+      "answerIndex": 1,
+      "explanation": "Bigger nets catch more fish plus more boots. Report both sides of the trade-off.",
+      "xpBase": 26
+    },
+    {
+      "id": "eval-metrics.d3.q10",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each ranking metric to its core question.",
+      "pairs": [
+        {
+          "left": "precision@k",
+          "right": "Of my top-k results, how much is relevant?"
+        },
+        {
+          "left": "recall@k",
+          "right": "Of all relevant docs, how much did I surface?"
+        },
+        {
+          "left": "MRR",
+          "right": "How high does the first relevant hit land?"
+        },
+        {
+          "left": "NDCG",
+          "right": "How well do graded relevances order up top?"
+        }
+      ],
+      "explanation": "Four lenses on ranking quality: purity, coverage, first-hit position, ordered gain.",
+      "xpBase": 24
+    },
+    {
+      "id": "eval-metrics.d4.s1",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Your LLM judge gives 4.7/5 to everything, including broken builds.",
+      "situation": "Nightly judge scores hover at 4.7±0.1 even for builds you know wrecked retrieval. The judge has never failed anything. Leadership quotes the dashboard weekly.",
+      "options": [
+        {
+          "label": "Alert whenever scores dip below 4.6",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Calibrate against human-labeled samples; add anchored rubric examples and claim-level checks",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.3,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Average three runs of the same lenient prompt",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A judge that never fails is noise. Anchor the scale with examples spanning every score band.",
+      "xpBase": 46
+    },
+    {
+      "id": "eval-metrics.d4.s2",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "No gold answers exist for production queries. Catch hallucinations anyway?",
+      "situation": "Live traffic has no reference answers, so classic accuracy scoring is impossible. You still need to catch replies asserting things absent from their sources.",
+      "options": [
+        {
+          "label": "Require users to submit gold answers with every query",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.02,
+            "latencyMs": 0,
+            "costUsdPer1k": -0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Decompose each answer into atomic claims and verify entailment against retrieved context",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.32,
+            "latencyMs": 350,
+            "costUsdPer1k": 0.45
+          },
+          "best": true
+        },
+        {
+          "label": "Score likelihood of the answer under the base model",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.03,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "RAGAS-style faithfulness needs no references: unsupported claims drag the score down directly.",
+      "xpBase": 46
+    },
+    {
+      "id": "eval-metrics.d4.s3",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Human raters punish padding. Your LLM judge adores it.",
+      "situation": "Side-by-side judging consistently crowns the longest candidate regardless of correctness. Human raters disagree with roughly a third of its verdicts.",
+      "options": [
+        {
+          "label": "Trust the machine; humans are inconsistent anyway",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Truncate all candidates to 50 tokens before judging",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.02,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Randomize presentation order, encode conciseness in the rubric, audit against human picks",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.2,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Verbosity and position bias are documented judge flaws. Control them explicitly, then validate.",
+      "xpBase": 46
+    },
+    {
+      "id": "eval-metrics.d4.q1",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "RAGAS-style faithfulness scores…",
+      "choices": [
+        "Share of answer claims entailed by retrieved context",
+        "Similarity between embeddings",
+        "Percent of GPUs utilized",
+        "BLEU against gold answers"
+      ],
+      "answerIndex": 0,
+      "explanation": "Claims unsupported by retrieved context drag faithfulness down — no gold answers required.",
+      "xpBase": 32
+    },
+    {
+      "id": "eval-metrics.d4.q2",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Answer relevancy asks…",
+      "choices": [
+        "Whether the response addresses what was asked",
+        "How long the response runs",
+        "Which fonts render correctly",
+        "Whether citations use APA style"
+      ],
+      "answerIndex": 0,
+      "explanation": "Relevancy collapses when answers dodge, ramble, or shrug non-committally.",
+      "xpBase": 30
+    },
+    {
+      "id": "eval-metrics.d4.q3",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Context precision without labels works by…",
+      "choices": [
+        "Hashing chunks for duplicates",
+        "Judging whether useful chunks outrank filler among those fed downstream",
+        "Counting total tokens ingested",
+        "Timing the vector database"
+      ],
+      "answerIndex": 1,
+      "explanation": "A judge rates each chunk's usefulness; precision rises when helpful chunks sit high.",
+      "xpBase": 30
+    },
+    {
+      "id": "eval-metrics.d4.q4",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Judge calibration compares…",
+      "choices": [
+        "Two identical prompts",
+        "Judge verdicts against human-labeled ground truth",
+        "GPU temperature curves",
+        "Prompt byte lengths"
+      ],
+      "answerIndex": 1,
+      "explanation": "Measure agreement on labeled samples before trusting any automated judge at scale.",
+      "xpBase": 32
+    },
+    {
+      "id": "eval-metrics.d4.q5",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Standard defense against position bias in pairwise judging?",
+      "choices": [
+        "Always list the longer answer first",
+        "Randomize option order and average both presentations",
+        "Remove the second option",
+        "Sort alphabetically by content"
+      ],
+      "answerIndex": 1,
+      "explanation": "Swapping positions and averaging cancels first-slot favoritism cheaply and provably.",
+      "xpBase": 32
+    },
+    {
+      "id": "eval-metrics.d4.q6",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO practices that stabilize LLM-as-judge scoring.",
+      "choices": [
+        "Pin the judge model version explicitly",
+        "Change rubric wording every run for variety",
+        "Fix temperature at zero for scoring runs",
+        "Let the judge rewrite weak answers mid-evaluation"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Silent upgrades shift scales overnight; sampling heat adds variance you don't need.",
+      "xpBase": 34
+    },
+    {
+      "id": "eval-metrics.d4.q7",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the judge calibration loop.",
+      "steps": [
+        "Judge a held-out human-labeled sample",
+        "Draft a rubric with anchored score examples",
+        "Monitor drift and recalibrate quarterly",
+        "Measure agreement and inspect disagreements",
+        "Refine rubric wording and remeasure"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        4,
+        2
+      ],
+      "explanation": "Rubric, validate, inspect, refine, monitor — calibration is a loop, not a launch task.",
+      "xpBase": 36
+    },
+    {
+      "id": "eval-metrics.d4.q8",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "'I'm not sure, sorry!' scores lowest on which reference-free metric?",
+      "choices": [
+        "Context precision",
+        "Chunk overlap",
+        "Answer relevancy",
+        "Embedding drift"
+      ],
+      "answerIndex": 2,
+      "explanation": "Non-committal replies address nothing. Answer relevancy exists to catch exactly this.",
+      "xpBase": 30
+    },
+    {
+      "id": "eval-metrics.d4.q9",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Self-preference bias means LLM judges tend to…",
+      "choices": [
+        "Favor outputs produced by their own model family",
+        "Prefer JSON over prose",
+        "Reject any text containing numbers",
+        "Reward only the shortest answer"
+      ],
+      "answerIndex": 0,
+      "explanation": "Judges recognize their own stylistic fingerprints and grade them generously.",
+      "xpBase": 32
+    },
+    {
+      "id": "eval-metrics.d4.q10",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each evaluation lens to its question.",
+      "pairs": [
+        {
+          "left": "Faithfulness",
+          "right": "Is every claim supported by the retrieved context?"
+        },
+        {
+          "left": "Answer relevancy",
+          "right": "Does the response address what was asked?"
+        },
+        {
+          "left": "Context precision",
+          "right": "Do useful chunks rank above filler?"
+        },
+        {
+          "left": "Judge calibration",
+          "right": "Do automated scores track human ratings?"
+        }
+      ],
+      "explanation": "Reference-free eval splits into groundedness, helpfulness, ranking quality, judge trust.",
+      "xpBase": 34
+    },
+    {
+      "id": "eval-metrics.d5.s1",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Offline suite passed at 100%. Production conversion fell anyway.",
+      "situation": "CI gate: retrieval hit rate and judged faithfulness both improved after swapping embedding models. Two weeks later, online A/B shows lower task success and more query reformulations.",
+      "options": [
+        {
+          "label": "Roll back instantly whenever online dips below offline predictions",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Trust the offline suite; users will adapt eventually",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": -0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Keep offline as a necessary gate; arbitrate ship decisions with interleaved online experiments",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.1,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Offline suites catch regressions, not value. Only online experiments measure real outcomes.",
+      "xpBase": 52
+    },
+    {
+      "id": "eval-metrics.d5.s2",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Synthetic eval says retrieval is flawless. Live traffic misses constantly.",
+      "situation": "Eval questions were generated straight from indexed chunks, often quoting their exact sentences. Retrieval aces the suite yet fails vague, multi-part real queries.",
+      "options": [
+        {
+          "label": "Generate ten times more synthetic questions the same way",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.5
+          },
+          "best": false
+        },
+        {
+          "label": "Publish the synthetic numbers as your SLA",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Audit for verbatim leakage, diversify phrasings, blend in sampled real queries",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.1,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Questions quoting their source measure memorized overlap, not search. Distribution decides validity.",
+      "xpBase": 52
+    },
+    {
+      "id": "eval-metrics.d5.s3",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Faithfulness jumped 0.31 to 0.44 overnight. Nothing shipped.",
+      "situation": "Your judge is a hosted endpoint. The provider silently upgraded the underlying model; suddenly every response scores higher, masking a genuine regression shipped Monday morning.",
+      "options": [
+        {
+          "label": "Celebrate the free improvement in the weekly update",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Stop measuring faithfulness; it's obviously unstable",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.15,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Pin judge versions, re-baseline after forced upgrades, rescore a frozen reference set",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.2,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Judge drift breaks comparability. Pin versions and keep a frozen set to expose silent shifts.",
+      "xpBase": 52
+    },
+    {
+      "id": "eval-metrics.d5.q1",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Offline CI regression suites excel at…",
+      "choices": [
+        "Catching regressions cheaply before deploy",
+        "Proving causality between changes and revenue",
+        "Replacing product analytics",
+        "Forecasting quarterly growth"
+      ],
+      "answerIndex": 0,
+      "explanation": "Deterministic gates block obvious breakage pre-merge; they cannot certify online impact.",
+      "xpBase": 38
+    },
+    {
+      "id": "eval-metrics.d5.q2",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Online experiments remain necessary because…",
+      "choices": [
+        "Avoiding logging infrastructure",
+        "Guaranteeing statistical significance with tiny samples",
+        "Capturing actual user outcomes and preferences under live traffic",
+        "Removing the need for golden sets forever"
+      ],
+      "answerIndex": 2,
+      "explanation": "Interleaving and controlled experiments measure actual utility on live distributions.",
+      "xpBase": 40
+    },
+    {
+      "id": "eval-metrics.d5.q3",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Judge drift refers to…",
+      "choices": [
+        "Latency creeping upward under load",
+        "Score shifts when judge models or prompts change over time",
+        "Users gradually abandoning a product",
+        "Embeddings collapsing after retraining"
+      ],
+      "answerIndex": 1,
+      "explanation": "Any judge change reshapes the scale. Pin versions and re-baseline thresholds on upgrade.",
+      "xpBase": 38
+    },
+    {
+      "id": "eval-metrics.d5.q4",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Classic synthetic-question pitfall?",
+      "choices": [
+        "Questions stored uncompressed",
+        "Too much human review slows labeling",
+        "Lexical overlap with indexed chunks leaks answers back to the retriever",
+        "Sampling from live traffic skews easy"
+      ],
+      "answerIndex": 2,
+      "explanation": "Generator-chunk phrasing overlap inflates retrieval scores versus paraphrased reality.",
+      "xpBase": 38
+    },
+    {
+      "id": "eval-metrics.d5.q5",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Guardrail metrics in a rollout typically include…",
+      "choices": [
+        "User satisfaction surveys",
+        "Team velocity metrics",
+        "Code coverage percentages",
+        "Latency, cost, and refusal-rate budgets that bound the experiment"
+      ],
+      "answerIndex": 3,
+      "explanation": "Quality lifts mean nothing if latency or spend blows past budget. Bound the experiment.",
+      "xpBase": 40
+    },
+    {
+      "id": "eval-metrics.d5.q6",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO reliable signals of judge drift.",
+      "choices": [
+        "A frozen reference set rescores higher with zero code changes",
+        "The A/B test reported p = 0.04 on task success",
+        "Median latency rose 40 ms after deploy",
+        "Scores jumped the day the judge provider upgraded its endpoint"
+      ],
+      "answerIndices": [
+        0,
+        3
+      ],
+      "explanation": "Frozen-set rescores and version events expose drift; latency and p-values describe other things.",
+      "xpBase": 42
+    },
+    {
+      "id": "eval-metrics.d5.q7",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order a mature release evaluation flow.",
+      "steps": [
+        "Ship behind an online interleaving experiment",
+        "Gate merges on the offline regression suite",
+        "Watch guardrails: latency, cost, refusal rate",
+        "Feed failures back into golden sets",
+        "Declare a winner only on significant task lift"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        2,
+        4,
+        3
+      ],
+      "explanation": "Gate, experiment, guardrail, promote, feed back. The flywheel compounds dataset quality.",
+      "xpBase": 44
+    },
+    {
+      "id": "eval-metrics.d5.q8",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Statistical significance in release decisions mainly guards against…",
+      "choices": [
+        "Shipping changes whose observed wins are sampling noise",
+        "Slow dashboards",
+        "Duplicate customer emails",
+        "Underpowered GPUs"
+      ],
+      "answerIndex": 0,
+      "explanation": "Without significance testing, random fluctuation masquerades as improvement.",
+      "xpBase": 38
+    },
+    {
+      "id": "eval-metrics.d5.q9",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Interleaving differs from side-by-side A/B because interleaving…",
+      "choices": [
+        "Requires no traffic at all",
+        "Doubling traffic requirements",
+        "Blends both systems' rankings per query, canceling position effects",
+        "Judging only the first result shown"
+      ],
+      "answerIndex": 2,
+      "explanation": "Merging lists per query cancels position effects and detects preference shifts sooner.",
+      "xpBase": 40
+    },
+    {
+      "id": "eval-metrics.d5.q10",
+      "worldId": "eval-metrics",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each production-eval failure to its mitigation.",
+      "pairs": [
+        {
+          "left": "Judge model upgraded silently",
+          "right": "Pin versions and re-baseline thresholds"
+        },
+        {
+          "left": "Synthetic questions leak chunk wording",
+          "right": "Enforce disjointness filters; calibrate on real traffic"
+        },
+        {
+          "left": "Offline wins, online losses",
+          "right": "Arbitrate with guarded online experiments"
+        },
+        {
+          "left": "Aggregate score hides a broken slice",
+          "right": "Report metrics per traffic segment"
+        }
+      ],
+      "explanation": "Every eval component is software: versioned, monitored, validated against reality.",
+      "xpBase": 42
+    }
+  ]
+}

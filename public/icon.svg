@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#0b0e14"/>
+  <circle cx="64" cy="64" r="40" fill="none" stroke="#4c8dff" stroke-width="6" opacity="0.45"/>
+  <circle cx="46" cy="52" r="9" fill="#4c8dff"/>
+  <circle cx="82" cy="58" r="7" fill="#ffb454"/>
+  <circle cx="62" cy="84" r="6" fill="#3ecfa3"/>
+  <path d="M46 52 L82 58 L62 84 Z" fill="none" stroke="#e86aa6" stroke-width="4" stroke-linejoin="round"/>
+  <text x="64" y="118" text-anchor="middle" font-size="20" font-family="monospace" fill="#f4f6fc">rag</text>
+</svg>

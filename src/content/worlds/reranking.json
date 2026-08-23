@@ -1,0 +1,1570 @@
+{
+  "world": {
+    "id": "reranking",
+    "order": 6,
+    "title": "Reranking",
+    "blurb": "A sharper second pass on your top results.",
+    "hue": "retrieval"
+  },
+  "items": [
+    {
+      "id": "reranking.d1.s1",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Your page-grabbing robot brings a huge messy pile. What now?",
+      "situation": "You ask 'how do plants drink water?' The fast robot slams 20 pages on the table in one second. Some pages are right, some are about watering flowers at a race track. The answering robot gets confused.",
+      "options": [
+        {
+          "label": "Teach a patient friend to slowly read the pile and hand over the best three pages",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Tell the fast robot to grab even more pages next time",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Make everyone read faster and grab quicker",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A quick grab gets maybes. A careful second reader turns maybes into your best three pages.",
+      "xpBase": 20
+    },
+    {
+      "id": "reranking.d1.s2",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The perfect page is buried at spot number eight.",
+      "situation": "The best page about kite flying hides near the bottom of the pile. The answering robot reads the top pages, gives up on the rest, and repeats the wrong stuff it saw first.",
+      "options": [
+        {
+          "label": "Throw away half the pile so the pile looks tidy",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.05,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Have the careful reader move the best page up to the very front",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.18,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Ask the answering robot to try harder and read all ten pages",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.05,
+            "latencyMs": 400,
+            "costUsdPer1k": 1.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Moving the right page to the front beats hoping someone reads to the bottom.",
+      "xpBase": 20
+    },
+    {
+      "id": "reranking.d1.s3",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Answers got better, but now everything takes a bit longer.",
+      "situation": "Since the careful reader joined, answers are right much more often. But waiting went from quick to a little less quick. Your friend says any extra wait at all is terrible.",
+      "options": [
+        {
+          "label": "Fire the careful reader to save every second",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.2,
+            "latencyMs": -180,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        },
+        {
+          "label": "Keep the careful reader — a small extra wait buys much better answers",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.2,
+            "latencyMs": 140,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Add five readers who each read everything twice",
+          "metrics": {
+            "recallAtK": 0.03,
+            "faithfulness": 0.02,
+            "latencyMs": 900,
+            "costUsdPer1k": 3
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A small, patient wait that buys right answers is usually a great deal.",
+      "xpBase": 20
+    },
+    {
+      "id": "reranking.d1.q1",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does the careful friend do with the big pile of pages?",
+      "choices": [
+        "Reads them properly and picks the best three",
+        "Eats them",
+        "Hides them under the bed",
+        "Makes the pile bigger"
+      ],
+      "answerIndex": 0,
+      "explanation": "The second reader checks each page properly and hands over only the best few.",
+      "xpBase": 10
+    },
+    {
+      "id": "reranking.d1.q2",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why not just grab MORE pages instead of picking carefully?",
+      "choices": [
+        "More paper always wins",
+        "The right page gets lost in a giant pile",
+        "Robots love heavy backpacks",
+        "Pages get lonely"
+      ],
+      "answerIndex": 1,
+      "explanation": "A mountain of maybe-right pages buries the good ones. Picking beats piling.",
+      "xpBase": 10
+    },
+    {
+      "id": "reranking.d1.q3",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Where should the very best page end up?",
+      "choices": [
+        "Under the pile",
+        "Torn into pieces",
+        "Right at the top, in front",
+        "In a locked drawer"
+      ],
+      "answerIndex": 2,
+      "explanation": "What sits on top gets read first and used most. Order matters.",
+      "xpBase": 10
+    },
+    {
+      "id": "reranking.d1.q4",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which teammate should be slow and careful?",
+      "choices": [
+        "The grabbing teammate",
+        "Both teammates always",
+        "Neither teammate",
+        "The checking teammate"
+      ],
+      "answerIndex": 3,
+      "explanation": "Grabbing should be quick; checking should be careful. Different jobs, different speeds.",
+      "xpBase": 10
+    },
+    {
+      "id": "reranking.d1.q5",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO jobs of the careful checker.",
+      "choices": [
+        "Read the question and each page together",
+        "Grab pages super fast",
+        "Put the best pages at the front",
+        "Shred leftover pages"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "The checker judges pages against your exact question and ranks winners first.",
+      "xpBase": 12
+    },
+    {
+      "id": "reranking.d1.q6",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the helper's steps in order.",
+      "steps": [
+        "Read the pile and pick the best three",
+        "Answer using those three pages",
+        "Grab a big pile of maybe-right pages fast",
+        "Hear the question"
+      ],
+      "correctOrder": [
+        3,
+        2,
+        0,
+        1
+      ],
+      "explanation": "Question, quick grab, careful pick, answer. Two passes, one good answer.",
+      "xpBase": 14
+    },
+    {
+      "id": "reranking.d1.q7",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each teammate to its job.",
+      "pairs": [
+        {
+          "left": "Grabbing robot",
+          "right": "Fetches lots of maybe-right pages fast"
+        },
+        {
+          "left": "Careful reader",
+          "right": "Finds the truly best three"
+        },
+        {
+          "left": "Answering robot",
+          "right": "Uses those pages to reply"
+        }
+      ],
+      "explanation": "Fast hands, careful eyes, and a voice: the two-pass team.",
+      "xpBase": 12
+    },
+    {
+      "id": "reranking.d1.q8",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Checking pages carefully makes answers…",
+      "choices": [
+        "Slower but better",
+        "Faster and worse",
+        "Purple",
+        "Exactly the same"
+      ],
+      "answerIndex": 0,
+      "explanation": "The careful pass trades a little speed for much better answers.",
+      "xpBase": 10
+    },
+    {
+      "id": "reranking.d1.q9",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A wrong page sits on top of the pile. What probably happens?",
+      "choices": [
+        "Nothing ever",
+        "The answer copies the wrong page",
+        "The pile fixes itself",
+        "Everyone celebrates"
+      ],
+      "answerIndex": 1,
+      "explanation": "Top-of-pile pages steer the answer. Bad top slot, bad answer.",
+      "xpBase": 10
+    },
+    {
+      "id": "reranking.d1.q10",
+      "worldId": "reranking",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which job is most like the careful friend's?",
+      "choices": [
+        "A sprinter who never looks back",
+        "A judge who reads every essay and picks the best three",
+        "A chef who dumps all the spices in",
+        "An artist who paints faster than anyone"
+      ],
+      "answerIndex": 1,
+      "explanation": "Judging entries against what was asked and ranking them — that's the careful pass.",
+      "xpBase": 10
+    },
+    {
+      "id": "reranking.d2.s1",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Search returns 50 results; only about five are useful.",
+      "situation": "Your study app searches notes in milliseconds but returns 50 mixed results. The answer step grabs whatever it sees first and often misses genuinely useful paragraphs sitting mid-list.",
+      "options": [
+        {
+          "label": "Return all 50 and hope the answer step sorts it out",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.15,
+            "latencyMs": 350,
+            "costUsdPer1k": 1.5
+          },
+          "best": false
+        },
+        {
+          "label": "Add a second-pass checker that scores each result against the actual question",
+          "metrics": {
+            "recallAtK": 0.18,
+            "faithfulness": 0.22,
+            "latencyMs": 140,
+            "costUsdPer1k": 0.9
+          },
+          "best": true
+        },
+        {
+          "label": "Show results raw and let users scroll forever",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "The first pass finds candidates; a scoring second pass surfaces the ones that truly answer.",
+      "xpBase": 36
+    },
+    {
+      "id": "reranking.d2.s2",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "After adding the careful checker, the app feels laggy.",
+      "situation": "The new checker scores all 50 candidates and adds noticeable lag on every search. Users complain the app got slower, though answers did improve.",
+      "options": [
+        {
+          "label": "Score only the top 10 candidates instead of all 50",
+          "metrics": {
+            "recallAtK": 0.12,
+            "faithfulness": 0.18,
+            "latencyMs": -90,
+            "costUsdPer1k": -0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Remove the checker entirely",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.2,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Double the candidates to 100 for safety",
+          "metrics": {
+            "recallAtK": 0.03,
+            "faithfulness": 0,
+            "latencyMs": 400,
+            "costUsdPer1k": 2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Run the expensive pass on fewer candidates: you keep most of the quality and lose the lag.",
+      "xpBase": 36
+    },
+    {
+      "id": "reranking.d2.s3",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Easy lookups shouldn't pay the same tax as hard questions.",
+      "situation": "'What's the office wifi password?' triggers the full two-step pipeline and feels sluggish. Hard research questions benefit from the checker; this simple one clearly doesn't.",
+      "options": [
+        {
+          "label": "Send simple lookups straight through, saving the checker for harder queries",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.05,
+            "latencyMs": -120,
+            "costUsdPer1k": -0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Force every single query through the checker",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.02,
+            "latencyMs": 130,
+            "costUsdPer1k": 0.7
+          },
+          "best": false
+        },
+        {
+          "label": "Remove the checker for everyone because one query felt slow",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.12,
+            "latencyMs": -110,
+            "costUsdPer1k": -0.4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Spend the second pass where ambiguity lives. Routing keeps easy queries snappy.",
+      "xpBase": 36
+    },
+    {
+      "id": "reranking.d2.q1",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why does the fast sorter misrank things?",
+      "choices": [
+        "It compares the question and pages separately, skimming for overlap",
+        "It reads too slowly",
+        "It refuses to rank anything",
+        "It only works on weekends"
+      ],
+      "answerIndex": 0,
+      "explanation": "Fast first passes match surface signals quickly; they never deeply test if a page answers the question.",
+      "xpBase": 18
+    },
+    {
+      "id": "reranking.d2.q2",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What makes the careful checker more accurate?",
+      "choices": [
+        "It guesses randomly",
+        "It reads the question and each candidate together before scoring",
+        "It ranks by font size",
+        "It sorts alphabetically"
+      ],
+      "answerIndex": 1,
+      "explanation": "Reading question and passage together catches real answerability, not just shared words.",
+      "xpBase": 18
+    },
+    {
+      "id": "reranking.d2.q3",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What's the trade-off of adding a second scoring pass?",
+      "choices": [
+        "Free in every way",
+        "Only works at night",
+        "Slightly slower and pricier, but sharper results",
+        "Breaks the search bar"
+      ],
+      "answerIndex": 2,
+      "explanation": "Extra compute per query buys precision. Budget for the milliseconds it costs.",
+      "xpBase": 18
+    },
+    {
+      "id": "reranking.d2.q4",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Second pass too slow. Best first fix?",
+      "choices": [
+        "Delete the whole pipeline",
+        "Check fewer candidates, like the top 10 instead of 50",
+        "Add a loading spinner and accept it",
+        "Make users type shorter questions"
+      ],
+      "answerIndex": 1,
+      "explanation": "Cutting the candidate count slashes the second pass's workload with minimal quality loss.",
+      "xpBase": 18
+    },
+    {
+      "id": "reranking.d2.q5",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO signs your app needs a second scoring pass.",
+      "choices": [
+        "The right info appears but buried mid-list",
+        "Answers cite junk passages that merely share keywords",
+        "Search returns instantly",
+        "Users love the lag"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Buried gold and keyword-bait noise are classic first-pass failures.",
+      "xpBase": 20
+    },
+    {
+      "id": "reranking.d2.q6",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the two-pass flow.",
+      "steps": [
+        "Score each candidate against the question",
+        "Fetch many candidates quickly",
+        "Keep only the top few",
+        "Sort by the new scores"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "explanation": "Fetch wide, score deeply, sort, trim. That's the two-pass pattern.",
+      "xpBase": 22
+    },
+    {
+      "id": "reranking.d2.q7",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each stage to its priority.",
+      "pairs": [
+        {
+          "left": "First pass",
+          "right": "Speed and wide coverage"
+        },
+        {
+          "left": "Second pass",
+          "right": "Accuracy on the shortlist"
+        },
+        {
+          "left": "Answer step",
+          "right": "Staying faithful to what survived"
+        }
+      ],
+      "explanation": "Each stage optimizes something different: coverage, precision, fidelity.",
+      "xpBase": 20
+    },
+    {
+      "id": "reranking.d2.q8",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Trimming 50 candidates down to 5 mainly improves…",
+      "choices": [
+        "Storage bills",
+        "Font rendering",
+        "Nothing measurable",
+        "What the answer step focuses on"
+      ],
+      "answerIndex": 3,
+      "explanation": "A tight shortlist cuts noise so the generator reads signal, not clutter.",
+      "xpBase": 18
+    },
+    {
+      "id": "reranking.d2.q9",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "For a simple 'wifi password' lookup, the second pass is…",
+      "choices": [
+        "Legally required",
+        "Often unnecessary overhead",
+        "Impossible to skip",
+        "The fun part"
+      ],
+      "answerIndex": 1,
+      "explanation": "When one document obviously matches, extra scoring just wastes milliseconds.",
+      "xpBase": 18
+    },
+    {
+      "id": "reranking.d2.q10",
+      "worldId": "reranking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The checker's score really answers which question?",
+      "choices": [
+        "How long is this page?",
+        "Who wrote this page?",
+        "Does this page actually answer THIS question?",
+        "Is this page funny?"
+      ],
+      "answerIndex": 2,
+      "explanation": "Relevance scoring measures answer fit for the query at hand, not generic quality.",
+      "xpBase": 18
+    },
+    {
+      "id": "reranking.d3.s1",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Recall is fine but the top 10 is a mess. Diagnose and fix.",
+      "situation": "Your dense retriever lands the gold passage inside the top 50 nearly every time, yet the top 10 is littered with tangential matches. Downstream answers keep citing the tangential ones.",
+      "options": [
+        {
+          "label": "Increase embedding dimensions and rebuild the index",
+          "metrics": {
+            "recallAtK": 0.03,
+            "faithfulness": 0,
+            "latencyMs": -20,
+            "costUsdPer1k": 0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Insert a reranker: score the top 50 jointly with the query, keep the best 5",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.2,
+            "latencyMs": 160,
+            "costUsdPer1k": 1.2
+          },
+          "best": true
+        },
+        {
+          "label": "Prompt the model to ignore irrelevant context",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.06,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "First-stage recall is healthy; ordering isn't. A reranker re-sorts candidates by true query fit.",
+      "xpBase": 40
+    },
+    {
+      "id": "reranking.d3.s2",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "You have a 300ms end-to-end latency budget. Does reranking fit?",
+      "situation": "First-stage retrieval takes 40ms. A neural reranker processes 50 candidates in about 150ms. Generation needs roughly 100ms.",
+      "options": [
+        {
+          "label": "Skip reranking; the budget is clearly too tight for any second stage",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -150,
+            "costUsdPer1k": -1
+          },
+          "best": false
+        },
+        {
+          "label": "Rerank all 800 retrieved candidates to be thorough",
+          "metrics": {
+            "recallAtK": 0.12,
+            "faithfulness": 0.2,
+            "latencyMs": 2400,
+            "costUsdPer1k": 15
+          },
+          "best": false
+        },
+        {
+          "label": "Rerank the top 50 and keep the best 5; total stays near 290ms",
+          "metrics": {
+            "recallAtK": 0.12,
+            "faithfulness": 0.18,
+            "latencyMs": 150,
+            "costUsdPer1k": 1.4
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Budget math: 40 + 150 + 100 ≈ 290ms. Reranking fits when scoped to a sane candidate count.",
+      "xpBase": 40
+    },
+    {
+      "id": "reranking.d3.s3",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Reranking improved relevance, but answers didn't get better.",
+      "situation": "After adding a reranker, gold passages rank first — yet measured answer quality barely moved. Logs show the generator receiving ten passages with the gold one buried mid-list.",
+      "options": [
+        {
+          "label": "Truncate to the top 5 and place the best-scoring passage first in the prompt",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.22,
+            "latencyMs": -30,
+            "costUsdPer1k": -0.6
+          },
+          "best": true
+        },
+        {
+          "label": "Feed all fifty scored passages to the generator",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.1,
+            "latencyMs": 500,
+            "costUsdPer1k": 4
+          },
+          "best": false
+        },
+        {
+          "label": "Remove the reranker since metrics didn't move",
+          "metrics": {
+            "recallAtK": -0.12,
+            "faithfulness": -0.08,
+            "latencyMs": -160,
+            "costUsdPer1k": -1.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Ranking only pays if generation respects it: fewer passages, gold first, position bias beaten.",
+      "xpBase": 40
+    },
+    {
+      "id": "reranking.d3.q1",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why retrieve 50 candidates when you'll only keep 5?",
+      "choices": [
+        "Because storage is free",
+        "First-stage misses are unrecoverable downstream, so you fish wider",
+        "To slow down attackers",
+        "Round numbers debug better"
+      ],
+      "answerIndex": 1,
+      "explanation": "Wide recall guarantees the gold passage enters the pool; reranking then handles precision.",
+      "xpBase": 24
+    },
+    {
+      "id": "reranking.d3.q2",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What exactly does a reranker change?",
+      "choices": [
+        "The corpus contents",
+        "The user's query",
+        "The order and membership of candidates passed onward",
+        "The model's weights"
+      ],
+      "answerIndex": 2,
+      "explanation": "It re-scores and reorders the shortlist; nothing upstream is rebuilt.",
+      "xpBase": 24
+    },
+    {
+      "id": "reranking.d3.q3",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why does scoring query and passage together beat comparing separate vectors?",
+      "choices": [
+        "Joint scoring captures word-level interactions that fixed vectors blur away",
+        "Separate embeddings are illegal",
+        "Concatenation compresses data",
+        "It avoids floating-point math"
+      ],
+      "answerIndex": 0,
+      "explanation": "Independent vectors compress early; joint scoring sees exact term interactions per pair.",
+      "xpBase": 24
+    },
+    {
+      "id": "reranking.d3.q4",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO real costs of adding a reranker.",
+      "choices": [
+        "Per-query inference latency",
+        "Higher serving cost per request",
+        "Larger corpus storage",
+        "Slower ingestion forever"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Rerankers charge latency and compute per query, not per stored document.",
+      "xpBase": 26
+    },
+    {
+      "id": "reranking.d3.q5",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the reranked pipeline stages.",
+      "steps": [
+        "Nearest-neighbor search over passage vectors",
+        "Encode the query",
+        "Jointly score each candidate against the query",
+        "Truncate to the top 5 and generate"
+      ],
+      "correctOrder": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "explanation": "Embed, search, rescore, trim, generate — the canonical cascading funnel.",
+      "xpBase": 28
+    },
+    {
+      "id": "reranking.d3.q6",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each component to its role.",
+      "pairs": [
+        {
+          "left": "First-stage retriever",
+          "right": "Cheap, wide candidate pull"
+        },
+        {
+          "left": "Reranker",
+          "right": "Accurate ordering of the shortlist"
+        },
+        {
+          "left": "Generator",
+          "right": "Grounded answer writing"
+        }
+      ],
+      "explanation": "Funnel economics: cheap and broad first, expensive and precise last.",
+      "xpBase": 26
+    },
+    {
+      "id": "reranking.d3.q7",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "You rerank all 1,000 candidates per query. Expected symptom?",
+      "choices": [
+        "Latency and cost spike with little quality gain past ~100 candidates",
+        "Index corruption",
+        "Better spelling",
+        "Lower storage use"
+      ],
+      "answerIndex": 0,
+      "explanation": "Quality gains flatten while cost keeps growing linearly with candidate count.",
+      "xpBase": 24
+    },
+    {
+      "id": "reranking.d3.q8",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why place the strongest passage first in the prompt?",
+      "choices": [
+        "Models attend unevenly, and mid-list context gets lost",
+        "APIs require alphabetical sorting",
+        "Shorter prompts bill less",
+        "It disables safety filters"
+      ],
+      "answerIndex": 0,
+      "explanation": "Position bias is real: models overweight beginnings and lose the middle.",
+      "xpBase": 24
+    },
+    {
+      "id": "reranking.d3.q9",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Adding a reranker — which measurement proves it earns its keep?",
+      "choices": [
+        "Index size on disk",
+        "Number of servers running",
+        "Uptime percentage",
+        "End-to-end answer quality against a labeled eval set"
+      ],
+      "answerIndex": 3,
+      "explanation": "Judge reranking by downstream task metrics, not internal beauty.",
+      "xpBase": 24
+    },
+    {
+      "id": "reranking.d3.q10",
+      "worldId": "reranking",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Where does reranking pay off LEAST?",
+      "choices": [
+        "High-stakes legal retrieval with strict quality floors",
+        "Autocomplete-style lookups with a tiny latency allowance",
+        "Domain Q&A over noisy corpora",
+        "Long-form research assistance"
+      ],
+      "answerIndex": 1,
+      "explanation": "Ultra-low-latency pipelines can't afford the extra pass regardless of quality upside.",
+      "xpBase": 24
+    },
+    {
+      "id": "reranking.d4.s1",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Precision@5 stalls at 0.6 despite solid recall@50.",
+      "situation": "Your bi-encoder retrieves well but tops out on fine-grained relevance: paraphrases and negations confuse dot products. Leadership wants precision@5 above 0.8 within a 300ms budget.",
+      "options": [
+        {
+          "label": "Retrain the bi-encoder on 100× more data",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 5
+          },
+          "best": false
+        },
+        {
+          "label": "Add a cross-encoder over the top 50 candidates (~120ms on your GPUs)",
+          "metrics": {
+            "recallAtK": 0.08,
+            "faithfulness": 0.2,
+            "latencyMs": 120,
+            "costUsdPer1k": 2.5
+          },
+          "best": true
+        },
+        {
+          "label": "Switch generation to a larger LLM",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.05,
+            "latencyMs": 200,
+            "costUsdPer1k": 6
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Bi-encoders cap out on subtle relevance; cross-encoding the shortlist targets exactly that gap.",
+      "xpBase": 46
+    },
+    {
+      "id": "reranking.d4.s2",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "p99 latency breached after the cross-encoder rollout.",
+      "situation": "Median latency is fine at 210ms, but p99 hits 900ms during traffic spikes — the cross-encoder queue backs up. Your SLO allows 400ms at p99.",
+      "options": [
+        {
+          "label": "Halve candidates to 25 and cap concurrent reranks with graceful degradation",
+          "metrics": {
+            "recallAtK": 0.04,
+            "faithfulness": 0.12,
+            "latencyMs": -450,
+            "costUsdPer1k": -1
+          },
+          "best": true
+        },
+        {
+          "label": "Provision 10× GPUs to absorb spikes",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -400,
+            "costUsdPer1k": 20
+          },
+          "best": false
+        },
+        {
+          "label": "Raise the SLO to 1000ms and document it",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Candidate count is your main latency lever; load-shedding beats hardware shopping.",
+      "xpBase": 46
+    },
+    {
+      "id": "reranking.d4.s3",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Cross-encoder shines on general queries but fails domain slang.",
+      "situation": "On medical abbreviations ('NPO', 'TID'), your off-the-shelf cross-encoder ranks patient-education pages above clinically correct ones. Plenty of in-domain docs exist for tuning.",
+      "options": [
+        {
+          "label": "Fine-tune the cross-encoder on in-domain query–passage labels",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.18,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Increase the candidate pool to 500",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.05,
+            "latencyMs": 600,
+            "costUsdPer1k": 8
+          },
+          "best": false
+        },
+        {
+          "label": "Add a synonym glossary to the generator prompt",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.04,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "The bottleneck is scoring judgment, not breadth — tune the scorer, not the funnel width.",
+      "xpBase": 46
+    },
+    {
+      "id": "reranking.d4.q1",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Fundamentally, why is a cross-encoder slower than a bi-encoder?",
+      "choices": [
+        "It runs a full transformer forward pass per query–passage pair",
+        "It uses spinning disks",
+        "It sorts everything in Python",
+        "It waits for network replies"
+      ],
+      "answerIndex": 0,
+      "explanation": "No precomputed passage vector exists; every pair pays full inference at query time.",
+      "xpBase": 30
+    },
+    {
+      "id": "reranking.d4.q2",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why can't cross-encoder scores be fully precomputed offline?",
+      "choices": [
+        "Vectors are too large for disk",
+        "Scores depend on the exact query paired with each passage",
+        "Regulations forbid caching",
+        "Databases dislike numbers"
+      ],
+      "answerIndex": 1,
+      "explanation": "Joint encoding makes the query an input — caching is impossible beyond pairs already seen.",
+      "xpBase": 30
+    },
+    {
+      "id": "reranking.d4.q3",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Budget check: retrieval 30ms, cross-encoder ~2ms × 50 candidates, generation 150ms. Total?",
+      "choices": [
+        "Unknowable without profiling",
+        "~30 seconds",
+        "~280ms — fits a 300ms budget",
+        "~5ms"
+      ],
+      "answerIndex": 2,
+      "explanation": "Rerank cost scales roughly linearly with candidate count: 50 × 2ms = 100ms here.",
+      "xpBase": 30
+    },
+    {
+      "id": "reranking.d4.q4",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the latency-budgeting steps for a reranked stack.",
+      "steps": [
+        "Choose a candidate count that fits the remainder",
+        "Set the end-to-end latency target (e.g., p95 < 400ms)",
+        "Alert and degrade gracefully when the budget breaks",
+        "Measure each stage's contribution"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Budget first, measure second, scope third, defend fourth.",
+      "xpBase": 36
+    },
+    {
+      "id": "reranking.d4.q5",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each approach to its signature property.",
+      "pairs": [
+        {
+          "left": "Bi-encoder",
+          "right": "Passage vectors precomputed; query encoded once"
+        },
+        {
+          "left": "Cross-encoder",
+          "right": "Query and passage encoded jointly, per pair"
+        },
+        {
+          "left": "Cascade",
+          "right": "Candidates routed through increasingly expensive scorers"
+        }
+      ],
+      "explanation": "Precompute what you can; interact where accuracy demands it.",
+      "xpBase": 34
+    },
+    {
+      "id": "reranking.d4.q6",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO conditions where a reranker clearly pays off.",
+      "choices": [
+        "Traffic tolerates +100–200ms latency",
+        "First-stage precision leaves headroom on a high-value flow",
+        "Queries must finish under 20ms",
+        "Corpus contains exactly three documents"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Rerank when users can afford the wait and the quality gap matters commercially.",
+      "xpBase": 33
+    },
+    {
+      "id": "reranking.d4.q7",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Widen the pool to top-100 but rerank down to 5. What happens to recall?",
+      "choices": [
+        "Recall drops because rerank discards documents",
+        "Recall is preserved or improves; final-5 precision rises",
+        "Both crash immediately",
+        "Nothing ever changes"
+      ],
+      "answerIndex": 1,
+      "explanation": "Wider pools raise recall ceilings; reranking converts that headroom into precision.",
+      "xpBase": 30
+    },
+    {
+      "id": "reranking.d4.q8",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The bi-encoder's key economic advantage:",
+      "choices": [
+        "It stores text as audio",
+        "It needs no training data",
+        "It runs on printers",
+        "Passage embeddings computed once at index time, amortized across queries"
+      ],
+      "answerIndex": 3,
+      "explanation": "Amortized indexing makes bi-encoders pennies per query; cross-encoders re-pay per pair.",
+      "xpBase": 30
+    },
+    {
+      "id": "reranking.d4.q9",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your cross-encoder adds 250ms but answers improved only 1%. Cheapest sensible move?",
+      "choices": [
+        "Drop to 25 candidates or a lighter reranker, then re-measure",
+        "Quadruple the candidate count",
+        "Delete the eval set so regressions stop showing up",
+        "Move generation to another region"
+      ],
+      "answerIndex": 0,
+      "explanation": "Right-size the scorer to its marginal value; measure after every change.",
+      "xpBase": 30
+    },
+    {
+      "id": "reranking.d4.q10",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Single biggest latency lever in a reranking system?",
+      "choices": [
+        "Choice of programming language",
+        "Number of candidates scored",
+        "Color scheme of the UI",
+        "Disk vendor"
+      ],
+      "answerIndex": 1,
+      "explanation": "Cost scales roughly linearly with k; halving k halves rerank time.",
+      "xpBase": 30
+    },
+    {
+      "id": "reranking.d5.s1",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Cross-encoder quality wanted, but 500 candidates won't fit the budget.",
+      "situation": "You retrieve 500 candidates. Scoring all with a 110M-param cross-encoder takes ~600ms against a 250ms budget, and precision@10 targets stay strict.",
+      "options": [
+        {
+          "label": "Quantize the teacher to 4-bit and score all 500 anyway",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.1,
+            "latencyMs": 320,
+            "costUsdPer1k": 3
+          },
+          "best": false
+        },
+        {
+          "label": "Cascade: distilled pointwise rerank over 500, then full cross-encoder on the top 30",
+          "metrics": {
+            "recallAtK": 0.09,
+            "faithfulness": 0.15,
+            "latencyMs": 210,
+            "costUsdPer1k": 1.8
+          },
+          "best": true
+        },
+        {
+          "label": "Shrink the candidate pool to 30 and use the teacher directly",
+          "metrics": {
+            "recallAtK": -0.12,
+            "faithfulness": 0.05,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A cheap scorer narrows the field; the expensive one spends where precision is decided.",
+      "xpBase": 52
+    },
+    {
+      "id": "reranking.d5.s2",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Query-time budget is 50ms, corpus is huge, interactions still wanted.",
+      "situation": "Full joint encoding per pair is impossible at 50ms. The team wants query–passage token interactions without paying full inference per pair at query time.",
+      "options": [
+        {
+          "label": "Adopt late interaction: precompute passage token embeddings, run MaxSim at query time",
+          "metrics": {
+            "recallAtK": 0.07,
+            "faithfulness": 0.08,
+            "latencyMs": 35,
+            "costUsdPer1k": 0.9
+          },
+          "best": true
+        },
+        {
+          "label": "Fall back to a vanilla bi-encoder with dot product",
+          "metrics": {
+            "recallAtK": -0.08,
+            "faithfulness": 0,
+            "latencyMs": 5,
+            "costUsdPer1k": 0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Cache cross-encoder scores for popular queries and hope",
+          "metrics": {
+            "recallAtK": 0.01,
+            "faithfulness": 0,
+            "latencyMs": -20,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Late interaction splits the difference: token-level precompute, light interaction per query.",
+      "xpBase": 52
+    },
+    {
+      "id": "reranking.d5.s3",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "LLM listwise reranker nails quality; finance wants unit costs halved.",
+      "situation": "Your listwise LLM reranker (sliding window of 20) tops internal evals but costs 4× the previous setup. Constraint: NDCG@10 may not regress by more than 1%.",
+      "options": [
+        {
+          "label": "Distill listwise permutations into a compact pointwise student, gated on the eval floor",
+          "metrics": {
+            "recallAtK": -0.01,
+            "faithfulness": 0.02,
+            "latencyMs": -180,
+            "costUsdPer1k": -2.5
+          },
+          "best": true
+        },
+        {
+          "label": "Drop half the eval set so regressions stop appearing",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Run the LLM reranker twice per candidate set for consistency",
+          "metrics": {
+            "recallAtK": 0.01,
+            "faithfulness": 0,
+            "latencyMs": 700,
+            "costUsdPer1k": 8
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Teacher–student distillation keeps most ranking signal at a fraction of serving cost.",
+      "xpBase": 52
+    },
+    {
+      "id": "reranking.d5.q1",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Core distinction between pointwise and listwise reranking?",
+      "choices": [
+        "Pointwise scores each passage independently; listwise optimizes the permutation of the whole set",
+        "Pointwise uses images; listwise uses audio",
+        "Listwise requires no model at all",
+        "They're identical in cost and output"
+      ],
+      "answerIndex": 0,
+      "explanation": "Pointwise grades items solo; listwise reasons about relative order across the set.",
+      "xpBase": 38
+    },
+    {
+      "id": "reranking.d5.q2",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Principal advantage of listwise scoring?",
+      "choices": [
+        "Zero compute",
+        "Decisions calibrated against competing candidates improve relative orderings",
+        "Immunity to bad passages",
+        "Infinite context windows"
+      ],
+      "answerIndex": 1,
+      "explanation": "Comparisons among candidates capture 'better-than' structure pointwise scores miss.",
+      "xpBase": 38
+    },
+    {
+      "id": "reranking.d5.q3",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "ColBERT's MaxSim computes…",
+      "choices": [
+        "Average similarity between pooled sentence vectors",
+        "For each query token, max similarity over passage tokens, summed across query tokens",
+        "Levenshtein distance between texts",
+        "Count of overlapping stopwords"
+      ],
+      "answerIndex": 1,
+      "explanation": "MaxSim preserves token granularity: late interaction without full joint encoding.",
+      "xpBase": 38
+    },
+    {
+      "id": "reranking.d5.q4",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why distill a cross-encoder into a smaller student?",
+      "choices": [
+        "Smaller models are legally safer",
+        "Students learn faster overnight",
+        "Match teacher ranking quality at a fraction of the latency and cost",
+        "To shrink the dataset size"
+      ],
+      "answerIndex": 2,
+      "explanation": "The student mimics teacher scores on (query, passage) pairs — quality retained, FLOPs slashed.",
+      "xpBase": 38
+    },
+    {
+      "id": "reranking.d5.q5",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order a production three-stage cascade.",
+      "steps": [
+        "Dense/learned-sparse retrieval pulls ~1,000 candidates",
+        "Listwise LLM reranks the top 20",
+        "Distilled pointwise reranker prunes to the top 30",
+        "Generator receives the top 5"
+      ],
+      "correctOrder": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "explanation": "Broad recall → cheap pruning → expensive refinement → tight generation context.",
+      "xpBase": 44
+    },
+    {
+      "id": "reranking.d5.q6",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each technique to its core idea.",
+      "pairs": [
+        {
+          "left": "Pointwise reranker",
+          "right": "Independent relevance grade per passage"
+        },
+        {
+          "left": "Listwise reranker",
+          "right": "Optimizes order across the candidate set"
+        },
+        {
+          "left": "Late interaction (ColBERT)",
+          "right": "Token-level vectors, MaxSim at query time"
+        },
+        {
+          "left": "Distillation",
+          "right": "Small student imitates a large teacher's scores"
+        }
+      ],
+      "explanation": "Four levers: how you score, what you compare, where you interact, what you compress.",
+      "xpBase": 41
+    },
+    {
+      "id": "reranking.d5.q7",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO genuine drawbacks of LLM listwise rerankers.",
+      "choices": [
+        "Prompt size and latency grow with candidate count",
+        "Sensitive to candidate order within the prompt",
+        "Unable to follow instructions",
+        "Require no GPU at all"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Cost scales with window size, and permutation bias can skew outputs.",
+      "xpBase": 42
+    },
+    {
+      "id": "reranking.d5.q8",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Standard recipe for building distillation training data?",
+      "choices": [
+        "Train only on random noise",
+        "Copy Wikipedia into the prompt",
+        "Use the student to label the teacher",
+        "Label pairs with the teacher's scores; train the student to match them via KL/margin losses"
+      ],
+      "answerIndex": 3,
+      "explanation": "Teacher soft labels carry ranking structure; students regress toward them efficiently.",
+      "xpBase": 39
+    },
+    {
+      "id": "reranking.d5.q9",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Late-interaction models sit between bi- and cross-encoders because…",
+      "choices": [
+        "They precompute token-level passage representations yet still interact at query time",
+        "They skip precomputation entirely",
+        "They only work on images",
+        "They're just renamed cross-encoders"
+      ],
+      "answerIndex": 0,
+      "explanation": "Passage side amortizes like a bi-encoder; query-time token interaction recovers fine-grained fit.",
+      "xpBase": 38
+    },
+    {
+      "id": "reranking.d5.q10",
+      "worldId": "reranking",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Guiding principle when designing a reranking cascade?",
+      "choices": [
+        "Always run the largest model on everything",
+        "Never combine scorers of different sizes",
+        "Randomize stage order per query",
+        "Spend expensive scoring on the fewest candidates that still hit target precision"
+      ],
+      "answerIndex": 3,
+      "explanation": "Each stage's job: shrink the set cheaply until only precision-critical decisions remain.",
+      "xpBase": 38
+    }
+  ]
+}

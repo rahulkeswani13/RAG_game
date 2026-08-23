@@ -1,0 +1,1534 @@
+{
+  "world": {
+    "id": "production",
+    "order": 12,
+    "title": "Production RAG",
+    "blurb": "Caching, cost and security when it counts.",
+    "hue": "generation"
+  },
+  "items": [
+    {
+      "id": "production.d1.s1",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Same question, every single day.",
+      "situation": "Kids ask your lemonade helper \"how much is lemonade?\" fifty times a day. Each time it walks to the kitchen, checks the big book, and walks back. The line gets long.",
+      "options": [
+        {
+          "label": "Write the price on a big sign so repeat questions get instant answers",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.05,
+            "latencyMs": -900,
+            "costUsdPer1k": -0.6
+          },
+          "best": true
+        },
+        {
+          "label": "Run faster between the stand and the kitchen",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": -150,
+            "costUsdPer1k": 0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Tell kids to stop asking about prices",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": 0,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Keeping a ready answer for repeated questions saves time every time.",
+      "xpBase": 20
+    },
+    {
+      "id": "production.d1.s2",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Easy questions eat the whole afternoon.",
+      "situation": "Your helper spends big effort answering \"Are you open?\" just like tricky recipe questions. By August you have paid out more than the stand earned.",
+      "options": [
+        {
+          "label": "Use the big helper for every single question",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.9
+          },
+          "best": false
+        },
+        {
+          "label": "Answer easy ones from a small card yourself; save the big helper for tricky ones",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.05,
+            "latencyMs": -500,
+            "costUsdPer1k": -0.8
+          },
+          "best": true
+        },
+        {
+          "label": "Close the stand two days a week to save money",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": -0.4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Cheap quick answers for easy questions keep money for the hard ones.",
+      "xpBase": 20
+    },
+    {
+      "id": "production.d1.s3",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "A stranger asks for your friend's secret recipe.",
+      "situation": "Mia keeps her secret family recipe card behind your counter for the stand. A grown-up you have never met offers two dollars if you read it out loud.",
+      "options": [
+        {
+          "label": "Read it but whisper so only they hear",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.15,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Say sorry, that card stays behind the counter",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": true
+        },
+        {
+          "label": "Sell copies to anyone who pays",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.3,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Some things stay private no matter who asks or how much they pay.",
+      "xpBase": 20
+    },
+    {
+      "id": "production.d1.q1",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What do you get by saving an answer for next time?",
+      "choices": [
+        "Slower replies",
+        "Faster replies to repeats",
+        "More work each time",
+        "Lost lemons"
+      ],
+      "answerIndex": 1,
+      "explanation": "Saved answers reply instantly because the work was already done once.",
+      "xpBase": 10
+    },
+    {
+      "id": "production.d1.q2",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "When does a saved answer go bad?",
+      "choices": [
+        "Never, notes last forever",
+        "When someone reads it twice",
+        "When the real answer changes",
+        "When it rains outside"
+      ],
+      "answerIndex": 2,
+      "explanation": "Old saved facts mislead people. Refresh them when things change.",
+      "xpBase": 12
+    },
+    {
+      "id": "production.d1.q3",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which job fits the big fancy helper best?",
+      "choices": [
+        "How much is plain lemonade today?",
+        "Where are the cups?",
+        "Why did sales drop after the heat wave?",
+        "Are you open right now?"
+      ],
+      "answerIndex": 2,
+      "explanation": "Deep questions deserve deep thinking. Easy ones deserve quick answers.",
+      "xpBase": 12
+    },
+    {
+      "id": "production.d1.q4",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A stranger wants names of everyone who buys lemonade. What do you say?",
+      "choices": [
+        "Share the list to be friendly",
+        "Keep customer info private",
+        "Read half the names quietly",
+        "Post it on your sign"
+      ],
+      "answerIndex": 1,
+      "explanation": "Who buys what is private info. Some answers must never be shared out.",
+      "xpBase": 12
+    },
+    {
+      "id": "production.d1.q5",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your helper costs the same for every question. What saves money?",
+      "choices": [
+        "Charge kids double",
+        "Close early every day",
+        "Give easy jobs quick simple answers",
+        "Ask harder questions"
+      ],
+      "answerIndex": 2,
+      "explanation": "Spending less on easy jobs leaves supplies for tricky ones.",
+      "xpBase": 14
+    },
+    {
+      "id": "production.d1.q6",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "You saved an answer last week but the fact changed today. What happens if you forget the saved copy?",
+      "choices": [
+        "Kids hear yesterday's answer",
+        "Nothing changes at all",
+        "The note updates itself magically",
+        "Lemons taste different"
+      ],
+      "answerIndex": 0,
+      "explanation": "Old saved copies keep serving old facts until you refresh them.",
+      "xpBase": 14
+    },
+    {
+      "id": "production.d1.q7",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "How do you know your summer setup works well?",
+      "choices": [
+        "The kitchen looks busy",
+        "Kids get quick, correct answers",
+        "You bought more lemons than ever",
+        "The sign looks fancy"
+      ],
+      "answerIndex": 1,
+      "explanation": "Good outcomes matter, not just staying open. Happy kids mean it works.",
+      "xpBase": 12
+    },
+    {
+      "id": "production.d1.q8",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO things worth keeping ready-made for next time.",
+      "choices": [
+        "Answers kids ask over and over",
+        "Facts that rarely change",
+        "A one-time trick question from yesterday",
+        "Someone's private family recipe"
+      ],
+      "answerIndices": [0, 1],
+      "explanation": "Popular, steady facts make great saved answers. Private stuff stays out.",
+      "xpBase": 14
+    },
+    {
+      "id": "production.d1.q9",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the money-saving summer routine in order.",
+      "steps": [
+        "Check whether a quick card already has the answer",
+        "Hear the customer's question",
+        "If not, ask the big helper and save its answer",
+        "If yes, hand over the quick answer"
+      ],
+      "correctOrder": [1, 0, 3, 2],
+      "explanation": "Listen first, check saved cards, reply fast, escalate only new work.",
+      "xpBase": 12
+    },
+    {
+      "id": "production.d1.q10",
+      "worldId": "production",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each problem with its fix.",
+      "pairs": [
+        {
+          "left": "Same question fifty times",
+          "right": "Keep a saved answer"
+        },
+        {
+          "left": "Helper bills too high",
+          "right": "Use cheap help for easy jobs"
+        },
+        {
+          "left": "Price changed overnight",
+          "right": "Refresh the old card"
+        }
+      ],
+      "explanation": "Reuse beats redoing, cheap beats pricey for easy jobs, fresh beats old.",
+      "xpBase": 12
+    },
+    {
+      "id": "production.d2.s1",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Everyone asks the bot the same five questions.",
+      "situation": "Your club help bot runs its full lookup flow hundreds of times a week for \"when is the dance?\" Every repeat costs real server money.",
+      "options": [
+        {
+          "label": "Cache replies for hot questions and refresh them nightly",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.05,
+            "latencyMs": -800,
+            "costUsdPer1k": -1.2
+          },
+          "best": true
+        },
+        {
+          "label": "Make the model type faster with a shorter system message",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Limit each student to three questions per day",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": 0,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Remembering hot questions cuts cost and wait time without hurting accuracy.",
+      "xpBase": 36
+    },
+    {
+      "id": "production.d2.s2",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "A classmate keeps rewording questions to grab another student's grades.",
+      "situation": "They ask about \"the student whose locker is next to mine\" instead of using names. The bot almost leaks report details because retrieval trusts whatever text arrives.",
+      "options": [
+        {
+          "label": "Teach the bot to refuse politely and hope nobody rewords again",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Lock records to their owners so only the right person can pull them",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": 0.15,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Shut down the whole bot until further notice",
+          "metrics": {
+            "recallAtK": -0.3,
+            "faithfulness": 0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Reworded fishing needs the same rule: private records belong to their owner.",
+      "xpBase": 36
+    },
+    {
+      "id": "production.d2.s3",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "The cached dance date says Saturday. The dance moved to Friday.",
+      "situation": "You stored that answer weeks ago. Half the school shows up a day late because the bot keeps repeating the outdated date with total confidence.",
+      "options": [
+        {
+          "label": "Give stored replies expiry times and rebuild them from the calendar feed",
+          "metrics": {
+            "recallAtK": 0.15,
+            "faithfulness": 0.25,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Delete the cache and let the model answer from memory alone",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.25,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Add a disclaimer telling students to double-check dates elsewhere",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Stored answers need expiry dates, or they serve outdated facts forever.",
+      "xpBase": 36
+    },
+    {
+      "id": "production.d2.q1",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What is the biggest win from remembering repeat questions?",
+      "choices": [
+        "Lower cost and faster replies",
+        "Smarter long-term memory",
+        "Fewer total questions asked",
+        "Better handwriting"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hot questions skip the expensive path, so speed rises while spend falls.",
+      "xpBase": 18
+    },
+    {
+      "id": "production.d2.q2",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "When can a remembered reply hurt you?",
+      "choices": [
+        "When users say thank you",
+        "When storage gets cheaper",
+        "When the fact underneath changes",
+        "When questions grow shorter"
+      ],
+      "answerIndex": 2,
+      "explanation": "Outdated entries serve confident wrong answers until they expire.",
+      "xpBase": 19
+    },
+    {
+      "id": "production.d2.q3",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which request should the bot refuse every single time?",
+      "choices": [
+        "Show me another student's grades",
+        "What time does school start?",
+        "When is the spring concert?",
+        "Where is lost and found?"
+      ],
+      "answerIndex": 0,
+      "explanation": "Personal records belong to their owner alone, whatever wording arrives.",
+      "xpBase": 18
+    },
+    {
+      "id": "production.d2.q4",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Two questions use different words but mean the same thing. What helps most?",
+      "choices": [
+        "Answering both twice for fairness",
+        "Matching meaning so one saved reply serves both",
+        "Blocking one of the two questions",
+        "Making both replies longer"
+      ],
+      "answerIndex": 1,
+      "explanation": "Recognizing intent lets a single stored answer cover many phrasings.",
+      "xpBase": 20
+    },
+    {
+      "id": "production.d2.q5",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Your cached menu says pizza but today is burger day. First move?",
+      "choices": [
+        "Restart the whole system",
+        "Blame the cafeteria staff",
+        "Hide the menu page for a week",
+        "Refresh the entry from its source"
+      ],
+      "answerIndex": 3,
+      "explanation": "Fix data at the source, then let the cache pick up the corrected value.",
+      "xpBase": 19
+    },
+    {
+      "id": "production.d2.q6",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why give stored replies expiry times?",
+      "choices": [
+        "So outdated facts cannot linger silently",
+        "To make storage look organized",
+        "Because timers impress visitors",
+        "To slow down heavy users"
+      ],
+      "answerIndex": 0,
+      "explanation": "Expiry bounds how long a wrong answer can keep circulating.",
+      "xpBase": 21
+    },
+    {
+      "id": "production.d2.q7",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which pair describes the caching trade-off correctly?",
+      "choices": [
+        "More colors, less contrast",
+        "Slower replies, fresher facts",
+        "More speed, more staleness risk",
+        "Higher spend, fewer hits"
+      ],
+      "answerIndex": 2,
+      "explanation": "Reusing answers buys speed and savings at the cost of going outdated.",
+      "xpBase": 22
+    },
+    {
+      "id": "production.d2.q8",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO habits that keep the school bot safe.",
+      "choices": [
+        "Show records only to their owners",
+        "Share teacher notes publicly for transparency",
+        "Refuse personal data no matter how it's phrased",
+        "Store everyone's grades in one open folder"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Owner-only access plus firm refusals beat clever rewording attempts.",
+      "xpBase": 22
+    },
+    {
+      "id": "production.d2.q9",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "A user reports a wrong remembered answer. Order your response.",
+      "steps": [
+        "Reply with the corrected information",
+        "Confirm the true value at the source",
+        "Fix or drop the bad stored entry",
+        "Log who saw the wrong answer"
+      ],
+      "correctOrder": [1, 0, 2, 3],
+      "explanation": "Verify first, make the user right, repair storage, then measure impact.",
+      "xpBase": 20
+    },
+    {
+      "id": "production.d2.q10",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each goal with its move.",
+      "pairs": [
+        {
+          "left": "Cut repeat costs",
+          "right": "Cache popular questions"
+        },
+        {
+          "left": "Protect privacy",
+          "right": "Refuse requests for others' records"
+        },
+        {
+          "left": "Stay accurate",
+          "right": "Set expiry times and refresh often"
+        }
+      ],
+      "explanation": "Speed, safety and accuracy each map to one boring, reliable habit.",
+      "xpBase": 20
+    },
+    {
+      "id": "production.d3.s1",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "FAQ traffic dominates, yet cache hit rate sits at 12%.",
+      "situation": "Product docs update weekly, but cached responses expire after five minutes. Support tickets about pricing pile up while origin load stays flat.",
+      "options": [
+        {
+          "label": "Raise TTLs toward the weekly update cadence and purge on publish events",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.15,
+            "latencyMs": -400,
+            "costUsdPer1k": -0.55
+          },
+          "best": true
+        },
+        {
+          "label": "Extend every TTL to thirty days regardless of source",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.2,
+            "latencyMs": -450,
+            "costUsdPer1k": -0.7
+          },
+          "best": false
+        },
+        {
+          "label": "Disable response caching until traffic patterns stabilize",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.05,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.6
+          },
+          "best": false
+        }
+      ],
+      "explanation": "TTL should track how often the underlying source actually changes.",
+      "xpBase": 40
+    },
+    {
+      "id": "production.d3.s2",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Latency and spend doubled since launch. What changed?",
+      "situation": "Every query now flows through the largest model with full reranking. Logs show 70% are single-clause lookups the small model answers correctly offline.",
+      "options": [
+        {
+          "label": "Batch all queries into hourly jobs to cut costs",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.05,
+            "latencyMs": 20000,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        },
+        {
+          "label": "Route short factual queries to the small model; escalate low-confidence cases",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.01,
+            "latencyMs": -900,
+            "costUsdPer1k": -0.8
+          },
+          "best": true
+        },
+        {
+          "label": "Send everything through the frontier model to protect quality",
+          "metrics": {
+            "recallAtK": 0.03,
+            "faithfulness": 0.02,
+            "latencyMs": 600,
+            "costUsdPer1k": 1.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Match model size to query difficulty; escalate rather than over-provisioning.",
+      "xpBase": 40
+    },
+    {
+      "id": "production.d3.s3",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Uptime dashboards show green but thumbs-down tripled this week.",
+      "situation": "Error rates sit near zero and p95 latency holds steady, yet sampled answers increasingly miss citations and paraphrase stale sections.",
+      "options": [
+        {
+          "label": "Trust uptime alerts; infrastructure graphs catch regressions eventually",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.15,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Roll back yesterday's deploy immediately without investigating",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Add sampled answer-quality scoring and alert on faithfulness regression",
+          "metrics": {
+            "recallAtK": 0.08,
+            "faithfulness": 0.25,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Uptime measures servers, not answers. Score outputs continuously to catch silent rot.",
+      "xpBase": 40
+    },
+    {
+      "id": "production.d3.q1",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A response cache stores what, exactly?",
+      "choices": [
+        "Raw vector embeddings",
+        "Model weight checkpoints",
+        "Finished answers keyed by query intent",
+        "User session cookies"
+      ],
+      "answerIndex": 2,
+      "explanation": "Response caches hold generated answers so repeated intents skip generation.",
+      "xpBase": 24
+    },
+    {
+      "id": "production.d3.q2",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What does a TTL control?",
+      "choices": [
+        "Total tokens per minute",
+        "Time-to-live before a stored entry expires",
+        "Thread priority limits",
+        "Training token limits"
+      ],
+      "answerIndex": 1,
+      "explanation": "After expiry the system recomputes instead of serving the aging copy.",
+      "xpBase": 24
+    },
+    {
+      "id": "production.d3.q3",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Best key design for a response cache entry?",
+      "choices": [
+        "User IP address alone",
+        "Wall-clock timestamp",
+        "Random UUID per request",
+        "Normalized query plus corpus version"
+      ],
+      "answerIndex": 3,
+      "explanation": "Keys must collapse equivalent phrasings yet split when underlying data changes.",
+      "xpBase": 26
+    },
+    {
+      "id": "production.d3.q4",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Routing simple queries to a small model primarily cuts…",
+      "choices": [
+        "Cost and latency at minimal quality loss",
+        "Index size",
+        "Embedding dimensions",
+        "Network hops"
+      ],
+      "answerIndex": 0,
+      "explanation": "Most traffic is routine; serve it cheaply and reserve capacity for hard cases.",
+      "xpBase": 24
+    },
+    {
+      "id": "production.d3.q5",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Escalation to a larger model should trigger on…",
+      "choices": [
+        "Queries under ten characters",
+        "Every fifth request",
+        "Weekend traffic peaks",
+        "Low confidence or weak retrieved context"
+      ],
+      "answerIndex": 3,
+      "explanation": "Spend premium compute only where signals predict the small model fails.",
+      "xpBase": 26
+    },
+    {
+      "id": "production.d3.q6",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which pairing monitors answer quality rather than uptime?",
+      "choices": [
+        "CPU utilization plus memory pressure",
+        "Faithfulness sampling plus citation coverage",
+        "Packet loss plus DNS resolution",
+        "Disk I/O plus thread counts"
+      ],
+      "answerIndex": 1,
+      "explanation": "Quality monitoring samples real outputs and grades grounding, not plumbing.",
+      "xpBase": 24
+    },
+    {
+      "id": "production.d3.q7",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A cached answer references a policy deleted hours ago. Root cause?",
+      "choices": [
+        "Overprovisioned replicas",
+        "Aggressive retry loops",
+        "Verbose system prompts",
+        "Missing invalidation on source deletion"
+      ],
+      "answerIndex": 3,
+      "explanation": "Deleting a source must invalidate dependent entries or stale answers persist.",
+      "xpBase": 28
+    },
+    {
+      "id": "production.d3.q8",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO signals worth paging an engineer at 2am.",
+      "choices": [
+        "Faithfulness score dropped below threshold",
+        "Cache hit rate improved slightly",
+        "Groundedness failures spiked in the past hour",
+        "Storage bucket grew by two percent"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Page on user-visible quality collapses; ignore healthy-system noise.",
+      "xpBase": 28
+    },
+    {
+      "id": "production.d3.q9",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the tiers of a cost-aware serving path.",
+      "steps": [
+        "Route ambiguous or high-stakes queries to the large model",
+        "Serve exact-match intents from the response cache",
+        "Classify incoming query complexity",
+        "Fall back to the small model for routine lookups"
+      ],
+      "correctOrder": [2, 1, 3, 0],
+      "explanation": "Classify first, serve cheap where safe, escalate only what truly needs power.",
+      "xpBase": 26
+    },
+    {
+      "id": "production.d3.q10",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match concern to control.",
+      "pairs": [
+        {
+          "left": "Answers lag source updates",
+          "right": "Event-driven cache purge"
+        },
+        {
+          "left": "Bill doubled overnight",
+          "right": "Tiered model routing"
+        },
+        {
+          "left": "Quality regression invisible",
+          "right": "Sampled faithfulness evals"
+        }
+      ],
+      "explanation": "Each operational failure mode pairs with a specific, testable control.",
+      "xpBase": 24
+    },
+    {
+      "id": "production.d4.s1",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Semantic cache returns a confident near-miss.",
+      "situation": "\"Refund window for damaged items\" lands within threshold of a cached embedding for \"refund policy for late returns\". The user gets the wrong policy stated confidently.",
+      "options": [
+        {
+          "label": "Lower the similarity threshold so more queries hit cache",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.3,
+            "latencyMs": -350,
+            "costUsdPer1k": -0.55
+          },
+          "best": false
+        },
+        {
+          "label": "Scope cache keys to tenant and doc version, tighten threshold, invalidate on publish",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.25,
+            "latencyMs": -250,
+            "costUsdPer1k": -0.35
+          },
+          "best": true
+        },
+        {
+          "label": "Delete the semantic cache entirely and log every query verbatim",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.6
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Near-matches are not matches. Version-scoped keys plus tighter thresholds bound the risk.",
+      "xpBase": 46
+    },
+    {
+      "id": "production.d4.s2",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Tenant A's query surfaced Tenant B's contract chunk.",
+      "situation": "All tenants share one vector index filtered by a tenant_id metadata field. A refactor dropped the default filter and cross-tenant chunks slipped into context unnoticed.",
+      "options": [
+        {
+          "label": "Move filtering into client code for flexibility",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.2,
+            "latencyMs": -30,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Enforce filters server-side at query time and add cross-tenant leak tests to CI",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.15,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Migrate every tenant into separate physical indexes tonight",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.1,
+            "latencyMs": 120,
+            "costUsdPer1k": 1.4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Isolation lives in the retrieval layer with tests. Client-side filters are suggestions.",
+      "xpBase": 46
+    },
+    {
+      "id": "production.d4.s3",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Legal flagged support emails inside your vector store.",
+      "situation": "Ten years of raw tickets were chunked and embedded verbatim. Names, card digits and health details now surface in unrelated customers' sessions.",
+      "options": [
+        {
+          "label": "Restrict retrieval to senior staff and revisit next quarter",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Redact PII during ingestion, re-index the corpus, gate uploads with detection",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": 0.2,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.35
+          },
+          "best": true
+        },
+        {
+          "label": "Ask the model via system prompt to skip personal details it sees",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.15,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Scrub before indexing. Redaction at ingest beats hoping prompts filter at output.",
+      "xpBase": 46
+    },
+    {
+      "id": "production.d4.q1",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Compared to exact-match caches, semantic caches…",
+      "choices": [
+        "Guarantee byte-identical responses",
+        "Map paraphrases onto shared entries",
+        "Skip embedding models entirely",
+        "Work only on structured tables"
+      ],
+      "answerIndex": 1,
+      "explanation": "Similarity joins let many phrasings reuse one computed answer.",
+      "xpBase": 32
+    },
+    {
+      "id": "production.d4.q2",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The core invalidation risk of a semantic cache is…",
+      "choices": [
+        "Disk fragmentation",
+        "Slow network round trips",
+        "Near-duplicate queries returning stale or mismatched answers",
+        "Color profile mismatches"
+      ],
+      "answerIndex": 2,
+      "explanation": "Threshold matches bind answers to meanings, so content changes strand old entries.",
+      "xpBase": 34
+    },
+    {
+      "id": "production.d4.q3",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Metadata-filter isolation fails primarily through…",
+      "choices": [
+        "Filters omitted or miscomposed at query time",
+        "Excessive disk seek times",
+        "Overlapping chunk boundaries",
+        "Unicode normalization quirks"
+      ],
+      "answerIndex": 0,
+      "explanation": "One forgotten WHERE clause exposes every row. Defaults matter more than audits.",
+      "xpBase": 30
+    },
+    {
+      "id": "production.d4.q4",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Separate index-per-tenant trades what for stronger guarantees?",
+      "choices": [
+        "Recall on rare terms",
+        "Generation creativity",
+        "Chunk overlap ratios",
+        "Operational cost and scale ceilings"
+      ],
+      "answerIndex": 3,
+      "explanation": "Physical separation simplifies audits but multiplies infrastructure overhead.",
+      "xpBase": 32
+    },
+    {
+      "id": "production.d4.q5",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "PII scrubbing belongs…",
+      "choices": [
+        "Inside the final rendered answer only",
+        "In the browser console",
+        "Before chunks enter the index",
+        "After quarterly audits"
+      ],
+      "answerIndex": 2,
+      "explanation": "Data never stored can never leak. Downstream redaction chases what escaped.",
+      "xpBase": 30
+    },
+    {
+      "id": "production.d4.q6",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which pattern safely personalizes a shared semantic cache?",
+      "choices": [
+        "Disable authentication",
+        "Round-robin tenants randomly",
+        "Include tenant scope in the cache key",
+        "Strip all user identifiers"
+      ],
+      "answerIndex": 2,
+      "explanation": "Keys carrying tenant scope keep one population's answers out of another's session.",
+      "xpBase": 36
+    },
+    {
+      "id": "production.d4.q7",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A tenant deletes their account. Correct erasure path?",
+      "choices": [
+        "Drop the metadata flag only",
+        "Archive embeddings read-only",
+        "Rename the tenant namespace",
+        "Purge vectors and caches tied to the tenant ID"
+      ],
+      "answerIndex": 3,
+      "explanation": "Derived stores inherit deletion duties. Propagate erasure through every layer.",
+      "xpBase": 34
+    },
+    {
+      "id": "production.d4.q8",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO properties that make metadata filters risky as sole isolation.",
+      "choices": [
+        "One missing predicate exposes everything",
+        "They execute inside the database engine",
+        "Client-supplied values can bypass intended scopes",
+        "They require dedicated GPUs"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Filters are convenient but fragile. Defense in depth beats a single guard.",
+      "xpBase": 36
+    },
+    {
+      "id": "production.d4.q9",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order a safe tenant-onboarding checklist.",
+      "steps": [
+        "Verify isolation with cross-tenant probe attempts",
+        "Provision tenant-scoped credentials and namespaces",
+        "Enable billing alerts and usage quotas",
+        "Document retention and deletion SLAs"
+      ],
+      "correctOrder": [1, 0, 3, 2],
+      "explanation": "Isolate first, prove the boundary, set governance, then turn on operations.",
+      "xpBase": 32
+    },
+    {
+      "id": "production.d4.q10",
+      "worldId": "production",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match mechanism to guarantee.",
+      "pairs": [
+        {
+          "left": "Server-side tenant filter",
+          "right": "No cross-tenant reads"
+        },
+        {
+          "left": "PII redaction at ingest",
+          "right": "Secrets absent from the index"
+        },
+        {
+          "left": "Version-stamped cache keys",
+          "right": "Stale answers evicted promptly"
+        },
+        {
+          "left": "Deny-by-default ACLs",
+          "right": "Unknown callers see nothing"
+        }
+      ],
+      "explanation": "Each control targets one failure mode. Layered together they bound blast radius.",
+      "xpBase": 34
+    },
+    {
+      "id": "production.d5.s1",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Freshness SLO breached for six days; nobody noticed.",
+      "situation": "Upstream connector failed silently. Median document age in retrieved contexts climbed past 21 days while availability held at 100% and error budgets stayed untouched.",
+      "options": [
+        {
+          "label": "Alarm on staleness percentiles and freshness lag versus the source commit watermark",
+          "metrics": {
+            "recallAtK": 0.15,
+            "faithfulness": 0.2,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Add a daily manual spot-check spreadsheet to the on-call rotation",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Re-embed the entire corpus nightly to mask any drift",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.05,
+            "latencyMs": -50,
+            "costUsdPer1k": 1.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Drift hides behind green infra dashboards. Alarm on data age, not machine health.",
+      "xpBase": 52
+    },
+    {
+      "id": "production.d5.s2",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "A runaway agent burned four figures of inference overnight.",
+      "situation": "A retry loop multiplied retrieval calls per session. Finance demands hard caps; product refuses visible degradation for normal traffic.",
+      "options": [
+        {
+          "label": "Enforce per-query token and dollar budgets with graceful degradation to smaller k and cheaper models",
+          "metrics": {
+            "recallAtK": -0.03,
+            "faithfulness": 0.02,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.6
+          },
+          "best": true
+        },
+        {
+          "label": "Invoice abusive sessions retroactively and monitor manually",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Shut off agentic features globally until further notice",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": 0,
+            "latencyMs": 100,
+            "costUsdPer1k": -0.8
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Budgets cap blast radius automatically. Degradation tiers protect normal traffic.",
+      "xpBase": 52
+    },
+    {
+      "id": "production.d5.s3",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Row-level security must reach the vector store before Monday launch.",
+      "situation": "The prototype filters tenants post-retrieval in app code. The new retriever also awaits promotion, but golden-set scores regressed slightly this sprint.",
+      "options": [
+        {
+          "label": "Ship both together and tune eval thresholds after launch",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.15,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Enforce RLS in the store query path; hold the retriever until evals pass, then canary",
+          "metrics": {
+            "recallAtK": 0.08,
+            "faithfulness": 0.2,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        },
+        {
+          "label": "Defer security to next sprint and ship the retriever alone",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": -0.25,
+            "latencyMs": -50,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Security lands at the data layer. Deploys earn traffic through gates, not hope.",
+      "xpBase": 52
+    },
+    {
+      "id": "production.d5.q1",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A useful stale-index drift alarm tracks…",
+      "choices": [
+        "p99 CPU across search pods",
+        "Percentile of document age inside retrieved contexts",
+        "Count of nightly cron invocations",
+        "Vector dimensionality variance"
+      ],
+      "answerIndex": 1,
+      "explanation": "User-visible staleness lives in retrieved data ages, not host telemetry.",
+      "xpBase": 40
+    },
+    {
+      "id": "production.d5.q2",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Effective per-query budgets degrade gracefully by…",
+      "choices": [
+        "Randomly dropping half of requests",
+        "Raising prices mid-session",
+        "Silently truncating answers mid-sentence",
+        "Stepping down to smaller k, weaker models, then cached responses"
+      ],
+      "answerIndex": 3,
+      "explanation": "Tiered fallback preserves UX under pressure instead of failing hard.",
+      "xpBase": 38
+    },
+    {
+      "id": "production.d5.q3",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Row-level security applied to vectors means…",
+      "choices": [
+        "Encrypting disks hosting the index",
+        "Authorization predicates evaluated during retrieval itself",
+        "Separating tenants by color tags",
+        "Compressing rows before storage"
+      ],
+      "answerIndex": 1,
+      "explanation": "RLS binds caller identity into the query so unauthorized rows never return.",
+      "xpBase": 42
+    },
+    {
+      "id": "production.d5.q4",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Eval-gated deployment blocks promotion when…",
+      "choices": [
+        "Golden-set scores regress beyond tolerance",
+        "Latency improves unexpectedly",
+        "A stakeholder prefers the old prompt",
+        "The changelog grows long"
+      ],
+      "answerIndex": 0,
+      "explanation": "Gates turn offline suites into release criteria, catching regressions pre-prod.",
+      "xpBase": 44
+    },
+    {
+      "id": "production.d5.q5",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "An incident runbook for retrieval poisoning should include…",
+      "choices": [
+        "Marketing talking points",
+        "Interview questions for suspects",
+        "Detection heuristics, quarantine, rollback and reindex procedures",
+        "Only the CEO's phone number"
+      ],
+      "answerIndex": 2,
+      "explanation": "Runbooks encode diagnosis, containment and recovery so responders act fast.",
+      "xpBase": 38
+    },
+    {
+      "id": "production.d5.q6",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Shadow deploying a new retriever means…",
+      "choices": [
+        "Serving it to internal staff only",
+        "Renaming it in dashboards",
+        "Deploying it only on Fridays",
+        "Logging its choices beside live traffic without exposing them"
+      ],
+      "answerIndex": 3,
+      "explanation": "Shadowing gathers real-distribution evidence while users remain untouched.",
+      "xpBase": 40
+    },
+    {
+      "id": "production.d5.q7",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Strongest signal that a semantic cache is misconfigured?",
+      "choices": [
+        "Hit rate above ninety percent",
+        "Small key cardinality",
+        "Fast eviction cycles",
+        "Elevated false-hit rate on adversarial paraphrase probes"
+      ],
+      "answerIndex": 3,
+      "explanation": "Probe with meaning-shifted twins. False acceptance rate reveals unsafe thresholds.",
+      "xpBase": 42
+    },
+    {
+      "id": "production.d5.q8",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO components of defensible multi-tenant cost attribution.",
+      "choices": [
+        "Per-tenant token and storage metering",
+        "Shared invoices allocated by headcount",
+        "Tagged traces propagating tenant IDs end to end",
+        "Guesswork percentages from finance"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Attribution demands instrumentation, not allocation folklore.",
+      "xpBase": 44
+    },
+    {
+      "id": "production.d5.q9",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the incident response for leaked cross-tenant context.",
+      "steps": [
+        "Notify affected customers per disclosure policy",
+        "Freeze writes and snapshot state for forensics",
+        "Detect via anomaly alarm or external report",
+        "Patch root cause and add regression tests before restoring service"
+      ],
+      "correctOrder": [2, 1, 0, 3],
+      "explanation": "Detect, preserve evidence, disclose responsibly, then remediate permanently.",
+      "xpBase": 40
+    },
+    {
+      "id": "production.d5.q10",
+      "worldId": "production",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match control to failure it prevents.",
+      "pairs": [
+        {
+          "left": "Freshness-lag alarms",
+          "right": "Silent stale-index drift"
+        },
+        {
+          "left": "Query-level dollar caps",
+          "right": "Runaway agentic spend"
+        },
+        {
+          "left": "Row-level security on vectors",
+          "right": "Cross-tenant context leaks"
+        },
+        {
+          "left": "Eval-gated deploys",
+          "right": "Regressions reaching production"
+        }
+      ],
+      "explanation": "Each control targets a named failure class. Gaps between classes are risks.",
+      "xpBase": 38
+    }
+  ]
+}

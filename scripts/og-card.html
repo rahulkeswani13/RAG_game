@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8" />
+<style>
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden;
+    background: #0b0e14; font-family: system-ui, sans-serif; color: #f4f6fc; position: relative; }
+  .glow1 { position: absolute; width: 700px; height: 500px; left: -160px; top: -180px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(76,141,255,.22), transparent); }
+  .glow2 { position: absolute; width: 560px; height: 460px; right: -140px; bottom: -200px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(62,207,163,.16), transparent); }
+  .glow3 { position: absolute; width: 420px; height: 380px; right: 220px; top: -160px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,180,84,.12), transparent); }
+  .wrap { position: relative; padding: 72px 80px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+  .kicker { font: 700 24px/1 ui-monospace, monospace; letter-spacing: 4px; color: rgba(244,246,252,.8); }
+  h1 { font-size: 92px; line-height: 0.98; margin: 18px 0 14px; font-weight: 800; letter-spacing: -2px; }
+  h1 .blue { color: #4c8dff; }
+  .sub { font-size: 30px; color: rgba(244,246,252,.82); max-width: 780px; }
+  .chips { margin-top: auto; display: flex; gap: 14px; }
+  .chip { border: 1px solid rgba(244,246,252,.16); border-radius: 6px; padding: 12px 20px;
+    font: 600 21px/1 ui-monospace, monospace; letter-spacing: 1px; color: rgba(244,246,252,.85); }
+  .chip b { color: #3ecfa3; }
+  .sphere { position: absolute; right: 64px; top: 96px; }
+  .rq { position: absolute; left: 80px; top: 34px; font: 800 24px/1 system-ui; letter-spacing: 0;
+    background: #4c8dff; color: #0b0e14; padding: 8px 12px; border-radius: 6px; }
+</style></head>
+<body>
+  <div class="glow1"></div><div class="glow2"></div><div class="glow3"></div>
+  <div class="wrap">
+    <span class="rq">RQ</span>
+    <div class="kicker">LAB NOTEBOOK · VECTOR FIELD</div>
+    <h1>Learn RAG<br/><span class="blue">by debugging it.</span></h1>
+    <p class="sub">Twelve labs. Five depths. Boss-battle interviewers. From "why guess?" to production RAG.</p>
+    <div class="chips">
+      <div class="chip"><b>FREE</b> NO ACCOUNT</div>
+      <div class="chip"><b>12</b> LABS × 5 DEPTHS</div>
+      <div class="chip"><b>L7</b> READINESS METER</div>
+      <div class="chip">NO TRACKING</div>
+    </div>
+  </div>
+  <svg class="sphere" width="360" height="360" viewBox="0 0 360 360">
+    <circle cx="180" cy="180" r="150" fill="none" stroke="rgba(244,246,252,.14)" stroke-width="1"/>
+    <ellipse cx="180" cy="180" rx="150" ry="42" fill="none" stroke="rgba(244,246,252,.10)" stroke-width="1"/>
+    <ellipse cx="180" cy="112" rx="118" ry="30" fill="none" stroke="rgba(244,246,252,.08)" stroke-width="1" transform="rotate(-8 180 112)"/>
+    <ellipse cx="180" cy="250" rx="122" ry="32" fill="none" stroke="rgba(244,246,252,.08)" stroke-width="1" transform="rotate(8 180 250)"/>
+    <circle cx="262" cy="106" r="13" fill="#4c8dff"/><circle cx="120" cy="150" r="10" fill="#ffb454"/>
+    <circle cx="216" cy="236" r="11" fill="#3ecfa3"/><circle cx="286" cy="196" r="9" fill="#e86aa6"/>
+    <circle cx="88" cy="228" r="8" fill="#ffd84d"/><circle cx="170" cy="70" r="9" fill="#4c8dff"/>
+  </svg>
+</body>
+</html>

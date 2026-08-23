@@ -1,0 +1,1517 @@
+{
+  "world": {
+    "id": "embeddings",
+    "order": 3,
+    "title": "Embeddings",
+    "blurb": "Turning text into points that carry meaning.",
+    "hue": "evalmint"
+  },
+  "items": [
+    {
+      "id": "embeddings.d1.s1",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "Your robot picks stories by counting words, not by meaning.",
+      "situation": "You ask which story is most like 'a lost dog finds home.' The robot picks the tale repeating 'dog' most — it's really about a dog-show trophy. A gentler story about a lost cat loses.",
+      "options": [
+        {
+          "label": "Place every story on one big friendship map by what it's about, then pick the closest spot",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.15,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Count the word 'dog' even harder and trust the biggest number",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.15,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Pick whichever story is shortest to keep things quick",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.05,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Alike stories live close together on a meaning map. The nearest neighbor is your match.",
+      "xpBase": 20
+    },
+    {
+      "id": "embeddings.d1.s2",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The toy shelf sorts by first letter, and cleanup day is chaos.",
+      "situation": "Dinosaurs sit beside dolls while dragons are exiled to the far end. 'What it starts with' says nothing about 'what it's like,' so roar-y friends never share a shelf.",
+      "options": [
+        {
+          "label": "Group toys by what they're like, so similar ones cluster side by side",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Sort twice as fast using the same letter rule",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0,
+            "latencyMs": -300,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Give every toy a random shelf so it feels fair",
+          "metrics": {
+            "recallAtK": -0.3,
+            "faithfulness": -0.2,
+            "latencyMs": 50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Similar things belong close together. Sort by what things are like, not their letters.",
+      "xpBase": 20
+    },
+    {
+      "id": "embeddings.d1.s3",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "A new kid arrives. Who will she click with?",
+      "situation": "You could interview all thirty classmates before lunch ends — or glance at the friendship map and see whose spots sit near where her hobbies belong.",
+      "options": [
+        {
+          "label": "Interview every classmate twice to be extra thorough",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0,
+            "latencyMs": 900,
+            "costUsdPer1k": 1.5
+          },
+          "best": false
+        },
+        {
+          "label": "Place her near kids with shared hobbies, then check her closest few spots",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.15,
+            "latencyMs": -500,
+            "costUsdPer1k": -0.6
+          },
+          "best": true
+        },
+        {
+          "label": "Befriend whoever raises a hand first",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.1,
+            "latencyMs": -400,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Find the right neighborhood first, then confirm nearby candidates. Closeness narrows the hunt.",
+      "xpBase": 20
+    },
+    {
+      "id": "embeddings.d1.q1",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "On the friendship map, things that are alike sit…",
+      "choices": [
+        "Far apart",
+        "Close together",
+        "Upside down",
+        "Outside the map"
+      ],
+      "answerIndex": 1,
+      "explanation": "That's the whole point of the map: alike things get neighboring spots.",
+      "xpBase": 10
+    },
+    {
+      "id": "embeddings.d1.q2",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why give each story its own spot on a map?",
+      "choices": [
+        "So finding look-alikes means checking nearby spots",
+        "So the map looks colorful",
+        "So stories grow longer",
+        "Because paper maps are trendy"
+      ],
+      "answerIndex": 0,
+      "explanation": "Once everything has a place, 'what's like this?' becomes 'who stands near?'",
+      "xpBase": 10
+    },
+    {
+      "id": "embeddings.d1.q3",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "'Kitten' lands close to 'cat' on the map because…",
+      "choices": [
+        "They share the letters t and c",
+        "Their meanings match",
+        "Both are short words",
+        "Maps simply love cats"
+      ],
+      "answerIndex": 1,
+      "explanation": "Spots come from what words mean, not how they're spelled.",
+      "xpBase": 12
+    },
+    {
+      "id": "embeddings.d1.q4",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Two totally unrelated topics end up…",
+      "choices": [
+        "Stacked on the same spot",
+        "Melted into one dot",
+        "On opposite sides of the map",
+        "Erased from the map"
+      ],
+      "answerIndex": 2,
+      "explanation": "Different meanings drift far apart. Distance mirrors difference.",
+      "xpBase": 10
+    },
+    {
+      "id": "embeddings.d1.q5",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What decides a thing's spot on the map?",
+      "choices": [
+        "How long its name is",
+        "What the thing is like",
+        "Its ink color",
+        "Alphabet order"
+      ],
+      "answerIndex": 1,
+      "explanation": "Meaning sets the position. Spelling and looks don't matter here.",
+      "xpBase": 10
+    },
+    {
+      "id": "embeddings.d1.q6",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO pairs the map should place close together.",
+      "choices": [
+        "Sunny beach and cold lemonade",
+        "Sunny beach and tax paperwork",
+        "Thunderstorm and cozy blanket",
+        "Thunderstorm and long division"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Beaches go with lemonade, storms with blankets — the map groups what belongs together.",
+      "xpBase": 12
+    },
+    {
+      "id": "embeddings.d1.q7",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the map-making steps in the right order.",
+      "steps": [
+        "Find the closest spots to yours",
+        "Give every thing its own spot",
+        "Notice what each thing is like",
+        "Read the nearest neighbors as your answer"
+      ],
+      "correctOrder": [2, 1, 0, 3],
+      "explanation": "Describe, place, compare, answer. Four small steps build the friendship map.",
+      "xpBase": 14
+    },
+    {
+      "id": "embeddings.d1.q8",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each map idea to its meaning.",
+      "pairs": [
+        { "left": "Close together", "right": "Pretty alike" },
+        { "left": "Far apart", "right": "Not much alike" },
+        { "left": "A thing's spot", "right": "Where its meaning puts it" }
+      ],
+      "explanation": "Distance on the map stands in for how alike things are.",
+      "xpBase": 12
+    },
+    {
+      "id": "embeddings.d1.q9",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The map puts whale near dolphin. Why believe it?",
+      "choices": [
+        "Whales paid for good spots",
+        "Both names sound wet",
+        "It compared what they're like, not their spellings",
+        "Someone moved the stickers by hand"
+      ],
+      "answerIndex": 2,
+      "explanation": "Positions come from likeness, so closeness is earned rather than random.",
+      "xpBase": 10
+    },
+    {
+      "id": "embeddings.d1.q10",
+      "worldId": "embeddings",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A brand-new word nobody has seen appears. Where does it go?",
+      "choices": [
+        "Near the things it resembles",
+        "Always the top-left corner",
+        "Off the map forever",
+        "Next to the title"
+      ],
+      "answerIndex": 0,
+      "explanation": "Newcomers slot in by resemblance — the map works for anything you can describe.",
+      "xpBase": 12
+    },
+    {
+      "id": "embeddings.d2.s1",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Keyword search misses pages that share zero exact words.",
+      "situation": "Query: 'how to keep plants alive on vacation.' The best guide is titled 'Holiday watering tips for houseplants' — not one keyword overlaps, so it never surfaces.",
+      "options": [
+        {
+          "label": "Score pages by how near their meaning numbers sit to the question's",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.1,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Publish a style guide forcing users to guess your keywords",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -100,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Hand-add synonym rules for every phrase anyone might type",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Meaning numbers catch matches that share no keywords. Hand rules never scale.",
+      "xpBase": 36
+    },
+    {
+      "id": "embeddings.d2.s2",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Every article got squeezed into a single 1-to-10 score.",
+      "situation": "Your teammate ranks articles by one number. A cookie recipe and a rocket manual both earn 7, so bakers keep receiving rocket manuals. One number can't hold meaning.",
+      "options": [
+        {
+          "label": "Round scores to halves for finer grades of the same flat summary",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": 0,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Hide any article that ties with another",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.1,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Describe each article with many numbers covering different angles",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.15,
+            "latencyMs": 90,
+            "costUsdPer1k": 0.5
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Meaning needs room. A row of numbers captures angles one score must flatten.",
+      "xpBase": 36
+    },
+    {
+      "id": "embeddings.d2.s3",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Two scoring tools made incompatible number lists.",
+      "situation": "Half the library was scored by App A, half by App B, on different scales. Comparing them directly pairs unrelated pages, and nobody agrees which tool won.",
+      "options": [
+        {
+          "label": "Re-score everything with one tool so every list speaks the same scale",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.15,
+            "latencyMs": 300,
+            "costUsdPer1k": 1.2
+          },
+          "best": true
+        },
+        {
+          "label": "Add 3 to App B's lists until results look plausible",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Compare fewer pages so mismatches show up less often",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.05,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Numbers compare fairly only when one scorer produced them all. Re-score once, properly.",
+      "xpBase": 36
+    },
+    {
+      "id": "embeddings.d2.q1",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A text's list of 'meaning numbers' describes…",
+      "choices": [
+        "Its font size",
+        "Its publish date",
+        "What the text roughly means",
+        "Its typo count"
+      ],
+      "answerIndex": 2,
+      "explanation": "Each entry in the list encodes an aspect of what the text conveys.",
+      "xpBase": 18
+    },
+    {
+      "id": "embeddings.d2.q2",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Two texts with nearly identical meaning-number lists probably…",
+      "choices": [
+        "Mean almost the same thing",
+        "Have identical word counts",
+        "Share an author",
+        "Were posted the same day"
+      ],
+      "answerIndex": 0,
+      "explanation": "Closeness in numbers means closeness in meaning — that's the core trick.",
+      "xpBase": 18
+    },
+    {
+      "id": "embeddings.d2.q3",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Keyword search breaks when…",
+      "choices": [
+        "Users type slowly",
+        "Pages contain images",
+        "Queries are polite",
+        "The right pages share none of your exact words"
+      ],
+      "answerIndex": 3,
+      "explanation": "Exact-word matching fails on paraphrase; meaning numbers survive rewording.",
+      "xpBase": 18
+    },
+    {
+      "id": "embeddings.d2.q4",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "More numbers per text generally buys…",
+      "choices": [
+        "Shorter files",
+        "Richer description at higher storage cost",
+        "Guaranteed worse matches",
+        "Faster readers"
+      ],
+      "answerIndex": 1,
+      "explanation": "Detail costs space. Richer descriptions distinguish subtler differences.",
+      "xpBase": 18
+    },
+    {
+      "id": "embeddings.d2.q5",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO jobs meaning-number search handles well.",
+      "choices": [
+        "Finding the same idea phrased differently",
+        "Grouping songs by mood",
+        "Counting commas precisely",
+        "Sorting files by name"
+      ],
+      "answerIndices": [0, 1],
+      "explanation": "Anything about meaning — paraphrase or mood — suits numbers; literal bookkeeping doesn't.",
+      "xpBase": 20
+    },
+    {
+      "id": "embeddings.d2.q6",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the journey from raw sentences to matches.",
+      "steps": [
+        "Turn each text into its list of meaning numbers",
+        "Collect the texts you want searchable",
+        "Return the closest few as matches",
+        "Compare lists against the question's list"
+      ],
+      "correctOrder": [1, 0, 3, 2],
+      "explanation": "Collect, convert, compare, return. Once converted, comparing is cheap.",
+      "xpBase": 22
+    },
+    {
+      "id": "embeddings.d2.q7",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each headache to its fix.",
+      "pairs": [
+        {
+          "left": "Synonym mismatch",
+          "right": "Compare meaning numbers, not exact words"
+        },
+        {
+          "left": "Mixed scales",
+          "right": "Re-score with one consistent tool"
+        },
+        {
+          "left": "Flattened summaries",
+          "right": "Use a full row of numbers per text"
+        }
+      ],
+      "explanation": "Most meaning-search bugs trace back to how the numbers were made, not how they're used.",
+      "xpBase": 20
+    },
+    {
+      "id": "embeddings.d2.q8",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "'Vacation plant care' surfaced 'holiday watering tips' because…",
+      "choices": [
+        "Both titles rhyme",
+        "Their meaning lists landed close",
+        "Random luck intervened",
+        "Both mention plants verbatim"
+      ],
+      "answerIndex": 1,
+      "explanation": "Same advice, different words — yet their number lists ended up neighbors.",
+      "xpBase": 18
+    },
+    {
+      "id": "embeddings.d2.q9",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which change hurts meaning-number search least?",
+      "choices": [
+        "Rewording the question completely",
+        "Adding blank lines",
+        "Renaming a file",
+        "Changing fonts"
+      ],
+      "answerIndex": 0,
+      "explanation": "These systems track meaning, so even total rewording barely moves the needle.",
+      "xpBase": 18
+    },
+    {
+      "id": "embeddings.d2.q10",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Number lists from two different tools should be…",
+      "choices": [
+        "Summed for confidence",
+        "Printed side by side",
+        "Kept separate — they aren't comparable",
+        "Averaged blindly"
+      ],
+      "answerIndex": 2,
+      "explanation": "Different tools mean different scales. Compare lists only within one tool's output.",
+      "xpBase": 18
+    },
+    {
+      "id": "embeddings.d3.s1",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Straight-line distance favors short documents over relevant ones.",
+      "situation": "Semantic search compares a 40-word query to 5,000-word documents with Euclidean distance. Long documents drift outward from the origin purely by magnitude, so relevance loses to length.",
+      "options": [
+        {
+          "label": "Normalize all vectors and rank by cosine similarity instead",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.05
+          },
+          "best": true
+        },
+        {
+          "label": "Boost magnitudes proportionally to document length",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -20,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Truncate every document to 40 words before embedding",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": -60,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Cosine compares direction, not length. Normalization equalizes magnitudes so meaning competes fairly.",
+      "xpBase": 40
+    },
+    {
+      "id": "embeddings.d3.s2",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "1536-dimension vectors strain memory, but quality plateaued at 512.",
+      "situation": "Offline checks show answer quality stopped improving past roughly 512 dimensions, yet you store 1536-dim vectors for 5,000 FAQs and the RAM bill keeps climbing.",
+      "options": [
+        {
+          "label": "Halve every vector by deleting alternate values",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.15,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Keep all 1536 dimensions everywhere, just in case",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Switch to a 512-dim model after confirming quality holds on your eval set",
+          "metrics": {
+            "recallAtK": 0.01,
+            "faithfulness": 0.02,
+            "latencyMs": -30,
+            "costUsdPer1k": -0.5
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Fewer dimensions cut storage and speed up search — provided measured quality survives the switch.",
+      "xpBase": 40
+    },
+    {
+      "id": "embeddings.d3.s3",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Old and new vectors from different models share one index.",
+      "situation": "You switched embedders mid-project. Half the store holds old-model vectors, half new. Distances between the two families are meaningless, and results quietly rotted.",
+      "options": [
+        {
+          "label": "Scale old-model vectors by 0.9 to blend the families",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": -10,
+            "costUsdPer1k": -0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Delete whichever half currently has fewer entries",
+          "metrics": {
+            "recallAtK": -0.3,
+            "faithfulness": -0.2,
+            "latencyMs": -50,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Re-embed the entire corpus with the current model and rebuild the index",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.2,
+            "latencyMs": 250,
+            "costUsdPer1k": 1.0
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Each model projects into its own space. Mixing spaces corrupts every comparison downstream.",
+      "xpBase": 40
+    },
+    {
+      "id": "embeddings.d3.q1",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "An embedding is…",
+      "choices": [
+        "A vector representing a text's meaning",
+        "A compressed thumbnail",
+        "A password hash",
+        "A lossless zip of the text"
+      ],
+      "answerIndex": 0,
+      "explanation": "Embeddings encode semantics as coordinates — meaning becomes geometry.",
+      "xpBase": 24
+    },
+    {
+      "id": "embeddings.d3.q2",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Cosine similarity measures the…",
+      "choices": [
+        "Byte-size difference between texts",
+        "Angle between two vectors",
+        "Number of shared tokens",
+        "Edit distance between strings"
+      ],
+      "answerIndex": 1,
+      "explanation": "Cosine compares orientations: small angle, high similarity, regardless of length.",
+      "xpBase": 24
+    },
+    {
+      "id": "embeddings.d3.q3",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Two unit vectors with dot product 1 are…",
+      "choices": [
+        "Orthogonal",
+        "Opposite",
+        "Identical in direction",
+        "Statistically independent"
+      ],
+      "answerIndex": 2,
+      "explanation": "For unit vectors, dot product equals cosine: 1 means same direction.",
+      "xpBase": 24
+    },
+    {
+      "id": "embeddings.d3.q4",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Vectors at cosine −1 are…",
+      "choices": [
+        "Identical",
+        "Unrelated",
+        "Orthogonal",
+        "Perfect opposites"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cosine spans 1 (same) through 0 (unrelated) to −1 (opposite directions).",
+      "xpBase": 24
+    },
+    {
+      "id": "embeddings.d3.q5",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO true statements about dimensions.",
+      "choices": [
+        "More dimensions can encode finer distinctions",
+        "Dimension count must equal vocabulary size",
+        "Fewer dimensions reduce storage and compute",
+        "Each dimension stores exactly one word"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "Dimensions are learned axes of meaning, not slots for words — and each one costs memory.",
+      "xpBase": 26
+    },
+    {
+      "id": "embeddings.d3.q6",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the dense retrieval pipeline.",
+      "steps": [
+        "Compute similarity to the query vector",
+        "Split the corpus into chunks",
+        "Rank by score and return top-k",
+        "Embed chunks and query into vectors"
+      ],
+      "correctOrder": [1, 3, 0, 2],
+      "explanation": "Chunk, embed, compare, rank — the four moves every dense pipeline shares.",
+      "xpBase": 28
+    },
+    {
+      "id": "embeddings.d3.q7",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each term to its definition.",
+      "pairs": [
+        {
+          "left": "Cosine similarity",
+          "right": "Angle between vectors, ignoring magnitude"
+        },
+        {
+          "left": "Dot product",
+          "right": "Sum of componentwise products"
+        },
+        {
+          "left": "Normalization",
+          "right": "Scaling a vector to unit length"
+        }
+      ],
+      "explanation": "After normalization, dot product and cosine coincide — one computation serves both.",
+      "xpBase": 26
+    },
+    {
+      "id": "embeddings.d3.q8",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Normalizing a vector preserves its…",
+      "choices": [
+        "Magnitude",
+        "Direction",
+        "Language",
+        "Origin coordinates"
+      ],
+      "answerIndex": 1,
+      "explanation": "Normalization rescales length to 1 while keeping orientation untouched.",
+      "xpBase": 24
+    },
+    {
+      "id": "embeddings.d3.q9",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Cosine near 0 between query and document suggests…",
+      "choices": [
+        "An exact duplicate",
+        "An opposing stance",
+        "No detectable relation",
+        "A corrupted file"
+      ],
+      "answerIndex": 2,
+      "explanation": "Near-orthogonal directions mean the model found little semantic overlap.",
+      "xpBase": 24
+    },
+    {
+      "id": "embeddings.d3.q10",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Comparing vectors from different embedding models is…",
+      "choices": [
+        "Safe once both are normalized",
+        "Meaningless — the spaces are incompatible",
+        "Recommended for diversity",
+        "Equivalent to ensembling"
+      ],
+      "answerIndex": 1,
+      "explanation": "Each model defines its own geometry; cross-model distances carry no signal.",
+      "xpBase": 24
+    },
+    {
+      "id": "embeddings.d4.s1",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "The MTEB leader flopped on your case-law corpus.",
+      "situation": "You shipped the top-MTEB embedder for statute search. On 200 labeled internal queries it underperforms a smaller generalist. Leadership wants to know why the leaderboard lied.",
+      "options": [
+        {
+          "label": "Trust MTEB averages and ship anyway",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -30,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Fine-tune blind with no evaluation set",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 200,
+            "costUsdPer1k": 1.5
+          },
+          "best": false
+        },
+        {
+          "label": "Build a golden set of real queries and benchmark candidate embedders on it",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.15,
+            "latencyMs": 180,
+            "costUsdPer1k": 0.6
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Leaderboards are priors, not proofs. Your queries, your metrics, your winner.",
+      "xpBase": 46
+    },
+    {
+      "id": "embeddings.d4.s2",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Clinician abbreviations scatter across the embedding space.",
+      "situation": "Notes read 'pt c/o sob,' and the general embedder places them nowhere near cardiology charts. Infrastructure is perfect; the representations themselves are wrong.",
+      "options": [
+        {
+          "label": "Lower the similarity threshold until something always matches",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": -20,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Contrastive-finetune on domain pairs: referral questions matched to relevant notes",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.2,
+            "latencyMs": 400,
+            "costUsdPer1k": 2.5
+          },
+          "best": true
+        },
+        {
+          "label": "Add index replicas to absorb load while quality stays poor",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": -80,
+            "costUsdPer1k": 1.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Finetuning pulls specialized language together. No infrastructure knob fixes representation gaps.",
+      "xpBase": 46
+    },
+    {
+      "id": "embeddings.d4.s3",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "600 GB of float32 vectors are swapping your nodes to death.",
+      "situation": "100M vectors x 1536 dims x 4 bytes is about 600 GB. Under memory pressure, p99 latency triples and users churn during every spike.",
+      "options": [
+        {
+          "label": "Drop random vector columns until the index fits",
+          "metrics": {
+            "recallAtK": -0.3,
+            "faithfulness": -0.2,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Compress to int8 scalar quantization after validating recall impact offline",
+          "metrics": {
+            "recallAtK": -0.01,
+            "faithfulness": 0,
+            "latencyMs": -220,
+            "costUsdPer1k": -2.0
+          },
+          "best": true
+        },
+        {
+          "label": "Provision 600 GB more RAM and move on",
+          "metrics": {
+            "recallAtK": 0.01,
+            "faithfulness": 0,
+            "latencyMs": -60,
+            "costUsdPer1k": 3.0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Shrink dtype or dimensions — but measure recall before and after, never ship blind.",
+      "xpBase": 46
+    },
+    {
+      "id": "embeddings.d4.q1",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "MTEB is best described as…",
+      "choices": [
+        "A tokenizer family",
+        "A multitask benchmark suite for embedding models",
+        "A vector database engine",
+        "A dimensionality reduction method"
+      ],
+      "answerIndex": 1,
+      "explanation": "MTEB scores embedders across tasks — a starting prior for selection, not a verdict.",
+      "xpBase": 30
+    },
+    {
+      "id": "embeddings.d4.q2",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Strongest evidence an embedder fits your corpus?",
+      "choices": [
+        "Vendor benchmarks alone",
+        "GitHub stars",
+        "Measured recall@k on your labeled queries",
+        "Parameter count"
+      ],
+      "answerIndex": 2,
+      "explanation": "Only evaluation on your distribution predicts your production behavior.",
+      "xpBase": 30
+    },
+    {
+      "id": "embeddings.d4.q3",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "L2-normalized vectors let you compute cosine via…",
+      "choices": [
+        "Hamming distance",
+        "Plain dot product",
+        "Byte-wise equality",
+        "Euclidean ratio"
+      ],
+      "answerIndex": 1,
+      "explanation": "With unit norm, dot product equals cosine — cheaper to compute in ANN engines.",
+      "xpBase": 32
+    },
+    {
+      "id": "embeddings.d4.q4",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO effects of contrastive finetuning on the embedding space.",
+      "choices": [
+        "Known-relevant pairs move closer together",
+        "Irrelevant pairs get pushed apart",
+        "The tokenizer vocabulary shrinks",
+        "Stored vector dimensions double"
+      ],
+      "answerIndices": [0, 1],
+      "explanation": "The objective pulls relevant pairs together and pushes irrelevant ones apart.",
+      "xpBase": 30
+    },
+    {
+      "id": "embeddings.d4.q5",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Doubling dimensions roughly doubles…",
+      "choices": [
+        "Storage and search compute",
+        "Faithfulness guarantees",
+        "Query intent coverage",
+        "Compression ratio"
+      ],
+      "answerIndex": 0,
+      "explanation": "Every added dimension is paid for at index time and again at query time.",
+      "xpBase": 32
+    },
+    {
+      "id": "embeddings.d4.q6",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order a disciplined model-adoption workflow.",
+      "steps": [
+        "Benchmark candidate embedders on the golden set",
+        "Assemble labeled query-relevance pairs",
+        "Freeze the chosen version and re-embed the corpus",
+        "Select the Pareto-best model within budget"
+      ],
+      "correctOrder": [1, 0, 3, 2],
+      "explanation": "Label first, measure second, choose third, freeze last. Never re-embed on vibes.",
+      "xpBase": 36
+    },
+    {
+      "id": "embeddings.d4.q7",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each term to its definition.",
+      "pairs": [
+        {
+          "left": "recall@k",
+          "right": "Fraction of true hits found inside top k"
+        },
+        {
+          "left": "MRR",
+          "right": "Inverse rank of the first relevant result"
+        },
+        {
+          "left": "Scalar quantization",
+          "right": "Storing floats as lower-precision codes"
+        }
+      ],
+      "explanation": "Selection vocabulary: what counts as found, how early, and how tightly it packs.",
+      "xpBase": 32
+    },
+    {
+      "id": "embeddings.d4.q8",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Swapping embedders mid-production requires…",
+      "choices": [
+        "Prompt edits only",
+        "Nothing — indexes adapt automatically",
+        "Re-embedding the full corpus",
+        "Doubling top-k permanently"
+      ],
+      "answerIndex": 2,
+      "explanation": "New model, new space: every stored vector must be regenerated to match.",
+      "xpBase": 30
+    },
+    {
+      "id": "embeddings.d4.q9",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Domain finetunes pay off most when failures stem from…",
+      "choices": [
+        "Specialist vocabulary the base model never saw",
+        "Slow object storage",
+        "Undersized result pages",
+        "Idle GPU capacity"
+      ],
+      "answerIndex": 0,
+      "explanation": "Representation gaps come from unseen jargon; finetuning closes exactly that gap.",
+      "xpBase": 30
+    },
+    {
+      "id": "embeddings.d4.q10",
+      "worldId": "embeddings",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Choosing between 768-dim and 1536-dim models hinges on…",
+      "choices": [
+        "Quality-per-byte measured on your evals",
+        "Alphabetical license naming",
+        "Dashboard color schemes",
+        "Whatever ships by default"
+      ],
+      "answerIndex": 0,
+      "explanation": "Dimensions buy accuracy at a price; evals tell you where the exchange rate stops paying.",
+      "xpBase": 34
+    },
+    {
+      "id": "embeddings.d5.s1",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Dual indexes for coarse and fine retrieval cost double upkeep.",
+      "situation": "You run a cheap bi-encoder shortlist plus a heavyweight second-stage model, syncing two embedding pipelines nightly. Someone proposes Matryoshka-trained models.",
+      "options": [
+        {
+          "label": "Truncate trailing dimensions of an arbitrary model and hope",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.05,
+            "latencyMs": -150,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        },
+        {
+          "label": "Average scores from both existing pipelines and sort by the blend",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Retrieve on leading 64-dim sub-vectors of an MRL model, then rescore survivors at full dim",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.1,
+            "latencyMs": -260,
+            "costUsdPer1k": -0.9
+          },
+          "best": true
+        }
+      ],
+      "explanation": "MRL training makes truncation graceful: one model, coarse-to-fine, half the plumbing.",
+      "xpBase": 52
+    },
+    {
+      "id": "embeddings.d5.s2",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Dropping task prefixes silently cost 12 points of recall.",
+      "situation": "Your instruction-tuned embedder expects 'task: search result | query:' prefixes. A refactor stripped them; nothing crashed, dashboards stayed green, retrieval degraded for three weeks.",
+      "options": [
+        {
+          "label": "Raise top-k to flood the reranker with compensating candidates",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 350,
+            "costUsdPer1k": 1.8
+          },
+          "best": false
+        },
+        {
+          "label": "Restore role-specific instruction prefixes and add a regression test",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.1,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Apply the query prefix identically to passages for symmetry",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0,
+            "latencyMs": 10,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Instruction embedders train on stated task intent; honoring the input contract is part of the model.",
+      "xpBase": 52
+    },
+    {
+      "id": "embeddings.d5.s3",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Pooled vectors blur which sentence answered which clause.",
+      "situation": "Multi-part legal questions demand token-level alignment, but single-vector pooling smears evidence across each chunk. Budget allows storage; precision is paramount.",
+      "options": [
+        {
+          "label": "Increase pooled dimensions from 768 to 3072",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.03,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.9
+          },
+          "best": false
+        },
+        {
+          "label": "Split documents into one-sentence chunks and pool each harder",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Adopt ColBERT-style late interaction: per-token embeddings scored via MaxSim",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.15,
+            "latencyMs": 480,
+            "costUsdPer1k": 2.2
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Late interaction keeps per-token vectors and MaxSim-scores pairs — precision bought with storage.",
+      "xpBase": 52
+    },
+    {
+      "id": "embeddings.d5.q1",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Matryoshka (MRL) embeddings are trained so that…",
+      "choices": [
+        "Leading truncated sub-vectors remain effective",
+        "All dimensions collapse to binary codes",
+        "Dimension order shuffles per training batch",
+        "Every vector converges to unit rank"
+      ],
+      "answerIndex": 0,
+      "explanation": "MRL optimizes nested prefixes jointly, so early dimensions carry a usable summary.",
+      "xpBase": 38
+    },
+    {
+      "id": "embeddings.d5.q2",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "ColBERT-style late interaction scores a query-document pair by…",
+      "choices": [
+        "Averaging IDF weights across tokens",
+        "Summing per-token maximum similarities",
+        "Taking one global dot product",
+        "Counting character n-gram overlaps"
+      ],
+      "answerIndex": 1,
+      "explanation": "MaxSim lets each query token find its best-matching document token, then sums the evidence.",
+      "xpBase": 40
+    },
+    {
+      "id": "embeddings.d5.q3",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Instruction-tuned embedders alter behavior based on…",
+      "choices": [
+        "Ambient hardware temperature",
+        "Scheduler batch policies",
+        "Task prefixes framing each input",
+        "Whether caching is enabled"
+      ],
+      "answerIndex": 2,
+      "explanation": "The instruction conditions the representation: same text, different task, different geometry.",
+      "xpBase": 38
+    },
+    {
+      "id": "embeddings.d5.q4",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Coarse-to-fine retrieval with a single MRL model saves…",
+      "choices": [
+        "First-pass compute and index footprint",
+        "Training corpus requirements",
+        "Tokenizer vocabulary size",
+        "Annotation budgets"
+      ],
+      "answerIndex": 0,
+      "explanation": "Shortlisting at truncated dimensions slashes scanned bytes before full-dim rescoring runs.",
+      "xpBase": 38
+    },
+    {
+      "id": "embeddings.d5.q5",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "MaxSim delivers the largest gains on…",
+      "choices": [
+        "Single-token brand queries",
+        "Sorted identifier lookups",
+        "Multi-clause queries needing term alignment",
+        "Uniform boilerplate documents"
+      ],
+      "answerIndex": 2,
+      "explanation": "Token-level alignment matters when distinct clauses each require their own evidence.",
+      "xpBase": 40
+    },
+    {
+      "id": "embeddings.d5.q6",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO defining traits of late-interaction retrieval.",
+      "choices": [
+        "Stores many vectors per document",
+        "Requires no index structure whatsoever",
+        "Captures fine-grained term interactions",
+        "Eliminates the embedding step"
+      ],
+      "answerIndices": [0, 2],
+      "explanation": "ColBERT keeps token-level vectors — richer interaction, heavier storage and indexing needs.",
+      "xpBase": 42
+    },
+    {
+      "id": "embeddings.d5.q7",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Naively truncating a non-MRL model's output vectors…",
+      "choices": [
+        "Is the vendor-recommended compression path",
+        "Can arbitrarily wreck the learned geometry",
+        "Yields byte-identical rankings",
+        "Compresses losslessly by construction"
+      ],
+      "answerIndex": 1,
+      "explanation": "Without nested-prefix training, dropped dimensions carry uncontrolled information.",
+      "xpBase": 38
+    },
+    {
+      "id": "embeddings.d5.q8",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order a frontier coarse-to-fine cascade.",
+      "steps": [
+        "Rescore the shortlist at full dimensionality",
+        "Encode the query once with the MRL encoder",
+        "Rerank the remaining survivors with late interaction",
+        "Shortlist candidates via 64-dim truncated vectors"
+      ],
+      "correctOrder": [1, 3, 0, 2],
+      "explanation": "Encode once, shortlist cheap, rescore rich, rerank finest — spend compute on survivors only.",
+      "xpBase": 44
+    },
+    {
+      "id": "embeddings.d5.q9",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each frontier technique to its signature idea.",
+      "pairs": [
+        {
+          "left": "Matryoshka (MRL)",
+          "right": "Nested embeddings tolerating truncation"
+        },
+        {
+          "left": "Instruction-tuned embedder",
+          "right": "Task-conditioned representation space"
+        },
+        {
+          "left": "Late interaction",
+          "right": "Token-level MaxSim scoring"
+        }
+      ],
+      "explanation": "The frontier toolkit: truncation-tolerant training, task-conditioned inputs, token-level alignment.",
+      "xpBase": 40
+    },
+    {
+      "id": "embeddings.d5.q10",
+      "worldId": "embeddings",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The defining cost of late interaction is…",
+      "choices": [
+        "Storage and compute scaling with token count",
+        "Total loss of ranking ability",
+        "Incompatibility with GPUs",
+        "Mandatory retraining per query"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hundreds of vectors per document buy alignment quality — and inflate the bill accordingly.",
+      "xpBase": 40
+    }
+  ]
+}

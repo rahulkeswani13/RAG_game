@@ -1,0 +1,1584 @@
+{
+  "world": {
+    "id": "faithfulness",
+    "order": 9,
+    "title": "Faithfulness & Hallucination",
+    "blurb": "Keeping answers honest to their sources.",
+    "hue": "evalmint"
+  },
+  "items": [
+    {
+      "id": "faithfulness.d1.s1",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The bedtime robot retells a true story — but adds a dragon.",
+      "situation": "Your hamster escaped its cage once. You wrote that on a page. The retelling robot tells the same story but adds 'and a dragon chased him!' No dragon ever appears on your page.",
+      "options": [
+        {
+          "label": "Ask it to say only what's written on your page, nothing extra",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.3,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Let it add dragons; exciting stories are better stories",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.25,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Tell it to whisper the made-up parts quietly",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.15,
+            "latencyMs": -20,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Adding dragons to a true story makes the whole telling false. Stick to what the page says.",
+      "xpBase": 20
+    },
+    {
+      "id": "faithfulness.d1.s2",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The animal book has no moon pages. What should the helper say?",
+      "situation": "You ask why the moon changes shape. Your robot only has an animal book. It starts inventing moon facts from its imagination instead of noticing the book can't help.",
+      "options": [
+        {
+          "label": "Teach it to look first and say 'my book doesn't cover that'",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.35,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Reward it for always having some answer ready",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.3,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Add moon pages full of guesses so it never comes up empty",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.35,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.3
+          },
+          "best": false
+        }
+      ],
+      "explanation": "When the book can't help, saying so beats inventing. Honest gaps beat fake facts.",
+      "xpBase": 20
+    },
+    {
+      "id": "faithfulness.d1.s3",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The helper glued two pages together into one silly fact.",
+      "situation": "Page A says 'Mia has a red kite.' Page B says 'Ben has a black dog.' The helper answers 'Ben has a red kite' — mixing bits from both pages into something nobody wrote.",
+      "options": [
+        {
+          "label": "Show it how to check every claim against one page before answering",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.3,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.2
+          },
+          "best": true
+        },
+        {
+          "label": "Glue more pages together; more glue means more truth",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.3,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.4
+          },
+          "best": false
+        },
+        {
+          "label": "Hide page B so only page A exists",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": 0.05,
+            "latencyMs": -50,
+            "costUsdPer1k": -0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Each part of an answer needs a real page behind it. Mixing pages invents new false facts.",
+      "xpBase": 20
+    },
+    {
+      "id": "faithfulness.d1.q1",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "What happens when you add a dragon to a true story?",
+      "choices": [
+        "The story becomes twice as true",
+        "Nothing changes",
+        "The story stops being true",
+        "The page gets longer"
+      ],
+      "answerIndex": 2,
+      "explanation": "One invented part makes the whole telling unfaithful, even if the rest was right.",
+      "xpBase": 12
+    },
+    {
+      "id": "faithfulness.d1.q2",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which answer sticks exactly to the page?",
+      "choices": [
+        "The cat is orange and magic",
+        "The cat is orange",
+        "Maybe the cat is orange",
+        "Cats feel orange inside"
+      ],
+      "answerIndex": 1,
+      "explanation": "Faithful means using the page's exact meaning without extras or hedges.",
+      "xpBase": 10
+    },
+    {
+      "id": "faithfulness.d1.q3",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "The page doesn't say who won the race. The honest helper says…",
+      "choices": [
+        "'Sam won!'",
+        "'Probably Sam won'",
+        "'The page doesn't tell us.'",
+        "'Races are fun!'"
+      ],
+      "answerIndex": 2,
+      "explanation": "'The page doesn't tell us' is a perfect answer when your source is silent.",
+      "xpBase": 14
+    },
+    {
+      "id": "faithfulness.d1.q4",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "How can you spot a helper making things up?",
+      "choices": [
+        "It speaks very slowly",
+        "It adds details you never saw on any page",
+        "It uses short sentences",
+        "It asks for water"
+      ],
+      "answerIndex": 1,
+      "explanation": "Invented details come from no page. If nothing backs them, they're made up.",
+      "xpBase": 10
+    },
+    {
+      "id": "faithfulness.d1.q5",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO rules for a truthful helper.",
+      "choices": [
+        "Say only what pages really show",
+        "Sprinkle in fun extras",
+        "Admit when pages stay silent",
+        "Guess louder if unsure"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Two habits keep answers true: stick to the pages, and admit silence.",
+      "xpBase": 12
+    },
+    {
+      "id": "faithfulness.d1.q6",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Put the careful-answer steps in the right order.",
+      "steps": [
+        "Answer using only those words",
+        "Look inside the book",
+        "Say 'not in here' if it can't help",
+        "Find what the page actually says"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Look first, read closely, answer from the page, admit gaps.",
+      "xpBase": 14
+    },
+    {
+      "id": "faithfulness.d1.q7",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each page fact with the honest reply.",
+      "pairs": [
+        {
+          "left": "Page says: the kite is red",
+          "right": "Answer: the kite is red"
+        },
+        {
+          "left": "Page says nothing about dragons",
+          "right": "Answer: I can't find dragons here"
+        },
+        {
+          "left": "Page says: Mia has 2 fish",
+          "right": "Answer: Mia has 2 fish"
+        }
+      ],
+      "explanation": "Every answer mirrors its page — or admits the page is silent.",
+      "xpBase": 12
+    },
+    {
+      "id": "faithfulness.d1.q8",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which job belongs to the checker robot?",
+      "choices": [
+        "Writing new stories",
+        "Comparing each answer part to the pages",
+        "Hiding old pages",
+        "Drawing pictures of dragons"
+      ],
+      "answerIndex": 1,
+      "explanation": "Checkers compare every answer piece to the pages. Match found, answer ships.",
+      "xpBase": 10
+    },
+    {
+      "id": "faithfulness.d1.q9",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Why do we want answers that stick to their pages?",
+      "choices": [
+        "So they take longer to read",
+        "So pages feel proud",
+        "So robots win races",
+        "So people can trust and check them"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sticking to sources makes every claim checkable by anyone.",
+      "xpBase": 12
+    },
+    {
+      "id": "faithfulness.d1.q10",
+      "worldId": "faithfulness",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "You ask three times and get three different tales. That means…",
+      "choices": [
+        "The helper is inventing parts",
+        "Pages rewrite themselves nightly",
+        "Books love surprises",
+        "Robots dream while charging"
+      ],
+      "answerIndex": 0,
+      "explanation": "Real pages give the same facts every time. Changing tales signal invention.",
+      "xpBase": 10
+    },
+    {
+      "id": "faithfulness.d2.s1",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "The study app quotes Lincoln saying something he never said.",
+      "situation": "Your history app answers with a 'quote' from Abraham Lincoln. Searching his collected speeches shows no such line. The app generated it to sound authoritative, with no source attached.",
+      "options": [
+        {
+          "label": "Require every quote to be copied verbatim from a linked source document",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.3,
+            "latencyMs": 150,
+            "costUsdPer1k": 0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Ask users to double-check famous quotes themselves",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.1,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Make the fake quote shorter so it's less risky",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.2,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Quotes must exist word-for-word in sources you can open. No source, no quote.",
+      "xpBase": 36
+    },
+    {
+      "id": "faithfulness.d2.s2",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Box score says 30 points; the bot reports 41.",
+      "situation": "A sports chatbot summarizes games for fans. Last night it claimed a player scored 41 points while the official box score says 30. The number appeared nowhere in its retrieved stats.",
+      "options": [
+        {
+          "label": "Ground every stat in the retrieved box score table and reject numbers absent from it",
+          "metrics": {
+            "recallAtK": 0.15,
+            "faithfulness": 0.28,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.4
+          },
+          "best": true
+        },
+        {
+          "label": "Round all scores to the nearest ten so errors matter less",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.15,
+            "latencyMs": -80,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Add a disclaimer that numbers might be wrong",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.02,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Numeric claims must trace to retrieved data. A disclaimer doesn't fix a wrong digit.",
+      "xpBase": 36
+    },
+    {
+      "id": "faithfulness.d2.s3",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "scenario",
+      "prompt": "Half this summary is sourced; half is invented. Readers can't tell.",
+      "situation": "Your news summarizer outputs five-sentence digests. Three sentences restate the article; two add plausible-sounding analyst reactions nobody reported. Users assume everything came from the article.",
+      "options": [
+        {
+          "label": "Mark each sentence as grounded or inferred, and drop inferred ones by default",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.32,
+            "latencyMs": 180,
+            "costUsdPer1k": 0.5
+          },
+          "best": true
+        },
+        {
+          "label": "Bold the important-sounding sentences instead",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 10,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Publish faster by skipping the source check entirely",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.3,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.4
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Label or drop unsupported sentences. Silent mixing erodes trust fastest.",
+      "xpBase": 36
+    },
+    {
+      "id": "faithfulness.d2.q1",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A grounded claim is one that…",
+      "choices": [
+        "Sounds confident and detailed",
+        "Comes directly from retrieved text",
+        "Uses technical vocabulary",
+        "Appears twice in the answer"
+      ],
+      "answerIndex": 1,
+      "explanation": "Grounded means anchored in fetched context. Confidence alone grounds nothing.",
+      "xpBase": 18
+    },
+    {
+      "id": "faithfulness.d2.q2",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Fastest way to catch an invented statistic?",
+      "choices": [
+        "Count the sentence's words",
+        "Trust round numbers more",
+        "Check each figure against the retrieved source",
+        "Read it aloud twice"
+      ],
+      "answerIndex": 2,
+      "explanation": "Verification means checking claims against sources, not against vibes.",
+      "xpBase": 18
+    },
+    {
+      "id": "faithfulness.d2.q3",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Fluent, well-written wrong answers are dangerous because…",
+      "choices": [
+        "They hide errors behind polish",
+        "Readers skip short paragraphs",
+        "Grammar slows everything down",
+        "Fluency raises hosting bills"
+      ],
+      "answerIndex": 0,
+      "explanation": "Polish reads as credibility. Fluency masks unsupported claims from busy readers.",
+      "xpBase": 20
+    },
+    {
+      "id": "faithfulness.d2.q4",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Context states 'Revenue grew 12% in Q3.' Which answer is grounded?",
+      "choices": [
+        "'Q3 revenue surged past expectations.'",
+        "'Analysts praised the growth.'",
+        "'Q3 revenue rose 12%.'",
+        "'Revenue fell despite demand.'"
+      ],
+      "answerIndex": 2,
+      "explanation": "Restating context faithfully beats adding spin, praise, or contradictions.",
+      "xpBase": 22
+    },
+    {
+      "id": "faithfulness.d2.q5",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A model restates the source in new words but keeps its meaning. That's…",
+      "choices": [
+        "A hallucination",
+        "A retrieval failure",
+        "Still faithful",
+        "A prompt leak"
+      ],
+      "answerIndex": 2,
+      "explanation": "Faithfulness allows rewording; it forbids new claims beyond the source.",
+      "xpBase": 18
+    },
+    {
+      "id": "faithfulness.d2.q6",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO signs an answer may contain invented content.",
+      "choices": [
+        "Specific figures with no source in sight",
+        "Claims absent from every retrieved passage",
+        "Sentences that restate the context",
+        "A polite greeting at the start"
+      ],
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Unsourced specifics and context-absent claims are classic invention markers.",
+      "xpBase": 20
+    },
+    {
+      "id": "faithfulness.d2.q7",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the verification pass for a draft answer.",
+      "steps": [
+        "Compare each claim against the sources",
+        "Generate a draft from retrieved text",
+        "Remove or fix unsupported claims",
+        "List the factual claims the draft makes"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Draft, list claims, check each against sources, strip the unsupported.",
+      "xpBase": 22
+    },
+    {
+      "id": "faithfulness.d2.q8",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each claim to its type.",
+      "pairs": [
+        {
+          "left": "Fact copied from the source",
+          "right": "Grounded"
+        },
+        {
+          "left": "Detail found nowhere in context",
+          "right": "Invented"
+        },
+        {
+          "left": "Reworded source point, same meaning",
+          "right": "Faithful paraphrase"
+        }
+      ],
+      "explanation": "Three buckets: grounded, invented, faithful paraphrase.",
+      "xpBase": 20
+    },
+    {
+      "id": "faithfulness.d2.q9",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Retrieval returns zero relevant passages for a question. Best behavior?",
+      "choices": [
+        "Reply that no supporting information was found",
+        "Answer from memory anyway",
+        "Lower the quality bar and guess",
+        "Repeat the question back verbatim"
+      ],
+      "answerIndex": 0,
+      "explanation": "No evidence, no answer. Reporting the gap preserves trust.",
+      "xpBase": 18
+    },
+    {
+      "id": "faithfulness.d2.q10",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A hallucination, in RAG terms, is…",
+      "choices": [
+        "Any spelling error in output",
+        "A slow response from the server",
+        "A confident statement unsupported by sources",
+        "An image failing to render"
+      ],
+      "answerIndex": 2,
+      "explanation": "Hallucinations are confident fabrications — fluent, specific, and unsupported.",
+      "xpBase": 22
+    },
+    {
+      "id": "faithfulness.d3.s1",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "The bot answers even when retrieval finds nothing useful.",
+      "situation": "Your product-doc QA bot retrieves tangential chunks half the time but still generates an answer. Users get plausible fiction instead of 'I don't know.' Support tickets doubled after launch.",
+      "options": [
+        {
+          "label": "Add an explicit abstain instruction plus a relevance threshold: below it, return 'not found'",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": 0.3,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Increase top-k so something always lands in context",
+          "metrics": {
+            "recallAtK": 0.15,
+            "faithfulness": -0.05,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.6
+          },
+          "best": false
+        },
+        {
+          "label": "Fine-tune the generator to sound more cautious",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.08,
+            "latencyMs": 0,
+            "costUsdPer1k": 3
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Abstention needs an explicit rule and threshold, not vibes. Unanswered beats misanswered.",
+      "xpBase": 40
+    },
+    {
+      "id": "faithfulness.d3.s2",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Citations appear, but they cite passages that don't support the claims.",
+      "situation": "Your assistant appends chunk IDs to every sentence. Spot checks show 30% of citations point to chunks containing unrelated text. Users stopped trusting the citations entirely.",
+      "options": [
+        {
+          "label": "Verify each citation actually entails its claim before sending; drop or regenerate failures",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.34,
+            "latencyMs": 250,
+            "costUsdPer1k": 0.7
+          },
+          "best": true
+        },
+        {
+          "label": "Style citations smaller so mismatches draw less attention",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.2,
+            "latencyMs": -20,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        },
+        {
+          "label": "Remove citations altogether and describe sources generally",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.15,
+            "latencyMs": -60,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Decorative citations are worse than none. Enforce support at span level before release.",
+      "xpBase": 40
+    },
+    {
+      "id": "faithfulness.d3.s3",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Drafts pad true statements with small unsupported clauses.",
+      "situation": "Answers run 90% grounded but tack on qualifiers and stats ('which doubled last year') absent from context. You want these caught before release without retraining anything.",
+      "options": [
+        {
+          "label": "Run a second self-check pass instructing the model to strike clauses the context doesn't support",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.26,
+            "latencyMs": 400,
+            "costUsdPer1k": 0.9
+          },
+          "best": true
+        },
+        {
+          "label": "Ship drafts as-is; users rarely notice qualifiers",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.18,
+            "latencyMs": -400,
+            "costUsdPer1k": -0.9
+          },
+          "best": false
+        },
+        {
+          "label": "Ban adjectives in the style guide",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": 0.03,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Self-check passes trade latency for precision. Stripping unsupported clauses pays for itself.",
+      "xpBase": 40
+    },
+    {
+      "id": "faithfulness.d3.q1",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Abstention in RAG QA means…",
+      "choices": [
+        "Refusing to answer when context lacks support",
+        "Answering more slowly on purpose",
+        "Using fewer retrieved passages",
+        "Skipping evaluation entirely"
+      ],
+      "answerIndex": 0,
+      "explanation": "Abstention means declining when evidence is missing, protecting users from fabrication.",
+      "xpBase": 24
+    },
+    {
+      "id": "faithfulness.d3.q2",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Which system instruction most improves faithfulness?",
+      "choices": [
+        "'Answer as fast as possible.'",
+        "'Use formal academic language.'",
+        "'If the passages don't contain the answer, say you don't know.'",
+        "'Provide three examples for every point.'"
+      ],
+      "answerIndex": 2,
+      "explanation": "Explicit permission to abstain removes pressure to fabricate under uncertainty.",
+      "xpBase": 26
+    },
+    {
+      "id": "faithfulness.d3.q3",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Citation enforcement primarily guards against…",
+      "choices": [
+        "Slow retrieval pipelines",
+        "High embedding costs",
+        "Duplicate documents",
+        "Unsupported claims reaching users"
+      ],
+      "answerIndex": 3,
+      "explanation": "Requiring a supporting chunk per claim blocks unevidenced assertions.",
+      "xpBase": 28
+    },
+    {
+      "id": "faithfulness.d3.q4",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A citation counts as 'supported' when…",
+      "choices": [
+        "It appears in a popular document",
+        "The cited chunk contains information entailing the claim",
+        "The citation uses the right format",
+        "The chunk shares keywords with the query"
+      ],
+      "answerIndex": 1,
+      "explanation": "Support is semantic: the chunk must entail the claim, not merely mention topic words.",
+      "xpBase": 24
+    },
+    {
+      "id": "faithfulness.d3.q5",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Extractive answering improves faithfulness because…",
+      "choices": [
+        "It copies spans straight from context",
+        "It reduces output length",
+        "It skips generation costs entirely",
+        "It works without retrieval"
+      ],
+      "answerIndex": 0,
+      "explanation": "Copying spans leaves little room to introduce unsourced content.",
+      "xpBase": 26
+    },
+    {
+      "id": "faithfulness.d3.q6",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Only tangential passages were retrieved. The most faithful move?",
+      "choices": [
+        "Synthesize an answer from partial signals anyway",
+        "Pick the least irrelevant passage and over-claim",
+        "State that relevant evidence wasn't found",
+        "Silently widen the scope of the answer"
+      ],
+      "answerIndex": 2,
+      "explanation": "Under weak retrieval, flagging missing evidence beats stretching thin signals.",
+      "xpBase": 28
+    },
+    {
+      "id": "faithfulness.d3.q7",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A self-check instruction tells the model to…",
+      "choices": [
+        "Summarize its reasoning chain aloud",
+        "Audit its own draft against context before finalizing",
+        "Translate the answer twice for safety",
+        "Rank retrieved passages again"
+      ],
+      "answerIndex": 1,
+      "explanation": "Self-checks make the model review its draft against sources and cut unsupported parts.",
+      "xpBase": 26
+    },
+    {
+      "id": "faithfulness.d3.q8",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Select TWO inference-time measures that reduce hallucination.",
+      "choices": [
+        "Raise the sampling temperature",
+        "Require per-claim citations from retrieved chunks",
+        "Drop retrieval entirely",
+        "Prompt the model to abstain when evidence is missing"
+      ],
+      "answerIndices": [
+        1,
+        3
+      ],
+      "explanation": "Claim-level citations plus explicit abstention permission cut fabricated content.",
+      "xpBase": 26
+    },
+    {
+      "id": "faithfulness.d3.q9",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Order the cited-answer workflow.",
+      "steps": [
+        "Verify each citation supports its sentence",
+        "Retrieve candidate passages",
+        "Regenerate or drop unsupported sentences",
+        "Draft an answer citing specific chunks"
+      ],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "explanation": "Retrieve, draft with citations, verify support, repair failures.",
+      "xpBase": 28
+    },
+    {
+      "id": "faithfulness.d3.q10",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each faithfulness lever to what it does.",
+      "pairs": [
+        {
+          "left": "Abstention",
+          "right": "Declining to answer without evidence"
+        },
+        {
+          "left": "Citation enforcement",
+          "right": "Every claim maps to a supporting chunk"
+        },
+        {
+          "left": "Self-check",
+          "right": "Model audits its own draft against context"
+        }
+      ],
+      "explanation": "Three levers: refuse gracefully, cite honestly, review yourself.",
+      "xpBase": 24
+    },
+    {
+      "id": "faithfulness.d4.s1",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Error audit: which failures contradict sources, which add unverifiable content?",
+      "situation": "You sample 200 bad outputs. Some sentences directly conflict with provided context ('launched in 2011' vs the context's 2013). Others state facts absent everywhere ('praised by regulators'). You need a principled split.",
+      "options": [
+        {
+          "label": "Classify via entailment: contradictions mark intrinsic errors, neutral-unverifiable marks extrinsic",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.2,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.8
+          },
+          "best": true
+        },
+        {
+          "label": "Sort errors alphabetically for the report",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Treat every error as random noise and tune sampling temperature",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Contradictions (intrinsic) differ from unverifiable additions (extrinsic); fixes differ too.",
+      "xpBase": 46
+    },
+    {
+      "id": "faithfulness.d4.s2",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Entailment-gate every sentence, or ship faster?",
+      "situation": "Your RAG summary service serves 40k requests/day. An NLI check between each output sentence and its context adds ~90ms and $0.4/1k but flags ~8% of sentences as unsupported.",
+      "options": [
+        {
+          "label": "Skip verification; the generator is usually right",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.2,
+            "latencyMs": -90,
+            "costUsdPer1k": -0.4
+          },
+          "best": false
+        },
+        {
+          "label": "Gate high-risk surfaces like summaries with NLI; log-only elsewhere to collect data",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.24,
+            "latencyMs": 45,
+            "costUsdPer1k": 0.15
+          },
+          "best": true
+        },
+        {
+          "label": "Gate everything regardless of latency budget",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.26,
+            "latencyMs": 3600,
+            "costUsdPer1k": 16
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Risk-tiered gating balances faithfulness gains against latency and spend.",
+      "xpBase": 46
+    },
+    {
+      "id": "faithfulness.d4.s3",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "Legal wants per-sentence provenance before wider rollout.",
+      "situation": "Each generated sentence must carry an attribution score reflecting how strongly retrieved evidence supports it. Sentences below 0.7 route to human review; above 0.95 ship automatically.",
+      "options": [
+        {
+          "label": "Assign every sentence a fixed score of 1.0",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.25,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.5
+          },
+          "best": false
+        },
+        {
+          "label": "Score each sentence against its evidence spans; route low scores to reviewers",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.3,
+            "latencyMs": 220,
+            "costUsdPer1k": 0.6
+          },
+          "best": true
+        },
+        {
+          "label": "Randomly sample 1% of answers for review",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.05,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Attribution scoring turns vague trust into measurable, routable confidence.",
+      "xpBase": 46
+    },
+    {
+      "id": "faithfulness.d4.q1",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "An intrinsic hallucination…",
+      "choices": [
+        "Directly contradicts the provided context",
+        "Adds unverifiable outside information",
+        "Is any grammar mistake",
+        "Only occurs without retrieval"
+      ],
+      "answerIndex": 0,
+      "explanation": "Intrinsic errors conflict with the given source; comparison exposes them.",
+      "xpBase": 32
+    },
+    {
+      "id": "faithfulness.d4.q2",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "An extrinsic hallucination…",
+      "choices": [
+        "Copies the source too literally",
+        "Slows down inference measurably",
+        "Cannot be verified against the provided context",
+        "Always contradicts the query"
+      ],
+      "answerIndex": 2,
+      "explanation": "Extrinsic additions may be true or false — nothing in context confirms either way.",
+      "xpBase": 30
+    },
+    {
+      "id": "faithfulness.d4.q3",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "In an entailment check between answer and context…",
+      "choices": [
+        "The answer is the premise; context is the hypothesis",
+        "Both are premises with no hypothesis",
+        "Order never affects the resulting label",
+        "Context is the premise; the answer sentence is the hypothesis"
+      ],
+      "answerIndex": 3,
+      "explanation": "Ask: does the context (premise) entail this sentence (hypothesis)? Direction matters.",
+      "xpBase": 34
+    },
+    {
+      "id": "faithfulness.d4.q4",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "NLI returns 'contradiction' for an answer-context pair. That indicates…",
+      "choices": [
+        "Strong support",
+        "Perfect grounding",
+        "A likely intrinsic hallucination",
+        "A retrieval success"
+      ],
+      "answerIndex": 2,
+      "explanation": "Contradiction means the answer conflicts with evidence — an intrinsic error.",
+      "xpBase": 30
+    },
+    {
+      "id": "faithfulness.d4.q5",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "An attribution score measures…",
+      "choices": [
+        "Query popularity over time",
+        "Token throughput per second",
+        "How strongly retrieved evidence supports a given output segment",
+        "Index freshness in days"
+      ],
+      "answerIndex": 2,
+      "explanation": "Attribution links each output piece to the strength of its evidential backing.",
+      "xpBase": 36
+    },
+    {
+      "id": "faithfulness.d4.q6",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "NLI label 'neutral' between answer and context suggests…",
+      "choices": [
+        "The claim is verified",
+        "The claim is contradicted",
+        "The model refused",
+        "The claim is unverifiable from context"
+      ],
+      "answerIndex": 3,
+      "explanation": "Neutral means no support either direction: treat as unsupported unless external evidence exists.",
+      "xpBase": 32
+    },
+    {
+      "id": "faithfulness.d4.q7",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Pushing abstention thresholds aggressively upward risks…",
+      "choices": [
+        "More hallucinations reaching users",
+        "Higher coverage across queries",
+        "Lower hosting costs overall",
+        "Over-abstention that starves users of valid answers"
+      ],
+      "answerIndex": 3,
+      "explanation": "Faithfulness and coverage trade off; excessive refusal degrades utility.",
+      "xpBase": 34
+    },
+    {
+      "id": "faithfulness.d4.q8",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Pick TWO steps in a standard entailment-based verification pass.",
+      "choices": [
+        "Segment the answer into individual claims",
+        "Rotate API keys between calls",
+        "Classify each claim against retrieved context as supported or not",
+        "Shuffle context order randomly"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Segment into claims, then classify each against context — the core verification loop.",
+      "xpBase": 34
+    },
+    {
+      "id": "faithfulness.d4.q9",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Build a verification pipeline end to end.",
+      "steps": [
+        "Segment the draft into atomic claims",
+        "Return the answer with a support report",
+        "Score each claim via entailment against context",
+        "Rewrite or remove unsupported claims"
+      ],
+      "correctOrder": [
+        0,
+        2,
+        3,
+        1
+      ],
+      "explanation": "Segment, score, repair, report — the canonical verification sequence.",
+      "xpBase": 36
+    },
+    {
+      "id": "faithfulness.d4.q10",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each term to its definition.",
+      "pairs": [
+        {
+          "left": "Intrinsic hallucination",
+          "right": "Contradicts the provided context"
+        },
+        {
+          "left": "Extrinsic hallucination",
+          "right": "Unverifiable from the provided context"
+        },
+        {
+          "left": "Entailment",
+          "right": "Hypothesis follows logically from premise"
+        },
+        {
+          "left": "Neutral label",
+          "right": "Context neither supports nor refutes"
+        },
+        {
+          "left": "Attribution score",
+          "right": "Evidence-strength rating per output segment"
+        }
+      ],
+      "explanation": "Taxonomy plus measurement: classify errors, then quantify support.",
+      "xpBase": 30
+    },
+    {
+      "id": "faithfulness.d5.s1",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "A stale wiki keeps feeding confidently wrong architecture answers.",
+      "situation": "Your knowledge base lags engineering reality by weeks. The generator faithfully cites outdated chunks, producing wrong answers about current services. Retrieval looks clean; truth isn't there to find.",
+      "options": [
+        {
+          "label": "Assess retrieved evidence; on insufficiency, run corrective retrieval against fresh sources, then regenerate",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.3,
+            "latencyMs": 800,
+            "costUsdPer1k": 1.5
+          },
+          "best": true
+        },
+        {
+          "label": "Raise the abstain threshold so stale-answer questions become refusals",
+          "metrics": {
+            "recallAtK": -0.18,
+            "faithfulness": 0.12,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Prompt the model to ignore documents older than a month",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Corrective loops fix bad evidence upstream instead of refusing or hallucinating around it.",
+      "xpBase": 52
+    },
+    {
+      "id": "faithfulness.d5.s2",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Full claim-level verification on every answer blows the budget. Prioritize how?",
+      "situation": "Decomposing answers and verifying each claim with retrieval-plus-NLI triples your cost. Traffic analysis shows 70% of queries are simple FAQ repeats; 30% involve multi-hop compositional questions where errors cluster.",
+      "options": [
+        {
+          "label": "Verify every claim on every request",
+          "metrics": {
+            "recallAtK": 0.03,
+            "faithfulness": 0.26,
+            "latencyMs": 1400,
+            "costUsdPer1k": 4.2
+          },
+          "best": false
+        },
+        {
+          "label": "Verify nothing; aggregate user thumbs-down instead",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.12,
+            "latencyMs": -260,
+            "costUsdPer1k": -0.55
+          },
+          "best": false
+        },
+        {
+          "label": "Trigger verification when draft confidence dips or question complexity crosses risk thresholds",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0.22,
+            "latencyMs": 260,
+            "costUsdPer1k": 0.55
+          },
+          "best": true
+        }
+      ],
+      "explanation": "Targeted verification concentrates compute where hallucination risk concentrates.",
+      "xpBase": 52
+    },
+    {
+      "id": "faithfulness.d5.s3",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "scenario",
+      "prompt": "Post-launch, the system refuses 38% of clearly answerable questions.",
+      "situation": "Your calibrated verifier abstains aggressively: 38% refusal rate, yet 60% of refused questions had adequate evidence in hindsight. Product wants fewer refusals; compliance demands zero unsupported answers ship.",
+      "options": [
+        {
+          "label": "Delete the verifier and ship raw generations",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.3,
+            "latencyMs": -300,
+            "costUsdPer1k": -1
+          },
+          "best": false
+        },
+        {
+          "label": "Tune the decision threshold on labeled outcomes to rebalance risk against coverage",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.18,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.3
+          },
+          "best": true
+        },
+        {
+          "label": "Override refusals manually whenever someone escalates",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.02,
+            "latencyMs": 600,
+            "costUsdPer1k": 5
+          },
+          "best": false
+        }
+      ],
+      "explanation": "Calibration plots risk versus coverage; pick the operating point deliberately, not by default.",
+      "xpBase": 52
+    },
+    {
+      "id": "faithfulness.d5.q1",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Corrective retrieval frameworks trigger extra retrieval when…",
+      "choices": [
+        "Latency exceeds budget",
+        "A retrieval-quality assessment judges evidence insufficient",
+        "The user asks the same question twice",
+        "Embeddings exceed dimension limits"
+      ],
+      "answerIndex": 1,
+      "explanation": "Corrective loops evaluate evidence adequacy first, then retrieve anew or decompose the query.",
+      "xpBase": 40
+    },
+    {
+      "id": "faithfulness.d5.q2",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Decomposing answers into atomic claims enables…",
+      "choices": [
+        "Localized verification and targeted repair of specific statements",
+        "Faster tokenizer throughput",
+        "Automatic dataset deduplication",
+        "Cheaper embedding storage"
+      ],
+      "answerIndex": 0,
+      "explanation": "Atomic claims localize failure: verify, blame, and fix statement by statement.",
+      "xpBase": 38
+    },
+    {
+      "id": "faithfulness.d5.q3",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Chain-of-Verification reduces hallucination by…",
+      "choices": [
+        "Sampling many drafts and voting on length",
+        "Appending disclaimers to risky sentences",
+        "Drafting, generating verification questions, answering them independently, then revising",
+        "Lowering decoding temperature to zero"
+      ],
+      "answerIndex": 2,
+      "explanation": "CoV separates drafting from fact-checking via independent Q&A, then revises the draft.",
+      "xpBase": 42
+    },
+    {
+      "id": "faithfulness.d5.q4",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Self-RAG reflection tokens let the model…",
+      "choices": [
+        "Compress its own weights during inference",
+        "Critique retrieval relevance and whether output is supported, steering generation",
+        "Cache intermediate activations longer",
+        "Translate prompts into structured queries"
+      ],
+      "answerIndex": 1,
+      "explanation": "Reflection tokens score evidence usefulness and output support inline, gating generation.",
+      "xpBase": 38
+    },
+    {
+      "id": "faithfulness.d5.q5",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "On a risk–coverage curve, moving toward higher coverage…",
+      "choices": [
+        "Reduces error risk monotonically",
+        "Has no effect on selective prediction",
+        "Eliminates abstentions entirely",
+        "Admits more answered questions at higher error risk"
+      ],
+      "answerIndex": 3,
+      "explanation": "Coverage up, risk up: selective prediction trades how often you answer against how wrong you may be.",
+      "xpBase": 44
+    },
+    {
+      "id": "faithfulness.d5.q6",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "AURC summarizes selective-prediction systems as…",
+      "choices": [
+        "Area under the risk–coverage curve across operating points",
+        "Average unique retrieval calls per session",
+        "Adjusted union of recall coefficients",
+        "Aggregate user rating count"
+      ],
+      "answerIndex": 0,
+      "explanation": "Lower area under the risk–coverage curve means better abstention quality overall.",
+      "xpBase": 42
+    },
+    {
+      "id": "faithfulness.d5.q7",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "A high refusal rate is most defensible when…",
+      "choices": [
+        "Latency budgets are tight",
+        "Unsupported answers carry legal or safety costs exceeding silence",
+        "Users complain about verbosity",
+        "Retrieval indexes grow quickly"
+      ],
+      "answerIndex": 1,
+      "explanation": "In high-stakes domains, calibrated refusal beats plausible fabrication.",
+      "xpBase": 44
+    },
+    {
+      "id": "faithfulness.d5.q8",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "multi",
+      "prompt": "Select TWO signals worth triggering corrective retrieval.",
+      "choices": [
+        "A retrieval-quality assessor scores the evidence as insufficient",
+        "The user submits a follow-up question",
+        "Drafted claims lack support from the retrieved context",
+        "Response latency exceeds the p95 target"
+      ],
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Correct low evidence quality or unsupported drafts — not cosmetic signals.",
+      "xpBase": 42
+    },
+    {
+      "id": "faithfulness.d5.q9",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "ordering",
+      "prompt": "Assemble the verified-generation loop in order.",
+      "steps": [
+        "Decompose the draft into atomic claims",
+        "Issue a calibrated refusal if support stays weak",
+        "Generate a first-pass draft",
+        "Fetch additional evidence for weakly supported claims",
+        "Score each claim's support against the evidence"
+      ],
+      "correctOrder": [
+        2,
+        0,
+        4,
+        3,
+        1
+      ],
+      "explanation": "Draft, decompose, score, repair with new evidence, refuse only what survives nothing.",
+      "xpBase": 44
+    },
+    {
+      "id": "faithfulness.d5.q10",
+      "worldId": "faithfulness",
+      "depth": 5,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match each technique to its mechanism.",
+      "pairs": [
+        {
+          "left": "Corrective retrieval",
+          "right": "Re-query when evidence proves inadequate"
+        },
+        {
+          "left": "Claim-level verification",
+          "right": "Check each atomic statement separately"
+        },
+        {
+          "left": "Refusal calibration",
+          "right": "Tune when to abstain versus answer"
+        },
+        {
+          "left": "Risk–coverage analysis",
+          "right": "Trade error rate against question coverage"
+        },
+        {
+          "left": "Chain-of-Verification",
+          "right": "Draft, then verify via independent Q&A"
+        }
+      ],
+      "explanation": "Expert stack: fix evidence, audit claims, calibrate refusal, measure the trade-off.",
+      "xpBase": 38
+    }
+  ]
+}
