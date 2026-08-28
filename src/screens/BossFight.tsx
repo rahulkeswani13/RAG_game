@@ -239,7 +239,7 @@ export default function BossFight() {
                       sel && !checked ? 'border-agentic bg-agentic/10' : 'border-line hover:border-mid'
                     } ${checked && q.answerIndices.includes(i) ? 'border-evalmint' : ''} ${pickedWrong ? 'line-through opacity-70 decoration-danger decoration-2' : ''}`}
                   >
-                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border font-code text-[10px] ${sel ? 'border-agentic bg-agentic text-[#0b0e14]' : 'border-line'}`}>
+                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border font-code text-[10px] ${sel ? 'border-agentic bg-agentic text-on-accent' : 'border-line'}`}>
                       {sel ? '✓' : ''}
                     </span>
                     <span className="mr-1 font-code text-xs text-mid">{i + 1}</span>

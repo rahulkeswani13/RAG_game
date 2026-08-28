@@ -1,5 +1,5 @@
 import { worlds } from '../../content'
-import { hashString } from './hash'
+import { hashString, lcgNext } from './hash'
 
 export interface InterviewStep {
   itemId: string
@@ -13,9 +13,6 @@ export interface InterviewPlan {
 /** Depth ladder: starts gentle, escalates while you hold. */
 const LADDER: (2 | 3 | 4 | 5)[] = [2, 3, 3, 4, 4, 5]
 
-function next(seed: number): number {
-  return (Math.imul(seed, 1664525) + 1013904223) >>> 0
-}
 
 /**
  * Day-seeded mock interview across all worlds.
@@ -38,12 +35,12 @@ export function buildInterview(dayKeyStr: string, nodes: Record<string, { depths
     ),
   }))
 
-  let seed = next(hashString(`interview:${dayKeyStr}`))
+  let seed = lcgNext(hashString(`interview:${dayKeyStr}`))
 
   const pickWorld = (excludeId: string | null): (typeof worldInfos)[number] => {
     const pool = worldInfos.filter((w) => w.id !== excludeId)
     const total = pool.reduce((acc, w) => acc + w.weight, 0)
-    seed = next(seed)
+    seed = lcgNext(seed)
     let roll = seed % total
     for (const w of pool) {
       if (roll < w.weight) return w
@@ -57,7 +54,7 @@ export function buildInterview(dayKeyStr: string, nodes: Record<string, { depths
     for (let d = depth; d >= 2; d--) {
       const pool = (w.pools.get(d) ?? []).filter((id) => !usedIds.has(id))
       if (pool.length > 0) {
-        seed = next(seed)
+        seed = lcgNext(seed)
         const id = pool[seed % pool.length]
         usedIds.add(id)
         return { id, depth: d as 2 | 3 | 4 | 5 }
@@ -66,7 +63,7 @@ export function buildInterview(dayKeyStr: string, nodes: Record<string, { depths
     // whole pool dry: refill by allowing reuse at this depth
     const fallback = w.pools.get(depth) ?? []
     if (fallback.length > 0) {
-      seed = next(seed)
+      seed = lcgNext(seed)
       return { id: fallback[seed % fallback.length], depth: depth as 2 | 3 | 4 | 5 }
     }
     return null

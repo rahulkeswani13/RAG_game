@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { simulateRetrieval, CHUNK_MIN, CHUNK_MAX, TOPK_MIN, TOPK_MAX } from '../src/game/engine/params'
+import { simulateRetrieval, CHUNK_MIN, CHUNK_MAX, TOPK_MIN, TOPK_MAX, PARAM_LABS, paramLabFor, findPassingParams } from '../src/game/engine/params'
 
 const base = { chunkSize: 400, topK: 5, rerank: false }
 
@@ -75,5 +75,22 @@ describe('simulateRetrieval', () => {
     const fragmented = simulateRetrieval({ ...base, chunkSize: CHUNK_MIN })
     const sweet = simulateRetrieval({ ...base, chunkSize: 400 })
     expect(fragmented.faithfulness).toBeLessThan(sweet.faithfulness)
+  })
+})
+
+describe('PARAM_LABS catalog', () => {
+  it('covers worlds 1–3 at d1 and d2 and every slot is solvable', () => {
+    expect(Object.keys(PARAM_LABS)).toEqual(['rag-basics', 'chunking', 'embeddings'])
+    for (const world of Object.keys(PARAM_LABS)) {
+      for (const depth of [1, 2] as const) {
+        const goals = paramLabFor(world, depth)
+        expect(goals, `${world} d${depth}`).toBeTruthy()
+        expect(goals!.length).toBeGreaterThan(0)
+        const hit = findPassingParams(goals!)
+        expect(hit, `${world} d${depth} has a passing triple`).not.toBeNull()
+        expect(findPassingParams(goals!)).toEqual(hit) // deterministic first hit
+      }
+    }
+    expect(paramLabFor('rag-basics', 3)).toBeNull()
   })
 })

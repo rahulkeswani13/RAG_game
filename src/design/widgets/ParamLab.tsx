@@ -1,5 +1,13 @@
-import { useMemo, useState } from 'react'
-import { simulateRetrieval, checkSliderGoals, CHUNK_MIN, CHUNK_MAX, TOPK_MIN, TOPK_MAX } from '../../game/engine/params'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  simulateRetrieval,
+  checkSliderGoals,
+  CHUNK_MIN,
+  CHUNK_MAX,
+  TOPK_MIN,
+  TOPK_MAX,
+  type SliderGoal,
+} from '../../game/engine/params'
 
 /**
  * Brilliant-style parameter lab: drag chunk-size / top-k / rerank, watch the
@@ -7,13 +15,6 @@ import { simulateRetrieval, checkSliderGoals, CHUNK_MIN, CHUNK_MAX, TOPK_MIN, TO
  * Pure client-side model (engine/params). Tokens only; ≥44px targets;
  * keyboard operable via native range inputs + checkbox.
  */
-
-interface GoalChip {
-  metric: 'recallAtK' | 'faithfulness' | 'latencyMs' | 'costUsdPer1k'
-  label: string
-  min?: number
-  max?: number
-}
 
 const fmt = {
   recallAtK: (v: number) => `${Math.round(v * 100)}%`,
@@ -29,7 +30,13 @@ const BAR_COLOR = {
   costUsdPer1k: 'var(--rq-medal)',
 }
 
-export default function ParamLab({ goals }: { goals: GoalChip[] }) {
+export default function ParamLab({
+  goals,
+  onGoalsMet,
+}: {
+  goals: SliderGoal[]
+  onGoalsMet?: (ok: boolean) => void
+}) {
   const [chunkSize, setChunkSize] = useState(600)
   const [topK, setTopK] = useState(4)
   const [rerank, setRerank] = useState(false)
@@ -39,6 +46,11 @@ export default function ParamLab({ goals }: { goals: GoalChip[] }) {
     [chunkSize, topK, rerank],
   )
 
+  const met = checkSliderGoals(goals, metrics)
+  useEffect(() => {
+    onGoalsMet?.(met)
+  }, [met, onGoalsMet])
+
   const meter = (metric: keyof typeof fmt, label: string, value: number, pct: number) => (
     <div className="rounded-sm border border-line bg-base px-3 py-2">
       <div className="flex items-baseline justify-between font-code text-xs">
@@ -46,7 +58,10 @@ export default function ParamLab({ goals }: { goals: GoalChip[] }) {
         <b className="text-hi tabular-nums">{fmt[metric](value)}</b>
       </div>
       <span className="mt-1.5 block h-1.5 overflow-hidden rounded bg-line" aria-hidden>
-        <span className="block h-full rounded transition-all duration-200" style={{ width: `${Math.round(pct * 100)}%`, background: BAR_COLOR[metric] }} />
+        <span
+          className="rq-meter-fill rounded"
+          style={{ transform: `scaleX(${Math.max(0, Math.min(1, pct))})`, background: BAR_COLOR[metric] }}
+        />
       </span>
     </div>
   )
@@ -95,7 +110,6 @@ export default function ParamLab({ goals }: { goals: GoalChip[] }) {
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {meter('recallAtK', 'recall@k', metrics.recallAtK, metrics.recallAtK)}
         {meter('faithfulness', 'faithfulness', metrics.faithfulness, metrics.faithfulness)}
-        {/* latency bar normalized to a 10s ceiling, cost to $20/1k */}
         {meter('latencyMs', 'latency', metrics.latencyMs, Math.min(1, metrics.latencyMs / 10_000))}
         {meter('costUsdPer1k', 'cost', metrics.costUsdPer1k, Math.min(1, metrics.costUsdPer1k / 20))}
       </div>

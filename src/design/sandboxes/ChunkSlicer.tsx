@@ -43,7 +43,7 @@ export default function ChunkSlicer() {
                 <button
                   key={v}
                   onClick={() => setSize(v)}
-                  className={`press min-h-9 flex-1 rounded-sm border px-2 font-code text-xs font-semibold ${size === v ? 'border-retrieval bg-retrieval text-[#0b0e14]' : 'border-line bg-base text-mid hover:border-mid hover:text-hi'}`}
+                  className={`press min-h-9 flex-1 rounded-sm border px-2 font-code text-xs font-semibold ${size === v ? 'border-retrieval bg-retrieval text-on-accent' : 'border-line bg-base text-mid hover:border-mid hover:text-hi'}`}
                 >
                   {v}t
                 </button>
@@ -66,7 +66,7 @@ export default function ChunkSlicer() {
                 <button
                   key={v}
                   onClick={() => setOverlap(v)}
-                  className={`press min-h-9 flex-1 rounded-sm border px-2 font-code text-xs font-semibold ${overlap === v ? 'border-evalmint bg-evalmint text-[#0b0e14]' : 'border-line bg-base text-mid hover:border-mid hover:text-hi'}`}
+                  className={`press min-h-9 flex-1 rounded-sm border px-2 font-code text-xs font-semibold ${overlap === v ? 'border-evalmint bg-evalmint text-on-accent' : 'border-line bg-base text-mid hover:border-mid hover:text-hi'}`}
                 >
                   {v}t
                 </button>

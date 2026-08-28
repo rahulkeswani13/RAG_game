@@ -9,7 +9,7 @@ export function Button({ variant = 'primary', className = '', ...rest }: Props) 
     'press inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-5 py-2.5 font-code text-xs font-bold tracking-widest transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-retrieval disabled:cursor-not-allowed disabled:opacity-40'
   const styles =
     variant === 'primary'
-      ? 'bg-retrieval text-[#0b0e14] hover:brightness-110 active:bg-retrieval/90'
+      ? 'bg-retrieval text-on-accent hover:brightness-110 active:bg-retrieval/90'
       : 'border border-line bg-raised text-mid hover:border-mid hover:text-hi'
   return <button className={`${base} ${styles} ${className}`} {...rest} />
 }

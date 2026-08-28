@@ -79,7 +79,7 @@ export default function NodeDetail() {
           const hasL = hasLesson(world.world.id, depth)
           return (
             <li key={depth} className={`flex flex-wrap items-center gap-3 rounded-sm border p-3 sm:flex-nowrap ${cleared ? 'border-evalmint/30 bg-evalmint/5' : unlocked ? 'border-line bg-raised' : 'border-line bg-base opacity-60'}`}>
-              <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-sm border font-code text-sm font-bold ${cleared ? 'border-evalmint bg-evalmint text-[#0b0e14]' : 'border-line bg-base text-mid'}`}>{depth}</span>
+              <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-sm border font-code text-sm font-bold ${cleared ? 'border-evalmint bg-evalmint text-on-accent' : 'border-line bg-base text-mid'}`}>{depth}</span>
               <div className="min-w-0 flex-1">
                 <p className="font-code text-sm font-bold tracking-wide text-hi">L{depth} · {name} <span className="font-normal text-mid">· {DEPTH_LAB[i]}</span> {hasL && <span className="rounded-sm border border-retrieval/30 bg-retrieval/10 px-1 py-0.5 font-code text-[10px] text-retrieval">LEARN</span>}</p>
                 <p className="font-code text-xs text-mid">{cleared ? 'cleared' : seen ? 'lesson seen — ready to clear' : unlocked ? (hasL ? 'Explain → Demo → Scenario + 3 Qs' : 'Scenario + 4 Qs') : 'clear level below first'}</p>

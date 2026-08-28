@@ -69,3 +69,53 @@ export function checkSliderGoals(goals: SliderGoal[], m: Metrics): boolean {
     return true
   })
 }
+
+export type LabDepth = 'depth1' | 'depth2'
+
+/** Worlds 1–3 at d1–d2. Goals are reachable inside the slider ranges. */
+export const PARAM_LABS: Record<string, Partial<Record<LabDepth, SliderGoal[]>>> = {
+  'rag-basics': {
+    depth1: [{ metric: 'recallAtK', min: 0.65, label: 'Recall@k of at least 65%' }],
+    depth2: [
+      { metric: 'recallAtK', min: 0.7, label: 'Recall@k of at least 70%' },
+      { metric: 'costUsdPer1k', max: 4, label: 'Keep cost under $4 per 1k queries' },
+    ],
+  },
+  chunking: {
+    depth1: [
+      { metric: 'recallAtK', min: 0.72, label: 'Recall@k of at least 72%' },
+      { metric: 'faithfulness', min: 0.6, label: 'Faithfulness of at least 60%' },
+    ],
+    depth2: [
+      { metric: 'recallAtK', min: 0.72, label: 'Recall@k of at least 72% — find the sweet spot' },
+      { metric: 'latencyMs', max: 900, label: 'Latency under 0.9s' },
+    ],
+  },
+  embeddings: {
+    depth1: [{ metric: 'recallAtK', min: 0.75, label: 'Recall@k of at least 75%' }],
+    depth2: [
+      { metric: 'recallAtK', min: 0.7, label: 'Recall@k of at least 70%' },
+      { metric: 'faithfulness', min: 0.72, label: 'Faithfulness of at least 72% — turn on the reranker' },
+    ],
+  },
+}
+
+export function paramLabFor(worldId: string | undefined, depth: number): SliderGoal[] | null {
+  if (!worldId || (depth !== 1 && depth !== 2)) return null
+  const key = `depth${depth}` as LabDepth
+  return PARAM_LABS[worldId]?.[key] ?? null
+}
+
+/** First slider triple that satisfies every goal. Used by tests and e2e. */
+export function findPassingParams(goals: SliderGoal[]): { chunkSize: number; topK: number; rerank: boolean } | null {
+  for (const rerank of [false, true]) {
+    for (let topK = TOPK_MIN; topK <= TOPK_MAX; topK++) {
+      for (let chunkSize = CHUNK_MIN; chunkSize <= CHUNK_MAX; chunkSize += 50) {
+        if (checkSliderGoals(goals, simulateRetrieval({ chunkSize, topK, rerank }))) {
+          return { chunkSize, topK, rerank }
+        }
+      }
+    }
+  }
+  return null
+}

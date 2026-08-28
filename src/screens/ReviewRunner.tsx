@@ -11,7 +11,7 @@ import { Raggy } from '../design/visuals/Raggy'
 import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
-import { BucketsEditor, ClozeEditor, HuntEditor, JudgeEditor, MatchingEditor, NumericEditor, OrderingEditor, QueryLabEditor, ScatterEditor, StagesEditor } from '../design/widgets/QuizEditors'
+import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 import { LinkifiedText } from '../design/GlossaryTip'
 
 /**
@@ -88,30 +88,15 @@ export default function ReviewRunner() {
     setIndex((i) => i + 1)
   }
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        e.preventDefault()
-        if (checked) next()
-        else submit()
-        return
-      }
-      if (checked || !step) return
-      const it = step.item
-      if (it.format !== 'mcq' && it.format !== 'multi') return
-      const n = Number(e.key)
-      if (!Number.isInteger(n) || n < 1 || n > it.choices.length) return
-      if (it.format === 'multi') {
-        setResponse((r) => {
-          const arr = Array.isArray(r) ? r : []
-          return arr.includes(n - 1) ? arr.filter((v) => v !== n - 1) : [...arr, n - 1]
-        })
-      } else {
-        setResponse(n - 1)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+  useQuizKeys({
+    item: step?.item,
+    locked: checked,
+    enabled: !!step,
+    onChange: setResponse,
+    onEnter: () => {
+      if (checked) next()
+      else submit()
+    },
   })
 
   if (queue.length === 0) {
@@ -119,12 +104,12 @@ export default function ReviewRunner() {
       <main className="mx-auto grid min-h-dvh max-w-2xl place-items-center px-4 py-10">
         <div className="rounded-sm border border-line bg-raised p-6 text-center">
           <Raggy mood="idle" size={88} />
-          <h1 className="mt-3 font-display text-2xl font-extrabold">Nothing due</h1>
+          <h1 className="mt-3 font-display text-2xl font-extrabold">Nothing due — come back tomorrow</h1>
           <p className="mt-2 font-code text-xs leading-relaxed text-mid">
             Your review queue is clear. Miss a question in a lab and it lands here tomorrow —
             each correct review pushes the next one further out.
           </p>
-          <Link to="/" className="press mt-5 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-[#0b0e14]">
+          <Link to="/" className="press mt-5 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-on-accent">
             Back to the Map →
           </Link>
         </div>
@@ -149,7 +134,7 @@ export default function ReviewRunner() {
           <p className="mt-4 font-code text-xs leading-relaxed text-mid">
             Misses you got move to the next box and come back later. Misses you flubbed reset to box 1 — back tomorrow.
           </p>
-          <Link to="/profile" className="press mt-6 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-[#0b0e14]">
+          <Link to="/profile" className="press mt-6 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-on-accent">
             Profile →
           </Link>
         </div>
@@ -170,7 +155,7 @@ export default function ReviewRunner() {
         <span className="ml-auto tabular-nums">{index + 1}/{queue.length}</span>
       </header>
       <div className="mt-3 h-1 overflow-hidden rounded bg-line" aria-hidden>
-        <div className="h-full rounded bg-generation transition-all duration-300" style={{ width: `${progressPct}%` }} />
+        <div className="rq-meter-fill rounded bg-generation" style={{ transform: `scaleX(${progressPct / 100})` }} />
       </div>
 
       <section className="mt-4 flex-1">
@@ -179,32 +164,7 @@ export default function ReviewRunner() {
           <h2 className="mt-2 font-display text-lg font-bold leading-snug"><LinkifiedText text={it.prompt} /></h2>
 
           <div className="mt-4 grid gap-2">
-            {(() => {
-              if (it.format === 'mcq') return it.choices.map((c, i) => (
-                <button key={i} onClick={() => !checked && setResponse(i)} disabled={checked} className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!checked && response === i ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${checked && i === it.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${checked && response === i && i !== it.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}>
-                  <span className="mr-2 font-code text-xs text-mid">{i + 1}</span>{c}
-                </button>
-              ))
-              if (it.format === 'multi') return it.choices.map((c, i) => {
-                const sel = Array.isArray(response) && response.includes(i)
-                return (
-                  <button key={i} onClick={() => !checked && setResponse((r) => { const arr = Array.isArray(r) ? r : []; return arr.includes(i) ? arr.filter((v) => v !== i) : [...arr, i] })} disabled={checked} className={`press flex w-full items-center gap-3 rounded-sm border p-3 text-left font-ui text-sm ${sel && !checked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'}`}>
-                    <span className={`grid h-5 w-5 place-items-center rounded-sm border font-code text-[10px] ${sel ? 'border-retrieval bg-retrieval text-[#0b0e14]' : 'border-line'}`}>{sel ? '✓' : ''}</span>{c}
-                  </button>
-                )
-              })
-              if (it.format === 'ordering') return <OrderingEditor item={it} locked={checked} value={response as number[] | null} onChange={setResponse as (v: number[]) => void} />
-              if (it.format === 'matching') return <MatchingEditor item={it} locked={checked} value={response as Record<number, number> | null} onChange={setResponse as (v: Record<number, number>) => void} />
-              if (it.format === 'numeric') return <NumericEditor item={it} locked={checked} value={typeof response === 'number' && Number.isFinite(response) ? response : null} onChange={setResponse as (v: number) => void} />
-              if (it.format === 'buckets') return <BucketsEditor item={it} locked={checked} value={response as Record<number, number> | null} onChange={setResponse as (v: Record<number, number>) => void} />
-              if (it.format === 'cloze') return <ClozeEditor item={it} locked={checked} value={response as (number | undefined)[] | null} onChange={setResponse as (v: (number | undefined)[]) => void} />
-              if (it.format === 'stages') return <StagesEditor locked={checked} value={response as string[] | null} onChange={setResponse as unknown as (v: string[]) => void} />
-              if (it.format === 'hunt') return <HuntEditor item={it} locked={checked} value={typeof response === 'number' ? response : null} onChange={setResponse as unknown as (v2: number) => void} />
-              if (it.format === 'judge') return <JudgeEditor item={it} locked={checked} value={typeof response === 'string' && (response === 'A' || response === 'B') ? response : null} onChange={setResponse as unknown as (v2: 'A' | 'B') => void} />
-              if (it.format === 'querylab') return <QueryLabEditor item={it} locked={checked} value={typeof response === 'string' ? response : null} onChange={setResponse as unknown as (v2: string) => void} />
-              if (it.format === 'scatter') return <ScatterEditor item={it} locked={checked} value={response as Record<number, { gx: number; gy: number }> | null} onChange={setResponse as unknown as (v2: Record<number, { gx: number; gy: number }>) => void} />
-              return null
-            })()}
+            <QuizPrompt item={it} locked={checked} value={response} onChange={setResponse} />
           </div>
 
           {checked && (

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { hashString, lcgNext } from '../../game/engine/hash'
 
 /**
  * Shared interactive editors for ordering + matching items.
@@ -39,7 +40,7 @@ export function BucketsEditor({ item, locked, value, onChange }: { item: { bucke
                     disabled={!needsHome}
                     aria-label={`sort "${c.label}" into ${b.label}`}
                     onClick={() => assign(i, bi)}
-                    className="press min-h-9 rounded-sm border border-line bg-raised px-2.5 py-1 font-code text-[11px] font-semibold text-hi hover:border-mid disabled:hidden"
+                    className="press min-h-11 rounded-sm border border-line bg-raised px-2.5 py-1 font-code text-[11px] font-semibold text-hi hover:border-mid disabled:hidden"
                   >
                     {b.label}
                   </button>
@@ -79,7 +80,7 @@ export function ClozeEditor({ item, locked, value, onChange }: { item: { templat
                   <>
                     <span className="font-semibold text-generation">{item.options[current[i] as number]}</span>
                     {!locked && (
-                      <button aria-label={`clear blank ${i + 1}`} onClick={() => setBlank(i, undefined)} className="press px-1 font-code text-xs text-mid hover:text-danger">×</button>
+                      <button aria-label={`clear blank ${i + 1}`} onClick={() => setBlank(i, undefined)} className="press inline-flex min-h-11 min-w-11 items-center justify-center font-code text-xs text-mid hover:text-danger">×</button>
                     )}
                   </>
                 ) : (
@@ -163,8 +164,8 @@ export function StagesEditor({ locked, value, onChange }: { locked: boolean; val
           <span className="text-mid">{pos + 1}.</span>
           <span className={`flex-1 font-bold uppercase tracking-wide ${stage === 'retrieve' ? 'text-retrieval' : stage === 'generate' ? 'text-generation' : stage === 'eval' ? 'text-evalmint' : 'text-hi'}`}>{stage}</span>
           <span className="flex gap-1">
-            <button aria-label={`move ${stage} up`} className="press min-h-9 min-w-9 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === 0} onClick={() => move(pos, -1)}>↑</button>
-            <button aria-label={`move ${stage} down`} className="press min-h-9 min-w-9 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === displayOrder.length - 1} onClick={() => move(pos, 1)}>↓</button>
+            <button aria-label={`move ${stage} up`} className="press min-h-11 min-w-11 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === 0} onClick={() => move(pos, -1)}>↑</button>
+            <button aria-label={`move ${stage} down`} className="press min-h-11 min-w-11 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === displayOrder.length - 1} onClick={() => move(pos, 1)}>↓</button>
           </span>
         </li>
       ))}
@@ -216,8 +217,8 @@ export function OrderingEditor({ item, locked, value, onChange }: { item: { step
           )}
           <span className="text-mid">{pos + 1}.</span><span className="flex-1 font-ui text-sm">{item.steps[stepIdx] ?? `step ${stepIdx}`}</span>
           <span className="flex gap-1">
-            <button aria-label="move up" className="press min-h-9 min-w-9 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === 0} onClick={() => move(pos, -1)}>↑</button>
-            <button aria-label="move down" className="press min-h-9 min-w-9 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === displayOrder.length - 1} onClick={() => move(pos, 1)}>↓</button>
+            <button aria-label="move up" className="press min-h-11 min-w-11 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === 0} onClick={() => move(pos, -1)}>↑</button>
+            <button aria-label="move down" className="press min-h-11 min-w-11 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === displayOrder.length - 1} onClick={() => move(pos, 1)}>↓</button>
           </span>
         </li>
       ))}
@@ -338,7 +339,7 @@ export function QueryLabEditor({ item, locked, value, onChange }: { item: { gold
             <span
               key={t}
               data-testid="coverage-chip"
-              className={`min-h-8 rounded-sm border px-2 py-1 font-code text-xs font-semibold ${hit(t) ? 'border-evalmint/60 bg-evalmint/15 text-evalmint' : 'border-line bg-base text-mid'}`}
+              className={`inline-flex min-h-11 items-center rounded-sm border px-2 py-1 font-code text-xs font-semibold ${hit(t) ? 'border-evalmint/60 bg-evalmint/15 text-evalmint' : 'border-line bg-base text-mid'}`}
             >
               {hit(t) ? '✓ ' : '○ '}{t}
             </span>
@@ -384,7 +385,7 @@ export function ScatterEditor({ item, locked, value, onChange }: { item: { chips
               disabled={locked}
               aria-pressed={isSelected}
               onClick={() => setSelected(isSelected ? null : i)}
-              className={`press min-h-9 rounded-sm border px-2.5 py-1.5 font-code text-xs ${isSelected && !locked ? 'border-generation bg-generation/15 font-bold text-hi' : placed ? 'border-evalmint/50 bg-evalmint/5 text-evalmint' : 'border-line bg-base text-hi hover:border-mid'}`}
+              className={`press min-h-11 rounded-sm border px-2.5 py-1.5 font-code text-xs ${isSelected && !locked ? 'border-generation bg-generation/15 font-bold text-hi' : placed ? 'border-evalmint/50 bg-evalmint/5 text-evalmint' : 'border-line bg-base text-hi hover:border-mid'}`}
             >
               {placed ? `📍 ${c.label}` : c.label}
             </button>
@@ -409,7 +410,7 @@ export function ScatterEditor({ item, locked, value, onChange }: { item: { chips
                 disabled={!activeTarget}
                 aria-label={`cell x${gx} y${gy}${occupant >= 0 ? `, holds ${item.chips[occupant].label}` : ''}`}
                 onClick={() => pin(selected, gx, gy)}
-                className={`aspect-square min-h-7 rounded-sm border text-center font-code text-[9px] leading-none ${activeTarget ? 'border-generation/40 hover:bg-generation/20' : 'border-line'} ${occupant >= 0 ? 'bg-retrieval/25' : ''}`}
+                className={`aspect-square min-h-11 rounded-sm border text-center font-code text-[9px] leading-none ${activeTarget ? 'border-generation/40 hover:bg-generation/20' : 'border-line'} ${occupant >= 0 ? 'bg-retrieval/25' : ''}`}
               />
             )
           }),
@@ -434,9 +435,9 @@ export function MatchingEditor({ item, locked, value, onChange }: { item: { id: 
   // seeded shuffle of the right column's display order (stable per item id)
   const displayOrder = useMemo(() => {
     try {
-      let h = 0; for (let i = 0; i < (item.id?.length ?? 0); i++) h = (h * 31 + item.id.charCodeAt(i)) >>> 0
+      let h = hashString(item.id ?? '')
       const arr = Array.from({ length: pairLen }, (_, i) => i)
-      for (let i = arr.length - 1; i > 0; i--) { h = (h * 1664525 + 1013904223) >>> 0; const j = h % (i + 1);[arr[i], arr[j]] = [arr[j], arr[i]] }
+      for (let i = arr.length - 1; i > 0; i--) { h = lcgNext(h); const j = h % (i + 1);[arr[i], arr[j]] = [arr[j], arr[i]] }
       return arr
     } catch {
       return Array.from({ length: pairLen }, (_, i) => i)

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { advanceLearnToScenario } from './param-helpers'
 
 test('complete a depth-1 lesson end to end and persist progress', async ({ page }) => {
   await page.goto('/')
@@ -12,16 +13,8 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
   if (await learnBtn.isVisible().catch(() => false)) {
     await learnBtn.click()
     await expect(page.getByText(/explain/i).first()).toBeVisible({ timeout: 5000 })
-    const gotIt = page.getByRole('button', { name: /I've got it|Continue/ })
-    await expect(gotIt).toBeVisible()
-    await gotIt.click()
-    await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 }).catch(async () => {
-      const toScenario = page.getByRole('button', { name: /To the scenario/ })
-      if (await toScenario.isVisible().catch(() => false)) {
-        await toScenario.click()
-        await expect(page.getByText(/scenario challenge/i).first()).toBeVisible()
-      }
-    })
+    await advanceLearnToScenario(page, 'rag-basics', 1)
+    await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
   } else {
     await playBtn.click()
   }

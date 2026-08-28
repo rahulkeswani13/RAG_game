@@ -45,11 +45,11 @@ export default function Map() {
               <span className="font-code text-xs text-mid">{totalCleared}/{totalDepth} depths</span>
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link to="/world/rag-basics" className="press inline-flex min-h-10 items-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold tracking-widest text-[#0b0e14]">START LAB 01 →</Link>
-              <Link to="/weekly" className="press inline-flex min-h-10 items-center rounded-sm border border-agentic bg-agentic/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-agentic">WEEKLY GAUNTLET →</Link>
-              <Link to="/interview" className="press inline-flex min-h-10 items-center rounded-sm border border-medal bg-medal/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-medal">MOCK INTERVIEW →</Link>
-              <Link to="/incident" className="press inline-flex min-h-10 items-center rounded-sm border border-danger bg-danger/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-danger">INCIDENT SIM →</Link>
-              <Link to="/profile" className="press inline-flex min-h-10 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-semibold text-mid hover:border-mid">PROFILE</Link>
+              <Link to="/world/rag-basics" className="press inline-flex min-h-11 items-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold tracking-widest text-on-accent">START LAB 01 →</Link>
+              <Link to="/weekly" className="press inline-flex min-h-11 items-center rounded-sm border border-agentic bg-agentic/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-agentic">WEEKLY GAUNTLET →</Link>
+              <Link to="/interview" className="press inline-flex min-h-11 items-center rounded-sm border border-medal bg-medal/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-medal">MOCK INTERVIEW →</Link>
+              <Link to="/incident" className="press inline-flex min-h-11 items-center rounded-sm border border-danger bg-danger/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-danger">INCIDENT SIM →</Link>
+              <Link to="/profile" className="press inline-flex min-h-11 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-semibold text-mid hover:border-mid">PROFILE</Link>
             </div>
             {/* how to read — moved under CTAs so the globe owns the right column */}
             <ul className="mt-4 grid max-w-xl gap-1.5 font-code text-xs leading-relaxed text-mid">
@@ -196,7 +196,7 @@ export default function Map() {
                         <div className="h-full rounded transition-all duration-500 ease-out" style={{ width: `${pct}%`, background: hue }} />
                       </div>
                     </div>
-                    <Link to={locked ? '#' : `/world/${w.world.id}`} aria-disabled={locked} aria-label={`${locked ? `${w.world.title} (locked)` : `Open world: ${w.world.title}`}`} className={`press ml-1 inline-flex min-h-9 items-center rounded-sm border px-3 font-code text-xs font-bold ${locked ? 'border-line bg-raised text-mid' : 'border-retrieval bg-retrieval text-[#0b0e14]'}`}>
+                    <Link to={locked ? '#' : `/world/${w.world.id}`} aria-disabled={locked} aria-label={`${locked ? `${w.world.title} (locked)` : `Open world: ${w.world.title}`}`} className={`press ml-1 inline-flex min-h-9 items-center rounded-sm border px-3 font-code text-xs font-bold ${locked ? 'border-line bg-raised text-mid' : 'border-retrieval bg-retrieval text-on-accent'}`}>
                       {locked ? 'LOCK' : 'OPEN'}
                     </Link>
                   </li>

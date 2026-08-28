@@ -17,9 +17,9 @@ import EmbedScatter from '../design/sandboxes/EmbedScatter'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
-import { BucketsEditor, ClozeEditor, HuntEditor, JudgeEditor, MatchingEditor, NumericEditor, OrderingEditor, QueryLabEditor, ScatterEditor, StagesEditor } from '../design/widgets/QuizEditors'
 import ParamLab from '../design/widgets/ParamLab'
-import { type SliderGoal } from '../game/engine/params'
+import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
+import { paramLabFor, type SliderGoal } from '../game/engine/params'
 import { glossaryCoverage } from '../content/prerequisites'
 
 const BASE = { recallAtK: 0.55, faithfulness: 0.6, latencyMs: 900, costUsdPer1k: 1 }
@@ -30,47 +30,6 @@ type Step =
   | { kind: 'scenario'; item: ScenarioItem }
   | { kind: 'quiz'; item: QuizItem }
   | { kind: 'paramlab'; goals: SliderGoal[] }
-
-/** Goal-constraint labs per world+depth (worlds 1-3 at d1-d2 get them first). */
-type LabEntry = { goals: SliderGoal[] }
-const PARAM_LABS: Record<string, Partial<Record<'depth1' | 'depth2' | 'depth3' | 'depth4' | 'depth5', LabEntry>>> = {
-  'rag-basics': {
-    depth2: {
-      goals: [
-        { metric: 'recallAtK', min: 0.7, label: 'Recall@k of at least 70%' },
-        { metric: 'costUsdPer1k', max: 4, label: 'Keep cost under $4 per 1k queries' },
-      ],
-    },
-  },
-  chunking: {
-    depth1: {
-      goals: [
-        { metric: 'recallAtK', min: 0.72, label: 'Recall@k of at least 72%' },
-        { metric: 'faithfulness', min: 0.6, label: 'Faithfulness of at least 60%' },
-      ],
-    },
-    depth2: {
-      goals: [
-        { metric: 'recallAtK', min: 0.78, label: 'Recall@k of at least 78% — find the sweet spot' },
-        { metric: 'latencyMs', max: 900, label: 'Latency under 0.9s' },
-      ],
-    },
-  },
-  embeddings: {
-    depth1: {
-      goals: [
-        { metric: 'recallAtK', min: 0.75, label: 'Recall@k of at least 75%' },
-      ],
-    },
-  },
-}
-
-function paramLabFor(worldId: string | undefined, depth: number): SliderGoal[] | null {
-  if (!worldId) return null
-  const key = `depth${depth}` as 'depth1' | 'depth2' | 'depth3' | 'depth4' | 'depth5'
-  const lab = PARAM_LABS[worldId]?.[key]
-  return lab ? lab.goals : null
-}
 
 function VisualFor({ visual, lesson }: { visual?: string; lesson?: { sandbox?: string } }) {
   if (visual === 'pipeline') return <PipelineDiagram active={2} />
@@ -120,7 +79,7 @@ export default function LearnRunner() {
       if (lesson.sandbox && lesson.sandbox !== 'none') out.push({ kind: 'sandbox', lesson })
     }
     // goal-constraint param lab between demo and do (worlds 1-3 at d1-d2)
-    const labGoals = depth >= 1 && depth <= 5 ? paramLabFor(world.world.id, depth) : null
+    const labGoals = paramLabFor(world.world.id, depth)
     if (labGoals) out.push({ kind: 'paramlab', goals: labGoals })
     out.push({ kind: 'scenario', item: scenario })
     // learn mode = 3 quiz to reduce wall; drill keeps 4
@@ -138,6 +97,7 @@ export default function LearnRunner() {
   const [bestCombo, setBestCombo] = useState(0)
   const [finished, setFinished] = useState(false)
   const [seenExplain, setSeenExplain] = useState(false)
+  const [labMet, setLabMet] = useState(false)
 
   const step = steps[index]
   const lastCorrect = results[results.length - 1]
@@ -148,6 +108,7 @@ export default function LearnRunner() {
   useEffect(() => {
     setResponse(null)
     setChecked(false)
+    setLabMet(false)
   }, [index, steps.length])
 
   // auto-mark lesson seen when we pass explain step
@@ -160,7 +121,7 @@ export default function LearnRunner() {
   const submit = () => {
     if (!step || checked || response === null) return
     if (step.kind === 'explain' || step.kind === 'sandbox') return
-    if (step.kind === 'paramlab') return // param labs advance via next(), not submit
+    if (step.kind === 'paramlab') return
     let ok = false
     try {
       ok = step.kind === 'scenario'
@@ -213,6 +174,7 @@ export default function LearnRunner() {
       return
     }
     if (step.kind === 'paramlab') {
+      if (!labMet) return
       setIndex((i) => i + 1)
       return
     }
@@ -250,35 +212,24 @@ export default function LearnRunner() {
     setIndex((i) => i + 1)
   }
 
+  useQuizKeys({
+    item: step?.kind === 'quiz' ? step.item : undefined,
+    locked: checked,
+    enabled: !!step && !finished,
+    onChange: setResponse,
+    onEnter: () => {
+      if (step?.kind === 'explain' || step?.kind === 'sandbox') next()
+      else if (step?.kind === 'paramlab') { if (labMet) next() }
+      else if (checked) next()
+      else submit()
+    },
+  })
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        e.preventDefault()
-        if (step?.kind === 'explain' || step?.kind === 'sandbox' || step?.kind === 'paramlab') next()
-        else if (checked) next()
-        else submit()
-        return
-      }
-      if (checked) return
-      if (!step) return
-      if (step.kind === 'explain' || step.kind === 'sandbox') return
-      if (step.kind === 'paramlab') return // sliders handle their own keys
-      if (step.kind === 'scenario') {
-        const n = Number(e.key)
-        if (Number.isInteger(n) && n >= 1 && n <= step.item.options.length) setResponse(n - 1)
-        return
-      }
-      if (step.item.format !== 'mcq' && step.item.format !== 'multi') return
+      if (!step || step.kind !== 'scenario' || checked) return
       const n = Number(e.key)
-      if (!Number.isInteger(n) || n < 1 || n > step.item.choices.length) return
-      if (step.item.format === 'multi') {
-        setResponse((r) => {
-          const arr = Array.isArray(r) ? r : []
-          return arr.includes(n - 1) ? arr.filter((v) => v !== n - 1) : [...arr, n - 1]
-        })
-      } else {
-        setResponse(n - 1)
-      }
+      if (Number.isInteger(n) && n >= 1 && n <= step.item.options.length) setResponse(n - 1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -290,7 +241,7 @@ export default function LearnRunner() {
         <div className="rounded-sm border border-line bg-raised p-6 text-center">
           <p className="font-code text-xs text-mid">No lesson here yet.</p>
           <p className="mt-2 font-code text-xs text-mid">World or depth not found. Try another lab or start from the map.</p>
-          <Link to={world ? `/world/${world.world.id}` : '/'} className="press mt-4 inline-flex min-h-10 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-[#0b0e14]">
+          <Link to={world ? `/world/${world.world.id}` : '/'} className="press mt-4 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-on-accent">
             {world ? 'Back to tower →' : 'Back to Map →'}
           </Link>
         </div>
@@ -371,7 +322,7 @@ export default function LearnRunner() {
         </span>
       </header>
       <div className="mt-3 h-1 overflow-hidden rounded bg-line" aria-hidden>
-        <div className="h-full rounded bg-retrieval transition-all duration-300" style={{ width: `${progressPct}%` }} />
+        <div className="rq-meter-fill rounded bg-retrieval" style={{ transform: `scaleX(${progressPct / 100})` }} />
       </div>
 
       <section key={`${step.kind}-${'lesson' in step ? step.lesson.worldId : (step as { item?: { id: string }; goals?: SliderGoal[] }).item?.id ?? (step as { goals?: SliderGoal[] }).goals?.map((g) => g.label).join('|') ?? 'lab'}`} className="mt-4 flex-1">
@@ -381,7 +332,7 @@ export default function LearnRunner() {
             <h2 className="mt-2 font-display text-lg font-bold leading-snug">Hit the targets. Feel the tradeoffs.</h2>
             <p className="mt-1 font-code text-xs leading-relaxed text-mid">Drag the controls and watch the meters. Every dial you turn buys something and costs something. Satisfy every constraint, then continue.</p>
             <div className="mt-4">
-              <ParamLab goals={step.goals} />
+              <ParamLab goals={step.goals} onGoalsMet={setLabMet} />
             </div>
           </div>
         )}
@@ -472,8 +423,8 @@ export default function LearnRunner() {
                   {/* meters - inline chart, not text */}
                   {!checked && (
                     <div className="mt-3 grid grid-cols-2 gap-3 font-code text-xs">
-                      <span className="rounded-sm border border-line bg-base px-2 py-1.5">recall@k <b className="text-hi">{(BASE.recallAtK * 100).toFixed(0)}%</b><span className="mt-1 block h-1 rounded bg-line"><span className="block h-full rounded bg-retrieval" style={{ width: `${BASE.recallAtK * 100}%` }} /></span></span>
-                      <span className="rounded-sm border border-line bg-base px-2 py-1.5">faith <b className="text-hi">{(BASE.faithfulness * 100).toFixed(0)}%</b><span className="mt-1 block h-1 rounded bg-line"><span className="block h-full rounded bg-evalmint" style={{ width: `${BASE.faithfulness * 100}%` }} /></span></span>
+                      <span>recall@k <b className="text-hi">{(BASE.recallAtK * 100).toFixed(0)}%</b><span className="mt-1 block h-1 overflow-hidden rounded bg-line"><span className="rq-meter-fill rounded bg-retrieval" style={{ transform: `scaleX(${BASE.recallAtK})` }} /></span></span>
+                      <span>faith <b className="text-hi">{(BASE.faithfulness * 100).toFixed(0)}%</b><span className="mt-1 block h-1 overflow-hidden rounded bg-line"><span className="rq-meter-fill rounded bg-evalmint" style={{ transform: `scaleX(${BASE.faithfulness})` }} /></span></span>
                     </div>
                   )}
                   <div className="mt-3 grid gap-2">
@@ -525,31 +476,7 @@ export default function LearnRunner() {
                 <>
                   <div className="mt-4 grid gap-2">
                     {(() => {
-                      const it = step.item
-                      if (it.format === 'mcq') return it.choices.map((c, i) => (
-                        <button key={i} onClick={() => !checked && setResponse(i)} disabled={checked} className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!checked && response === i ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${checked && i === it.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${checked && response === i && i !== it.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}>
-                          <span className="mr-2 font-code text-xs text-mid">{i + 1}</span>{c}
-                        </button>
-                      ))
-                      if (it.format === 'multi') return it.choices.map((c, i) => {
-                        const sel = Array.isArray(response) && response.includes(i)
-                        return (
-                          <button key={i} onClick={() => !checked && setResponse((r) => { const arr = Array.isArray(r) ? r : []; return arr.includes(i) ? arr.filter((v) => v !== i) : [...arr, i] })} disabled={checked} className={`press flex w-full items-center gap-3 rounded-sm border p-3 text-left font-ui text-sm ${sel && !checked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'}`}>
-                            <span className={`grid h-5 w-5 place-items-center rounded-sm border font-code text-[10px] ${sel ? 'border-retrieval bg-retrieval text-[#0b0e14]' : 'border-line'}`}>{sel ? '✓' : ''}</span>{c}
-                          </button>
-                        )
-                      })
-                      if (it.format === 'ordering') return <OrderingEditor item={it} locked={checked} value={response as number[] | null} onChange={setResponse as (v: number[]) => void} />
-                      if (it.format === 'matching') return <MatchingEditor item={it} locked={checked} value={response as Record<number, number> | null} onChange={setResponse as (v: Record<number, number>) => void} />
-                      if (it.format === 'numeric') return <NumericEditor item={it} locked={checked} value={typeof response === 'number' && Number.isFinite(response) ? response : null} onChange={setResponse as (v: number) => void} />
-                      if (it.format === 'buckets') return <BucketsEditor item={it} locked={checked} value={response as Record<number, number> | null} onChange={setResponse as (v: Record<number, number>) => void} />
-                      if (it.format === 'cloze') return <ClozeEditor item={it} locked={checked} value={response as (number | undefined)[] | null} onChange={setResponse as (v: (number | undefined)[]) => void} />
-                      if (it.format === 'stages') return <StagesEditor locked={checked} value={response as string[] | null} onChange={setResponse as unknown as (v: string[]) => void} />
-                      if (it.format === 'hunt') return <HuntEditor item={it} locked={checked} value={typeof response === 'number' ? response : null} onChange={setResponse as unknown as (v2: number) => void} />
-                      if (it.format === 'judge') return <JudgeEditor item={it} locked={checked} value={typeof response === 'string' && (response === 'A' || response === 'B') ? response : null} onChange={setResponse as unknown as (v2: 'A' | 'B') => void} />
-                      if (it.format === 'querylab') return <QueryLabEditor item={it} locked={checked} value={typeof response === 'string' ? response : null} onChange={setResponse as unknown as (v2: string) => void} />
-                      if (it.format === 'scatter') return <ScatterEditor item={it} locked={checked} value={response as Record<number, { gx: number; gy: number }> | null} onChange={setResponse as unknown as (v2: Record<number, { gx: number; gy: number }>) => void} />
-                      return null
+                      return <QuizPrompt item={step.item} locked={checked} value={response} onChange={setResponse} />
                     })()}
                   </div>
                   {checked && (
@@ -574,7 +501,11 @@ export default function LearnRunner() {
       <footer className="mx-auto mt-4 flex w-full max-w-2xl items-center gap-2 lg:max-w-none">
         <Button
           className="flex-1"
-          disabled={!(isExplain || isSandbox || step.kind === 'paramlab') && response === null && !checked}
+          disabled={
+            step.kind === 'paramlab'
+              ? !labMet
+              : !(isExplain || isSandbox) && response === null && !checked
+          }
           onClick={isExplain || isSandbox || step.kind === 'paramlab' ? next : checked ? next : submit}
         >
           {isExplain ? (seenExplain ? 'Continue →' : "I've got it →") : isSandbox ? 'To the scenario →' : step.kind === 'paramlab' ? 'To the scenario →' : checked ? (index + 1 >= steps.length ? 'See results' : 'Next →') : 'Submit'}

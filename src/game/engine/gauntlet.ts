@@ -1,15 +1,11 @@
 import { worlds } from '../../content'
-import { hashString } from './hash'
+import { hashString, lcgNext } from './hash'
 
 export interface GauntletSpec {
   weekKey: string
   itemIds: string[]
 }
 
-/** Seeded PRNG step (LCG, same family as quest generation). */
-function next(seed: number): number {
-  return (Math.imul(seed, 1664525) + 1013904223) >>> 0
-}
 
 /**
  * Weekly gauntlet: 10 quiz items across many worlds at depths 2-5.
@@ -24,7 +20,7 @@ export function generateGauntlet(week: string): GauntletSpec {
       .map((i) => i.id),
   )
   let seed = hashString(`gauntlet:${week}`)
-  seed = next(seed)
+  seed = lcgNext(seed)
 
   // seeded rotation of world order
   const order = pools.map((_, i) => i)
@@ -36,7 +32,7 @@ export function generateGauntlet(week: string): GauntletSpec {
   const takeFrom = (poolIdx: number): boolean => {
     const pool = pools[poolIdx].filter((id) => !used.has(id))
     if (pool.length === 0) return false
-    seed = next(seed)
+    seed = lcgNext(seed)
     const id = pool[seed % pool.length]
     used.add(id)
     picked.push(id)

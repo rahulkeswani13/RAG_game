@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { meetParamLab } from './param-helpers'
 
 test('keyboard-only playthrough', async ({ page }) => {
   await page.goto('/')
@@ -13,10 +14,15 @@ test('keyboard-only playthrough', async ({ page }) => {
 
   // full learn run without touching the mouse: explain/sandbox advance with
   // Enter, answerable steps pick an option (1) then Enter to submit/advance.
+  // ParamLab Continue is hard-gated; set a known-passing triple then Enter.
   for (let step = 0; step < 14; step++) {
     const primary = page.getByRole('button', { name: /^(I've got it →|Continue →|To the scenario →|Next →|See results|Submit)$/ }).first()
     await expect(primary).toBeVisible({ timeout: 5000 })
     const label = (await primary.innerText()).trim()
+    if (label === 'To the scenario →' && !(await primary.isEnabled())) {
+      await meetParamLab(page, 'rag-basics', 1)
+      await expect(primary).toBeEnabled()
+    }
     if (label === 'Submit') {
       await page.keyboard.press('1')
       await expect(primary).toBeEnabled({ timeout: 3000 })

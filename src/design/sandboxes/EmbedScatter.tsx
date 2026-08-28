@@ -46,7 +46,7 @@ export default function EmbedScatter() {
         <p className="font-code text-[11px] uppercase tracking-widest text-mid">embed scatter · 2D projection</p>
         <button
           onClick={() => setModelMatch((v) => !v)}
-          className={`press rounded-sm border px-2.5 py-1 font-code text-[11px] font-semibold ${modelMatch ? 'border-evalmint bg-evalmint text-[#0b0e14]' : 'border-danger bg-danger text-white'}`}
+          className={`press rounded-sm border px-2.5 py-1 font-code text-[11px] font-semibold ${modelMatch ? 'border-evalmint bg-evalmint text-on-accent' : 'border-danger bg-danger text-white'}`}
         >
           {modelMatch ? 'same model ✓' : 'mixed models ✗'}
         </button>

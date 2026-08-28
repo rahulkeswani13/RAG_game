@@ -143,4 +143,13 @@ describe('progress store learn extensions', () => {
     use.getState().recordBossRubric('rag-basics', 70)
     expect(use.getState().bossesRubric['rag-basics']).toBe(80)
   })
+
+  it('recordGauntlet keeps the max score and never regresses', () => {
+    const use = makeStore()
+    use.getState().recordGauntlet('2026-W34', 70)
+    use.getState().recordGauntlet('2026-W34', 90)
+    expect(use.getState().gauntletBest['2026-W34']).toBe(90)
+    use.getState().recordGauntlet('2026-W34', 80)
+    expect(use.getState().gauntletBest['2026-W34']).toBe(90)
+  })
 })
