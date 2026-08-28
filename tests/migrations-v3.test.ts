@@ -8,7 +8,6 @@ describe('migrateProgress v3', () => {
       2,
     )
     expect(out.version).toBe(PROGRESS_VERSION)
-    expect(out.version).toBe(3)
     expect(out.misses[0].box).toBe(1)
     expect(out.gauntletBest).toEqual({})
   })

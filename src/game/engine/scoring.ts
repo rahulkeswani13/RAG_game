@@ -83,3 +83,13 @@ export function advanceCombo(c: ComboState, correct: boolean): ComboState {
 export function comboXp(baseXp: number, multiplier: 1 | 2 | 3): number {
   return Math.round(baseXp * multiplier)
 }
+
+/** Advance combo first, then award comboXp on the new streak (0 XP if wrong). */
+export function applyCombo(
+  c: ComboState,
+  correct: boolean,
+  baseXp: number,
+): { combo: ComboState; xp: number } {
+  const combo = advanceCombo(c, correct)
+  return { combo, xp: correct ? comboXp(baseXp, comboMultiplier(combo)) : 0 }
+}

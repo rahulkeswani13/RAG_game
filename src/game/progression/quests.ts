@@ -18,6 +18,22 @@ export interface DayCounters {
   reviews: number
 }
 
+export function emptyDayCounters(): DayCounters {
+  return { answers: 0, correct: 0, xp: 0, lessons: 0, maxDepth: 0, reviews: 0 }
+}
+
+/** SUM additive metrics; MAX for maxDepth so two d2 clears do not complete a depth-4 quest. */
+export function mergeDayCounters(a: DayCounters, b: DayCounters): DayCounters {
+  return {
+    answers: a.answers + b.answers,
+    correct: a.correct + b.correct,
+    xp: a.xp + b.xp,
+    lessons: a.lessons + b.lessons,
+    reviews: a.reviews + b.reviews,
+    maxDepth: Math.max(a.maxDepth, b.maxDepth),
+  }
+}
+
 export const POOL: Omit<Quest, 'id'>[] = [
   { title: 'Answer 10 questions', metric: 'answers', target: 10 },
   { title: 'Answer 20 questions', metric: 'answers', target: 20 },

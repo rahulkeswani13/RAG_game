@@ -47,7 +47,7 @@ export default function BossRubric() {
       <div className="mt-4 rounded-sm border border-line bg-raised p-4 sm:p-5">
         <p className="font-code text-[11px] uppercase tracking-widest text-agentic">rubric · system design · {world.world.title}</p>
         <h1 className="mt-2 font-display text-xl font-bold leading-tight">Check your design</h1>
-        <p className="mt-1 font-code text-xs leading-relaxed text-mid">Self-score against the 2026 production checklist distilled from Databricks/Convly/Jain. Be honest — this counts toward readiness as boss rubric.</p>
+        <p className="mt-1 font-code text-xs leading-relaxed text-mid">Self-score against the 2026 production checklist distilled from Databricks/Convly/Jain. Honor-system — this does not count toward readiness.</p>
 
         <div className="mt-4 grid gap-2">
           {RUBRIC.map((r) => {
