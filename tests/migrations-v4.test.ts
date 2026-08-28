@@ -3,7 +3,7 @@ import { migrateProgress, PROGRESS_VERSION } from '../src/game/progression/migra
 import { emptyDayCounters } from '../src/game/progression/quests'
 
 describe('migrateProgress v4', () => {
-  it('v3 blob without counters migrates to version 4 with zeroed counters', () => {
+  it('v3 blob without counters migrates to current version with zeroed counters', () => {
     const out = migrateProgress(
       {
         version: 3,
@@ -14,14 +14,16 @@ describe('migrateProgress v4', () => {
       },
       3,
     )
-    expect(PROGRESS_VERSION).toBe(4)
-    expect(out.version).toBe(4)
+    expect(PROGRESS_VERSION).toBe(5)
+    expect(out.version).toBe(5)
     expect(out.xp).toBe(40)
     expect(out.quests.dayKey).toBe('2026-08-21')
     expect(out.quests.completed).toEqual(['2026-08-21:lessons-2'])
     expect(out.quests.counters).toEqual(emptyDayCounters())
     expect(out.gauntletBest['2026-W34']).toBe(80)
     expect(out.misses[0].box).toBe(2)
+    expect(out.labShipped).toEqual({})
+    expect(out.raggyQuiet).toEqual({})
   })
 
   it('preserves v4 counters when present', () => {
@@ -35,7 +37,7 @@ describe('migrateProgress v4', () => {
       },
       4,
     )
-    expect(out.version).toBe(4)
+    expect(out.version).toBe(5)
     expect(out.quests.counters).toEqual({
       answers: 4,
       correct: 3,

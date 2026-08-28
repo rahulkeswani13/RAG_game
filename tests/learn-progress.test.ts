@@ -131,9 +131,11 @@ describe('progress store learn extensions', () => {
     }
     const use = createProgressStore(storage as never)
     const s = use.getState()
-    expect(s.version).toBe(4)
+    expect(s.version).toBe(5)
     expect(s.misses[0]?.box).toBe(1)
     expect(s.gauntletBest).toEqual({})
+    expect(s.labShipped).toEqual({})
+    expect(s.raggyQuiet).toEqual({})
     expect(s.quests.counters).toEqual({
       answers: 0,
       correct: 0,
@@ -143,6 +145,17 @@ describe('progress store learn extensions', () => {
       reviews: 0,
     })
     expect(s.xp).toBe(40)
+  })
+
+  it('recordLabShip is idempotent and recordRaggyQuiet increments', () => {
+    const use = makeStore()
+    use.getState().recordLabShip('rag-basics-core', 1)
+    use.getState().recordLabShip('rag-basics-core', 1)
+    use.getState().recordLabShip('rag-basics-core', 2)
+    expect(use.getState().labShipped['rag-basics-core']).toEqual([1, 2])
+    use.getState().recordRaggyQuiet('paramlab')
+    use.getState().recordRaggyQuiet('paramlab')
+    expect(use.getState().raggyQuiet.paramlab).toBe(2)
   })
 
   it('recordBossRubric keeps max', () => {
