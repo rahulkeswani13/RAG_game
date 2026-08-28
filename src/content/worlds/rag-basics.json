@@ -319,6 +319,19 @@
       "xpBase": 10
     },
     {
+      "id": "rag-basics.d1.q11",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "quiz",
+      "format": "stages",
+      "prompt": "Drag the six stages of a RAG pipeline into the order a query actually flows.",
+      "explanation": "Ingest once at index time; then per query: embed, retrieve, optionally rerank, generate, eval. Rerank always sits between retrieve and generate.",
+      "tags": [
+        "retrieval"
+      ],
+      "xpBase": 20
+    },
+    {
       "id": "rag-basics.d2.s1",
       "worldId": "rag-basics",
       "depth": 2,
@@ -630,6 +643,29 @@
       "xpBase": 18
     },
     {
+      "id": "rag-basics.d2.q11",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "cloze",
+      "prompt": "Complete the field rule of thumb.",
+      "template": "Gold fact missing from context? ___ broke. Fluent claim absent from context? ___ broke.",
+      "options": [
+        "retrieval",
+        "generation",
+        "chunking"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "The two failure families have different fixes: re-rank or widen k for retrieval; tighten prompts or switch models for generation.",
+      "tags": [
+        "retrieval"
+      ],
+      "xpBase": 18
+    },
+    {
       "id": "rag-basics.d3.s1",
       "worldId": "rag-basics",
       "depth": 3,
@@ -836,7 +872,10 @@
         "Store chunks where search can reach them",
         "Write the user-facing response"
       ],
-      "answerIndices": [0, 2],
+      "answerIndices": [
+        0,
+        2
+      ],
       "explanation": "Ingestion prepares knowledge: chunk it and store it. Retrieval finds it; generation writes later.",
       "xpBase": 26
     },
@@ -854,7 +893,13 @@
         "Cite the sources used",
         "Index the chunks"
       ],
-      "correctOrder": [1, 4, 0, 2, 3],
+      "correctOrder": [
+        1,
+        4,
+        0,
+        2,
+        3
+      ],
       "explanation": "Ingest, index, retrieve, generate, cite — the full RAG pipeline from raw files to sourced answers.",
       "xpBase": 28
     },
@@ -866,10 +911,22 @@
       "format": "matching",
       "prompt": "Match each pipeline stage to the job it owns.",
       "pairs": [
-        { "left": "Ingest", "right": "Clean and chunk raw documents" },
-        { "left": "Retrieve", "right": "Fetch the top-k relevant chunks" },
-        { "left": "Generate", "right": "Write the answer from context" },
-        { "left": "Cite", "right": "Attach sources to claims" }
+        {
+          "left": "Ingest",
+          "right": "Clean and chunk raw documents"
+        },
+        {
+          "left": "Retrieve",
+          "right": "Fetch the top-k relevant chunks"
+        },
+        {
+          "left": "Generate",
+          "right": "Write the answer from context"
+        },
+        {
+          "left": "Cite",
+          "right": "Attach sources to claims"
+        }
       ],
       "explanation": "Each stage owns one job; debugging starts by asking which job broke.",
       "xpBase": 26
@@ -1132,7 +1189,10 @@
         "Swapping LLMs leaves failures unchanged",
         "The UI theme clashes with branding"
       ],
-      "answerIndices": [0, 2],
+      "answerIndices": [
+        0,
+        2
+      ],
       "explanation": "Evidence never arriving — and model swaps not helping — points the blame upstream at retrieval.",
       "xpBase": 32
     },
@@ -1149,7 +1209,12 @@
         "Stream the first generated token",
         "Search the index for nearest chunks"
       ],
-      "correctOrder": [1, 3, 0, 2],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
       "explanation": "Embed, search, assemble, generate: every hop contributes its slice of the latency budget.",
       "xpBase": 36
     },
@@ -1161,10 +1226,22 @@
       "format": "matching",
       "prompt": "Match each symptom to the stage that owns it.",
       "pairs": [
-        { "left": "Query returns zero chunks", "right": "Ingestion or index gap" },
-        { "left": "Fluent claims absent from context", "right": "Generator grounding" },
-        { "left": "Gold fact sits just past the cut", "right": "Retrieval ranking" },
-        { "left": "First token arrives late", "right": "Oversized-context prefill" }
+        {
+          "left": "Query returns zero chunks",
+          "right": "Ingestion or index gap"
+        },
+        {
+          "left": "Fluent claims absent from context",
+          "right": "Generator grounding"
+        },
+        {
+          "left": "Gold fact sits just past the cut",
+          "right": "Retrieval ranking"
+        },
+        {
+          "left": "First token arrives late",
+          "right": "Oversized-context prefill"
+        }
       ],
       "explanation": "Attribution means pairing the observed symptom with the single stage responsible for it.",
       "xpBase": 32
@@ -1427,7 +1504,10 @@
         "Every claim needs traceable provenance",
         "Cold-start speed outweighs correctness"
       ],
-      "answerIndices": [0, 2],
+      "answerIndices": [
+        0,
+        2
+      ],
       "explanation": "Frequently updated, auditable knowledge is precisely what retrieval delivers and weights cannot.",
       "xpBase": 40
     },
@@ -1445,7 +1525,13 @@
         "Score the incumbent system's baseline",
         "Ship behind a feature flag and monitor"
       ],
-      "correctOrder": [1, 3, 0, 4, 2],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        4,
+        2
+      ],
       "explanation": "Freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
       "xpBase": 44
     },
@@ -1457,10 +1543,22 @@
       "format": "matching",
       "prompt": "Match each enterprise constraint to the fitting strategy.",
       "pairs": [
-        { "left": "Compliance pages update hourly", "right": "Index freshness SLA" },
-        { "left": "Brand voice must stay exact", "right": "Fine-tune model behavior" },
-        { "left": "One-off review of a giant contract", "right": "Single long-context session" },
-        { "left": "HR files must stay confidential", "right": "ACL-filtered retrieval" }
+        {
+          "left": "Compliance pages update hourly",
+          "right": "Index freshness SLA"
+        },
+        {
+          "left": "Brand voice must stay exact",
+          "right": "Fine-tune model behavior"
+        },
+        {
+          "left": "One-off review of a giant contract",
+          "right": "Single long-context session"
+        },
+        {
+          "left": "HR files must stay confidential",
+          "right": "ACL-filtered retrieval"
+        }
       ],
       "explanation": "Constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
       "xpBase": 40

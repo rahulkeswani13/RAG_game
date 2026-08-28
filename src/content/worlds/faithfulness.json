@@ -630,6 +630,45 @@
       "xpBase": 22
     },
     {
+      "id": "faithfulness.d2.q11",
+      "worldId": "faithfulness",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "buckets",
+      "prompt": "Each symptom points at one broken stage. Sort them.",
+      "buckets": [
+        {
+          "label": "Retrieval broke"
+        },
+        {
+          "label": "Generation broke"
+        }
+      ],
+      "chips": [
+        {
+          "label": "Gold chunk never appears in top-k",
+          "to": 0
+        },
+        {
+          "label": "Answer contradicts the cited passage",
+          "to": 1
+        },
+        {
+          "label": "Fresh docs missing from results",
+          "to": 0
+        },
+        {
+          "label": "Fluent claim absent from any context",
+          "to": 1
+        }
+      ],
+      "explanation": "Missing evidence = retrieval. Present-but-contradicted or invented evidence = generation. Track recall and faithfulness separately to tell them apart.",
+      "tags": [
+        "context-recall"
+      ],
+      "xpBase": 22
+    },
+    {
       "id": "faithfulness.d3.s1",
       "worldId": "faithfulness",
       "depth": 3,
@@ -938,6 +977,48 @@
         }
       ],
       "explanation": "Three levers: refuse gracefully, cite honestly, review yourself.",
+      "xpBase": 24
+    },
+    {
+      "id": "faithfulness.d3.q12",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "hunt",
+      "prompt": "The support bot wrote three claims. Exactly one is NOT backed by the retrieved context — click it.",
+      "context": [
+        "The 2026 Pro plan costs $40 per month.",
+        "The Pro plan includes priority support.",
+        "Annual billing gives two months free."
+      ],
+      "claims": [
+        "Pro costs $40 per month",
+        "Pro includes priority support",
+        "Pro includes a free custom domain"
+      ],
+      "badIndex": 2,
+      "explanation": "Nothing retrieved mentions domains. The bot stitched that in from its priors — classic unsupported claim.",
+      "tags": [
+        "faithfulness"
+      ],
+      "xpBase": 26
+    },
+    {
+      "id": "faithfulness.d3.q13",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "judge",
+      "prompt": "Same context, two answers. Which one should ship to the customer?",
+      "context": "Refunds process in 5 business days after the return arrives at our warehouse.",
+      "answerA": "Refunds take about a week to show up.",
+      "answerB": "Refunds process in 5 business days after your return reaches our warehouse.",
+      "better": "A",
+      "why": "A rounds honestly and stays within what the context supports. B adds 'reaches our warehouse' — plausible, but not stated.",
+      "explanation": "Grounding beats precision-theatre: never ship details the context did not state, even accurate-sounding ones.",
+      "tags": [
+        "faithfulness"
+      ],
       "xpBase": 24
     },
     {

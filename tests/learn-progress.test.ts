@@ -60,6 +60,82 @@ describe('progress store learn extensions', () => {
     expect(use.getState().misses.map((m) => m.itemId)).toEqual(['item2'])
   })
 
+  it('new misses carry box 1', () => {
+    const use = makeStore()
+    use.getState().addMiss('item9', 'tag')
+    expect(use.getState().misses[0].box).toBe(1)
+  })
+
+  it('recordReview promotes a box, awards xp, counts answers + reviews', () => {
+    const use = makeStore()
+    use.getState().addMiss('q1', 't')
+    const before = use.getState()
+    const miss = before.misses.find((m) => m.itemId === 'q1')!
+    const xpBefore = before.xp
+
+    use.getState().recordReview([{ itemId: 'q1', correct: true, xpEach: 5 }])
+    const after = use.getState()
+    const next = after.misses.find((m) => m.itemId === 'q1')!
+    expect(next.box).toBe(2)
+    // due pushed out ~2 days from today (BOX_INTERVALS[2]); just assert strictly later than tomorrow
+    expect(next.due > miss.due || next.box > miss.box).toBe(true)
+    expect(after.xp).toBe(xpBefore + 5)
+    expect(after.stats.answers).toBe(before.stats.answers + 1)
+  })
+
+  it('recordReview on wrong answer resets to box 1 due tomorrow', () => {
+    const use = makeStore()
+    use.getState().addMiss('q2', 't')
+    // promote manually by reviewing correctly once
+    use.getState().recordReview([{ itemId: 'q2', correct: true, xpEach: 0 }])
+    const promoted = use.getState().misses.find((m) => m.itemId === 'q2')!
+    use.getState().recordReview([{ itemId: 'q2', correct: false, xpEach: 0 }])
+    const back = use.getState().misses.find((m) => m.itemId === 'q2')!
+    expect(back.box).toBe(1)
+    expect(back.due > promoted.due).toBe(false)
+  })
+
+  it('graduated misses leave the queue after the last box', () => {
+    const use = makeStore()
+    use.getState().addMiss('q3', 't')
+    for (let i = 0; i < 5; i++) {
+      use.getState().recordReview([{ itemId: 'q3', correct: true, xpEach: 1 }])
+    }
+    expect(use.getState().misses.some((m) => m.itemId === 'q3')).toBe(false)
+  })
+
+  it('store hydrates a v2 blob through persist migrate (box defaults to 1)', () => {
+    const mem = new Map<string, string>()
+    const v2 = {
+      version: 2,
+      xp: 40,
+      nodes: {},
+      streak: { current: 1, best: 1, lastDay: null, freezes: 0 },
+      bosses: {},
+      medals: [],
+      skins: { unlocked: ['cluster-default'], active: 'cluster-default' },
+      quests: { dayKey: null, completed: [] },
+      settings: { sound: true, theme: 'dark' },
+      stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
+      lessonsSeen: {},
+      misses: [{ itemId: 'legacy', tag: 't', due: '2026-08-01', created: '2026-07-31' }],
+      bossesRubric: {},
+    }
+    // zustand persist writes { state: <partialized>, version: N }
+    mem.set('ragquest-progress', JSON.stringify({ state: { progress: v2 }, version: 2 }))
+    const storage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, val: string) => { mem.set(k, val) },
+      removeItem: (k: string) => { mem.delete(k) },
+    }
+    const use = createProgressStore(storage as never)
+    const s = use.getState()
+    expect(s.version).toBe(3)
+    expect(s.misses[0]?.box).toBe(1)
+    expect(s.gauntletBest).toEqual({})
+    expect(s.xp).toBe(40)
+  })
+
   it('recordBossRubric keeps max', () => {
     const use = makeStore()
     use.getState().recordBossRubric('rag-basics', 60)

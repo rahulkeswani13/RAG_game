@@ -630,6 +630,29 @@
       "xpBase": 18
     },
     {
+      "id": "query-rewrite.d2.q11",
+      "worldId": "query-rewrite",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "querylab",
+      "prompt": "A user types: \"refund slow ??\". Rewrite it so retrieval finds the refund SLA policy. Hit at least 2 of the gold concepts.",
+      "goldTerms": [
+        "refund",
+        "sla",
+        "timeline"
+      ],
+      "minCoverage": 2,
+      "antiTerms": [
+        "??",
+        "slow"
+      ],
+      "explanation": "Name the artifact (SLA) and the attribute (timeline). Drop the frustration tokens - they add noise, not signal.",
+      "tags": [
+        "query-rewrite"
+      ],
+      "xpBase": 25
+    },
+    {
       "id": "query-rewrite.d3.s1",
       "worldId": "query-rewrite",
       "depth": 3,

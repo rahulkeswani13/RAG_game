@@ -13,6 +13,8 @@ export interface ProgressShape {
   lessonsSeen: Record<string, number[]>
   misses: MissItem[]
   bossesRubric: Record<string, number>
+  // v3 spaced-repetition + weekly gauntlet
+  gauntletBest: Record<string, number>
 }
 
 export interface MissItem {
@@ -20,7 +22,12 @@ export interface MissItem {
   tag: string
   due: string // dayKey YYYY-MM-DD
   created: string // dayKey
+  /** Leitner box 1..5; GRADUATED_BOX when retired from the schedule. v3 */
+  box: number
 }
+
+/** Sentinel box meaning "graduated" — JSON-safe plain number (not Infinity). */
+export const GRADUATED_BOX = 99
 
 export interface Stats {
   bestCombo: number
@@ -47,7 +54,7 @@ export interface Settings {
   theme: 'dark' | 'light'
 }
 
-export const PROGRESS_VERSION = 2
+export const PROGRESS_VERSION = 3
 
 const DEFAULTS: Omit<ProgressShape, 'version'> = {
   xp: 0,
@@ -62,6 +69,7 @@ const DEFAULTS: Omit<ProgressShape, 'version'> = {
   lessonsSeen: {},
   misses: [],
   bossesRubric: {},
+  gauntletBest: {},
 }
 
 function num(v: unknown, fallback = 0): number {
@@ -124,7 +132,13 @@ function missesArray(v: unknown): MissItem[] {
   return v.filter((m): m is MissItem => {
     if (typeof m !== 'object' || m === null) return false
     const r = m as Record<string, unknown>
-    return typeof r.itemId === 'string' && typeof r.tag === 'string' && typeof r.due === 'string' && typeof r.created === 'string'
+    const base = typeof r.itemId === 'string' && typeof r.tag === 'string' && typeof r.due === 'string' && typeof r.created === 'string'
+    return base
+  }).map((m) => {
+    const rawBox = (m as unknown as Record<string, unknown>).box
+    let box = typeof rawBox === 'number' && Number.isFinite(rawBox) ? Math.round(rawBox) : 1
+    if (box < 1 || (box > 5 && box !== GRADUATED_BOX)) box = 1
+    return { ...m, box }
   })
 }
 
@@ -176,10 +190,11 @@ export function migrateProgress(raw: unknown, _fromVersion: number): ProgressSha
     lessonsSeen: lessonsSeenRecord(r.lessonsSeen),
     misses: missesArray(r.misses),
     bossesRubric: stringNumRecord(r.bossesRubric),
+    gauntletBest: stringNumRecord(r.gauntletBest),
   }
 }
 
-export function coveragePct(shape: ProgressShape): number {
+export function coveragePct(shape: Pick<ProgressShape, 'lessonsSeen'>): number {
   const total = 12 * 5
   const seen = Object.values(shape.lessonsSeen).reduce((acc, arr) => acc + arr.length, 0)
   return Math.round((seen / total) * 100)

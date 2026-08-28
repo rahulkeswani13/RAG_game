@@ -29,7 +29,7 @@ export default function Profile() {
   const [questsOpen, setQuestsOpen] = useState(false)
   const level = levelForXp(s.xp)
   const { into, need } = xpIntoLevel(s.xp)
-  const ready = readiness(s.nodes, s.bosses)
+  const ready = readiness(s.nodes, s.bosses, s.lessonsSeen)
   const cover = coveragePct(s as unknown as Parameters<typeof coveragePct>[0])
   const gloss = glossaryCoverage(getGlossary(), s.lessonsSeen)
 
@@ -64,7 +64,10 @@ export default function Profile() {
           <p className="font-display text-xl font-bold">Interview Readiness</p>
           <p className="mt-1 font-code text-xs leading-relaxed text-mid">Readiness = depth mastery + boss. Coverage = lessons seen across 12×5. Glossary = {gloss.seen}/{gloss.total} terms introduced — nothing hits you cold.</p>
           <p className="mt-3 font-code text-xs">
-            LVL {level} · {into}/{need} XP · {s.streak.current}d (best {s.streak.best}) · ❄ {s.streak.freezes} · due {due}
+            LVL {level} · {into}/{need} XP · {s.streak.current}d (best {s.streak.best}) · ❄ {s.streak.freezes} ·{' '}
+            <Link to="/review" className="rounded-sm border border-line bg-base px-2 py-1 font-bold text-generation hover:border-generation" aria-label={`Review ${due} due misses`}>
+              review due {due}{due > 0 ? ' → drill now' : ''}
+            </Link>
           </p>
           <button
             onClick={() => {

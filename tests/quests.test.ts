@@ -39,7 +39,26 @@ describe('evaluateQuests', () => {
       xp: 0,
       lessons: 0,
       maxDepth: 0,
+      reviews: 0,
     })
     expect(done.map((q) => q.id)).toContain(answers.id)
+  })
+})
+
+describe('review quest metric', () => {
+  it('pool contains a real reviews-metric quest', async () => {
+    const { POOL } = await import('../src/game/progression/quests')
+    expect(POOL.some((q) => q.metric === 'reviews')).toBe(true)
+    // placeholder must be gone: no reviews-titled quest counted as plain answers
+    const fake = POOL.find((q) => q.title.toLowerCase().includes('review'))
+    expect(fake?.metric).toBe('reviews')
+  })
+
+  it('reviews counter gates completion independently of answers', async () => {
+    const { evaluateQuests } = await import('../src/game/progression/quests')
+    const q = { id: 'd:reviews-3', title: 'Review 3 missed questions', metric: 'reviews' as const, target: 3 }
+    const base = { answers: 99, correct: 99, xp: 99, lessons: 9, maxDepth: 9 }
+    expect(evaluateQuests([q], { ...base, reviews: 2 })).toEqual([])
+    expect(evaluateQuests([q], { ...base, reviews: 3 }).map((x) => x.id)).toContain(q.id)
   })
 })

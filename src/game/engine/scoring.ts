@@ -1,6 +1,6 @@
 import type { QuizItem } from '../../content/schema'
 
-export type Response = number | number[] | Record<string | number, number>
+export type Response = number | number[] | string | Record<string | number, number | { gx: number; gy: number }>
 
 export function isCorrect(item: QuizItem, response: Response): boolean {
   switch (item.format) {
@@ -20,6 +20,48 @@ export function isCorrect(item: QuizItem, response: Response): boolean {
       if (typeof response !== 'object' || response === null || Array.isArray(response)) return false
       const map = response as Record<string | number, number>
       return item.pairs.every((_, i) => map[i] === i)
+    }
+    case 'numeric': {
+      if (typeof response !== 'number' || !Number.isFinite(response)) return false
+      const tol = item.tolerance ?? 0
+      return Math.abs(response - item.answer) <= tol + 1e-9
+    }
+    case 'buckets': {
+      if (typeof response !== 'object' || response === null || Array.isArray(response)) return false
+      const map = response as Record<string | number, number>
+      return item.chips.every((c, i) => map[i] === c.to)
+    }
+    case 'cloze': {
+      if (!Array.isArray(response)) return false
+      return item.answers.every((a, i) => response[i] === a)
+    }
+    case 'stages': {
+      if (!Array.isArray(response)) return false
+      const canonical: (string | number)[] = ['ingest', 'embed', 'retrieve', 'rerank', 'generate', 'eval']
+      return canonical.every((s, i) => response[i] === s)
+    }
+    case 'hunt': {
+      return typeof response === 'number' && Number.isInteger(response) && response === item.badIndex
+    }
+    case 'judge': {
+      return response === item.better
+    }
+    case 'querylab': {
+      if (typeof response !== 'string') return false
+      const q = response.toLowerCase()
+      if (q.trim().length < 3) return false
+      if (item.antiTerms?.some((t) => q.includes(t.toLowerCase()))) return false
+      const covered = item.goldTerms.filter((t) => q.includes(t.toLowerCase())).length
+      return covered >= item.minCoverage
+    }
+    case 'scatter': {
+      if (typeof response !== 'object' || response === null || Array.isArray(response)) return false
+      const map = response as Record<string | number, { gx: number; gy: number }>
+      return item.chips.every((c, i) => {
+        const p = map[i]
+        if (!p || typeof p.gx !== 'number' || typeof p.gy !== 'number') return false
+        return Math.abs(p.gx - c.gx) <= item.tolerance && Math.abs(p.gy - c.gy) <= item.tolerance
+      })
     }
   }
 }
