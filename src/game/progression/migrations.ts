@@ -17,6 +17,9 @@ export interface ProgressShape {
   bossesRubric: Record<string, number>
   // v3 spaced-repetition + weekly gauntlet
   gauntletBest: Record<string, number>
+  // v5 action-first aha + RAGgy quiet counters
+  labShipped: Record<string, number[]>
+  raggyQuiet: Record<string, number>
 }
 
 export interface MissItem {
@@ -56,7 +59,7 @@ export interface Settings {
   theme: 'dark' | 'light'
 }
 
-export const PROGRESS_VERSION = 4
+export const PROGRESS_VERSION = 5
 
 const DEFAULTS: Omit<ProgressShape, 'version'> = {
   xp: 0,
@@ -72,6 +75,8 @@ const DEFAULTS: Omit<ProgressShape, 'version'> = {
   misses: [],
   bossesRubric: {},
   gauntletBest: {},
+  labShipped: {},
+  raggyQuiet: {},
 }
 
 function num(v: unknown, fallback = 0): number {
@@ -125,6 +130,22 @@ function lessonsSeenRecord(v: unknown): Record<string, number[]> {
   const out: Record<string, number[]> = {}
   for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
     if (Array.isArray(val)) out[k] = val.filter((n): n is number => typeof n === 'number' && n >= 1 && n <= 5)
+  }
+  return out
+}
+
+/** Depth lists per node (same sanitizer as lessonsSeen). */
+function depthListRecord(v: unknown): Record<string, number[]> {
+  return lessonsSeenRecord(v)
+}
+
+function quietRecord(v: unknown): Record<string, number> {
+  if (typeof v !== 'object' || v === null) return {}
+  const out: Record<string, number> = {}
+  for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+    if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
+      out[k] = Math.round(val)
+    }
   }
   return out
 }
@@ -206,6 +227,8 @@ export function migrateProgress(raw: unknown, _fromVersion: number): ProgressSha
     misses: missesArray(r.misses),
     bossesRubric: stringNumRecord(r.bossesRubric),
     gauntletBest: stringNumRecord(r.gauntletBest),
+    labShipped: depthListRecord(r.labShipped),
+    raggyQuiet: quietRecord(r.raggyQuiet),
   }
 }
 
@@ -217,4 +240,8 @@ export function coveragePct(shape: Pick<ProgressShape, 'lessonsSeen'>): number {
 
 export function isLessonSeen(shape: ProgressShape, nodeId: string, depth: number): boolean {
   return (shape.lessonsSeen[nodeId] ?? []).includes(depth)
+}
+
+export function isLabShipped(shape: ProgressShape, nodeId: string, depth: number): boolean {
+  return (shape.labShipped[nodeId] ?? []).includes(depth)
 }

@@ -12,7 +12,7 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
   const playBtn = page.getByRole('button', { name: /^Play$/ }).first()
   await expect(playBtn).toBeVisible()
   await playBtn.click()
-  await expect(page.getByText(/explain/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/tune the pipeline/i).first()).toBeVisible({ timeout: 5000 })
   await advanceLearnToScenario(page, 'rag-basics', 1)
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 
@@ -61,7 +61,7 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
 test('/learn redirects to /play and no-lesson depth still clears', async ({ page }) => {
   await page.goto('/world/rag-basics/learn/1')
   await expect(page).toHaveURL(/\/world\/rag-basics\/play\/1/)
-  await expect(page.getByText(/explain/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/tune the pipeline/i).first()).toBeVisible({ timeout: 5000 })
 
   await page.goto('/world/rag-basics/play/4')
   await expect(page.getByText(/explain · depth/i)).toHaveCount(0)

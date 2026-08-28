@@ -294,15 +294,33 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
 
 ## Epic 3 — Action-first + ParamLab Ship
 
-- [ ] When a sandbox or ParamLab exists, open on that (goal chip + one RAGgy
+### Grill locks (Epic 3)
+
+- Explain unlock is **per world+depth**. First green aha on that depth unlocks
+  explain for that depth only.
+- Same-visit aha: sandbox or ParamLab Ship/green this visit unlocks explain
+  before the scenario. Replay still opens on sandbox/ParamLab; Continue enabled
+  because that depth is already shipped; optional re-Ship = 20% XP.
+- Run is not a button — sliders + live meters are Run (free). Ship commits when
+  chips are green. First Ship = 10 XP via `applyCombo`; repeat = 2 XP. Award with
+  `recordActivity`; do not fold lab XP into `recordLesson`.
+- Sandbox Continue = green (no chips, no XP). Sandbox then ParamLab when both
+  exist; explain unlocks after ParamLab Ship. Sandbox-only: Continue unlocks.
+- No lab, no sandbox: scenario-first; first scenario Ship persists unlock; later
+  visits prepend one-panel explain, then scenario + quiz.
+- One panel at a time from `src/content/lessons.ts`. RAGgy: one noticing line on
+  the opening do step; quiet after 3 greens of that mechanic. d1 does not
+  world-gate.
+
+- [x] When a sandbox or ParamLab exists, open on that (goal chip + one RAGgy
       line). Explain panels unlock after first Ship/green. Then scenario + quiz.
       Depths with no lab stay scenario-first.
-- [ ] ParamLab: **Run** = sliders, meters live, no XP. **Ship** = `checkSliderGoals`.
+- [x] ParamLab: **Run** = sliders, meters live, no XP. **Ship** = `checkSliderGoals`.
       If `PARAM_LABS` exist for that depth, Continue/next is disabled until green
       (gate already exists; add explicit Run vs Ship + combo on Ship).
-- [ ] Do not dump three explain panels as one wall; one panel at a time after
+- [x] Do not dump three explain panels as one wall; one panel at a time after
       the aha. Keep lesson data in `src/content/lessons.ts`.
-- [ ] RAGgy: one scripted noticing line on the do step; quiet after 3 successes
+- [x] RAGgy: one scripted noticing line on the do step; quiet after 3 successes
       on that mechanic. No LLM.
 
 ## Epic 4 — Today strip, first-run, thin habit UX

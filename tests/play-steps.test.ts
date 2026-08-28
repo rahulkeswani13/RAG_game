@@ -9,33 +9,73 @@ describe('quizBurstCount', () => {
   })
 })
 
-describe('buildPlaySteps', () => {
-  it('rag-basics d1 is explain, paramlab, scenario, then 3 quiz', () => {
+describe('buildPlaySteps (action-first)', () => {
+  it('rag-basics d1 locked: paramlab, scenario, quiz×3', () => {
     const world = getWorld('rag-basics')
     expect(world).toBeDefined()
-    const kinds = buildPlaySteps(world!, 1, 0).map((s) => s.kind)
-    expect(kinds).toEqual(['explain', 'paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
+    const kinds = buildPlaySteps(world!, 1, 0, { explainUnlocked: false }).map((s) => s.kind)
+    expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
-  it('includes paramlab without a lesson so chunking d1 is reachable from play', () => {
+  it('rag-basics d1 unlocked: paramlab, explain×3, scenario, quiz×3', () => {
+    const world = getWorld('rag-basics')
+    expect(world).toBeDefined()
+    const steps = buildPlaySteps(world!, 1, 0, { explainUnlocked: true })
+    const kinds = steps.map((s) => s.kind)
+    expect(kinds).toEqual([
+      'paramlab',
+      'explain',
+      'explain',
+      'explain',
+      'scenario',
+      'quiz',
+      'quiz',
+      'quiz',
+    ])
+    const panels = steps.filter((s) => s.kind === 'explain').map((s) => (s.kind === 'explain' ? s.panel : -1))
+    expect(panels).toEqual([0, 1, 2])
+  })
+
+  it('chunking d1 is paramlab-first (no lesson)', () => {
     const world = getWorld('chunking')
     expect(world).toBeDefined()
-    const kinds = buildPlaySteps(world!, 1, 0).map((s) => s.kind)
+    const kinds = buildPlaySteps(world!, 1, 0, { explainUnlocked: false }).map((s) => s.kind)
     expect(kinds[0]).toBe('paramlab')
     expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
+  })
+
+  it('chunking d2 locked: sandbox, paramlab, scenario, quiz×3', () => {
+    const world = getWorld('chunking')
+    expect(world).toBeDefined()
+    const kinds = buildPlaySteps(world!, 2, 0, { explainUnlocked: false }).map((s) => s.kind)
+    expect(kinds).toEqual(['sandbox', 'paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
+  })
+
+  it('rag-basics d3 locked: scenario, quiz×4', () => {
+    const world = getWorld('rag-basics')
+    expect(world).toBeDefined()
+    const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: false }).map((s) => s.kind)
+    expect(kinds).toEqual(['scenario', 'quiz', 'quiz', 'quiz', 'quiz'])
+  })
+
+  it('rag-basics d3 unlocked: explain×3, scenario, quiz×3', () => {
+    const world = getWorld('rag-basics')
+    expect(world).toBeDefined()
+    const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: true }).map((s) => s.kind)
+    expect(kinds).toEqual(['explain', 'explain', 'explain', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
   it('embeddings d1 is paramlab + scenario + 3 quiz (no lesson)', () => {
     const world = getWorld('embeddings')
     expect(world).toBeDefined()
-    const kinds = buildPlaySteps(world!, 1, 0).map((s) => s.kind)
+    const kinds = buildPlaySteps(world!, 1, 0, { explainUnlocked: true }).map((s) => s.kind)
     expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
   it('no-lesson depths with no paramlab get scenario + 4 quiz', () => {
     const world = getWorld('rag-basics')
     expect(world).toBeDefined()
-    const kinds = buildPlaySteps(world!, 4, 0).map((s) => s.kind)
+    const kinds = buildPlaySteps(world!, 4, 0, { explainUnlocked: false }).map((s) => s.kind)
     expect(kinds[0]).toBe('scenario')
     expect(kinds.filter((k) => k === 'quiz')).toHaveLength(4)
     expect(kinds).toHaveLength(5)

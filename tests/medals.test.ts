@@ -6,7 +6,7 @@ import { emptyDayCounters } from '../src/game/progression/quests'
 
 function fakeProgress(over: Partial<ProgressShape>): ProgressShape {
   return {
-    version: 4,
+    version: 5,
     xp: 0,
     nodes: {},
     streak: { current: 0, best: 0, lastDay: null, freezes: 0 },
@@ -20,6 +20,8 @@ function fakeProgress(over: Partial<ProgressShape>): ProgressShape {
     misses: [],
     bossesRubric: {},
     gauntletBest: {},
+    labShipped: {},
+    raggyQuiet: {},
     ...over,
   }
 }

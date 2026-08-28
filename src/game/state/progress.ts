@@ -34,6 +34,8 @@ interface Actions {
   recordReview: (results: ReviewResult[]) => void
   recordBoss: (worldId: string, scorePct: number) => void
   recordLessonSeen: (nodeId: string, depth: number) => void
+  recordLabShip: (nodeId: string, depth: number) => void
+  recordRaggyQuiet: (mechanicId: string) => void
   addMiss: (itemId: string, tag: string) => void
   clearMisses: (itemIds: string[]) => void
   recordBossRubric: (worldId: string, score: number) => void
@@ -131,6 +133,28 @@ export function createProgressStore(storage: StateStorage) {
             const seen = s.lessonsSeen[nodeId] ?? []
             if (seen.includes(depth)) return s
             return { ...s, lessonsSeen: { ...s.lessonsSeen, [nodeId]: [...seen, depth].sort((a, b) => a - b) } }
+          }),
+
+        recordLabShip: (nodeId, depth) =>
+          set((s) => {
+            const shipped = s.labShipped[nodeId] ?? []
+            if (shipped.includes(depth)) return s
+            return {
+              ...s,
+              labShipped: {
+                ...s.labShipped,
+                [nodeId]: [...shipped, depth].sort((a, b) => a - b),
+              },
+            }
+          }),
+
+        recordRaggyQuiet: (mechanicId) =>
+          set((s) => {
+            const prev = s.raggyQuiet[mechanicId] ?? 0
+            return {
+              ...s,
+              raggyQuiet: { ...s.raggyQuiet, [mechanicId]: prev + 1 },
+            }
           }),
 
         addMiss: (itemId, tag) =>
