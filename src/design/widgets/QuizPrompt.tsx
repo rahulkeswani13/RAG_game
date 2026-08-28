@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { QuizItem } from '../../content/schema'
 import type { Response } from '../../game/engine/scoring'
 import {
@@ -13,6 +13,21 @@ import {
   ScatterEditor,
   StagesEditor,
 } from './QuizEditors'
+
+const STRUCTURED_FORMATS: ReadonlySet<QuizItem['format']> = new Set([
+  'matching',
+  'ordering',
+  'buckets',
+  'cloze',
+  'scatter',
+  'stages',
+  'querylab',
+  'numeric',
+])
+
+export function isStructuredFormat(format: QuizItem['format']): boolean {
+  return STRUCTURED_FORMATS.has(format)
+}
 
 export function useQuizKeys({
   item,
@@ -70,6 +85,38 @@ export function useQuizKeys({
 }
 
 export function QuizPrompt({
+  item,
+  locked,
+  value,
+  onChange,
+}: {
+  item: QuizItem
+  locked: boolean
+  value: Response | null
+  onChange: React.Dispatch<React.SetStateAction<Response | null>>
+}) {
+  const [draftKey, setDraftKey] = useState(0)
+  return (
+    <>
+      <QuizPromptFields key={draftKey} item={item} locked={locked} value={value} onChange={onChange} />
+      {!locked && isStructuredFormat(item.format) && (
+        <button
+          type="button"
+          data-testid="start-over"
+          onClick={() => {
+            onChange(null)
+            setDraftKey((k) => k + 1)
+          }}
+          className="press mt-3 inline-flex min-h-11 items-center justify-center self-start rounded-sm border border-line bg-raised px-4 font-code text-xs font-bold text-mid hover:border-mid hover:text-hi"
+        >
+          Start over
+        </button>
+      )}
+    </>
+  )
+}
+
+function QuizPromptFields({
   item,
   locked,
   value,

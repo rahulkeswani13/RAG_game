@@ -65,7 +65,7 @@ export function GlossaryTip({ tag, children }: { tag: string; children: React.Re
               GLOSSARY →
             </Link>
             <Link
-              to={`/world/${entry.firstIntroduced.worldId}/learn/${entry.firstIntroduced.depth}`}
+              to={`/world/${entry.firstIntroduced.worldId}/play/${entry.firstIntroduced.depth}`}
               className="press inline-flex min-h-9 items-center rounded-sm border border-line bg-base px-2.5 font-code text-[11px] font-bold tracking-widest text-mid hover:border-mid"
               onClick={() => setOpen(false)}
             >

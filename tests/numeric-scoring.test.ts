@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isCorrect } from '../src/game/engine/scoring'
+import { grade, isCorrect, passed } from '../src/game/engine/scoring'
 import type { NumericItem } from '../src/content/schema'
 
 describe('numeric format grading', () => {
@@ -39,5 +39,12 @@ describe('numeric format grading', () => {
   it('rejects NaN and infinities', () => {
     expect(isCorrect(item, Number.NaN)).toBe(false)
     expect(isCorrect(item, Infinity)).toBe(false)
+  })
+
+  it('grades numeric as binary 0 or 1', () => {
+    expect(grade(item, 60)).toBe(1)
+    expect(grade(item, 59)).toBe(0)
+    expect(passed(item, 60)).toBe(true)
+    expect(passed(item, 59)).toBe(false)
   })
 })

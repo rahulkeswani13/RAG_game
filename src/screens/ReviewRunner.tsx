@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { findItem, getWorld } from '../content'
 import type { QuizItem, ScenarioItem } from '../content/schema'
-import { advanceCombo, comboMultiplier, comboXp, isCorrect, type Response } from '../game/engine/scoring'
-import { applyMetricsDelta } from '../game/engine/simulation'
+import { applyCombo, passed, type Response } from '../game/engine/scoring'
 import { isDue } from '../game/engine/srs'
 import { dayKey } from '../game/progression/streaks'
 import { useProgress } from '../game/state/progress'
@@ -13,43 +12,10 @@ import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
+import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
 import { LinkifiedText } from '../design/GlossaryTip'
 
-const BASE = { recallAtK: 0.55, faithfulness: 0.6, latencyMs: 900, costUsdPer1k: 1 }
-
-const LABELS_JARGON = { recall: 'recall@k', faithfulness: 'faithfulness', latency: 'latency', cost: 'cost' }
-const LABELS_PLAIN = { recall: 'found the right clues', faithfulness: 'stuck to the clues', latency: 'speed', cost: 'cost' }
-
 type ReviewItem = QuizItem | ScenarioItem
-
-function Meters({ recallAtK, faithfulness, latencyMs, costUsdPer1k, plain = false }: {
-  recallAtK: number
-  faithfulness: number
-  latencyMs: number
-  costUsdPer1k: number
-  plain?: boolean
-}) {
-  const m = { recallAtK, faithfulness, latencyMs, costUsdPer1k }
-  const L = plain ? LABELS_PLAIN : LABELS_JARGON
-  return (
-    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 font-code text-xs text-mid">
-      <span>
-        {L.recall} <span className="text-hi">{(m.recallAtK * 100).toFixed(0)}%</span>
-        <span className="mt-1 block h-1.5 overflow-hidden rounded bg-line">
-          <span className="rq-meter-fill rounded bg-retrieval" style={{ transform: `scaleX(${m.recallAtK})` }} />
-        </span>
-      </span>
-      <span>
-        {L.faithfulness} <span className="text-hi">{(m.faithfulness * 100).toFixed(0)}%</span>
-        <span className="mt-1 block h-1.5 overflow-hidden rounded bg-line">
-          <span className="rq-meter-fill rounded bg-evalmint" style={{ transform: `scaleX(${m.faithfulness})` }} />
-        </span>
-      </span>
-      <span>{L.latency} <span className="text-hi">{(m.latencyMs / 1000).toFixed(1)}s</span></span>
-      <span>{L.cost} <span className="text-hi">${m.costUsdPer1k.toFixed(2)}/1k</span></span>
-    </div>
-  )
-}
 
 /**
  * Spaced-repetition drill: every miss whose due day has arrived, graded once,
@@ -94,17 +60,17 @@ export default function ReviewRunner() {
       ok =
         step.item.kind === 'scenario'
           ? !!step.item.options[response as number]?.best
-          : isCorrect(step.item, response)
+          : passed(step.item, response)
     } catch {
       ok = false
     }
-    const nc = advanceCombo(combo, ok)
-    setCombo(nc)
+    const applied = applyCombo(combo, ok, step.item.xpBase ?? 10)
+    setCombo(applied.combo)
     if (sound) {
-      try { (ok ? sfx.correct : sfx.wrong)(nc.streak >= 5) } catch { /* audio may fail */ }
+      try { (ok ? sfx.correct : sfx.wrong)(applied.combo.streak >= 5) } catch { /* audio may fail */ }
     }
     setLastCorrect(ok)
-    setTally((t) => [...t, { itemId: step.miss.itemId, correct: ok, xpEach: comboXp(step.item.xpBase ?? 10, comboMultiplier(nc)) }])
+    setTally((t) => [...t, { itemId: step.miss.itemId, correct: ok, xpEach: applied.xp }])
     setChecked(true)
   }
 
@@ -216,51 +182,15 @@ export default function ReviewRunner() {
           <h2 className="mt-2 font-display text-lg font-bold leading-snug"><LinkifiedText text={it.prompt} /></h2>
 
           {it.kind === 'scenario' ? (
-            <>
-              <p className="mt-3 rounded-lg border border-line bg-base/60 p-3 text-sm leading-relaxed"><LinkifiedText text={it.situation} /></p>
-              {!checked && <p className="mt-3 font-code text-xs text-mid">pick a fix — watch the meters</p>}
-              {!checked && <Meters {...BASE} plain={plainMeters} />}
-              <div className="mt-3 space-y-2">
-                {it.options.map((o, i) => {
-                  const selected = response === i
-                  return (
-                    <button
-                      key={i}
-                      onClick={() => !checked && setResponse(i)}
-                      disabled={checked}
-                      className={`press block w-full rounded-xl border p-3 text-left text-sm ${
-                        selected && !checked ? 'border-retrieval bg-retrieval/10' : 'border-line hover:border-mid'
-                      } ${
-                        checked && selected
-                          ? o.best
-                            ? 'highlight-sweep border-evalmint'
-                            : 'border-danger/50 line-through opacity-70 decoration-danger decoration-2'
-                          : ''
-                      }`}
-                    >
-                      {o.label}
-                    </button>
-                  )
-                })}
-              </div>
-              {checked && response !== null && (
-                <div className="card-in mt-4">
-                  {(() => {
-                    try {
-                      const opt = it.options[response as number]
-                      const m = applyMetricsDelta(BASE, opt?.metrics ?? { recallAtK: 0, faithfulness: 0, latencyMs: 0, costUsdPer1k: 0 })
-                      return <Meters {...m} plain={plainMeters} />
-                    } catch {
-                      return <p className="font-code text-xs text-mid">metrics unavailable</p>
-                    }
-                  })()}
-                  <p className={`mt-3 text-sm font-medium ${lastCorrect ? 'text-evalmint' : 'text-danger'}`}>
-                    {raggySays(lastCorrect ? 'correct' : 'wrong', index)}
-                  </p>
-                  <p className="mt-1 text-sm text-mid"><LinkifiedText text={it.explanation} /></p>
-                </div>
-              )}
-            </>
+            <ScenarioPrompt
+              item={it}
+              locked={checked}
+              value={typeof response === 'number' ? response : null}
+              onChange={(i) => setResponse(i)}
+              lastCorrect={lastCorrect}
+              moodLine={checked ? raggySays(lastCorrect ? 'correct' : 'wrong', index) : undefined}
+              plainMeters={plainMeters}
+            />
           ) : (
             <>
               <div className="mt-4 grid gap-2">
@@ -285,9 +215,9 @@ export default function ReviewRunner() {
 
       <footer className="mx-auto mt-4 flex w-full max-w-2xl items-center gap-2">
         <Button className="flex-1" disabled={response === null && !checked} onClick={checked ? next : submit}>
-          {checked ? (index + 1 >= queue.length ? 'See results' : 'Next →') : 'Submit'}
+          {checked ? (index + 1 >= queue.length ? 'See results' : 'Next →') : 'Ship'}
         </Button>
-        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked ? 'continue' : 'submit'}</span>
+        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked ? 'continue' : 'ship'}</span>
       </footer>
     </main>
   )

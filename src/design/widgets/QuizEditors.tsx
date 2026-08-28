@@ -25,14 +25,17 @@ export function BucketsEditor({ item, locked, value, onChange }: { item: { bucke
           const placedAt = current[i]
           const placed = placedAt != null ? item.buckets[placedAt]?.label : null
           const needsHome = placed == null
+          const inRightBucket = placedAt === c.to
           return (
-            <div key={i} data-testid="bucket-chip" className={`rounded-sm border p-2.5 font-ui text-sm leading-snug ${needsHome && !locked ? 'border-generation/60 bg-generation/5' : 'border-line bg-base'}`}>
+            <div key={i} data-testid="bucket-chip" className={`rounded-sm border p-2.5 font-ui text-sm leading-snug ${needsHome && !locked ? 'border-generation/60 bg-generation/5' : inRightBucket ? 'border-evalmint/60 bg-evalmint/5' : 'border-danger/50 bg-danger/5'}`}>
               <span>{c.label}</span>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {needsHome ? (
                   <span className="font-code text-[11px] text-mid">sort into:</span>
                 ) : (
-                  <span className="rounded-sm bg-evalmint/15 px-2 py-0.5 font-code text-[11px] font-bold text-evalmint">✓ {placed}</span>
+                  <span className={`rounded-sm px-2 py-0.5 font-code text-[11px] font-bold ${inRightBucket ? 'bg-evalmint/15 text-evalmint' : 'bg-danger/15 text-danger'}`}>
+                    {inRightBucket ? '✓' : '✗'} {placed}
+                  </span>
                 )}
                 {!locked && item.buckets.map((b, bi) => (
                   <button
@@ -55,7 +58,7 @@ export function BucketsEditor({ item, locked, value, onChange }: { item: { bucke
 }
 
 /** Cloze: fill blanks from a word bank. Value: (bankIndex | undefined)[] per blank. */
-export function ClozeEditor({ item, locked, value, onChange }: { item: { template: string; options: string[] }; locked: boolean; value: (number | undefined)[] | null; onChange: (v: (number | undefined)[]) => void }) {
+export function ClozeEditor({ item, locked, value, onChange }: { item: { template: string; options: string[]; answers?: number[] }; locked: boolean; value: (number | undefined)[] | null; onChange: (v: (number | undefined)[]) => void }) {
   const blanks = (item.template.match(/___/g) ?? []).length
   const current = value ?? Array.from({ length: blanks }, () => undefined)
   if (blanks === 0) return <p className="font-code text-xs text-mid">No blanks in template.</p>
@@ -78,7 +81,7 @@ export function ClozeEditor({ item, locked, value, onChange }: { item: { templat
               <span className="mx-1 inline-flex min-w-24 items-center gap-1 border-b-2 border-dashed border-generation pb-0.5">
                 {current[i] != null ? (
                   <>
-                    <span className="font-semibold text-generation">{item.options[current[i] as number]}</span>
+                    <span className={`font-semibold ${item.answers != null && current[i] === item.answers[i] ? 'text-evalmint' : item.answers != null ? 'text-danger' : 'text-generation'}`}>{item.options[current[i] as number]}</span>
                     {!locked && (
                       <button aria-label={`clear blank ${i + 1}`} onClick={() => setBlank(i, undefined)} className="press inline-flex min-h-11 min-w-11 items-center justify-center font-code text-xs text-mid hover:text-danger">×</button>
                     )}
@@ -158,7 +161,7 @@ export function StagesEditor({ locked, value, onChange }: { locked: boolean; val
             }
           }}
           data-testid="pipeline-stage"
-          className={`flex items-center gap-2 rounded-sm border border-line bg-base p-2 font-code text-sm ${locked ? '' : 'cursor-grab active:cursor-grabbing'}`}
+          className={`flex items-center gap-2 rounded-sm border bg-base p-2 font-code text-sm ${locked ? '' : 'cursor-grab active:cursor-grabbing'} ${displayOrder[pos] === PIPELINE_STAGES[pos] ? 'border-evalmint/60' : 'border-line'}`}
         >
           {!locked && <span aria-hidden className="select-none font-bold text-mid">⠿</span>}
           <span className="text-mid">{pos + 1}.</span>
@@ -209,7 +212,7 @@ export function OrderingEditor({ item, locked, value, onChange }: { item: { step
             dragFromRef.current = -1
             dragTo(from, pos)
           }}
-          className={`flex items-center gap-2 rounded-sm border border-line bg-base p-2 font-code text-xs ${locked ? '' : 'cursor-grab active:cursor-grabbing'}`}
+          className={`flex items-center gap-2 rounded-sm border bg-base p-2 font-code text-xs ${locked ? '' : 'cursor-grab active:cursor-grabbing'} ${item.correctOrder[pos] === stepIdx ? 'border-evalmint/60' : 'border-line'}`}
           data-testid="order-card"
         >
           {!locked && (
@@ -230,7 +233,10 @@ export function OrderingEditor({ item, locked, value, onChange }: { item: { step
  * Free numeric input with optional unit label. Value contract: number | null.
  * Keyboard-native (input type=text inputmode=decimal so mobile gets a numpad).
  */
-export function NumericEditor({ item, locked, value, onChange }: { item: { answer?: number; unit?: string; placeholder?: string }; locked: boolean; value: number | null; onChange: (v: number) => void }) {
+export function NumericEditor({ item, locked, value, onChange }: { item: { answer?: number; unit?: string; placeholder?: string; tolerance?: number }; locked: boolean; value: number | null; onChange: (v: number) => void }) {
+  const has = typeof value === 'number' && Number.isFinite(value)
+  const inRange =
+    has && item.answer != null && Math.abs((value as number) - item.answer) <= (item.tolerance ?? 0) + 1e-9
   return (
     <div className="flex items-center gap-2">
       <input
@@ -244,7 +250,15 @@ export function NumericEditor({ item, locked, value, onChange }: { item: { answe
           const parsed = Number(e.target.value)
           onChange(Number.isFinite(parsed) && e.target.value.trim() !== '' ? parsed : Number.NaN)
         }}
-        className={`min-h-11 w-40 rounded-sm border px-3 font-code text-base tabular-nums outline-none focus:border-generation ${locked ? 'border-line bg-line/30 opacity-70' : 'border-line bg-base focus:bg-raised'}`}
+        className={`min-h-11 w-40 rounded-sm border px-3 font-code text-base tabular-nums outline-none ${
+          locked
+            ? 'border-line bg-line/30 opacity-70'
+            : inRange
+              ? 'border-evalmint bg-evalmint/5 focus:border-evalmint'
+              : has
+                ? 'border-generation bg-base focus:border-generation'
+                : 'border-line bg-base focus:border-generation'
+        }`}
       />
       {item.unit && <span className="font-code text-sm text-mid">{item.unit}</span>}
     </div>
@@ -316,11 +330,12 @@ export function JudgeEditor({ item, locked, value, onChange }: { item: { answerA
  * Query lab: type your own rewritten query. Live coverage chips show which
  * gold concepts you've hit. Value: the raw string.
  */
-export function QueryLabEditor({ item, locked, value, onChange }: { item: { goldTerms: string[]; minCoverage: number }; locked: boolean; value: string | null; onChange: (v: string) => void }) {
+export function QueryLabEditor({ item, locked, value, onChange }: { item: { goldTerms: string[]; minCoverage: number; antiTerms?: string[] }; locked: boolean; value: string | null; onChange: (v: string) => void }) {
   const q = (value ?? '').toLowerCase()
   const hit = (t: string) => q.includes(t.toLowerCase())
   const covered = item.goldTerms.filter(hit).length
   const meetsBar = covered >= item.minCoverage
+  const antiHits = (item.antiTerms ?? []).filter((t) => q.includes(t.toLowerCase()))
   return (
     <div className="grid gap-3">
       <input
@@ -330,7 +345,15 @@ export function QueryLabEditor({ item, locked, value, onChange }: { item: { gold
         value={value ?? ''}
         placeholder="type your rewritten query…"
         onChange={(e) => onChange(e.target.value)}
-        className={`min-h-11 w-full rounded-sm border px-3 font-code text-sm outline-none focus:border-generation ${locked ? 'border-line bg-line/30 opacity-70' : 'border-line bg-base focus:bg-raised'}`}
+        className={`min-h-11 w-full rounded-sm border px-3 font-code text-sm outline-none ${
+          locked
+            ? 'border-line bg-line/30 opacity-70'
+            : antiHits.length > 0
+              ? 'border-danger bg-danger/5 focus:border-danger'
+              : meetsBar
+                ? 'border-evalmint bg-evalmint/5 focus:border-evalmint'
+                : 'border-line bg-base focus:border-generation'
+        }`}
       />
       <div>
         <p className="font-code text-[11px] uppercase tracking-widest text-mid">concept coverage — hit at least {item.minCoverage}</p>
@@ -345,7 +368,12 @@ export function QueryLabEditor({ item, locked, value, onChange }: { item: { gold
             </span>
           ))}
         </div>
-        {!locked && covered > 0 && (
+        {antiHits.length > 0 && !locked && (
+          <p className="mt-1.5 font-code text-xs text-danger" role="status">
+            Drop filler like {antiHits.map((t) => `“${t}”`).join(', ')} — it tanks retrieval.
+          </p>
+        )}
+        {!locked && covered > 0 && antiHits.length === 0 && (
           <p className={`mt-1.5 font-code text-xs ${meetsBar ? 'text-evalmint' : 'text-mid'}`} role="status">
             {meetsBar ? `✓ ${covered}/${item.goldTerms.length} concepts — good rewrite` : `${covered}/${item.goldTerms.length} concepts — keep going`}
           </p>
@@ -359,7 +387,7 @@ const GRID_COLS = 8
 const GRID_ROWS = 6
 
 /** Concept-map pinning: assign each doc chip a grid cell. Value: Record<chipIndex, {gx,gy}>. */
-export function ScatterEditor({ item, locked, value, onChange }: { item: { chips: { label: string }[] }; locked: boolean; value: Record<number, { gx: number; gy: number }> | null; onChange: (v: Record<number, { gx: number; gy: number }>) => void }) {
+export function ScatterEditor({ item, locked, value, onChange }: { item: { chips: { label: string; gx?: number; gy?: number }[]; tolerance?: number }; locked: boolean; value: Record<number, { gx: number; gy: number }> | null; onChange: (v: Record<number, { gx: number; gy: number }>) => void }) {
   const [selected, setSelected] = useState<number | null>(null)
   const current = value ?? {}
   const chipsLen = item?.chips?.length ?? 0
@@ -378,6 +406,13 @@ export function ScatterEditor({ item, locked, value, onChange }: { item: { chips
         {item.chips.map((c, i) => {
           const placed = current[i]
           const isSelected = selected === i
+          const tol = item.tolerance ?? 0
+          const inTol =
+            placed != null &&
+            typeof c.gx === 'number' &&
+            typeof c.gy === 'number' &&
+            Math.abs(placed.gx - c.gx) <= tol &&
+            Math.abs(placed.gy - c.gy) <= tol
           return (
             <button
               key={i}
@@ -385,7 +420,15 @@ export function ScatterEditor({ item, locked, value, onChange }: { item: { chips
               disabled={locked}
               aria-pressed={isSelected}
               onClick={() => setSelected(isSelected ? null : i)}
-              className={`press min-h-11 rounded-sm border px-2.5 py-1.5 font-code text-xs ${isSelected && !locked ? 'border-generation bg-generation/15 font-bold text-hi' : placed ? 'border-evalmint/50 bg-evalmint/5 text-evalmint' : 'border-line bg-base text-hi hover:border-mid'}`}
+              className={`press min-h-11 rounded-sm border px-2.5 py-1.5 font-code text-xs ${
+                isSelected && !locked
+                  ? 'border-generation bg-generation/15 font-bold text-hi'
+                  : inTol
+                    ? 'border-evalmint/50 bg-evalmint/5 text-evalmint'
+                    : placed
+                      ? 'border-danger/50 bg-danger/5 text-danger'
+                      : 'border-line bg-base text-hi hover:border-mid'
+              }`}
             >
               {placed ? `📍 ${c.label}` : c.label}
             </button>
@@ -464,6 +507,7 @@ export function MatchingEditor({ item, locked, value, onChange }: { item: { id: 
   const leftCard = (i: number) => {
     const matchedRight = current[i]
     const isSelected = selectedLeft === i
+    const pairOk = matchedRight === i
     return (
       <button
         key={`l-${i}`}
@@ -475,11 +519,19 @@ export function MatchingEditor({ item, locked, value, onChange }: { item: { id: 
           if (matchedRight != null) { clear(i); return }
           setSelectedLeft(isSelected ? null : i)
         }}
-        className={`press w-full rounded-sm border p-3 text-left font-ui text-sm leading-snug ${isSelected && !locked ? 'border-retrieval bg-retrieval/10' : matchedRight != null ? 'border-evalmint/60 bg-evalmint/5' : 'border-line bg-base hover:border-mid'} ${locked ? 'cursor-default' : ''}`}
+        className={`press w-full rounded-sm border p-3 text-left font-ui text-sm leading-snug ${
+          isSelected && !locked
+            ? 'border-retrieval bg-retrieval/10'
+            : matchedRight != null && pairOk
+              ? 'border-evalmint/60 bg-evalmint/5'
+              : matchedRight != null
+                ? 'border-danger/50 bg-danger/5'
+                : 'border-line bg-base hover:border-mid'
+        } ${locked ? 'cursor-default' : ''}`}
       >
         <span className="font-semibold">{item.pairs[i].left}</span>
         {matchedRight != null && (
-          <span className="mt-1 flex items-center justify-between font-code text-xs text-evalmint">
+          <span className={`mt-1 flex items-center justify-between font-code text-xs ${pairOk ? 'text-evalmint' : 'text-danger'}`}>
             <span>→ {item.pairs[matchedRight].right}</span>
             {!locked && <span className="text-mid">tap to undo</span>}
           </span>

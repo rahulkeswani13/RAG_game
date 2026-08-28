@@ -4,7 +4,7 @@ import type { QuizItem } from '../content/schema'
 import { findItem } from '../content'
 import { buildInterview } from '../game/engine/mock-interview'
 import { dayKey } from '../game/progression/streaks'
-import { advanceCombo, comboMultiplier, comboXp, isCorrect, type Response } from '../game/engine/scoring'
+import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
 import { useProgress } from '../game/state/progress'
 import { raggySays } from '../data/raggy-lines'
 import { Raggy } from '../design/visuals/Raggy'
@@ -55,26 +55,25 @@ export default function MockInterview() {
     if (!current || checked || response === null) return
     let ok = false
     try {
-      ok = isCorrect(current.item, response)
+      ok = passed(current.item, response)
     } catch {
       ok = false
     }
-    const nc = advanceCombo(combo, ok)
-    setCombo(nc)
+    const applied = applyCombo(combo, ok, current.item.xpBase ?? 10)
+    setCombo(applied.combo)
     if (ok) {
       try {
-        setXpTotal((x) => x + comboXp(current.item.xpBase ?? 10, comboMultiplier(nc)))
+        setXpTotal((x) => x + applied.xp)
       } catch { /* keep playing */ }
     }
     if (sound) {
-      try { (ok ? sfx.correct : sfx.wrong)(nc.streak >= 5) } catch { /* audio may fail */ }
+      try { (ok ? sfx.correct : sfx.wrong)(applied.combo.streak >= 5) } catch { /* audio may fail */ }
     }
     setLastCorrect(ok)
     setResults((r) => [...r, ok])
     setChecked(true)
-    const xpEach = ok ? comboXp(current.item.xpBase ?? 10, comboMultiplier(nc)) : 0
     try {
-      recordActivity({ answers: 1, correct: ok ? 1 : 0, xpEarned: xpEach })
+      recordActivity({ answers: 1, correct: ok ? 1 : 0, xpEarned: applied.xp })
     } catch { /* progression must never crash play */ }
   }
 
@@ -210,9 +209,9 @@ export default function MockInterview() {
 
       <footer className="mx-auto mt-4 flex w-full max-w-2xl items-center gap-2">
         <Button className="flex-1" disabled={response === null && !checked} onClick={checked ? next : submit}>
-          {checked ? (index + 1 >= items.length ? 'See verdict' : 'Next question →') : 'Answer'}
+          {checked ? (index + 1 >= items.length ? 'See verdict' : 'Next question →') : 'Ship'}
         </Button>
-        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked ? 'continue' : 'submit'}</span>
+        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked ? 'continue' : 'ship'}</span>
       </footer>
     </main>
   )

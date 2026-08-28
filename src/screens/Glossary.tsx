@@ -75,7 +75,7 @@ export default function Glossary() {
                   {e.related && e.related.length > 0 && <p className="mt-1.5 font-code text-[11px] text-mid">related: {e.related.join(' · ')}</p>}
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <span className="rounded-sm border border-line bg-base px-1.5 py-0.5 font-code text-[10px] text-mid">first: {e.firstIntroduced.worldId} d{e.firstIntroduced.depth}</span>
-                    <Link to={`/world/${e.firstIntroduced.worldId}/learn/${e.firstIntroduced.depth}`} className="press inline-flex min-h-9 items-center rounded-sm border border-retrieval bg-retrieval px-2.5 font-code text-[11px] font-bold tracking-widest text-on-accent">LESSON →</Link>
+                    <Link to={`/world/${e.firstIntroduced.worldId}/play/${e.firstIntroduced.depth}`} className="press inline-flex min-h-9 items-center rounded-sm border border-retrieval bg-retrieval px-2.5 font-code text-[11px] font-bold tracking-widest text-on-accent">LESSON →</Link>
                   </div>
                 </article>
               )
