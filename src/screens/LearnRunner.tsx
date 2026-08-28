@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { depthItems, getWorld, quizForAttempt } from '../content'
+import { getWorld } from '../content'
 import { getLesson } from '../content/lessons'
 import type { QuizItem, ScenarioItem } from '../content/schema'
-import { applyCombo, comboMultiplier, isCorrect, type Response } from '../game/engine/scoring'
-import { applyMetricsDelta } from '../game/engine/simulation'
+import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
 import { useProgress } from '../game/state/progress'
 import { raggySays } from '../data/raggy-lines'
 import { Raggy } from '../design/visuals/Raggy'
@@ -19,17 +18,12 @@ import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
 import ParamLab from '../design/widgets/ParamLab'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
-import { paramLabFor, type SliderGoal } from '../game/engine/params'
+import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
+import { type SliderGoal } from '../game/engine/params'
 import { glossaryCoverage } from '../content/prerequisites'
+import { buildPlaySteps, type PlayStep } from '../game/engine/play-steps'
 
-const BASE = { recallAtK: 0.55, faithfulness: 0.6, latencyMs: 900, costUsdPer1k: 1 }
-
-type Step =
-  | { kind: 'explain'; lesson: NonNullable<ReturnType<typeof getLesson>> }
-  | { kind: 'sandbox'; lesson: NonNullable<ReturnType<typeof getLesson>> }
-  | { kind: 'scenario'; item: ScenarioItem }
-  | { kind: 'quiz'; item: QuizItem }
-  | { kind: 'paramlab'; goals: SliderGoal[] }
+type Step = PlayStep
 
 function VisualFor({ visual, lesson }: { visual?: string; lesson?: { sandbox?: string } }) {
   if (visual === 'pipeline') return <PipelineDiagram active={2} />
@@ -70,23 +64,8 @@ export default function LearnRunner() {
 
   const steps: Step[] = useMemo(() => {
     if (!world || !Number.isInteger(depth) || depth < 1 || depth > 5) return []
-    const scenarios = depthItems(world, depth).scenarios
-    if (scenarios.length === 0) return []
-    const scenario = scenarios[attempt % scenarios.length]
-    const out: Step[] = []
-    if (lesson) {
-      out.push({ kind: 'explain', lesson })
-      if (lesson.sandbox && lesson.sandbox !== 'none') out.push({ kind: 'sandbox', lesson })
-    }
-    // goal-constraint param lab between demo and do (worlds 1-3 at d1-d2)
-    const labGoals = paramLabFor(world.world.id, depth)
-    if (labGoals) out.push({ kind: 'paramlab', goals: labGoals })
-    out.push({ kind: 'scenario', item: scenario })
-    // learn mode = 3 quiz to reduce wall; drill keeps 4
-    const quizzes = quizForAttempt(world, depth, attempt, 3)
-    for (const q of quizzes) out.push({ kind: 'quiz', item: q })
-    return out
-  }, [world, depth, attempt, lesson])
+    return buildPlaySteps(world, depth, attempt)
+  }, [world, depth, attempt])
 
   const [index, setIndex] = useState(0)
   const [response, setResponse] = useState<Response | null>(null)
@@ -102,6 +81,12 @@ export default function LearnRunner() {
   const step = steps[index]
   const lastCorrect = results[results.length - 1]
 
+  useEffect(() => {
+    if (!worldId || !Number.isInteger(depth) || depth < 1 || depth > 5) return
+    if (steps.length === 0) return
+    try { recordLessonSeen(`${worldId}-core`, depth) } catch { /* ignore */ }
+  }, [worldId, depth, steps.length, recordLessonSeen])
+
   // Reset response/checked whenever step index changes.
   // Also reset when steps array identity changes (e.g., world/depth/attempt switch) to avoid stale response types leaking across formats.
   // eslint-disable-next-line react/set-state-in-effect
@@ -111,13 +96,6 @@ export default function LearnRunner() {
     setLabMet(false)
   }, [index, steps.length])
 
-  // auto-mark lesson seen when we pass explain step
-  useEffect(() => {
-    if (step?.kind === 'explain' && !seenExplain) {
-      // require explicit click, not auto
-    }
-  }, [step, seenExplain])
-
   const submit = () => {
     if (!step || checked || response === null) return
     if (step.kind === 'explain' || step.kind === 'sandbox') return
@@ -126,7 +104,7 @@ export default function LearnRunner() {
     try {
       ok = step.kind === 'scenario'
         ? !!step.item.options[response as number]?.best
-        : isCorrect(step.item as QuizItem, response)
+        : passed(step.item as QuizItem, response)
     } catch {
       ok = false
     }
@@ -325,7 +303,7 @@ export default function LearnRunner() {
         <div className="rq-meter-fill rounded bg-retrieval" style={{ transform: `scaleX(${progressPct / 100})` }} />
       </div>
 
-      <section key={`${step.kind}-${'lesson' in step ? step.lesson.worldId : (step as { item?: { id: string }; goals?: SliderGoal[] }).item?.id ?? (step as { goals?: SliderGoal[] }).goals?.map((g) => g.label).join('|') ?? 'lab'}`} className="mt-4 flex-1">
+      <section key={`${step.kind}-${'lesson' in step ? step.lesson.worldId : (step as { item?: { id: string }; goals?: SliderGoal[] }).item?.id ?? (step as { goals?: SliderGoal[] }).goals?.map((g) => g.label).join('|') ?? 'lab'}`} className="card-in mt-4 flex-1">
         {step.kind === 'paramlab' && (
           <div className="mx-auto max-w-2xl rounded-sm border border-line bg-raised p-4 sm:p-5">
             <p className="font-code text-[11px] uppercase tracking-widest text-mid">lab · tune the pipeline</p>
@@ -417,61 +395,14 @@ export default function LearnRunner() {
               <h2 className="mt-2 font-display text-lg font-bold leading-snug"><LinkifiedText text={step.item.prompt} /></h2>
 
               {step.kind === 'scenario' ? (
-                <>
-                  <p className="mt-3 rounded-sm border border-line bg-base p-3 font-ui text-sm leading-relaxed text-mid"><LinkifiedText text={step.item.situation} /></p>
-                  {!checked && <p className="mt-2 font-code text-xs text-mid">Pick a fix — watch the meters.</p>}
-                  {/* meters - inline chart, not text */}
-                  {!checked && (
-                    <div className="mt-3 grid grid-cols-2 gap-3 font-code text-xs">
-                      <span>recall@k <b className="text-hi">{(BASE.recallAtK * 100).toFixed(0)}%</b><span className="mt-1 block h-1 overflow-hidden rounded bg-line"><span className="rq-meter-fill rounded bg-retrieval" style={{ transform: `scaleX(${BASE.recallAtK})` }} /></span></span>
-                      <span>faith <b className="text-hi">{(BASE.faithfulness * 100).toFixed(0)}%</b><span className="mt-1 block h-1 overflow-hidden rounded bg-line"><span className="rq-meter-fill rounded bg-evalmint" style={{ transform: `scaleX(${BASE.faithfulness})` }} /></span></span>
-                    </div>
-                  )}
-                  <div className="mt-3 grid gap-2">
-                    {step.item.options.map((o, i) => {
-                      const selected = response === i
-                      return (
-                        <button
-                          key={i}
-                          onClick={() => !checked && setResponse(i)}
-                          disabled={checked}
-                          className={`press w-full rounded-sm border p-3 text-left font-ui text-sm leading-snug ${selected && !checked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${checked && selected ? (o.best ? 'border-evalmint bg-evalmint/10' : 'border-danger/50 line-through decoration-danger decoration-2 opacity-70') : ''}`}
-                        >
-                          {o.label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                  {checked && response !== null && (
-                    <div className="mt-4 border-t border-line pt-3">
-                      <div className="grid grid-cols-2 gap-3 font-code text-xs">
-                        {(() => {
-                          try {
-                            const opt = step.item.options[response as number]
-                            const m = applyMetricsDelta(BASE, opt?.metrics ?? { recallAtK: 0, faithfulness: 0, latencyMs: 0, costUsdPer1k: 0 })
-                            return (
-                              <>
-                                <span>recall@k <b className="text-hi">{(m.recallAtK * 100).toFixed(0)}%</b></span>
-                                <span>faith <b className="text-hi">{(m.faithfulness * 100).toFixed(0)}%</b></span>
-                                <span>latency <b className="text-hi">{(m.latencyMs / 1000).toFixed(1)}s</b></span>
-                                <span>cost <b className="text-hi">${m.costUsdPer1k.toFixed(2)}/1k</b></span>
-                              </>
-                            )
-                          } catch {
-                            return <span className="text-mid">metrics unavailable</span>
-                          }
-                        })()}
-                      </div>
-                      <div className="mt-2 flex items-start gap-2">
-                        <Raggy mood={lastCorrect ? 'correct' : 'wrong'} size={44} className="shrink-0" />
-                        <div className="min-w-0">
-                          <p className={`font-code text-xs font-bold ${lastCorrect ? 'text-evalmint' : 'text-danger'}`}>{raggySays(lastCorrect ? 'correct' : 'wrong', index)}</p>
-                          <p className="mt-1 font-code text-xs leading-relaxed text-mid"><LinkifiedText text={step.item.explanation} /></p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
+                <ScenarioPrompt
+                  item={step.item}
+                  locked={checked}
+                  value={typeof response === 'number' ? response : null}
+                  onChange={(i) => setResponse(i)}
+                  lastCorrect={lastCorrect}
+                  moodLine={checked ? raggySays(lastCorrect ? 'correct' : 'wrong', index) : undefined}
+                />
               ) : (
                 <>
                   <div className="mt-4 grid gap-2">
@@ -508,9 +439,9 @@ export default function LearnRunner() {
           }
           onClick={isExplain || isSandbox || step.kind === 'paramlab' ? next : checked ? next : submit}
         >
-          {isExplain ? (seenExplain ? 'Continue →' : "I've got it →") : isSandbox ? 'To the scenario →' : step.kind === 'paramlab' ? 'To the scenario →' : checked ? (index + 1 >= steps.length ? 'See results' : 'Next →') : 'Submit'}
+          {isExplain ? (seenExplain ? 'Continue →' : "I've got it →") : isSandbox ? 'To the scenario →' : step.kind === 'paramlab' ? 'To the scenario →' : checked ? (index + 1 >= steps.length ? 'See results' : 'Next →') : 'Ship'}
         </Button>
-        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked || isExplain || isSandbox || step.kind === 'paramlab' ? 'continue' : 'submit'}</span>
+        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked || isExplain || isSandbox || step.kind === 'paramlab' ? 'continue' : 'ship'}</span>
       </footer>
     </main>
   )

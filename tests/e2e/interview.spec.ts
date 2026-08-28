@@ -13,7 +13,7 @@ test('mock interview intro, three questions by input, progress advances', async 
   await expect(page.getByText(/mock interview/i).first()).toBeVisible()
 
   for (let q = 0; q < 3; q++) {
-    const submit = page.getByRole('button', { name: /^Answer$/ })
+    const submit = page.getByRole('button', { name: /^Ship$/ })
     await expect(submit).toBeVisible({ timeout: 5000 })
 
     const left = page.getByTestId('match-left').first()

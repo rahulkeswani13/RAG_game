@@ -61,15 +61,11 @@ export default function NodeDetail() {
           <div className="mt-2 h-1.5 rounded bg-line">
             <div className="h-full rounded-sm bg-retrieval" style={{ width: `${(depthsCleared.length / 5) * 100}%` }} />
           </div>
-          <p className="mt-2 font-code text-xs text-mid">{depthsCleared.length === 5 ? 'Lab complete — boss ready.' : `${5 - depthsCleared.length} depths remain. Learn first, then drill.`}</p>
-          <ul className="mt-3 grid gap-1.5 font-code text-xs text-mid">
-            <li>● Learn = Explain → Demo → Do → Check (3 Qs)</li>
-            <li>● Drill = Scenario + 4 Q burst (classic)</li>
-          </ul>
+          <p className="mt-2 font-code text-xs text-mid">{depthsCleared.length === 5 ? 'Lab complete — boss ready.' : `${5 - depthsCleared.length} depths remain.`}</p>
         </div>
       </div>
 
-      <h2 className="mt-8 mb-3 font-code text-[11px] uppercase tracking-widest text-mid">Depth tower · learn then drill</h2>
+      <h2 className="mt-8 mb-3 font-code text-[11px] uppercase tracking-widest text-mid">Depth tower</h2>
       <ol className="grid gap-2">
         {DEPTH_NAMES.map((name, i) => {
           const depth = i + 1
@@ -81,18 +77,28 @@ export default function NodeDetail() {
             <li key={depth} className={`flex flex-wrap items-center gap-3 rounded-sm border p-3 sm:flex-nowrap ${cleared ? 'border-evalmint/30 bg-evalmint/5' : unlocked ? 'border-line bg-raised' : 'border-line bg-base opacity-60'}`}>
               <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-sm border font-code text-sm font-bold ${cleared ? 'border-evalmint bg-evalmint text-on-accent' : 'border-line bg-base text-mid'}`}>{depth}</span>
               <div className="min-w-0 flex-1">
-                <p className="font-code text-sm font-bold tracking-wide text-hi">L{depth} · {name} <span className="font-normal text-mid">· {DEPTH_LAB[i]}</span> {hasL && <span className="rounded-sm border border-retrieval/30 bg-retrieval/10 px-1 py-0.5 font-code text-[10px] text-retrieval">LEARN</span>}</p>
-                <p className="font-code text-xs text-mid">{cleared ? 'cleared' : seen ? 'lesson seen — ready to clear' : unlocked ? (hasL ? 'Explain → Demo → Scenario + 3 Qs' : 'Scenario + 4 Qs') : 'clear level below first'}</p>
+                <p className="font-code text-sm font-bold tracking-wide text-hi">L{depth} · {name} <span className="font-normal text-mid">· {DEPTH_LAB[i]}</span></p>
+                <p className="font-code text-xs text-mid">
+                  {cleared
+                    ? 'cleared'
+                    : seen
+                      ? 'seen — ready to clear'
+                      : unlocked
+                        ? hasL
+                          ? 'Scenario + quiz. Includes a short teach.'
+                          : 'Scenario + quiz.'
+                        : 'clear level below first'}
+                </p>
               </div>
               <div className="flex w-full gap-2 sm:w-auto">
-                {hasL ? (
-                  <>
-                    <Button variant={unlocked ? 'primary' : 'ghost'} disabled={!unlocked} onClick={() => navigate(`/world/${world.world.id}/learn/${depth}`)} className="flex-1 sm:flex-none">{cleared ? 'Re-learn' : 'Learn'}</Button>
-                    <Button variant="ghost" disabled={!unlocked} onClick={() => navigate(`/world/${world.world.id}/play/${depth}`)} className="flex-1 sm:flex-none">Drill</Button>
-                  </>
-                ) : (
-                  <Button variant={unlocked ? 'primary' : 'ghost'} disabled={!unlocked} onClick={() => navigate(`/world/${world.world.id}/play/${depth}`)}>{unlocked ? 'Play' : 'LOCK'}</Button>
-                )}
+                <Button
+                  variant={unlocked ? 'primary' : 'ghost'}
+                  disabled={!unlocked}
+                  onClick={() => navigate(`/world/${world.world.id}/play/${depth}`)}
+                  className="flex-1 sm:flex-none"
+                >
+                  {cleared ? 'Re-play' : 'Play'}
+                </Button>
               </div>
             </li>
           )

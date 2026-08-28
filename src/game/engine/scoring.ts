@@ -66,6 +66,79 @@ export function isCorrect(item: QuizItem, response: Response): boolean {
   }
 }
 
+function asMap(response: Response): Record<string | number, unknown> | null {
+  if (typeof response !== 'object' || response === null || Array.isArray(response)) return null
+  return response as Record<string | number, unknown>
+}
+
+function ratio(hits: number, total: number): number {
+  if (total <= 0) return 0
+  return hits / total
+}
+
+/** Partial credit 0..1. Binary formats stay 0 or 1 (same as isCorrect). */
+export function grade(item: QuizItem, response: Response): number {
+  switch (item.format) {
+    case 'mcq':
+    case 'multi':
+    case 'numeric':
+    case 'stages':
+    case 'hunt':
+    case 'judge':
+      return isCorrect(item, response) ? 1 : 0
+    case 'matching': {
+      const map = asMap(response)
+      if (!map) return 0
+      const hits = item.pairs.filter((_, i) => map[i] === i).length
+      return ratio(hits, item.pairs.length)
+    }
+    case 'ordering': {
+      if (!Array.isArray(response)) return 0
+      const hits = item.correctOrder.filter((v, i) => v === response[i]).length
+      return ratio(hits, item.correctOrder.length)
+    }
+    case 'cloze': {
+      if (!Array.isArray(response)) return 0
+      const hits = item.answers.filter((a, i) => response[i] === a).length
+      return ratio(hits, item.answers.length)
+    }
+    case 'buckets': {
+      const map = asMap(response)
+      if (!map) return 0
+      const hits = item.chips.filter((c, i) => map[i] === c.to).length
+      return ratio(hits, item.chips.length)
+    }
+    case 'scatter': {
+      const map = asMap(response)
+      if (!map) return 0
+      const hits = item.chips.filter((c, i) => {
+        const p = map[i]
+        if (!p || typeof p !== 'object' || Array.isArray(p)) return false
+        const point = p as { gx?: unknown; gy?: unknown }
+        if (typeof point.gx !== 'number' || typeof point.gy !== 'number') return false
+        return Math.abs(point.gx - c.gx) <= item.tolerance && Math.abs(point.gy - c.gy) <= item.tolerance
+      }).length
+      return ratio(hits, item.chips.length)
+    }
+    case 'querylab': {
+      if (typeof response !== 'string') return 0
+      const q = response.toLowerCase()
+      if (q.trim().length < 3) return 0
+      if (item.antiTerms?.some((t) => q.includes(t.toLowerCase()))) return 0
+      const covered = item.goldTerms.filter((t) => q.includes(t.toLowerCase())).length
+      return ratio(covered, item.goldTerms.length)
+    }
+  }
+}
+
+const PASS_BAR = 0.8
+
+/** Combo / SRS / full xpBase. Querylab uses minCoverage even when grade < 0.8. */
+export function passed(item: QuizItem, response: Response): boolean {
+  if (item.format === 'querylab') return isCorrect(item, response)
+  return grade(item, response) >= PASS_BAR
+}
+
 export interface ComboState {
   streak: number
 }

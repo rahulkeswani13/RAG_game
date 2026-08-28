@@ -8,22 +8,22 @@ test('keyboard-only playthrough', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'What is RAG?' })).toBeVisible()
 
-  // node → first Learn button (Explain → Demo → Do → Check flow)
-  await page.getByRole('button', { name: /^Learn$/ }).first().focus()
+  // node → first Play button (one path: explain when present, then scenario + quiz)
+  await page.getByRole('button', { name: /^Play$/ }).first().focus()
   await page.keyboard.press('Enter')
 
-  // full learn run without touching the mouse: explain/sandbox advance with
-  // Enter, answerable steps pick an option (1) then Enter to submit/advance.
+  // full play run without touching the mouse: explain/sandbox advance with
+  // Enter, answerable steps pick an option (1) then Enter to ship/advance.
   // ParamLab Continue is hard-gated; set a known-passing triple then Enter.
   for (let step = 0; step < 14; step++) {
-    const primary = page.getByRole('button', { name: /^(I've got it →|Continue →|To the scenario →|Next →|See results|Submit)$/ }).first()
+    const primary = page.getByRole('button', { name: /^(I've got it →|Continue →|To the scenario →|Next →|See results|Ship)$/ }).first()
     await expect(primary).toBeVisible({ timeout: 5000 })
     const label = (await primary.innerText()).trim()
     if (label === 'To the scenario →' && !(await primary.isEnabled())) {
       await meetParamLab(page, 'rag-basics', 1)
       await expect(primary).toBeEnabled()
     }
-    if (label === 'Submit') {
+    if (label === 'Ship') {
       await page.keyboard.press('1')
       await expect(primary).toBeEnabled({ timeout: 3000 })
     }

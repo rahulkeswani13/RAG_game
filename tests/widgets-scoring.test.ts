@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isCorrect, type Response } from '../src/game/engine/scoring'
+import { grade, isCorrect, passed, type Response } from '../src/game/engine/scoring'
 import type { BucketsItem, ClozeItem, StagesItem } from '../src/content/schema'
 
 const buckets: BucketsItem = {
@@ -52,6 +52,21 @@ describe('cloze grading', () => {
     expect(isCorrect(cloze, [1, 1])).toBe(false)
     expect(isCorrect(cloze, [0])).toBe(false)
     expect(isCorrect(cloze, null)).toBe(false)
+  })
+})
+
+describe('fractional grade for buckets and cloze', () => {
+  it('scores buckets as chips in the right bucket', () => {
+    expect(grade(buckets, { 0: 0, 1: 1, 2: 0, 3: 1, 4: 1 })).toBe(1)
+    expect(grade(buckets, { 0: 0, 1: 0, 2: 0, 3: 1, 4: 1 })).toBe(0.8)
+    expect(passed(buckets, { 0: 0, 1: 0, 2: 0, 3: 1, 4: 1 })).toBe(true)
+    expect(grade(buckets, { 0: 0, 1: 0, 2: 0, 3: 0, 4: 1 })).toBe(0.6)
+    expect(passed(buckets, { 0: 0, 1: 0, 2: 0, 3: 0, 4: 1 })).toBe(false)
+  })
+  it('scores cloze as the fraction of blanks', () => {
+    expect(grade(cloze, [0, 1])).toBe(1)
+    expect(grade(cloze, [0, 0])).toBe(0.5)
+    expect(passed(cloze, [0, 0])).toBe(false)
   })
 })
 

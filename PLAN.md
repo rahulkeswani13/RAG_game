@@ -26,7 +26,7 @@ src/
     engine/       pure simulation: metrics deltas, scoring, combos, readiness
     progression/  xp, levels, streaks, quests, medals, unlocks
     state/        zustand stores (progress, session, settings)
-  screens/        Map, NodeDetail, LessonRunner, Boss, Profile, Medals,
+  screens/        Map, NodeDetail, LearnRunner, Boss, Profile, Medals,
                   Locker, QuestsDrawer
   content/
     worlds/*.json 12 world files (zod-validated)
@@ -192,10 +192,20 @@ webapp-testing · verification-before-completion · playwright-best-practices
 
 ## Extra formats + incident (now in product)
 - [x] Quiz formats `numeric | buckets | cloze | stages | hunt | judge | querylab | scatter`
-      play in Learn, Drill, review, weekly, and mock interview via shared `QuizPrompt`.
+      play in LearnRunner, review, weekly, and mock interview via shared `QuizPrompt`.
 - [x] Incident simulator `/incident` (Map CTA).
 
+## Epic 2 — One runner + widgets (2026-08-28)
+- [x] One play path: LearnRunner on `/play/:depth`; `/learn/:depth` redirects there.
+      NodeDetail is a single Play / Re-play CTA. Glossary links go to `/play`.
+- [x] Step builder keeps explain → sandbox → paramlab → scenario → quizzes.
+      Param lab still appears when `paramLabFor` has goals (chunking/embeddings d1).
+      3 quiz if any teach step, else 4.
+- [x] Shared `ScenarioPrompt`. `grade()` 0..1 + `passed` (≥0.8; querylab uses minCoverage).
+- [x] Live-until-green on structured editors. Ship (not Submit) on quiz/scenario. Start over
+      clears the draft on structured formats. MCQ/multi/hunt/judge stay unspoiled until Ship.
+
 ## Backlog (deliberately not built)
-- LearnRunner/LessonRunner consolidation · counterfactual tinkerer beyond ParamLab ·
+- counterfactual tinkerer beyond ParamLab ·
   share-as-image cards · speed-streak XP · New Game+ · hermes `kind: 'interactive'` /
   ConceptFigure schema rewrite.

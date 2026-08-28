@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isCorrect } from '../src/game/engine/scoring'
+import { grade, isCorrect, passed } from '../src/game/engine/scoring'
 import type { HuntItem, JudgeItem, QueryLabItem, ScatterItem } from '../src/content/schema'
 
 const hunt: HuntItem = {
@@ -77,6 +77,18 @@ describe('querylab grading', () => {
   it('fails when an anti-term appears even with coverage', () => {
     expect(isCorrect(query, 'refund sla timeline ??')).toBe(false)
   })
+  it('passes on minCoverage even when grade is below 0.8', () => {
+    expect(grade(query, 'refund SLA policy')).toBeCloseTo(2 / 3)
+    expect(passed(query, 'refund SLA policy')).toBe(true)
+  })
+  it('grades hunt and judge as binary 0 or 1', () => {
+    expect(grade(hunt, 2)).toBe(1)
+    expect(grade(hunt, 0)).toBe(0)
+    expect(grade(judge, 'A')).toBe(1)
+    expect(grade(judge, 'B')).toBe(0)
+    expect(passed(hunt, 2)).toBe(true)
+    expect(passed(judge, 'B')).toBe(false)
+  })
 })
 
 describe('scatter grading', () => {
@@ -91,5 +103,10 @@ describe('scatter grading', () => {
     expect(isCorrect(scatter, placed([[0, 5, 5], [1, 6, 2], [2, 1, 3]]))).toBe(false)
     expect(isCorrect(scatter, {})).toBe(false)
     expect(isCorrect(scatter, undefined)).toBe(false)
+  })
+  it('scores scatter as the fraction of chips inside tolerance', () => {
+    expect(grade(scatter, placed([[0, 1, 1], [1, 6, 2], [2, 1, 3]]))).toBe(1)
+    expect(grade(scatter, placed([[0, 5, 5], [1, 6, 2], [2, 1, 3]]))).toBeCloseTo(2 / 3)
+    expect(passed(scatter, placed([[0, 5, 5], [1, 6, 2], [2, 1, 3]]))).toBe(false)
   })
 })

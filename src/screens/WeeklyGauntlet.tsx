@@ -4,7 +4,7 @@ import type { QuizItem } from '../content/schema'
 import { findItem } from '../content'
 import { generateGauntlet } from '../game/engine/gauntlet'
 import { weekKey } from '../game/engine/weeks'
-import { advanceCombo, comboMultiplier, comboXp, isCorrect, type Response } from '../game/engine/scoring'
+import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
 import { useProgress } from '../game/state/progress'
 import { raggySays } from '../data/raggy-lines'
 import { Raggy } from '../design/visuals/Raggy'
@@ -78,20 +78,20 @@ export default function WeeklyGauntlet() {
     if (!step || checked || response === null) return
     let ok = false
     try {
-      ok = isCorrect(step, response)
+      ok = passed(step, response)
     } catch {
       ok = false
     }
-    const nc = advanceCombo(combo, ok)
-    setCombo(nc)
+    const applied = applyCombo(combo, ok, step.xpBase ?? 10)
+    setCombo(applied.combo)
     if (ok) {
-      setBestCombo((b) => Math.max(b, nc.streak))
+      setBestCombo((b) => Math.max(b, applied.combo.streak))
       try {
-        setXpTotal((x) => x + comboXp(step.xpBase ?? 10, comboMultiplier(nc)))
+        setXpTotal((x) => x + applied.xp)
       } catch { /* keep playing */ }
     }
     if (sound) {
-      try { (ok ? sfx.correct : sfx.wrong)(nc.streak >= 5) } catch { /* audio may fail */ }
+      try { (ok ? sfx.correct : sfx.wrong)(applied.combo.streak >= 5) } catch { /* audio may fail */ }
     }
     setLastCorrect(ok)
     setResults((r) => [...r, ok])
@@ -252,9 +252,9 @@ export default function WeeklyGauntlet() {
 
       <footer className="mx-auto mt-4 flex w-full max-w-2xl items-center gap-2">
         <Button className="flex-1" disabled={response === null && !checked} onClick={checked ? next : submit}>
-          {checked ? (index + 1 >= items.length ? 'See results' : 'Next →') : 'Submit'}
+          {checked ? (index + 1 >= items.length ? 'See results' : 'Next →') : 'Ship'}
         </Button>
-        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked ? 'continue' : 'submit'}</span>
+        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked ? 'continue' : 'ship'}</span>
       </footer>
     </main>
   )
