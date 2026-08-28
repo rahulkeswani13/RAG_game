@@ -7,7 +7,7 @@ import {
 
 describe('migrateProgress v5', () => {
   it('bumps PROGRESS_VERSION to 5 and defaults labShipped + raggyQuiet', () => {
-    expect(PROGRESS_VERSION).toBe(5)
+    expect(PROGRESS_VERSION).toBeGreaterThanOrEqual(5)
     const out = migrateProgress(
       {
         version: 4,
@@ -16,7 +16,7 @@ describe('migrateProgress v5', () => {
       },
       4,
     )
-    expect(out.version).toBe(5)
+    expect(out.version).toBe(PROGRESS_VERSION)
     expect(out.labShipped).toEqual({})
     expect(out.raggyQuiet).toEqual({})
     expect(out.xp).toBe(12)

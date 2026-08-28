@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { QuizItem } from '../content/schema'
 import { findItem } from '../content'
-import { buildInterview } from '../game/engine/mock-interview'
+import { buildInterview, weakestWorld, type InterviewMode } from '../game/engine/mock-interview'
 import { dayKey } from '../game/progression/streaks'
 import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
 import { useProgress } from '../game/state/progress'
@@ -14,27 +14,59 @@ import { Button } from '../design/primitives'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 import { LinkifiedText } from '../design/GlossaryTip'
 
-/**
- * Mock interview: 15 day-seeded questions across all worlds on an escalating
- * depth ladder weighted toward your weak worlds. No timer v1. Ends with an
- * accuracy verdict plus the weakest world you fumbled, linked for drilling.
- */
-export default function MockInterview() {
+function parseMode(raw: string | null): InterviewMode | null {
+  if (raw === 'practice' || raw === 'screen') return raw
+  return null
+}
+
+function Chooser() {
+  return (
+    <main className="mx-auto grid min-h-dvh max-w-2xl place-items-center px-4 py-10">
+      <div className="w-full rounded-sm border border-line bg-raised p-6 text-center">
+        <p className="font-code text-[11px] uppercase tracking-widest text-mid">interview</p>
+        <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight">Practice or Screen</h1>
+        <p className="mt-2 font-code text-xs leading-relaxed text-mid">
+          Practice gives instant feedback. Screen locks each answer and scores you at the end — that best is what readiness will use.
+        </p>
+        <div className="mt-6 grid gap-2 sm:grid-cols-2">
+          <Link
+            to="/interview?mode=practice"
+            className="press inline-flex min-h-11 items-center justify-center rounded-sm border border-line bg-base px-4 font-code text-xs font-bold text-hi hover:border-mid"
+          >
+            Practice →
+          </Link>
+          <Link
+            to="/interview?mode=screen"
+            className="press inline-flex min-h-11 items-center justify-center rounded-sm border border-medal bg-medal/15 px-4 font-code text-xs font-bold text-hi hover:border-medal"
+          >
+            Screen →
+          </Link>
+        </div>
+        <Link to="/" className="mt-4 inline-flex min-h-11 items-center font-code text-xs text-mid hover:text-hi">
+          ← map
+        </Link>
+      </div>
+    </main>
+  )
+}
+
+function InterviewRun({ mode }: { mode: InterviewMode }) {
   const nodes = useProgress((s) => s.nodes)
   const sound = useProgress((s) => s.settings.sound)
   const recordActivity = useProgress((s) => s.recordActivity)
+  const recordScreen = useProgress((s) => s.recordScreen)
+  const interviewBest = useProgress((s) => s.interviewBest)
+  const isScreen = mode === 'screen'
 
   const today = dayKey(new Date())
-  // Snapshot the plan once per mount: nodes change as lessons clear, which
-  // would otherwise reshuffle the interview mid-session.
   const items = useMemo(() => {
-    const plan = buildInterview(today, nodes)
+    const plan = buildInterview(today, nodes, mode)
     return plan.steps
       .map((s) => ({ step: s, item: findItem(s.itemId) }))
       .filter((e): e is { step: typeof e.step; item: QuizItem } => !!e.item && e.item.kind === 'quiz')
       .slice(0, 15)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [today])
+  }, [today, mode])
 
   const [index, setIndex] = useState(0)
   const [response, setResponse] = useState<Response | null>(null)
@@ -43,8 +75,11 @@ export default function MockInterview() {
   const [combo, setCombo] = useState({ streak: 0 })
   const [results, setResults] = useState<boolean[]>([])
   const [xpTotal, setXpTotal] = useState(0)
+  const [xpAwarded, setXpAwarded] = useState(0)
+  const posted = useRef(false)
 
   const current = items[index]
+  const finished = index >= items.length && items.length > 0
 
   useEffect(() => {
     setResponse(null)
@@ -58,6 +93,14 @@ export default function MockInterview() {
       ok = passed(current.item, response)
     } catch {
       ok = false
+    }
+    if (isScreen) {
+      const base = current.item.xpBase ?? 10
+      if (ok) setXpTotal((x) => x + base)
+      setLastCorrect(ok)
+      setResults((r) => [...r, ok])
+      setChecked(true)
+      return
     }
     const applied = applyCombo(combo, ok, current.item.xpBase ?? 10)
     setCombo(applied.combo)
@@ -77,18 +120,32 @@ export default function MockInterview() {
     } catch { /* progression must never crash play */ }
   }
 
+  const finishRun = (finalResults: boolean[], xp: number) => {
+    if (sound) {
+      try { sfx.fanfare() } catch { /* audio may fail */ }
+    }
+    if (finalResults.length > 0 && finalResults.every(Boolean)) {
+      try { burst(110) } catch { /* reduced motion */ }
+    }
+    if (isScreen && !posted.current) {
+      posted.current = true
+      const correct = finalResults.filter(Boolean).length
+      const pct = Math.round((correct / Math.max(1, finalResults.length)) * 100)
+      const xpAward = interviewBest > 0 ? Math.round(xp * 0.2) : xp
+      setXpAwarded(xpAward)
+      try {
+        recordScreen({ scorePct: pct, xpEarned: xp, answers: finalResults.length, correct })
+      } catch { /* never crash recap */ }
+    } else {
+      setXpAwarded(xp)
+    }
+    setIndex(items.length)
+  }
+
   const next = () => {
     if (!checked) return
     if (index + 1 >= items.length) {
-      const finalResults = results
-      const correct = finalResults.filter(Boolean).length
-      if (sound) {
-        try { sfx.fanfare() } catch { /* audio may fail */ }
-      }
-      if (correct === finalResults.length && finalResults.length > 0) {
-        try { burst(110) } catch { /* reduced motion */ }
-      }
-      setIndex(items.length) // past the end -> verdict
+      finishRun(results, xpTotal)
       return
     }
     setIndex((i) => i + 1)
@@ -119,40 +176,50 @@ export default function MockInterview() {
     )
   }
 
-  if (index >= items.length) {
+  if (finished) {
     const correct = results.filter(Boolean).length
     const pct = Math.round((correct / Math.max(1, results.length)) * 100)
-    // weakest world: most-missed world among asked steps
-    const missesByWorld = new Map<string, number>()
-    items.forEach((e, i) => {
-      if (results[i] === false) {
-        const w = e.item.worldId
-        missesByWorld.set(w, (missesByWorld.get(w) ?? 0) + 1)
-      }
-    })
-    let weakest: { w: string; n: number } | null = null
-    for (const [w, n] of missesByWorld) {
-      if (!weakest || n > weakest.n) weakest = { w, n }
-    }
+    const weakId = weakestWorld(items.map((e) => e.item.worldId), results)
+    const screenBest = isScreen ? Math.max(interviewBest, pct) : interviewBest
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">
         <div className="rounded-sm border border-line bg-raised p-6 text-center">
           <div className="flex items-center justify-center gap-4">
             <Raggy mood={pct >= 70 ? 'correct' : 'think'} size={84} />
             <div className="text-left">
-              <p className="font-code text-[11px] uppercase tracking-widest text-mid">mock interview · verdict</p>
+              <p className="font-code text-[11px] uppercase tracking-widest text-mid">
+                {isScreen ? 'screen · verdict' : 'practice · verdict'}
+              </p>
               <p className={`font-display text-5xl font-extrabold ${pct >= 70 ? 'text-evalmint' : 'text-danger'}`}>{pct}%</p>
-              <p className="font-code text-sm text-medal">{correct}/{results.length} · +{xpTotal} XP</p>
+              <p className="font-code text-sm text-medal">
+                {correct}/{results.length} · +{isScreen ? xpAwarded : xpTotal} XP
+                {isScreen && screenBest > 0 ? ` · screen best ${screenBest}%` : ''}
+              </p>
             </div>
           </div>
-          {weakest ? (
+          {isScreen && (
+            <ul className="mt-4 grid gap-2 text-left">
+              {items.map((e, i) => (
+                <li key={e.item.id} className="rounded-sm border border-line bg-base px-3 py-2">
+                  <p className="flex gap-2 font-code text-xs text-hi">
+                    <span className={results[i] ? 'text-evalmint' : 'text-danger'}>{results[i] ? '✓' : '✗'}</span>
+                    <span className="min-w-0 flex-1 truncate">{e.item.prompt}</span>
+                  </p>
+                  <p className="mt-1 font-code text-[11px] leading-relaxed text-mid">
+                    <LinkifiedText text={e.item.explanation} />
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {weakId ? (
             <div className="mt-4 rounded-sm border border-dashed border-line bg-base p-3 text-left">
               <p className="font-code text-[11px] uppercase tracking-widest text-mid">interviewer’s note</p>
               <p className="mt-1 font-code text-xs leading-relaxed text-mid">
-                You stumbled {weakest.n}× in <b className="text-hi">{weakest.w}</b>. Drill that lab before the real room asks about it.
+                Weakest lab: <b className="text-hi">{weakId}</b>. Drill that tower before the real room asks about it.
               </p>
-              <Link to={`/world/${weakest.w}`} className="press mt-2 inline-flex min-h-11 items-center rounded-sm border border-generation bg-generation/15 px-3 font-code text-xs font-bold text-hi hover:border-generation">
-                Open {weakest.w} →
+              <Link to={`/world/${weakId}`} className="press mt-2 inline-flex min-h-11 items-center rounded-sm border border-generation bg-generation/15 px-3 font-code text-xs font-bold text-hi hover:border-generation">
+                Open {weakId} →
               </Link>
             </div>
           ) : (
@@ -160,7 +227,12 @@ export default function MockInterview() {
           )}
           <div className="mt-6 flex gap-2">
             <Link to="/profile" className="press flex-1 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-on-accent">Profile →</Link>
-            <Button onClick={() => window.location.reload()} className="flex-1">Fresh interview ↻</Button>
+            {!isScreen && (
+              <Button onClick={() => window.location.reload()} className="flex-1">Fresh interview ↻</Button>
+            )}
+            {isScreen && (
+              <Link to="/interview?mode=practice" className="press flex-1 inline-flex min-h-11 items-center justify-center rounded-sm border border-line bg-base px-4 font-code text-xs font-bold text-hi">Practice →</Link>
+            )}
           </div>
         </div>
       </main>
@@ -177,8 +249,13 @@ export default function MockInterview() {
       <div className="app-atmosphere" aria-hidden />
       <header className="flex items-center gap-2 font-code text-xs text-mid">
         <Link to="/" className="hover:text-hi">← map</Link>
-        <span className="hidden font-code text-[11px] uppercase tracking-widest sm:inline">mock interview · depth {current.step.depth}</span>
-        <span className="ml-auto tabular-nums">{index + 1}/{items.length}{combo.streak >= 2 && <span className="ml-2 text-generation">combo ×{comboMultiplier(combo)}</span>}</span>
+        <span className="hidden font-code text-[11px] uppercase tracking-widest sm:inline">
+          {isScreen ? 'screen' : 'practice'} · depth {current.step.depth}
+        </span>
+        <span className="ml-auto tabular-nums">
+          {index + 1}/{items.length}
+          {!isScreen && combo.streak >= 2 && <span className="ml-2 text-generation">combo ×{comboMultiplier(combo)}</span>}
+        </span>
       </header>
       <div className="mt-3 h-1 overflow-hidden rounded bg-line" aria-hidden>
         <div className="rq-meter-fill rounded bg-medal" style={{ transform: `scaleX(${progressPct / 100})` }} />
@@ -190,10 +267,17 @@ export default function MockInterview() {
           <h2 className="mt-2 font-display text-lg font-bold leading-snug"><LinkifiedText text={it.prompt} /></h2>
 
           <div className="mt-4 grid gap-2">
-            <QuizPrompt item={it} locked={checked} value={response} onChange={setResponse} />
+            <QuizPrompt
+              item={it}
+              locked={checked}
+              value={response}
+              onChange={setResponse}
+              spoil={!isScreen}
+              allowStartOver={!isScreen}
+            />
           </div>
 
-          {checked && (
+          {checked && !isScreen && (
             <div className="mt-4 border-t border-line pt-3">
               <div className="flex items-start gap-2">
                 <Raggy mood={lastCorrect ? 'correct' : 'wrong'} size={44} className="shrink-0" />
@@ -203,6 +287,9 @@ export default function MockInterview() {
                 </div>
               </div>
             </div>
+          )}
+          {checked && isScreen && (
+            <p className="mt-4 font-code text-xs text-mid">Answer locked. Feedback waits until question 15.</p>
           )}
         </div>
       </section>
@@ -215,4 +302,11 @@ export default function MockInterview() {
       </footer>
     </main>
   )
+}
+
+export default function MockInterview() {
+  const [params] = useSearchParams()
+  const mode = parseMode(params.get('mode'))
+  if (!mode) return <Chooser />
+  return <InterviewRun mode={mode} />
 }

@@ -64,7 +64,10 @@ export default function Profile() {
         </div>
         <div className="text-center sm:text-left">
           <p className="font-display text-xl font-bold">Interview Readiness</p>
-          <p className="mt-1 font-code text-xs leading-relaxed text-mid">Readiness = depth mastery + boss. Coverage = lessons seen across 12×5. Glossary = {gloss.seen}/{gloss.total} terms introduced — nothing hits you cold.</p>
+          <p className="mt-1 font-code text-xs leading-relaxed text-mid">
+            Readiness = depth mastery + boss. Coverage = lessons seen across 12×5. Glossary = {gloss.seen}/{gloss.total} terms introduced — nothing hits you cold.
+            {s.interviewBest > 0 ? ` Screen best ${s.interviewBest}% (not in this dial yet).` : ' Screen best is empty until you finish a Screen.'}
+          </p>
           <p className="mt-3 font-code text-xs">
             LVL {level} · {into}/{need} XP · {s.streak.current}d (best {s.streak.best}) · ❄ {s.streak.freezes} ·{' '}
             <Link to="/review" className="inline-flex min-h-11 items-center rounded-sm border border-line bg-base px-2 py-1 font-bold text-generation hover:border-generation" aria-label={`Review ${due} due misses`}>
@@ -91,10 +94,16 @@ export default function Profile() {
       {/* share row — the humblebrag loop */}
       <div className="mt-4 flex flex-wrap gap-2">
         <Link
-          to="/interview"
+          to="/interview?mode=screen"
           className="press inline-flex min-h-11 items-center rounded-sm border border-medal bg-medal/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-medal"
         >
-          Mock interview →
+          Screen →
+        </Link>
+        <Link
+          to="/interview?mode=practice"
+          className="press inline-flex min-h-11 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-bold tracking-widest text-mid hover:border-mid"
+        >
+          Practice →
         </Link>
         <a
           href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`My RAG Interview Readiness is ${ready}% — can you beat it? 12 labs of retrieval-augmented generation, ELI5 → L7. Free, no account:`)}&hashtags=RAGQuest`}

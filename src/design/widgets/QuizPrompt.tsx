@@ -89,17 +89,28 @@ export function QuizPrompt({
   locked,
   value,
   onChange,
+  spoil = true,
+  allowStartOver = true,
 }: {
   item: QuizItem
   locked: boolean
   value: Response | null
   onChange: React.Dispatch<React.SetStateAction<Response | null>>
+  spoil?: boolean
+  allowStartOver?: boolean
 }) {
   const [draftKey, setDraftKey] = useState(0)
   return (
     <>
-      <QuizPromptFields key={draftKey} item={item} locked={locked} value={value} onChange={onChange} />
-      {!locked && isStructuredFormat(item.format) && (
+      <QuizPromptFields
+        key={draftKey}
+        item={item}
+        locked={locked}
+        spoil={spoil}
+        value={value}
+        onChange={onChange}
+      />
+      {!locked && allowStartOver && isStructuredFormat(item.format) && (
         <button
           type="button"
           data-testid="start-over"
@@ -119,11 +130,13 @@ export function QuizPrompt({
 function QuizPromptFields({
   item,
   locked,
+  spoil,
   value,
   onChange,
 }: {
   item: QuizItem
   locked: boolean
+  spoil: boolean
   value: Response | null
   onChange: React.Dispatch<React.SetStateAction<Response | null>>
 }) {
@@ -135,9 +148,8 @@ function QuizPromptFields({
             key={i}
             onClick={() => !locked && onChange(i)}
             disabled={locked}
-            className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === i ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${locked && i === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${locked && value === i && i !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
+            className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === i ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && i === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && value === i && i !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
           >
-            <span className="mr-2 font-code text-xs text-mid">{i + 1}</span>
             {c}
           </button>
         ))}
@@ -179,6 +191,7 @@ function QuizPromptFields({
       <OrderingEditor
         item={item}
         locked={locked}
+        spoil={spoil}
         value={Array.isArray(value) ? (value as number[]) : null}
         onChange={(v) => onChange(v)}
       />
@@ -189,6 +202,7 @@ function QuizPromptFields({
       <MatchingEditor
         item={item}
         locked={locked}
+        spoil={spoil}
         value={value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<number, number>) : null}
         onChange={(v) => onChange(v)}
       />

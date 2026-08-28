@@ -176,7 +176,7 @@ export function StagesEditor({ locked, value, onChange }: { locked: boolean; val
   )
 }
 
-export function OrderingEditor({ item, locked, value, onChange }: { item: { steps: string[]; correctOrder: number[] }; locked: boolean; value: number[] | null; onChange: (v: number[]) => void }) {
+export function OrderingEditor({ item, locked, spoil = true, value, onChange }: { item: { steps: string[]; correctOrder: number[] }; locked: boolean; spoil?: boolean; value: number[] | null; onChange: (v: number[]) => void }) {
   const stepsLen = item?.steps?.length ?? 0
   const order = value ?? Array.from({ length: stepsLen }, (_, i) => i)
   const safeOrder = order.filter((idx) => idx >= 0 && idx < stepsLen)
@@ -212,7 +212,7 @@ export function OrderingEditor({ item, locked, value, onChange }: { item: { step
             dragFromRef.current = -1
             dragTo(from, pos)
           }}
-          className={`flex items-center gap-2 rounded-sm border bg-base p-2 font-code text-xs ${locked ? '' : 'cursor-grab active:cursor-grabbing'} ${item.correctOrder[pos] === stepIdx ? 'border-evalmint/60' : 'border-line'}`}
+          className={`flex items-center gap-2 rounded-sm border bg-base p-2 font-code text-xs ${locked ? '' : 'cursor-grab active:cursor-grabbing'} ${spoil && item.correctOrder[pos] === stepIdx ? 'border-evalmint/60' : 'border-line'}`}
           data-testid="order-card"
         >
           {!locked && (
@@ -471,7 +471,7 @@ export function ScatterEditor({ item, locked, value, onChange }: { item: { chips
  * Keyboard: Tab to a card, Enter to pick/assign/clear. Same value contract as
  * before (Record<leftIndex, rightIndex> over original pair positions).
  */
-export function MatchingEditor({ item, locked, value, onChange }: { item: { id: string; pairs: { left: string; right: string }[] }; locked: boolean; value: Record<number, number> | null; onChange: (v: Record<number, number>) => void }) {
+export function MatchingEditor({ item, locked, spoil = true, value, onChange }: { item: { id: string; pairs: { left: string; right: string }[] }; locked: boolean; spoil?: boolean; value: Record<number, number> | null; onChange: (v: Record<number, number>) => void }) {
   const pairLen = item?.pairs?.length ?? 0
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null)
 
@@ -522,16 +522,18 @@ export function MatchingEditor({ item, locked, value, onChange }: { item: { id: 
         className={`press w-full rounded-sm border p-3 text-left font-ui text-sm leading-snug ${
           isSelected && !locked
             ? 'border-retrieval bg-retrieval/10'
-            : matchedRight != null && pairOk
+            : matchedRight != null && spoil && pairOk
               ? 'border-evalmint/60 bg-evalmint/5'
-              : matchedRight != null
+              : matchedRight != null && spoil && !pairOk
                 ? 'border-danger/50 bg-danger/5'
-                : 'border-line bg-base hover:border-mid'
+                : matchedRight != null
+                  ? 'border-retrieval/40 bg-retrieval/5'
+                  : 'border-line bg-base hover:border-mid'
         } ${locked ? 'cursor-default' : ''}`}
       >
         <span className="font-semibold">{item.pairs[i].left}</span>
         {matchedRight != null && (
-          <span className={`mt-1 flex items-center justify-between font-code text-xs ${pairOk ? 'text-evalmint' : 'text-danger'}`}>
+          <span className={`mt-1 flex items-center justify-between font-code text-xs ${spoil ? (pairOk ? 'text-evalmint' : 'text-danger') : 'text-mid'}`}>
             <span>→ {item.pairs[matchedRight].right}</span>
             {!locked && <span className="text-mid">tap to undo</span>}
           </span>

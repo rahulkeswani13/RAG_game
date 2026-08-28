@@ -352,7 +352,7 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
   World 5/5 skip (boss is not a Today row). If every reachable depth is clear:
   “Replay weakest” → lowest `bestScore` Play link. If none, omit the row.
 - Hire CTA (`Date.getDay()`): Sun–Mon `/weekly`, Tue–Thu `/incident`, Fri–Sat
-  `/interview`. Friday label stays “Mock interview” until Epic 5.
+  `/interview?mode=screen` labeled **Screen**.
 - Quests: inline three titles + running totals on Today. Tap opens existing
   `QuestsDrawer` from Map. No new AppShell items.
 - Chrome: Map / Glossary / Profile / Medals / Locker unchanged aside from the
@@ -362,7 +362,7 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
       CTAs. One button: Lab 01 → Play (action-first). After first clear, show Today.
 - [x] Today strip: due reviews + “3 cards · ~2 min” (streak only, zero lesson XP,
       no world unlock); next recommended depth; **one** hire CTA by weekday
-      (Sun–Mon weekly, Tue–Thu incident, Fri–Sat Mock interview). Do not add
+      (Sun–Mon weekly, Tue–Thu incident, Fri–Sat Screen). Do not add
       those routes to AppShell.
 - [x] Due badge on streak pill or Profile nav. Completing due reviews still
       advances streak via `recordReview`.
@@ -370,10 +370,26 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
 
 ## Epic 5 — Screen vs Practice interview
 
-- [ ] `/interview`: Practice (instant, current) vs Screen (no per-item explain
+### Grill locks (Epic 5)
+
+- `/interview` with no `mode` is a chooser (Practice | Screen). `?mode=practice` and
+  `?mode=screen` skip it. Today Fri–Sat hire CTA → `/interview?mode=screen`, label
+  **Screen**. Profile: Screen primary, Practice secondary.
+- Both modes use `buildInterview` filtered to mcq | multi | ordering | matching.
+  Separate seeds (`practice:` vs `screen:`) so Practice does not spoil Screen.
+- Screen: one Ship per item, no Start over, no live-until-green, no per-item
+  explain/RAGgy/combo. Recap after 15 lists ✓/✗ + explanation, accuracy, weakest
+  world + drill to `/world/:id`. No hints this epic.
+- Schema v6 `interviewBest` (0–100). `recordScreen` takes max. Practice never
+  writes it. Leave before 15 does not write.
+- Practice keeps per-item combo XP. Screen awards once at recap (sum of correct
+  `xpBase`, no combo); 20% if `interviewBest` was already > 0. Readiness formula
+  unchanged this epic (Epic 7); Profile may show Screen best as copy only.
+
+- [x] `/interview`: Practice (instant, current) vs Screen (no per-item explain
       until item 15; no hints; no live-until-green). Persist `interviewBest` (Screen only).
-- [ ] `buildInterview` pool: mcq | multi | ordering | matching only.
-- [ ] Recap: accuracy + weakest world + drill link. Practice does not write
+- [x] `buildInterview` pool: mcq | multi | ordering | matching only.
+- [x] Recap: accuracy + weakest world + drill link. Practice does not write
       `interviewBest`.
 
 ## Epic 6 — Incident catalog (8)

@@ -40,6 +40,7 @@ interface Actions {
   clearMisses: (itemIds: string[]) => void
   recordBossRubric: (worldId: string, score: number) => void
   recordGauntlet: (week: string, scorePct: number) => void
+  recordScreen: (r: { scorePct: number; xpEarned: number; answers: number; correct: number }) => void
   setSkin: (skinId: string) => void
   toggleSound: () => void
   reset: () => void
@@ -242,6 +243,31 @@ export function createProgressStore(storage: StateStorage) {
             ...s,
             gauntletBest: { ...s.gauntletBest, [week]: Math.max(s.gauntletBest[week] ?? 0, scorePct) },
           })),
+
+        recordScreen: (r) =>
+          set((s) => {
+            const pct = Math.max(0, Math.min(100, Math.round(r.scorePct)))
+            const hadBest = s.interviewBest > 0
+            const xpAward = hadBest ? Math.round(r.xpEarned * 0.2) : r.xpEarned
+            let next: ProgressShape = {
+              ...bumpStreak(s),
+              interviewBest: Math.max(s.interviewBest, pct),
+              xp: s.xp + xpAward,
+              stats: {
+                ...s.stats,
+                answers: s.stats.answers + r.answers,
+              },
+            }
+            next = addQuestProgress(next, {
+              answers: r.answers,
+              correct: r.correct,
+              xp: xpAward,
+              lessons: 0,
+              maxDepth: 0,
+              reviews: 0,
+            })
+            return withMeta(next)
+          }),
 
         recordBoss: (worldId, scorePct) =>
           set((s) => {

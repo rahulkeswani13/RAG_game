@@ -131,10 +131,11 @@ describe('progress store learn extensions', () => {
     }
     const use = createProgressStore(storage as never)
     const s = use.getState()
-    expect(s.version).toBe(5)
+    expect(s.version).toBe(6)
     expect(s.misses[0]?.box).toBe(1)
     expect(s.gauntletBest).toEqual({})
     expect(s.labShipped).toEqual({})
+    expect(s.interviewBest).toBe(0)
     expect(s.raggyQuiet).toEqual({})
     expect(s.quests.counters).toEqual({
       answers: 0,
