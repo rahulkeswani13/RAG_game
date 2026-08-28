@@ -405,10 +405,10 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
 - Play: 1–4 keys choose immediately (ignore key repeat). Picker cards show best grade or “untried.” Replay stays on that graph.
 - Profile copy-only: `Incidents n/8` (not in the dial). No hints.
 
-- [ ] Split the singleton in `src/game/engine/incident.ts` into a catalog
+- [x] Split the singleton in `src/game/engine/incident.ts` into a catalog
       (data + pure `applyChoice`). Picker on `/incident`. Persist best grade per id.
-- [ ] Ship 8 graphs: stale index (exists) + the seven listed in Locked decisions.
-- [ ] Grade map for readiness: A=100, B=75, C=40. XP modest; 20% on replay like
+- [x] Ship 8 graphs: stale index (exists) + the seven listed in Locked decisions.
+- [x] Grade map for readiness: A=100, B=75, C=40. XP modest; 20% on replay like
       lessons (or best-grade only). Each graph has ≥1 path to A and ≥1 to C.
 
 ## Epic 7 — Readiness v4 + Profile honesty
