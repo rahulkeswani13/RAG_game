@@ -40,6 +40,7 @@ export default function App() {
             <Route path="/weekly" element={<WeeklyGauntlet />} />
             <Route path="/interview" element={<MockInterview />} />
             <Route path="/incident" element={<IncidentSim />} />
+            <Route path="/incident/:incidentId" element={<IncidentSim />} />
           </Routes>
         </AppShell>
       </ErrorBoundary>

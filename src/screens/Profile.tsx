@@ -67,6 +67,7 @@ export default function Profile() {
           <p className="mt-1 font-code text-xs leading-relaxed text-mid">
             Readiness = depth mastery + boss. Coverage = lessons seen across 12×5. Glossary = {gloss.seen}/{gloss.total} terms introduced — nothing hits you cold.
             {s.interviewBest > 0 ? ` Screen best ${s.interviewBest}% (not in this dial yet).` : ' Screen best is empty until you finish a Screen.'}
+            {` Incidents ${Object.keys(s.incidentBest).length}/8${Object.keys(s.incidentBest).length ? ` · best ${Object.values(s.incidentBest).join(' ')}` : ''} (not in this dial yet).`}
           </p>
           <p className="mt-3 font-code text-xs">
             LVL {level} · {into}/{need} XP · {s.streak.current}d (best {s.streak.best}) · ❄ {s.streak.freezes} ·{' '}
@@ -104,6 +105,12 @@ export default function Profile() {
           className="press inline-flex min-h-11 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-bold tracking-widest text-mid hover:border-mid"
         >
           Practice →
+        </Link>
+        <Link
+          to="/incident"
+          className="press inline-flex min-h-11 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-bold tracking-widest text-mid hover:border-mid"
+        >
+          Incidents →
         </Link>
         <a
           href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`My RAG Interview Readiness is ${ready}% — can you beat it? 12 labs of retrieval-augmented generation, ELI5 → L7. Free, no account:`)}&hashtags=RAGQuest`}

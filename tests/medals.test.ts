@@ -22,6 +22,8 @@ function fakeProgress(over: Partial<ProgressShape>): ProgressShape {
     gauntletBest: {},
     labShipped: {},
     raggyQuiet: {},
+    interviewBest: 0,
+    incidentBest: {},
     ...over,
   }
 }

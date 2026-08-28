@@ -126,6 +126,33 @@ describe('recordScreen', () => {
   })
 })
 
+describe('recordIncident', () => {
+  it('writes the grade and awards full XP the first time', () => {
+    const use = makeStore()
+    use.getState().recordIncident({ id: 'stale-index', grade: 'A', xpEarned: 24, answers: 4, correct: 4 })
+    const s = use.getState()
+    expect(s.incidentBest['stale-index']).toBe('A')
+    expect(s.xp).toBe(24)
+    expect(s.stats.answers).toBe(4)
+  })
+
+  it('keeps the better grade and 20% XP on replay', () => {
+    const use = makeStore()
+    use.getState().recordIncident({ id: 'stale-index', grade: 'A', xpEarned: 24, answers: 4, correct: 4 })
+    use.getState().recordIncident({ id: 'stale-index', grade: 'C', xpEarned: 8, answers: 3, correct: 0 })
+    const s = use.getState()
+    expect(s.incidentBest['stale-index']).toBe('A')
+    expect(s.xp).toBe(24 + Math.round(8 * 0.2))
+  })
+
+  it('raises a later better grade on the same id', () => {
+    const use = makeStore()
+    use.getState().recordIncident({ id: 'acl-leak', grade: 'C', xpEarned: 8, answers: 2, correct: 0 })
+    use.getState().recordIncident({ id: 'acl-leak', grade: 'A', xpEarned: 24, answers: 4, correct: 4 })
+    expect(use.getState().incidentBest['acl-leak']).toBe('A')
+  })
+})
+
 describe('levelForXp', () => {
   it('starts at level 1', () => {
     expect(levelForXp(0)).toBe(1)
