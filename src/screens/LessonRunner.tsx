@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getWorld, quizForAttempt, depthItems } from '../content'
 import type { QuizItem, ScenarioItem } from '../content/schema'
-import { advanceCombo, comboMultiplier, comboXp, isCorrect, type Response } from '../game/engine/scoring'
+import { applyCombo, comboMultiplier, isCorrect, type Response } from '../game/engine/scoring'
 import { applyMetricsDelta } from '../game/engine/simulation'
 import { useProgress } from '../game/state/progress'
 import { raggySays } from '../data/raggy-lines'
@@ -54,6 +54,8 @@ export default function LessonRunner() {
   const { worldId, depth: depthParam } = useParams()
   const navigate = useNavigate()
   const recordLesson = useProgress((s) => s.recordLesson)
+  const recordLessonSeen = useProgress((s) => s.recordLessonSeen)
+  const addMiss = useProgress((s) => s.addMiss)
   const sound = useProgress((s) => s.settings.sound)
   const attempt = useProgress((s) => (s.nodes ?? {})[`${worldId ?? ''}-core`]?.attempts ?? 0)
 
@@ -83,6 +85,12 @@ export default function LessonRunner() {
   const step = steps[index]
   const lastCorrect = results[results.length - 1]
 
+  useEffect(() => {
+    if (!worldId || !Number.isInteger(depth) || depth < 1 || depth > 5) return
+    if (steps.length === 0) return
+    try { recordLessonSeen(`${worldId}-core`, depth) } catch { /* ignore */ }
+  }, [worldId, depth, steps.length, recordLessonSeen])
+
   // eslint-disable-next-line react/set-state-in-effect
   useEffect(() => {
     setResponse(null)
@@ -100,19 +108,26 @@ export default function LessonRunner() {
     } catch {
       ok = false
     }
+    const applied = applyCombo(combo, ok, step.kind === 'quiz' ? step.item.xpBase : 0)
     if (step.kind === 'quiz') {
       try {
-        setXpEarned((x) => x + comboXp(step.item.xpBase, comboMultiplier(combo)))
+        setXpEarned((x) => x + applied.xp)
       } catch { /* ignore */ }
     }
-    const nc = advanceCombo(combo, ok)
-    setCombo(nc)
-    if (ok) setBestCombo((b) => Math.max(b, nc.streak))
-    if (sound) {
-      try { (ok ? sfx.correct : sfx.wrong)(nc.streak >= 5) } catch { /* ignore */ }
+    if (!ok && step.kind === 'quiz') {
+      const tag = (step.item as QuizItem & { tags?: string[] }).tags?.[0] ?? `w${depth}-miss`
+      try { addMiss(step.item.id, tag) } catch { /* ignore */ }
     }
-    if (ok && nc.streak > 0 && nc.streak % 5 === 0) {
-      try { burst(60 + nc.streak * 4) } catch { /* ignore */ }
+    if (!ok && step.kind === 'scenario') {
+      try { addMiss(step.item.id, 'scenario-miss') } catch { /* ignore */ }
+    }
+    setCombo(applied.combo)
+    if (ok) setBestCombo((b) => Math.max(b, applied.combo.streak))
+    if (sound) {
+      try { (ok ? sfx.correct : sfx.wrong)(applied.combo.streak >= 5) } catch { /* ignore */ }
+    }
+    if (ok && applied.combo.streak > 0 && applied.combo.streak % 5 === 0) {
+      try { burst(60 + applied.combo.streak * 4) } catch { /* ignore */ }
     }
     setResults((r) => [...r, ok])
     setChecked(true)

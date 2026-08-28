@@ -1,19 +1,25 @@
 import { describe, expect, it } from 'vitest'
+import { worlds } from '../src/content'
 import { evaluateMedals, MEDALS } from '../src/game/progression/medals'
 import type { ProgressShape } from '../src/game/progression/migrations'
+import { emptyDayCounters } from '../src/game/progression/quests'
 
 function fakeProgress(over: Partial<ProgressShape>): ProgressShape {
   return {
-    version: 1,
+    version: 4,
     xp: 0,
     nodes: {},
     streak: { current: 0, best: 0, lastDay: null, freezes: 0 },
     bosses: {},
     medals: [],
     skins: { unlocked: ['cluster-default'], active: 'cluster-default' },
-    quests: { dayKey: null, completed: [] },
+    quests: { dayKey: null, completed: [], counters: emptyDayCounters() },
     settings: { sound: true, theme: 'dark' },
     stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
+    lessonsSeen: {},
+    misses: [],
+    bossesRubric: {},
+    gauntletBest: {},
     ...over,
   }
 }
@@ -53,5 +59,16 @@ describe('evaluateMedals', () => {
     expect(earned).toContain('streak-7')
     expect(earned).toContain('perfect-lesson')
     expect(earned).toContain('boss-perfect')
+  })
+
+  it('awards boss-all when every world boss scores at least 70', () => {
+    expect(worlds).toHaveLength(12)
+    const bosses = Object.fromEntries(worlds.map((w) => [w.world.id, 70]))
+    expect(evaluateMedals(fakeProgress({ bosses }))).toContain('boss-all')
+  })
+
+  it('does not award boss-all when only 11 worlds are at 70', () => {
+    const bosses = Object.fromEntries(worlds.slice(0, 11).map((w) => [w.world.id, 70]))
+    expect(evaluateMedals(fakeProgress({ bosses }))).not.toContain('boss-all')
   })
 })

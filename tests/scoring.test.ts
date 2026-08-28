@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { QuizItem } from '../src/content/schema'
 import {
   advanceCombo,
+  applyCombo,
   comboMultiplier,
   comboXp,
   isCorrect,
@@ -94,5 +95,34 @@ describe('combo state machine', () => {
     expect(comboXp(15, 2)).toBe(30)
     expect(comboXp(25, 3)).toBe(75)
     expect(comboXp(17, 3)).toBe(51)
+  })
+})
+
+describe('applyCombo', () => {
+  it('awards ×1 on the 1st and 2nd hits, ×2 on the 3rd, ×3 on the 6th', () => {
+    let c: ComboState = { streak: 0 }
+    const first = applyCombo(c, true, 10)
+    expect(first.combo.streak).toBe(1)
+    expect(first.xp).toBe(10)
+    c = first.combo
+    const second = applyCombo(c, true, 10)
+    expect(second.combo.streak).toBe(2)
+    expect(second.xp).toBe(10)
+    c = second.combo
+    const third = applyCombo(c, true, 10)
+    expect(third.combo.streak).toBe(3)
+    expect(third.xp).toBe(20)
+    c = third.combo
+    c = applyCombo(c, true, 10).combo // 4
+    c = applyCombo(c, true, 10).combo // 5
+    const sixth = applyCombo(c, true, 10)
+    expect(sixth.combo.streak).toBe(6)
+    expect(sixth.xp).toBe(30)
+  })
+
+  it('resets combo and awards 0 XP on a wrong answer', () => {
+    const hit = applyCombo({ streak: 5 }, false, 10)
+    expect(hit.combo.streak).toBe(0)
+    expect(hit.xp).toBe(0)
   })
 })

@@ -1,3 +1,5 @@
+import { emptyDayCounters, type DayCounters } from './quests'
+
 export interface ProgressShape {
   version: number
   xp: number
@@ -6,7 +8,7 @@ export interface ProgressShape {
   bosses: Record<string, number>
   medals: string[]
   skins: { unlocked: string[]; active: string }
-  quests: { dayKey: string | null; completed: string[] }
+  quests: { dayKey: string | null; completed: string[]; counters: DayCounters }
   settings: Settings
   stats: Stats
   // v2 learn-first extensions
@@ -54,7 +56,7 @@ export interface Settings {
   theme: 'dark' | 'light'
 }
 
-export const PROGRESS_VERSION = 3
+export const PROGRESS_VERSION = 4
 
 const DEFAULTS: Omit<ProgressShape, 'version'> = {
   xp: 0,
@@ -63,7 +65,7 @@ const DEFAULTS: Omit<ProgressShape, 'version'> = {
   bosses: {},
   medals: [],
   skins: { unlocked: ['cluster-default'], active: 'cluster-default' },
-  quests: { dayKey: null, completed: [] },
+  quests: { dayKey: null, completed: [], counters: emptyDayCounters() },
   settings: { sound: true, theme: 'dark' },
   stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
   lessonsSeen: {},
@@ -127,6 +129,18 @@ function lessonsSeenRecord(v: unknown): Record<string, number[]> {
   return out
 }
 
+function dayCounters(v: unknown): DayCounters {
+  const r = (typeof v === 'object' && v !== null ? v : {}) as Record<string, unknown>
+  return {
+    answers: num(r.answers),
+    correct: num(r.correct),
+    xp: num(r.xp),
+    lessons: num(r.lessons),
+    maxDepth: num(r.maxDepth),
+    reviews: num(r.reviews),
+  }
+}
+
 function missesArray(v: unknown): MissItem[] {
   if (!Array.isArray(v)) return []
   return v.filter((m): m is MissItem => {
@@ -173,6 +187,7 @@ export function migrateProgress(raw: unknown, _fromVersion: number): ProgressSha
       completed: Array.isArray(questsRaw.completed)
         ? questsRaw.completed.filter((q): q is string => typeof q === 'string')
         : [],
+      counters: dayCounters(questsRaw.counters),
     },
     settings: {
       sound: bool(settingsRaw.sound, true),

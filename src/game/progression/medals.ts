@@ -1,3 +1,4 @@
+import { worlds } from '../../content'
 import type { ProgressShape } from './migrations'
 
 export interface MedalDef {
@@ -28,7 +29,7 @@ export const MEDALS: MedalDef[] = [
   { id: 'depth-sweep-any', title: 'Full Descent', description: 'Clear all 5 depths of one world', icon: '⛏️', test: (p) => Object.values(p.nodes).some((n) => n.depthsCleared.length === 5) },
   { id: 'boss-first', title: 'Interview Survivor', description: 'Beat any boss battle', icon: '🎯', test: (p) => Object.keys(p.bosses).length >= 1 },
   { id: 'boss-perfect', title: 'Flawless Interview', description: 'Score 100% on a boss battle', icon: '👑', test: (p) => Object.values(p.bosses).some((s) => s === 100) },
-  { id: 'boss-all', title: 'Panel Cleared', description: 'Beat every world boss', icon: '🎖️', test: () => false /* wired when all 12 bosses exist */ },
+  { id: 'boss-all', title: 'Panel Cleared', description: 'Beat every world boss', icon: '🎖️', test: (p) => worlds.every((w) => (p.bosses[w.world.id] ?? 0) >= 70) },
   { id: 'explorer-6', title: 'Cartographer', description: 'Play in 6 different worlds', icon: '🗺️', test: (p) => new Set(Object.keys(p.nodes).map((k) => k.replace(/-core$/, ''))).size >= 6 },
   { id: 'explorer-12', title: 'World Walker', description: 'Play in all 12 worlds', icon: '🌍', test: (p) => new Set(Object.keys(p.nodes).map((k) => k.replace(/-core$/, ''))).size >= 12 },
 ]

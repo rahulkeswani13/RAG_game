@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { depthItems, getWorld, quizForAttempt } from '../content'
 import { getLesson } from '../content/lessons'
 import type { QuizItem, ScenarioItem } from '../content/schema'
-import { advanceCombo, comboMultiplier, comboXp, isCorrect, type Response } from '../game/engine/scoring'
+import { applyCombo, comboMultiplier, isCorrect, type Response } from '../game/engine/scoring'
 import { applyMetricsDelta } from '../game/engine/simulation'
 import { useProgress } from '../game/state/progress'
 import { raggySays } from '../data/raggy-lines'
@@ -130,9 +130,10 @@ export default function LearnRunner() {
     } catch {
       ok = false
     }
+    const applied = applyCombo(combo, ok, step.kind === 'quiz' ? step.item.xpBase : 0)
     if (step.kind === 'quiz') {
       try {
-        setXpEarned((x) => x + comboXp(step.item.xpBase, comboMultiplier(combo)))
+        setXpEarned((x) => x + applied.xp)
       } catch {
         // ignore xp calc errors, keep progression
       }
@@ -144,14 +145,13 @@ export default function LearnRunner() {
     if (!ok && step.kind === 'scenario') {
       try { addMiss(step.item.id, 'scenario-miss') } catch { /* ignore */ }
     }
-    const nc = advanceCombo(combo, ok)
-    setCombo(nc)
-    if (ok) setBestCombo((b) => Math.max(b, nc.streak))
+    setCombo(applied.combo)
+    if (ok) setBestCombo((b) => Math.max(b, applied.combo.streak))
     if (sound) {
-      try { (ok ? sfx.correct : sfx.wrong)(nc.streak >= 5) } catch { /* audio may fail */ }
+      try { (ok ? sfx.correct : sfx.wrong)(applied.combo.streak >= 5) } catch { /* audio may fail */ }
     }
-    if (ok && nc.streak > 0 && nc.streak % 5 === 0) {
-      try { burst(60 + nc.streak * 4) } catch { /* confetti may fail under reduced motion */ }
+    if (ok && applied.combo.streak > 0 && applied.combo.streak % 5 === 0) {
+      try { burst(60 + applied.combo.streak * 4) } catch { /* confetti may fail under reduced motion */ }
     }
     setResults((r) => [...r, ok])
     setChecked(true)

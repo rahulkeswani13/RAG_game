@@ -115,6 +115,7 @@ describe('progress store learn extensions', () => {
       medals: [],
       skins: { unlocked: ['cluster-default'], active: 'cluster-default' },
       quests: { dayKey: null, completed: [] },
+      // v2 blob: no counters — migrate must default them to zeros
       settings: { sound: true, theme: 'dark' },
       stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
       lessonsSeen: {},
@@ -130,9 +131,17 @@ describe('progress store learn extensions', () => {
     }
     const use = createProgressStore(storage as never)
     const s = use.getState()
-    expect(s.version).toBe(3)
+    expect(s.version).toBe(4)
     expect(s.misses[0]?.box).toBe(1)
     expect(s.gauntletBest).toEqual({})
+    expect(s.quests.counters).toEqual({
+      answers: 0,
+      correct: 0,
+      xp: 0,
+      lessons: 0,
+      maxDepth: 0,
+      reviews: 0,
+    })
     expect(s.xp).toBe(40)
   })
 

@@ -48,7 +48,88 @@ test('review drill plays a due miss and decrements profile due count', async ({ 
   await expect(page.getByLabel(/Review 0 due misses/)).toBeVisible()
 })
 
+test('review drill plays a due scenario miss', async ({ page }) => {
+  await page.goto('/')
+  const today = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const key = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
+  const scenarioId = 'rag-basics.d1.s1'
+
+  await page.evaluate(([id, dayKey]) => {
+    const progress = {
+      version: 3,
+      xp: 0,
+      nodes: {},
+      streak: { current: 0, best: 0, lastDay: null, freezes: 0 },
+      bosses: {},
+      medals: [],
+      skins: { unlocked: ['cluster-default'], active: 'cluster-default' },
+      quests: { dayKey: null, completed: [] },
+      settings: { sound: false, theme: 'dark' },
+      stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
+      lessonsSeen: {},
+      misses: [{ itemId: id, tag: 'scenario-miss', due: dayKey, created: dayKey, box: 1 }],
+      bossesRubric: {},
+      gauntletBest: {},
+    }
+    localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress }, version: 3 }))
+  }, [scenarioId, key])
+
+  await page.goto('/review')
+  await expect(page.getByText(/review · box 1/i)).toBeVisible()
+  const opt = page.getByRole('button', { name: /look around the room/i })
+  if (await opt.isVisible().catch(() => false)) await opt.click()
+  else await page.locator('section button').first().click()
+  const submit = page.getByRole('button', { name: 'Submit' })
+  await expect(submit).toBeEnabled()
+  await submit.click()
+  const next = page.getByRole('button', { name: /Next|See results/ })
+  await expect(next).toBeVisible()
+  await next.click()
+  await expect(page.getByText(/recalled/)).toBeVisible()
+})
+
 test('empty review queue shows the calm empty state', async ({ page }) => {
   await page.goto('/review')
   await expect(page.getByText(/Nothing due — come back tomorrow/)).toBeVisible()
+  await expect(page.getByText(/1 \/ 2 \/ 5 \/ 12 \/ 30/)).toBeVisible()
+})
+
+test('quests drawer shows counter progress and has no clear-due button', async ({ page }) => {
+  await page.goto('/')
+  const today = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const key = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
+
+  await page.evaluate((dayKey) => {
+    const progress = {
+      version: 4,
+      xp: 0,
+      nodes: {},
+      streak: { current: 0, best: 0, lastDay: null, freezes: 0 },
+      bosses: {},
+      medals: [],
+      skins: { unlocked: ['cluster-default'], active: 'cluster-default' },
+      quests: {
+        dayKey,
+        completed: [],
+        counters: { answers: 1, correct: 0, xp: 0, lessons: 1, maxDepth: 2, reviews: 0 },
+      },
+      settings: { sound: false, theme: 'dark' },
+      stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
+      lessonsSeen: {},
+      misses: [{ itemId: 'rag-basics.d1.q1', tag: 'seed', due: dayKey, created: dayKey, box: 1 }],
+      bossesRubric: {},
+      gauntletBest: {},
+    }
+    localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress }, version: 4 }))
+  }, key)
+
+  await page.goto('/profile')
+  await page.getByRole('button', { name: /QUESTS/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Daily quests' })).toBeVisible()
+  await expect(page.getByText(/\d+\/\d+/).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Clear due' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Drill \d+ now/ })).toBeVisible()
+  await expect(page.getByText(/Any play keeps your streak/i)).toBeVisible()
 })

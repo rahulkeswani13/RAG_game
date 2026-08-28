@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { generateQuests } from '../src/game/progression/quests'
+import {
+  emptyDayCounters,
+  evaluateQuests,
+  generateQuests,
+  mergeDayCounters,
+} from '../src/game/progression/quests'
 
 describe('generateQuests', () => {
   it('returns exactly 3 quests', () => {
@@ -28,20 +33,50 @@ describe('generateQuests', () => {
 })
 
 describe('evaluateQuests', () => {
-  it('completes a quest when its counter meets the target', async () => {
-    const { evaluateQuests } = await import('../src/game/progression/quests')
+  it('completes a quest when its counter meets the target', () => {
     const quests = generateQuests('2026-08-21')
     const answers = quests.find((q) => q.metric === 'answers')
     if (!answers) return
     const done = evaluateQuests(quests, {
+      ...emptyDayCounters(),
       answers: answers.target,
-      correct: 0,
-      xp: 0,
-      lessons: 0,
-      maxDepth: 0,
-      reviews: 0,
     })
     expect(done.map((q) => q.id)).toContain(answers.id)
+  })
+})
+
+describe('mergeDayCounters', () => {
+  it('sums two {lessons:1} events to complete a target-2 quest', () => {
+    const afterOne = mergeDayCounters(emptyDayCounters(), { ...emptyDayCounters(), lessons: 1 })
+    const afterTwo = mergeDayCounters(afterOne, { ...emptyDayCounters(), lessons: 1 })
+    expect(afterTwo.lessons).toBe(2)
+    const q = { id: 'd:lessons-2', title: 'Finish 2 lessons', metric: 'lessons' as const, target: 2 }
+    expect(evaluateQuests([q], afterOne)).toEqual([])
+    expect(evaluateQuests([q], afterTwo).map((x) => x.id)).toContain(q.id)
+  })
+
+  it('takes MAX for maxDepth so 2+3 is 3, not 5', () => {
+    const merged = mergeDayCounters(
+      { ...emptyDayCounters(), maxDepth: 2 },
+      { ...emptyDayCounters(), maxDepth: 3 },
+    )
+    expect(merged.maxDepth).toBe(3)
+    const depth4 = { id: 'd:maxDepth-4', title: 'Clear a depth-4 node or higher', metric: 'maxDepth' as const, target: 4 }
+    const depth3 = { id: 'd:maxDepth-3', title: 'Clear a depth-3 node or higher', metric: 'maxDepth' as const, target: 3 }
+    expect(evaluateQuests([depth4], merged)).toEqual([])
+    expect(evaluateQuests([depth3], merged).map((x) => x.id)).toContain(depth3.id)
+  })
+
+  it('keeps reviews independent of answers while summing each', () => {
+    const merged = mergeDayCounters(
+      { ...emptyDayCounters(), answers: 10, reviews: 1 },
+      { ...emptyDayCounters(), answers: 5, reviews: 2 },
+    )
+    expect(merged.answers).toBe(15)
+    expect(merged.reviews).toBe(3)
+    const q = { id: 'd:reviews-3', title: 'Review 3 missed questions', metric: 'reviews' as const, target: 3 }
+    expect(evaluateQuests([q], { ...merged, reviews: 2 })).toEqual([])
+    expect(evaluateQuests([q], merged).map((x) => x.id)).toContain(q.id)
   })
 })
 

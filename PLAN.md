@@ -57,7 +57,7 @@ hallucination · context engineering/citations · agentic RAG · production
   burst (4 Qs) → staggered results recap. ≥70% clears depth ring, unlocks next.
 - Combo ×1→×2@3→×3@6 consecutive-correct cap; juice tiers ×2 pop / ×5 confetti /
   boss-kill screen shake. Keyboard answers (1–4+Enter): zero animation.
-- Daily quests: 3/day deterministic from date-seed; any completion keeps streak.
+- Daily quests: 3/day deterministic from date-seed; any play keeps streak; quests accumulate for the day.
 - Streak: timezone-safe day keys; freeze earned every 7-day milestone, auto-used.
 - Boss: timed 10-Q gauntlet w/ interviewer taunts, in-fight lives only.
 - Readiness % = 60% weighted depth mastery + 40% boss scores.

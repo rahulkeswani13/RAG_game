@@ -8,7 +8,7 @@ import {
   type ProgressShape,
 } from '../progression/migrations'
 import { advanceStreak, dayKey } from '../progression/streaks'
-import { generateQuests, evaluateQuests, type DayCounters } from '../progression/quests'
+import { generateQuests, evaluateQuests, emptyDayCounters, mergeDayCounters, type DayCounters } from '../progression/quests'
 import { scheduleReview } from '../engine/srs'
 import { evaluateMedals } from '../progression/medals'
 
@@ -57,18 +57,26 @@ function withMeta(progress: ProgressShape): ProgressShape {
 
 function rollDay(quests: ProgressShape['quests']) {
   const t = dayKey(new Date())
-  return quests.dayKey === t ? quests : { dayKey: t, completed: [] as string[] }
+  if (quests.dayKey === t) {
+    return {
+      dayKey: t,
+      completed: quests.completed,
+      counters: quests.counters ?? emptyDayCounters(),
+    }
+  }
+  return { dayKey: t, completed: [] as string[], counters: emptyDayCounters() }
 }
 
 function bumpStreak(p: ProgressShape): ProgressShape {
   return { ...p, streak: advanceStreak(p.streak, p.streak.lastDay, dayKey(new Date())) }
 }
 
-function addQuestProgress(p: ProgressShape, counters: DayCounters): ProgressShape {
+function addQuestProgress(p: ProgressShape, event: DayCounters): ProgressShape {
   const base = rollDay(p.quests)
+  const counters = mergeDayCounters(base.counters, event)
   const completed = new Set(base.completed)
   for (const q of evaluateQuests(generateQuests(base.dayKey!), counters)) completed.add(q.id)
-  return { ...p, quests: { ...base, completed: [...completed] } }
+  return { ...p, quests: { ...base, completed: [...completed], counters } }
 }
 
 export function createProgressStore(storage: StateStorage) {
