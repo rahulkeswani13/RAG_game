@@ -3,11 +3,13 @@ import { persist, createJSONStorage, type StateStorage } from 'zustand/middlewar
 import {
   migrateProgress,
   PROGRESS_VERSION,
+  GRADUATED_BOX,
   type NodeProgress,
   type ProgressShape,
 } from '../progression/migrations'
 import { advanceStreak, dayKey } from '../progression/streaks'
 import { generateQuests, evaluateQuests, type DayCounters } from '../progression/quests'
+import { scheduleReview } from '../engine/srs'
 import { evaluateMedals } from '../progression/medals'
 
 export interface LessonResult {
@@ -20,14 +22,22 @@ export interface LessonResult {
   bestCombo: number
 }
 
+export interface ReviewResult {
+  itemId: string
+  correct: boolean
+  xpEach: number
+}
+
 interface Actions {
   recordLesson: (r: LessonResult) => void
   recordActivity: (r: { answers: number; correct: number; xpEarned: number }) => void
+  recordReview: (results: ReviewResult[]) => void
   recordBoss: (worldId: string, scorePct: number) => void
   recordLessonSeen: (nodeId: string, depth: number) => void
   addMiss: (itemId: string, tag: string) => void
   clearMisses: (itemIds: string[]) => void
   recordBossRubric: (worldId: string, score: number) => void
+  recordGauntlet: (week: string, scorePct: number) => void
   setSkin: (skinId: string) => void
   toggleSound: () => void
   reset: () => void
@@ -103,6 +113,7 @@ export function createProgressStore(storage: StateStorage) {
               xp: xpAward,
               lessons: 1,
               maxDepth: canClear ? r.depth : 0,
+              reviews: 0,
             })
             return withMeta(next)
           }),
@@ -122,7 +133,7 @@ export function createProgressStore(storage: StateStorage) {
             const d = new Date()
             d.setDate(d.getDate() + 1)
             const due = dayKey(d)
-            return { ...s, misses: [...s.misses, { itemId, tag, due, created: today }] }
+            return { ...s, misses: [...s.misses, { itemId, tag, due, created: today, box: 1 }] }
           }),
 
         clearMisses: (itemIds) =>
@@ -130,6 +141,42 @@ export function createProgressStore(storage: StateStorage) {
             ...s,
             misses: s.misses.filter((m) => !itemIds.includes(m.itemId)),
           })),
+
+        recordReview: (results) =>
+          set((s) => {
+            const today = dayKey(new Date())
+            let xpGain = 0
+            let answers = 0
+            let correct = 0
+            const nextMisses: typeof s.misses = []
+            for (const m of s.misses) {
+              const hit = results.find((r) => r.itemId === m.itemId)
+              if (!hit) {
+                nextMisses.push(m)
+                continue
+              }
+              answers += 1
+              if (hit.correct) correct += 1
+              xpGain += hit.xpEach
+              const rescheduled = scheduleReview(m, hit.correct, today)
+              if (rescheduled.box !== GRADUATED_BOX) nextMisses.push(rescheduled)
+            }
+            let next: ProgressShape = {
+              ...bumpStreak(s),
+              misses: nextMisses,
+              xp: s.xp + xpGain,
+              stats: { ...s.stats, answers: s.stats.answers + answers },
+            }
+            next = addQuestProgress(next, {
+              answers,
+              correct,
+              xp: xpGain,
+              lessons: 0,
+              maxDepth: 0,
+              reviews: answers,
+            })
+            return withMeta(next)
+          }),
 
         recordBossRubric: (worldId, score) =>
           set((s) => ({
@@ -153,9 +200,16 @@ export function createProgressStore(storage: StateStorage) {
               xp: r.xpEarned,
               lessons: 0,
               maxDepth: 0,
+              reviews: 0,
             })
             return withMeta(next)
           }),
+
+        recordGauntlet: (week, scorePct) =>
+          set((s) => ({
+            ...s,
+            gauntletBest: { ...s.gauntletBest, [week]: Math.max(s.gauntletBest[week] ?? 0, scorePct) },
+          })),
 
         recordBoss: (worldId, scorePct) =>
           set((s) => {
@@ -182,6 +236,10 @@ export function createProgressStore(storage: StateStorage) {
         merge: (persisted, current) => {
           const p = (persisted as { progress?: Partial<ProgressShape> })?.progress
           return { ...current, ...(p ? migrateProgress(p, PROGRESS_VERSION) : {}) }
+        },
+        migrate: (persisted, fromVersion) => {
+          const p = (persisted as { progress?: unknown } | undefined)?.progress ?? persisted
+          return { progress: migrateProgress(p, fromVersion) } as never
         },
       },
     ),

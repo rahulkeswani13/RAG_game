@@ -11,6 +11,10 @@ import Profile from './screens/Profile'
 import MedalCabinet from './screens/MedalCabinet'
 import Locker from './screens/Locker'
 import Glossary from './screens/Glossary'
+import ReviewRunner from './screens/ReviewRunner'
+import WeeklyGauntlet from './screens/WeeklyGauntlet'
+import MockInterview from './screens/MockInterview'
+import IncidentSim from './screens/IncidentSim'
 
 export default function App() {
   return (
@@ -28,6 +32,10 @@ export default function App() {
             <Route path="/medals" element={<MedalCabinet />} />
             <Route path="/locker" element={<Locker />} />
             <Route path="/glossary" element={<Glossary />} />
+            <Route path="/review" element={<ReviewRunner />} />
+            <Route path="/weekly" element={<WeeklyGauntlet />} />
+            <Route path="/interview" element={<MockInterview />} />
+            <Route path="/incident" element={<IncidentSim />} />
           </Routes>
         </AppShell>
       </ErrorBoundary>

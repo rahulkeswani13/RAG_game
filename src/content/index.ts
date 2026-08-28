@@ -1,4 +1,4 @@
-import type { ScenarioItem, WorldFile } from './schema'
+import type { ContentItem, ScenarioItem, WorldFile } from './schema'
 import { itemSchema, worldFileSchema, scenarioBestIndex } from './schema'
 
 const modules = import.meta.glob('./worlds/*.json', { eager: true })
@@ -18,6 +18,24 @@ function loadWorlds(): WorldFile[] {
 }
 
 export const worlds = loadWorlds()
+
+/** Flat id → item index across every world (built lazily, once). */
+let itemIndex: Map<string, ContentItem> | null = null
+function getItemIndex(): Map<string, ContentItem> {
+  if (!itemIndex) {
+    itemIndex = new Map()
+    for (const w of worlds) {
+      for (const item of w.items) {
+        if (!itemIndex.has(item.id)) itemIndex.set(item.id, item as ContentItem)
+      }
+    }
+  }
+  return itemIndex
+}
+
+export function findItem(id: string): ContentItem | undefined {
+  return getItemIndex().get(id)
+}
 
 export function getWorld(id: string | undefined): WorldFile | undefined {
   return worlds.find((w) => w.world.id === id)

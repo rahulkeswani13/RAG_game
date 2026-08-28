@@ -17,6 +17,9 @@ import EmbedScatter from '../design/sandboxes/EmbedScatter'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
+import { BucketsEditor, ClozeEditor, HuntEditor, JudgeEditor, MatchingEditor, NumericEditor, OrderingEditor, QueryLabEditor, ScatterEditor, StagesEditor } from '../design/widgets/QuizEditors'
+import ParamLab from '../design/widgets/ParamLab'
+import { type SliderGoal } from '../game/engine/params'
 import { glossaryCoverage } from '../content/prerequisites'
 
 const BASE = { recallAtK: 0.55, faithfulness: 0.6, latencyMs: 900, costUsdPer1k: 1 }
@@ -26,6 +29,48 @@ type Step =
   | { kind: 'sandbox'; lesson: NonNullable<ReturnType<typeof getLesson>> }
   | { kind: 'scenario'; item: ScenarioItem }
   | { kind: 'quiz'; item: QuizItem }
+  | { kind: 'paramlab'; goals: SliderGoal[] }
+
+/** Goal-constraint labs per world+depth (worlds 1-3 at d1-d2 get them first). */
+type LabEntry = { goals: SliderGoal[] }
+const PARAM_LABS: Record<string, Partial<Record<'depth1' | 'depth2' | 'depth3' | 'depth4' | 'depth5', LabEntry>>> = {
+  'rag-basics': {
+    depth2: {
+      goals: [
+        { metric: 'recallAtK', min: 0.7, label: 'Recall@k of at least 70%' },
+        { metric: 'costUsdPer1k', max: 4, label: 'Keep cost under $4 per 1k queries' },
+      ],
+    },
+  },
+  chunking: {
+    depth1: {
+      goals: [
+        { metric: 'recallAtK', min: 0.72, label: 'Recall@k of at least 72%' },
+        { metric: 'faithfulness', min: 0.6, label: 'Faithfulness of at least 60%' },
+      ],
+    },
+    depth2: {
+      goals: [
+        { metric: 'recallAtK', min: 0.78, label: 'Recall@k of at least 78% — find the sweet spot' },
+        { metric: 'latencyMs', max: 900, label: 'Latency under 0.9s' },
+      ],
+    },
+  },
+  embeddings: {
+    depth1: {
+      goals: [
+        { metric: 'recallAtK', min: 0.75, label: 'Recall@k of at least 75%' },
+      ],
+    },
+  },
+}
+
+function paramLabFor(worldId: string | undefined, depth: number): SliderGoal[] | null {
+  if (!worldId) return null
+  const key = `depth${depth}` as 'depth1' | 'depth2' | 'depth3' | 'depth4' | 'depth5'
+  const lab = PARAM_LABS[worldId]?.[key]
+  return lab ? lab.goals : null
+}
 
 function VisualFor({ visual, lesson }: { visual?: string; lesson?: { sandbox?: string } }) {
   if (visual === 'pipeline') return <PipelineDiagram active={2} />
@@ -74,6 +119,9 @@ export default function LearnRunner() {
       out.push({ kind: 'explain', lesson })
       if (lesson.sandbox && lesson.sandbox !== 'none') out.push({ kind: 'sandbox', lesson })
     }
+    // goal-constraint param lab between demo and do (worlds 1-3 at d1-d2)
+    const labGoals = depth >= 1 && depth <= 5 ? paramLabFor(world.world.id, depth) : null
+    if (labGoals) out.push({ kind: 'paramlab', goals: labGoals })
     out.push({ kind: 'scenario', item: scenario })
     // learn mode = 3 quiz to reduce wall; drill keeps 4
     const quizzes = quizForAttempt(world, depth, attempt, 3)
@@ -112,6 +160,7 @@ export default function LearnRunner() {
   const submit = () => {
     if (!step || checked || response === null) return
     if (step.kind === 'explain' || step.kind === 'sandbox') return
+    if (step.kind === 'paramlab') return // param labs advance via next(), not submit
     let ok = false
     try {
       ok = step.kind === 'scenario'
@@ -163,6 +212,10 @@ export default function LearnRunner() {
       setIndex((i) => i + 1)
       return
     }
+    if (step.kind === 'paramlab') {
+      setIndex((i) => i + 1)
+      return
+    }
     if (!checked) return
     if (index + 1 >= steps.length) {
       const quizSteps = steps.filter((s) => s.kind === 'quiz' || s.kind === 'scenario')
@@ -201,7 +254,7 @@ export default function LearnRunner() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
         e.preventDefault()
-        if (step?.kind === 'explain' || step?.kind === 'sandbox') next()
+        if (step?.kind === 'explain' || step?.kind === 'sandbox' || step?.kind === 'paramlab') next()
         else if (checked) next()
         else submit()
         return
@@ -209,6 +262,7 @@ export default function LearnRunner() {
       if (checked) return
       if (!step) return
       if (step.kind === 'explain' || step.kind === 'sandbox') return
+      if (step.kind === 'paramlab') return // sliders handle their own keys
       if (step.kind === 'scenario') {
         const n = Number(e.key)
         if (Number.isInteger(n) && n >= 1 && n <= step.item.options.length) setResponse(n - 1)
@@ -320,7 +374,17 @@ export default function LearnRunner() {
         <div className="h-full rounded bg-retrieval transition-all duration-300" style={{ width: `${progressPct}%` }} />
       </div>
 
-      <section key={`${step.kind}-${'lesson' in step ? step.lesson.worldId : (step as { item: { id: string } }).item.id}`} className="mt-4 flex-1">
+      <section key={`${step.kind}-${'lesson' in step ? step.lesson.worldId : (step as { item?: { id: string }; goals?: SliderGoal[] }).item?.id ?? (step as { goals?: SliderGoal[] }).goals?.map((g) => g.label).join('|') ?? 'lab'}`} className="mt-4 flex-1">
+        {step.kind === 'paramlab' && (
+          <div className="mx-auto max-w-2xl rounded-sm border border-line bg-raised p-4 sm:p-5">
+            <p className="font-code text-[11px] uppercase tracking-widest text-mid">lab · tune the pipeline</p>
+            <h2 className="mt-2 font-display text-lg font-bold leading-snug">Hit the targets. Feel the tradeoffs.</h2>
+            <p className="mt-1 font-code text-xs leading-relaxed text-mid">Drag the controls and watch the meters. Every dial you turn buys something and costs something. Satisfy every constraint, then continue.</p>
+            <div className="mt-4">
+              <ParamLab goals={step.goals} />
+            </div>
+          </div>
+        )}
         {isExplain && (
           <div className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
             <div className="grid gap-3">
@@ -391,7 +455,9 @@ export default function LearnRunner() {
           </div>
         )}
 
-        {!isExplain && !isSandbox && (
+        {(() => {
+          if (isExplain || isSandbox || step.kind === 'paramlab') return null
+          return (
           <div className="mx-auto max-w-2xl">
             <div className="rounded-sm border border-line bg-raised p-4 sm:p-5">
               <p className="font-code text-[11px] uppercase tracking-widest text-mid">
@@ -475,6 +541,14 @@ export default function LearnRunner() {
                       })
                       if (it.format === 'ordering') return <OrderingEditor item={it} locked={checked} value={response as number[] | null} onChange={setResponse as (v: number[]) => void} />
                       if (it.format === 'matching') return <MatchingEditor item={it} locked={checked} value={response as Record<number, number> | null} onChange={setResponse as (v: Record<number, number>) => void} />
+                      if (it.format === 'numeric') return <NumericEditor item={it} locked={checked} value={typeof response === 'number' && Number.isFinite(response) ? response : null} onChange={setResponse as (v: number) => void} />
+                      if (it.format === 'buckets') return <BucketsEditor item={it} locked={checked} value={response as Record<number, number> | null} onChange={setResponse as (v: Record<number, number>) => void} />
+                      if (it.format === 'cloze') return <ClozeEditor item={it} locked={checked} value={response as (number | undefined)[] | null} onChange={setResponse as (v: (number | undefined)[]) => void} />
+                      if (it.format === 'stages') return <StagesEditor locked={checked} value={response as string[] | null} onChange={setResponse as unknown as (v: string[]) => void} />
+                      if (it.format === 'hunt') return <HuntEditor item={it} locked={checked} value={typeof response === 'number' ? response : null} onChange={setResponse as unknown as (v2: number) => void} />
+                      if (it.format === 'judge') return <JudgeEditor item={it} locked={checked} value={typeof response === 'string' && (response === 'A' || response === 'B') ? response : null} onChange={setResponse as unknown as (v2: 'A' | 'B') => void} />
+                      if (it.format === 'querylab') return <QueryLabEditor item={it} locked={checked} value={typeof response === 'string' ? response : null} onChange={setResponse as unknown as (v2: string) => void} />
+                      if (it.format === 'scatter') return <ScatterEditor item={it} locked={checked} value={response as Record<number, { gx: number; gy: number }> | null} onChange={setResponse as unknown as (v2: Record<number, { gx: number; gy: number }>) => void} />
                       return null
                     })()}
                   </div>
@@ -493,75 +567,20 @@ export default function LearnRunner() {
               )}
             </div>
           </div>
-        )}
+          )
+        })()}
       </section>
 
       <footer className="mx-auto mt-4 flex w-full max-w-2xl items-center gap-2 lg:max-w-none">
         <Button
           className="flex-1"
-          disabled={!(isExplain || isSandbox) && response === null && !checked}
-          onClick={isExplain || isSandbox ? next : checked ? next : submit}
+          disabled={!(isExplain || isSandbox || step.kind === 'paramlab') && response === null && !checked}
+          onClick={isExplain || isSandbox || step.kind === 'paramlab' ? next : checked ? next : submit}
         >
-          {isExplain ? (seenExplain ? 'Continue →' : "I've got it →") : isSandbox ? 'To the scenario →' : checked ? (index + 1 >= steps.length ? 'See results' : 'Next →') : 'Submit'}
+          {isExplain ? (seenExplain ? 'Continue →' : "I've got it →") : isSandbox ? 'To the scenario →' : step.kind === 'paramlab' ? 'To the scenario →' : checked ? (index + 1 >= steps.length ? 'See results' : 'Next →') : 'Submit'}
         </Button>
-        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked || isExplain || isSandbox ? 'continue' : 'submit'}</span>
+        <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked || isExplain || isSandbox || step.kind === 'paramlab' ? 'continue' : 'submit'}</span>
       </footer>
     </main>
-  )
-}
-
-function OrderingEditor({ item, locked, value, onChange }: { item: { steps: string[]; correctOrder: number[] }; locked: boolean; value: number[] | null; onChange: (v: number[]) => void }) {
-  const stepsLen = item?.steps?.length ?? 0
-  const order = value ?? Array.from({ length: stepsLen }, (_, i) => i)
-  const safeOrder = order.filter((idx) => idx >= 0 && idx < stepsLen)
-  const displayOrder = safeOrder.length === stepsLen ? safeOrder : Array.from({ length: stepsLen }, (_, i) => i)
-  const move = (pos: number, dir: -1 | 1) => {
-    if (locked) return
-    const j = pos + dir
-    if (j < 0 || j >= displayOrder.length) return
-    const copy = [...displayOrder];[copy[pos], copy[j]] = [copy[j], copy[pos]]; onChange(copy)
-  }
-  if (stepsLen === 0) return <p className="font-code text-xs text-mid">No steps to order.</p>
-  return (
-    <ol className="grid gap-2">
-      {displayOrder.map((stepIdx, pos) => (
-        <li key={stepIdx} className="flex items-center gap-2 rounded-sm border border-line bg-base p-2 font-code text-xs">
-          <span className="text-mid">{pos + 1}.</span><span className="flex-1 font-ui text-sm">{item.steps[stepIdx] ?? `step ${stepIdx}`}</span>
-          <span className="flex gap-1">
-            <button aria-label="move up" className="press min-h-9 min-w-9 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === 0} onClick={() => move(pos, -1)}>↑</button>
-            <button aria-label="move down" className="press min-h-9 min-w-9 rounded-sm border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === displayOrder.length - 1} onClick={() => move(pos, 1)}>↓</button>
-          </span>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-function MatchingEditor({ item, locked, value, onChange }: { item: { id: string; pairs: { left: string; right: string }[] }; locked: boolean; value: Record<number, number> | null; onChange: (v: Record<number, number>) => void }) {
-  const pairLen = item?.pairs?.length ?? 0
-  const order = useMemo(() => {
-    try {
-      let h = 0; for (let i = 0; i < (item.id?.length ?? 0); i++) h = (h * 31 + item.id.charCodeAt(i)) >>> 0
-      const arr = Array.from({ length: pairLen }, (_, i) => i)
-      for (let i = arr.length - 1; i > 0; i--) { h = (h * 1664525 + 1013904223) >>> 0; const j = h % (i + 1);[arr[i], arr[j]] = [arr[j], arr[i]] }
-      return arr
-    } catch {
-      return Array.from({ length: pairLen }, (_, i) => i)
-    }
-  }, [item.id, pairLen])
-  const current = value ?? {}
-  if (pairLen === 0) return <p className="font-code text-xs text-mid">No pairs to match.</p>
-  return (
-    <div className="grid gap-2">
-      {item.pairs.map((pair, i) => (
-        <div key={i} className="flex items-center gap-2 rounded-sm border border-line bg-base p-2 font-code text-xs">
-          <span className="min-w-0 flex-1 truncate font-semibold">{pair.left}</span>
-          <select aria-label={`match for ${pair.left}`} disabled={locked} className="min-h-9 max-w-[55%] flex-1 rounded-sm border border-line bg-base px-2" value={current[i] != null ? order.indexOf(current[i]) : -1} onChange={(e) => { const idx = Number(e.target.value); if (idx < 0 || Number.isNaN(idx)) return; const target = order[idx]; if (target == null) return; onChange({ ...current, [i]: target }) }}>
-            <option value={-1}>pick…</option>
-            {order.map((oi, di) => <option key={oi} value={di}>{item.pairs[oi]?.right ?? ''}</option>)}
-          </select>
-        </div>
-      ))}
-    </div>
   )
 }

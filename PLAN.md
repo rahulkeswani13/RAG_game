@@ -148,3 +148,48 @@ webapp-testing · verification-before-completion · playwright-best-practices
 - [x] 6.1 Cloudflare Pages deploy wired; production build smoke-tested on phone.
 - [x] 6.2 README with screenshots + architecture notes (portfolio polish).
 - [x] 6.3 Final full-suite run: tsc · vitest · playwright · validate-content all green.
+
+---
+
+# ✅ Post-launch — Learning-loop upgrades (2026-08-24)
+
+> Plan: `.hermes/plans/2026-08-24_101500-learning-loop-upgrades.md`.
+> All work TDD'd; storage schema v2→v3 (additive, old blobs auto-migrate).
+
+## Phase 1 — Real spaced repetition
+- [x] 1.1 Shared `hashString` util (`engine/hash.ts`); quests.ts refactored onto it.
+- [x] 1.2 Leitner scheduler `engine/srs.ts` — boxes 1..5, intervals 1/2/5/12/30d,
+      graduated sentinel; wrong answer → box 1.
+- [x] 1.3 Schema v3: `MissItem.box`, `ProgressShape.gauntletBest`; zustand persist
+      gained an explicit `migrate` hook + hydration test.
+- [x] 1.4 `recordReview` store action; fake "Review 3 misses" quest replaced by a real
+      `reviews` metric quest.
+- [x] 1.5 `/review` drill screen (keyboard-playable), entries from Profile +
+      QuestsDrawer; shared `design/widgets/QuizEditors.tsx` extracted from LearnRunner.
+
+## Phase 2 — Readiness formula
+- [x] 2.1 Interview Readiness = 45% depth mastery + 35% bosses + 20% lesson coverage
+      (learn-first players were stuck at 0%). README updated.
+
+## Phase 3 — Weekly gauntlet
+- [x] 3.1 ISO `weekKey` (`engine/weeks.ts`).
+- [x] 3.2 Seeded selector `engine/gauntlet.ts`: 10 unique quiz items d2–5 across ≥6 worlds.
+- [x] 3.3 `/weekly` screen w/ personal best per week (`recordGauntlet`); Map CTA.
+
+## Phase 4 — Mock interview
+- [x] 4.1 `engine/mock-interview.ts`: day-seeded 15-Q plan, depth ladder 2→5,
+      weakness-weighted worlds, no immediate repeats.
+- [x] 4.2 `/interview` screen w/ weakest-world verdict + drill link; Map CTA.
+
+## Phase 6 — Brilliant-grade interactions
+- [x] 6.1 `engine/params.ts`: deterministic retrieval param model + goal checker
+      (monotone truths unit-tested: recall↑topK, chunk sweet spot, rerank cost).
+- [x] 6.2 `design/widgets/ParamLab.tsx`: live sliders (chunk/top-k/rerank) wired to
+      meters + constraint chips.
+- [x] 6.3 LearnRunner gains a `paramlab` step between demo and do for worlds 1–3 at
+      d1–2 (goal-constrained: "recall ≥70% under $4/1k").
+- [x] 6.4 Matching upgraded dropdowns → tap-to-pair cards everywhere (shared editor).
+
+## Backlog (deliberately not built)
+- LearnRunner/LessonRunner consolidation · counterfactual tinkerer beyond ParamLab ·
+  share-as-image cards · speed-streak XP · New Game+.

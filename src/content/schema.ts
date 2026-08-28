@@ -42,7 +42,7 @@ const baseFields = {
   tags: z.array(z.string().min(2).max(30)).max(4).optional(),
 }
 
-type QuizFormat = 'mcq' | 'multi' | 'ordering' | 'matching'
+type QuizFormat = 'mcq' | 'multi' | 'ordering' | 'matching' | 'numeric' | 'buckets' | 'cloze' | 'stages' | 'hunt' | 'judge' | 'querylab' | 'scatter'
 
 const quizBranch = (format: QuizFormat, payload: z.ZodRawShape) =>
   z.object({
@@ -76,6 +76,56 @@ const quizUnion = z.discriminatedUnion('format', [
       )
       .min(2)
       .max(5),
+  }),
+  quizBranch('numeric', {
+    unit: z.string().min(1).max(12).optional(),
+    answer: z.number(),
+    tolerance: z.number().min(0).optional(),
+    placeholder: z.string().min(1).max(40).optional(),
+  }),
+  quizBranch('buckets', {
+    /** 2-3 named buckets */
+    buckets: z.array(z.object({ label: z.string().min(1).max(60) })).min(2).max(3),
+    /** chips to sort; `to` = index into buckets */
+    chips: z
+      .array(z.object({ label: z.string().min(1).max(120), to: z.number().int().min(0) }))
+      .min(4)
+      .max(6),
+  }),
+  quizBranch('cloze', {
+    /** sentence with ___ markers; one per answer */
+    template: z.string().min(10).max(240),
+    /** word bank */
+    options: z.array(z.string().min(1).max(60)).min(3).max(6),
+    /** correct option index per blank, in order */
+    answers: z.array(z.number().int().min(0)),
+  }),
+  // no payload: always grades against the canonical 6-stage pipeline order
+  quizBranch('stages', {}),
+  quizBranch('hunt', {
+    /** retrieved-context lines shown above the answer */
+    context: z.array(z.string().min(1).max(200)).min(1).max(4),
+    claims: z.array(z.string().min(1).max(160)).min(3).max(5),
+    badIndex: z.number().int().min(0),
+  }),
+  quizBranch('judge', {
+    context: z.string().min(1).max(240),
+    answerA: z.string().min(1).max(200),
+    answerB: z.string().min(1).max(200),
+    better: z.enum(['A', 'B']),
+    why: z.string().min(1).max(200),
+  }),
+  quizBranch('querylab', {
+    goldTerms: z.array(z.string().min(2).max(30)).min(2).max(5),
+    minCoverage: z.number().int().min(1),
+    antiTerms: z.array(z.string().min(1).max(20)).max(3).optional(),
+  }),
+  quizBranch('scatter', {
+    chips: z
+      .array(z.object({ label: z.string().min(1).max(80), gx: z.number().int().min(0).max(7), gy: z.number().int().min(0).max(5) }))
+      .min(3)
+      .max(6),
+    tolerance: z.number().int().min(0).max(2),
   }),
 ])
 
@@ -175,8 +225,82 @@ export interface MatchingItem extends BaseItem {
   pairs: { left: string; right: string }[]
   xpBase: number
 }
+/** Free numeric input with optional tolerance window. */
+export interface NumericItem extends BaseItem {
+  kind: 'quiz'
+  format: 'numeric'
+  /** unit label shown after the input, e.g. '%', 'ms', '$/1k' */
+  unit?: string
+  /** the correct value */
+  answer: number
+  /** accepted half-width; answer ± tolerance passes (default 0 = exact) */
+  tolerance?: number
+  /** input hint, e.g. "e.g. 55" */
+  placeholder?: string
+  xpBase: number
+}
+/** Sort chips into named buckets (retrieval problem vs generation problem…). */
+export interface BucketsItem extends BaseItem {
+  kind: 'quiz'
+  format: 'buckets'
+  buckets: { label: string }[]
+  chips: { label: string; to: number }[]
+  xpBase: number
+}
+/** Fill-in-the-blanks from a word bank; template holds one ___ per answer. */
+export interface ClozeItem extends BaseItem {
+  kind: 'quiz'
+  format: 'cloze'
+  template: string
+  options: string[]
+  answers: number[]
+  xpBase: number
+}
+/** Arrange the canonical RAG pipeline stages in order. No payload needed. */
+export interface StagesItem extends BaseItem {
+  kind: 'quiz'
+  format: 'stages'
+  xpBase: number
+}
+/** Click the one claim NOT supported by the shown context. */
+export interface HuntItem extends BaseItem {
+  kind: 'quiz'
+  format: 'hunt'
+  context: string[]
+  claims: string[]
+  badIndex: number
+  xpBase: number
+}
+/** LLM-arena style: which answer is better grounded? */
+export interface JudgeItem extends BaseItem {
+  kind: 'quiz'
+  format: 'judge'
+  context: string
+  answerA: string
+  answerB: string
+  better: 'A' | 'B'
+  why: string
+  xpBase: number
+}
+/** Type your own rewritten query; graded by concept coverage. */
+export interface QueryLabItem extends BaseItem {
+  kind: 'quiz'
+  format: 'querylab'
+  goldTerms: string[]
+  minCoverage: number
+  antiTerms?: string[]
+  xpBase: number
+}
+/** Pin doc chips on a spatial concept grid (gx 0..7, gy 0..5). */
+export interface ScatterItem extends BaseItem {
+  kind: 'quiz'
+  format: 'scatter'
+  chips: { label: string; gx: number; gy: number }[]
+  tolerance: number
+  xpBase: number
+}
 
-export type QuizItem = McqItem | MultiItem | OrderingItem | MatchingItem
+export type QuizItem = McqItem | MultiItem | OrderingItem | MatchingItem | NumericItem | BucketsItem | ClozeItem | StagesItem | HuntItem | JudgeItem | QueryLabItem | ScatterItem
 export type ContentItem = ScenarioItem | QuizItem
 
 export interface LessonPanel {

@@ -1,4 +1,6 @@
-export type QuestMetric = 'answers' | 'correct' | 'xp' | 'lessons' | 'maxDepth'
+import { hashString } from '../engine/hash'
+
+export type QuestMetric = 'answers' | 'correct' | 'xp' | 'lessons' | 'maxDepth' | 'reviews'
 
 export interface Quest {
   id: string
@@ -13,9 +15,10 @@ export interface DayCounters {
   xp: number
   lessons: number
   maxDepth: number
+  reviews: number
 }
 
-const POOL: Omit<Quest, 'id'>[] = [
+export const POOL: Omit<Quest, 'id'>[] = [
   { title: 'Answer 10 questions', metric: 'answers', target: 10 },
   { title: 'Answer 20 questions', metric: 'answers', target: 20 },
   { title: 'Get 8 correct answers', metric: 'correct', target: 8 },
@@ -26,22 +29,15 @@ const POOL: Omit<Quest, 'id'>[] = [
   { title: 'Finish 3 lessons', metric: 'lessons', target: 3 },
   { title: 'Clear a depth-3 node or higher', metric: 'maxDepth', target: 3 },
   { title: 'Clear a depth-4 node or higher', metric: 'maxDepth', target: 4 },
-  { title: 'Review 3 misses', metric: 'answers', target: 3 },
+  { title: 'Review 3 missed questions', metric: 'reviews', target: 3 },
   { title: 'Complete a lesson without skipping', metric: 'lessons', target: 1 },
 ]
 
-function hash(str: string): number {
-  let h = 2166136261
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return h >>> 0
-}
+
 
 /** Deterministic per-day quest selection: 3 distinct quests from the pool. */
 export function generateQuests(dayKeyStr: string): Quest[] {
-  let seed = hash(dayKeyStr)
+  let seed = hashString(dayKeyStr)
   const picked: Quest[] = []
   const used = new Set<number>()
   while (picked.length < 3) {

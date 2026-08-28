@@ -945,6 +945,56 @@
       "xpBase": 24
     },
     {
+      "id": "eval-metrics.d3.q11",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "numeric",
+      "unit": "%",
+      "answer": 60,
+      "tolerance": 1,
+      "placeholder": "e.g. 55",
+      "prompt": "Top-10 results come back and exactly 6 are relevant. What is precision@10, in percent?",
+      "explanation": "Precision@k = relevant found / k returned = 6/10 = 60%. It only looks at what came back.",
+      "tags": [
+        "context-precision"
+      ],
+      "xpBase": 24
+    },
+    {
+      "id": "eval-metrics.d3.q12",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "numeric",
+      "unit": "%",
+      "answer": 75,
+      "tolerance": 1,
+      "placeholder": "e.g. 70",
+      "prompt": "Your corpus holds 40 documents that answer the query; retrieval surfaces 30 of them. Recall, in percent?",
+      "explanation": "Recall = found / all relevant = 30/40 = 75%. It measures what you missed.",
+      "tags": [
+        "context-recall"
+      ],
+      "xpBase": 24
+    },
+    {
+      "id": "eval-metrics.d3.q13",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "numeric",
+      "answer": 1,
+      "tolerance": 0,
+      "placeholder": "a whole number",
+      "prompt": "Precision@5 is 80% and precision@10 is 50%. How many relevant results sit in positions 6 through 10?",
+      "explanation": "P@10 = 50% means 5 relevant in the top 10. P@5 = 80% means 4 of them are in the top 5. That leaves exactly 1 in positions 6-10.",
+      "tags": [
+        "context-precision"
+      ],
+      "xpBase": 28
+    },
+    {
       "id": "eval-metrics.d4.s1",
       "worldId": "eval-metrics",
       "depth": 4,

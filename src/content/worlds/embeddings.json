@@ -231,7 +231,10 @@
         "Thunderstorm and cozy blanket",
         "Thunderstorm and long division"
       ],
-      "answerIndices": [0, 2],
+      "answerIndices": [
+        0,
+        2
+      ],
       "explanation": "Beaches go with lemonade, storms with blankets — the map groups what belongs together.",
       "xpBase": 12
     },
@@ -248,7 +251,12 @@
         "Notice what each thing is like",
         "Read the nearest neighbors as your answer"
       ],
-      "correctOrder": [2, 1, 0, 3],
+      "correctOrder": [
+        2,
+        1,
+        0,
+        3
+      ],
       "explanation": "Describe, place, compare, answer. Four small steps build the friendship map.",
       "xpBase": 14
     },
@@ -260,9 +268,18 @@
       "format": "matching",
       "prompt": "Match each map idea to its meaning.",
       "pairs": [
-        { "left": "Close together", "right": "Pretty alike" },
-        { "left": "Far apart", "right": "Not much alike" },
-        { "left": "A thing's spot", "right": "Where its meaning puts it" }
+        {
+          "left": "Close together",
+          "right": "Pretty alike"
+        },
+        {
+          "left": "Far apart",
+          "right": "Not much alike"
+        },
+        {
+          "left": "A thing's spot",
+          "right": "Where its meaning puts it"
+        }
       ],
       "explanation": "Distance on the map stands in for how alike things are.",
       "xpBase": 12
@@ -508,7 +525,10 @@
         "Counting commas precisely",
         "Sorting files by name"
       ],
-      "answerIndices": [0, 1],
+      "answerIndices": [
+        0,
+        1
+      ],
       "explanation": "Anything about meaning — paraphrase or mood — suits numbers; literal bookkeeping doesn't.",
       "xpBase": 20
     },
@@ -525,7 +545,12 @@
         "Return the closest few as matches",
         "Compare lists against the question's list"
       ],
-      "correctOrder": [1, 0, 3, 2],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
       "explanation": "Collect, convert, compare, return. Once converted, comparing is cheap.",
       "xpBase": 22
     },
@@ -603,6 +628,37 @@
       "answerIndex": 2,
       "explanation": "Different tools mean different scales. Compare lists only within one tool's output.",
       "xpBase": 18
+    },
+    {
+      "id": "embeddings.d2.q11",
+      "worldId": "embeddings",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "scatter",
+      "prompt": "Pin each document on the concept grid so similar docs land near each other (within 1 cell counts).",
+      "chips": [
+        {
+          "label": "Refund policy",
+          "gx": 1,
+          "gy": 1
+        },
+        {
+          "label": "API auth guide",
+          "gx": 6,
+          "gy": 2
+        },
+        {
+          "label": "SLA timeline",
+          "gx": 1,
+          "gy": 3
+        }
+      ],
+      "tolerance": 1,
+      "explanation": "Refund policy and SLA timeline are semantically close - nearby cells. Auth guide lives in a different region entirely. That clustering IS the embedding.",
+      "tags": [
+        "embedding"
+      ],
+      "xpBase": 24
     },
     {
       "id": "embeddings.d3.s1",
@@ -811,7 +867,10 @@
         "Fewer dimensions reduce storage and compute",
         "Each dimension stores exactly one word"
       ],
-      "answerIndices": [0, 2],
+      "answerIndices": [
+        0,
+        2
+      ],
       "explanation": "Dimensions are learned axes of meaning, not slots for words — and each one costs memory.",
       "xpBase": 26
     },
@@ -828,7 +887,12 @@
         "Rank by score and return top-k",
         "Embed chunks and query into vectors"
       ],
-      "correctOrder": [1, 3, 0, 2],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
       "explanation": "Chunk, embed, compare, rank — the four moves every dense pipeline shares.",
       "xpBase": 28
     },
@@ -1097,7 +1161,10 @@
         "The tokenizer vocabulary shrinks",
         "Stored vector dimensions double"
       ],
-      "answerIndices": [0, 1],
+      "answerIndices": [
+        0,
+        1
+      ],
       "explanation": "The objective pulls relevant pairs together and pushes irrelevant ones apart.",
       "xpBase": 30
     },
@@ -1131,7 +1198,12 @@
         "Freeze the chosen version and re-embed the corpus",
         "Select the Pareto-best model within budget"
       ],
-      "correctOrder": [1, 0, 3, 2],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
       "explanation": "Label first, measure second, choose third, freeze last. Never re-embed on vibes.",
       "xpBase": 36
     },
@@ -1434,7 +1506,10 @@
         "Captures fine-grained term interactions",
         "Eliminates the embedding step"
       ],
-      "answerIndices": [0, 2],
+      "answerIndices": [
+        0,
+        2
+      ],
       "explanation": "ColBERT keeps token-level vectors — richer interaction, heavier storage and indexing needs.",
       "xpBase": 42
     },
@@ -1468,7 +1543,12 @@
         "Rerank the remaining survivors with late interaction",
         "Shortlist candidates via 64-dim truncated vectors"
       ],
-      "correctOrder": [1, 3, 0, 2],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
       "explanation": "Encode once, shortlist cheap, rescore rich, rerank finest — spend compute on survivors only.",
       "xpBase": 44
     },
