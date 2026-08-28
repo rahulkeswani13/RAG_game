@@ -22,7 +22,11 @@ export interface ProgressShape {
   raggyQuiet: Record<string, number>
   // v6 Screen interview best (0–100). Practice does not write this.
   interviewBest: number
+  // v7 incident catalog best grade per graph id.
+  incidentBest: Record<string, StoredIncidentGrade>
 }
+
+export type StoredIncidentGrade = 'S' | 'A' | 'B' | 'C'
 
 export interface MissItem {
   itemId: string
@@ -61,7 +65,7 @@ export interface Settings {
   theme: 'dark' | 'light'
 }
 
-export const PROGRESS_VERSION = 6
+export const PROGRESS_VERSION = 7
 
 const DEFAULTS: Omit<ProgressShape, 'version'> = {
   xp: 0,
@@ -80,6 +84,7 @@ const DEFAULTS: Omit<ProgressShape, 'version'> = {
   labShipped: {},
   raggyQuiet: {},
   interviewBest: 0,
+  incidentBest: {},
 }
 
 function num(v: unknown, fallback = 0): number {
@@ -233,7 +238,17 @@ export function migrateProgress(raw: unknown, _fromVersion: number): ProgressSha
     labShipped: depthListRecord(r.labShipped),
     raggyQuiet: quietRecord(r.raggyQuiet),
     interviewBest: clampPct(r.interviewBest),
+    incidentBest: incidentBestRecord(r.incidentBest),
   }
+}
+
+function incidentBestRecord(v: unknown): Record<string, StoredIncidentGrade> {
+  if (typeof v !== 'object' || v === null) return {}
+  const out: Record<string, StoredIncidentGrade> = {}
+  for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+    if (val === 'S' || val === 'A' || val === 'B' || val === 'C') out[k] = val
+  }
+  return out
 }
 
 function clampPct(v: unknown): number {

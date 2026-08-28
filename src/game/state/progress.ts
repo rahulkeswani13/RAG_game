@@ -11,6 +11,7 @@ import { advanceStreak, dayKey } from '../progression/streaks'
 import { generateQuests, evaluateQuests, emptyDayCounters, mergeDayCounters, type DayCounters } from '../progression/quests'
 import { scheduleReview } from '../engine/srs'
 import { evaluateMedals } from '../progression/medals'
+import { betterGrade, type IncidentGrade } from '../engine/incident'
 
 export interface LessonResult {
   nodeId: string
@@ -41,6 +42,13 @@ interface Actions {
   recordBossRubric: (worldId: string, score: number) => void
   recordGauntlet: (week: string, scorePct: number) => void
   recordScreen: (r: { scorePct: number; xpEarned: number; answers: number; correct: number }) => void
+  recordIncident: (r: {
+    id: string
+    grade: IncidentGrade
+    xpEarned: number
+    answers: number
+    correct: number
+  }) => void
   setSkin: (skinId: string) => void
   toggleSound: () => void
   reset: () => void
@@ -252,6 +260,32 @@ export function createProgressStore(storage: StateStorage) {
             let next: ProgressShape = {
               ...bumpStreak(s),
               interviewBest: Math.max(s.interviewBest, pct),
+              xp: s.xp + xpAward,
+              stats: {
+                ...s.stats,
+                answers: s.stats.answers + r.answers,
+              },
+            }
+            next = addQuestProgress(next, {
+              answers: r.answers,
+              correct: r.correct,
+              xp: xpAward,
+              lessons: 0,
+              maxDepth: 0,
+              reviews: 0,
+            })
+            return withMeta(next)
+          }),
+
+        recordIncident: (r) =>
+          set((s) => {
+            const prev = s.incidentBest[r.id]
+            const hadBest = Boolean(prev)
+            const xpAward = hadBest ? Math.round(r.xpEarned * 0.2) : r.xpEarned
+            const grade = prev ? betterGrade(prev, r.grade) : r.grade
+            let next: ProgressShape = {
+              ...bumpStreak(s),
+              incidentBest: { ...s.incidentBest, [r.id]: grade },
               xp: s.xp + xpAward,
               stats: {
                 ...s.stats,

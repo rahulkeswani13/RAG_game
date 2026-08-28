@@ -394,10 +394,21 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
 
 ## Epic 6 — Incident catalog (8)
 
-- [ ] Split the singleton in `src/game/engine/incident.ts` into a catalog
+### Grill locks (Epic 6)
+
+- Catalog of 8 graphs, not one mega-tree. `applyChoice(graph, state, idx)` is pure and graph-scoped. Data in `src/content/incidents.ts`.
+- `/incident` is the picker. `/incident/:id` plays that graph. Today Tue–Thu CTA stays `/incident`. Typed unknown id → catalog link. All 8 unlocked (no world gate).
+- Schema v7 `incidentBest: Record<id, S|A|B|C>`. Keep the better letter (S>A>B>C). Leave mid-graph writes nothing.
+- Grade map for readiness (wired in Epic 7): A=100, B=75, C=40, S=100. Export `GRADE_SCORE`. No new S terminals this epic. Readiness formula unchanged.
+- XP modest: A/S=24, B=16, C=8 via `incidentXp`. `recordIncident` awards full first time per id, 20% on replay (like Screen). Do not use `recordActivity`.
+- Each graph: 3–5 decisions, ≥1 A path and ≥1 C path from start, B optional. Copy caps: node ≤280, takeaway/note/label ≤200.
+- Play: 1–4 keys choose immediately (ignore key repeat). Picker cards show best grade or “untried.” Replay stays on that graph.
+- Profile copy-only: `Incidents n/8` (not in the dial). No hints.
+
+- [x] Split the singleton in `src/game/engine/incident.ts` into a catalog
       (data + pure `applyChoice`). Picker on `/incident`. Persist best grade per id.
-- [ ] Ship 8 graphs: stale index (exists) + the seven listed in Locked decisions.
-- [ ] Grade map for readiness: A=100, B=75, C=40. XP modest; 20% on replay like
+- [x] Ship 8 graphs: stale index (exists) + the seven listed in Locked decisions.
+- [x] Grade map for readiness: A=100, B=75, C=40. XP modest; 20% on replay like
       lessons (or best-grade only). Each graph has ≥1 path to A and ≥1 to C.
 
 ## Epic 7 — Readiness v4 + Profile honesty

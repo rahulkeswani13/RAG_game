@@ -1,46 +1,70 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { INCIDENT, startIncident, applyChoice, isIncidentOver } from '../game/engine/incident'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { INCIDENT_CATALOG, getIncident } from '../content/incidents'
+import {
+  applyChoice,
+  incidentXp,
+  isIncidentOver,
+  startIncident,
+  type IncidentGrade,
+  type IncidentGraph,
+  type IncidentState,
+} from '../game/engine/incident'
 import { useProgress } from '../game/state/progress'
 import { Raggy } from '../design/visuals/Raggy'
 import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
 
-/**
- * Production-incident simulator: a branching "Saturday page" story.
- * Choices move the four meters; terminal nodes grade the incident (S/A/B/C)
- * with a takeaway. Pure engine (engine/incident); this screen just renders it.
- */
-export default function IncidentSim() {
-  const sound = useProgress((s) => s.settings.sound)
-  const recordActivity = useProgress((s) => s.recordActivity)
-  const [state, setState] = useState(startIncident)
-  const [counted, setCounted] = useState(false)
+function gradeClass(grade: IncidentGrade): string {
+  if (grade === 'A' || grade === 'S') return 'text-evalmint'
+  if (grade === 'B') return 'text-medal'
+  return 'text-danger'
+}
 
-  const node = INCIDENT.nodes[state.nodeId]
-  if (!node) return null
-  const over = isIncidentOver(state)
+function Picker() {
+  const best = useProgress((s) => s.incidentBest)
+  const n = Object.keys(best).length
+  return (
+    <main className="vignette relative mx-auto flex min-h-dvh max-w-3xl flex-col px-3 py-4 sm:px-4 sm:py-6">
+      <div className="app-atmosphere" aria-hidden />
+      <header className="flex items-center gap-2 font-code text-xs text-mid">
+        <Link to="/" className="inline-flex min-h-11 items-center hover:text-hi">← map</Link>
+        <span className="ml-auto uppercase tracking-widest">incident catalog · 8 classes</span>
+      </header>
+      <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight">Pick an incident</h1>
+      <p className="mt-2 max-w-xl font-code text-xs leading-relaxed text-mid">
+        Diagnose production RAG failures. Best grade per class is saved. Readiness will use your top 3 later.
+        {n > 0 ? ` Cleared ${n}/8.` : ' None graded yet.'}
+      </p>
+      <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+        {INCIDENT_CATALOG.map((g) => {
+          const grade = best[g.id]
+          return (
+            <li key={g.id}>
+              <Link
+                to={`/incident/${g.id}`}
+                className="press flex min-h-11 flex-col rounded-sm border border-line bg-raised p-3.5 text-left hover:border-mid"
+              >
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="font-code text-[11px] uppercase tracking-widest text-danger">{g.classLabel}</span>
+                  <span className={`font-code text-xs font-bold ${grade ? gradeClass(grade) : 'text-mid'}`}>
+                    {grade ?? 'untried'}
+                  </span>
+                </span>
+                <span className="mt-1 font-display text-lg font-bold text-hi">{g.title}</span>
+                <span className="mt-1 font-code text-xs leading-relaxed text-mid">{g.blurb}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </main>
+  )
+}
 
-  const choose = (idx: number) => {
-    if (sound) {
-      try { sfx.tick() } catch { /* audio may fail */ }
-    }
-    setState((s) => applyChoice(s, idx))
-  }
-
-  // count XP once when the incident resolves
-  if (over && !counted) {
-    setCounted(true)
-    try {
-      recordActivity({ answers: state.log.length, correct: Math.max(1, Math.round(state.log.length / 2)), xpEarned: 30 })
-      if (node.verdict?.grade === 'A' || node.verdict?.grade === 'S') {
-        try { burst(90) } catch { /* reduced motion */ }
-      }
-    } catch { /* progression must never crash play */ }
-  }
-
-  const meterBar = (label: string, value: number, max: number, color: string, fmt: (v: number) => string) => (
+function meters(state: IncidentState) {
+  const bar = (label: string, value: number, max: number, color: string, fmt: (v: number) => string) => (
     <div className="rounded-sm border border-line bg-base px-3 py-2">
       <div className="flex items-baseline justify-between font-code text-xs">
         <span className="text-mid">{label}</span>
@@ -51,22 +75,76 @@ export default function IncidentSim() {
       </span>
     </div>
   )
+  return (
+    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {bar('recall', state.metrics.recallAtK, 1, 'var(--rq-retrieval)', (v) => `${Math.round(v * 100)}%`)}
+      {bar('faithfulness', state.metrics.faithfulness, 1, 'var(--rq-evalmint)', (v) => `${Math.round(v * 100)}%`)}
+      {bar('latency', state.metrics.latencyMs, 10_000, 'var(--rq-generation)', (v) => `${(v / 1000).toFixed(1)}s`)}
+      {bar('cost/1k', state.metrics.costUsdPer1k, 20, 'var(--rq-medal)', (v) => `$${v.toFixed(2)}`)}
+    </div>
+  )
+}
+
+function Play({ graph }: { graph: IncidentGraph }) {
+  const sound = useProgress((s) => s.settings.sound)
+  const recordIncident = useProgress((s) => s.recordIncident)
+  const [state, setState] = useState(() => startIncident(graph))
+  const posted = useRef(false)
+
+  const node = graph.nodes[state.nodeId]
+  const over = isIncidentOver(graph, state)
+  const verdict = node?.verdict
+
+  const choose = (idx: number) => {
+    if (over) return
+    if (sound) {
+      try { sfx.tick() } catch { /* audio may fail */ }
+    }
+    setState((s) => applyChoice(graph, s, idx))
+  }
+
+  useEffect(() => {
+    if (!over || !verdict || posted.current) return
+    posted.current = true
+    const xp = incidentXp(verdict.grade)
+    const correct = verdict.grade === 'A' || verdict.grade === 'S' ? Math.max(1, state.log.length) : verdict.grade === 'B' ? Math.max(1, Math.round(state.log.length / 2)) : 0
+    try {
+      recordIncident({ id: graph.id, grade: verdict.grade, xpEarned: xp, answers: state.log.length, correct })
+      if (verdict.grade === 'A' || verdict.grade === 'S') {
+        try { burst(90) } catch { /* reduced motion */ }
+      }
+    } catch { /* progression must never crash play */ }
+  }, [over, verdict, graph.id, recordIncident, state.log.length])
+
+  useEffect(() => {
+    if (over) return
+    const n = node?.choices?.length ?? 0
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return
+      if (e.repeat) return
+      const num = Number(e.key)
+      if (num >= 1 && num <= n) {
+        e.preventDefault()
+        choose(num - 1)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // choose is stable enough for this play session; node.choices is the gate
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [over, node, graph, sound])
+
+  if (!node) return null
 
   return (
     <main className="vignette relative mx-auto flex min-h-dvh max-w-3xl flex-col px-3 py-4 sm:px-4 sm:py-6">
       <div className="app-atmosphere" aria-hidden />
       <header className="flex items-center gap-2 font-code text-xs text-mid">
-        <Link to="/" className="hover:text-hi">← map</Link>
-        <span className="ml-auto uppercase tracking-widest">incident simulator · sev2</span>
+        <Link to="/incident" className="inline-flex min-h-11 items-center hover:text-hi">← catalog</Link>
+        <span className="ml-auto uppercase tracking-widest">incident · {graph.classLabel}</span>
       </header>
 
-      {/* live meters */}
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {meterBar('recall', state.metrics.recallAtK, 1, 'var(--rq-retrieval)', (v) => `${Math.round(v * 100)}%`)}
-        {meterBar('faithfulness', state.metrics.faithfulness, 1, 'var(--rq-evalmint)', (v) => `${Math.round(v * 100)}%`)}
-        {meterBar('latency', state.metrics.latencyMs, 10_000, 'var(--rq-generation)', (v) => `${(v / 1000).toFixed(1)}s`)}
-        {meterBar('cost/1k', state.metrics.costUsdPer1k, 20, 'var(--rq-medal)', (v) => `$${v.toFixed(2)}`)}
-      </div>
+      {meters(state)}
 
       {!over ? (
         <>
@@ -88,7 +166,12 @@ export default function IncidentSim() {
 
           <div className="mt-4 grid gap-2 pb-6" role="group" aria-label="response options">
             {node.choices?.map((c, i) => (
-              <button key={i} onClick={() => choose(i)} className="press w-full rounded-sm border border-line bg-raised p-3.5 text-left font-ui text-sm leading-snug text-hi hover:border-mid">
+              <button
+                key={i}
+                type="button"
+                onClick={() => choose(i)}
+                className="press flex min-h-11 w-full items-center rounded-sm border border-line bg-raised p-3.5 text-left font-ui text-sm leading-snug text-hi hover:border-mid"
+              >
                 <span className="mr-2 font-code text-xs text-mid">{i + 1}</span>{c.label}
               </button>
             ))}
@@ -96,13 +179,15 @@ export default function IncidentSim() {
         </>
       ) : (
         <section className="mt-5 rounded-sm border border-line bg-raised p-6 text-center">
-          <Raggy mood={node.verdict && node.verdict.grade !== 'C' ? 'correct' : 'think'} size={84} />
+          <Raggy mood={verdict && verdict.grade !== 'C' ? 'correct' : 'think'} size={84} />
           <p className="mt-3 font-code text-[11px] uppercase tracking-widest text-mid">incident closed</p>
-          <p className={`font-display text-4xl font-extrabold ${node.verdict?.grade === 'A' || node.verdict?.grade === 'S' ? 'text-evalmint' : node.verdict?.grade === 'B' ? 'text-medal' : 'text-danger'}`}>
-            {node.verdict?.title}
+          <p className={`font-display text-4xl font-extrabold ${verdict ? gradeClass(verdict.grade) : ''}`}>
+            {verdict?.title}
           </p>
-          <p className="mt-1 font-code text-sm text-mid">grade <b className={node.verdict?.grade === 'A' || node.verdict?.grade === 'S' ? 'text-evalmint' : 'text-danger'}>{node.verdict?.grade}</b></p>
-          <p className="mx-auto mt-3 max-w-md font-code text-xs leading-relaxed text-mid">{node.verdict?.takeaway}</p>
+          <p className="mt-1 font-code text-sm text-mid">
+            grade <b className={verdict ? gradeClass(verdict.grade) : ''}>{verdict?.grade}</b>
+          </p>
+          <p className="mx-auto mt-3 max-w-md font-code text-xs leading-relaxed text-mid">{verdict?.takeaway}</p>
 
           <details className="mx-auto mt-4 max-w-md rounded-sm border border-dashed border-line bg-base p-3 text-left" open>
             <summary className="cursor-pointer select-none font-code text-[11px] uppercase tracking-widest text-mid">full incident timeline</summary>
@@ -114,11 +199,43 @@ export default function IncidentSim() {
           </details>
 
           <div className="mt-5 flex gap-2">
-            <Button onClick={() => { setCounted(false); setState(startIncident()) }} className="flex-1">Run it again ↻</Button>
-            <Link to="/" className="press flex-1 rounded-sm border border-retrieval bg-retrieval px-4 py-2.5 text-center font-code text-xs font-bold text-on-accent">Map →</Link>
+            <Button
+              onClick={() => {
+                posted.current = false
+                setState(startIncident(graph))
+              }}
+              className="flex-1"
+            >
+              Run it again ↻
+            </Button>
+            <Link to="/incident" className="press flex min-h-11 flex-1 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 py-2.5 text-center font-code text-xs font-bold text-on-accent">
+              Catalog →
+            </Link>
           </div>
         </section>
       )}
     </main>
   )
+}
+
+/**
+ * Production-incident catalog: picker at /incident, one graph at /incident/:id.
+ */
+export default function IncidentSim() {
+  const { incidentId } = useParams()
+  if (!incidentId) return <Picker />
+  const graph = getIncident(incidentId)
+  if (!graph) {
+    return (
+      <main className="mx-auto grid min-h-dvh max-w-2xl place-items-center px-4 py-10">
+        <div className="rounded-sm border border-line bg-raised p-6 text-center">
+          <h1 className="font-display text-2xl font-extrabold">Unknown incident</h1>
+          <Link to="/incident" className="press mt-5 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-on-accent">
+            Catalog →
+          </Link>
+        </div>
+      </main>
+    )
+  }
+  return <Play key={graph.id} graph={graph} />
 }
