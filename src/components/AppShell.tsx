@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useProgress } from '../game/state/progress'
 import { levelForXp, xpIntoLevel } from '../game/progression/xp'
 import { SKINS, unlockedSkins } from '../game/progression/skins'
+import { dueCount } from '../game/engine/today'
+import { dayKey } from '../game/progression/streaks'
 
 function nav(label: string, to: string) {
   return (
@@ -25,6 +27,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const skins = raw.skins && typeof raw.skins.active === 'string' ? raw.skins : { unlocked: ['cluster-default'], active: 'cluster-default' }
   const settings = raw.settings && typeof raw.settings.sound === 'boolean' ? raw.settings : { sound: true, theme: 'dark' as const }
   const nodes = (raw.nodes ?? {}) as Record<string, { depthsCleared?: unknown }>
+  const misses = raw.misses ?? []
+  const due = dueCount(misses, dayKey(new Date()))
   const location = useLocation()
 
   // apply active skin theme
@@ -77,10 +81,23 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </div>
 
-            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-line bg-raised px-2.5 font-code text-xs tabular-nums" title="day streak">
-              <span className="h-2 w-2 rounded-full bg-generation" aria-hidden />
-              {streak.current}d
-            </span>
+            {due > 0 ? (
+              <Link
+                to="/review"
+                aria-label={`streak ${streak.current}d, ${due} due`}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-sm border border-line bg-raised px-2.5 font-code text-xs tabular-nums"
+                title="day streak"
+              >
+                <span className="h-2 w-2 rounded-full bg-generation" aria-hidden />
+                {streak.current}d
+                <span className="grid min-h-5 min-w-5 place-items-center rounded-sm bg-generation px-1 font-bold text-on-accent">{due}</span>
+              </Link>
+            ) : (
+              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-line bg-raised px-2.5 font-code text-xs tabular-nums" title="day streak">
+                <span className="h-2 w-2 rounded-full bg-generation" aria-hidden />
+                {streak.current}d
+              </span>
+            )}
 
             <nav className="flex items-center gap-1.5">
               {nav('MAP', '/')}

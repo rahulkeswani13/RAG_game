@@ -325,14 +325,48 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
 
 ## Epic 4 — Today strip, first-run, thin habit UX
 
-- [ ] First-run: if no depth cleared, hide Weekly / Interview / Incident extra
+### Grill locks (Epic 4)
+
+- First-run (no `depthsCleared` anywhere): Map hero is **one** CTA, Lab 01 →
+  `/world/rag-basics/play/1`. Keep the vector field and W1–3 list. Hide Weekly /
+  Interview / Incident on Map. Do not redirect typed `/weekly`, `/interview`,
+  `/incident`. Profile’s Mock interview link may stay.
+- After first depth clear: drop Lab 01 / Weekly / Interview / Incident / Profile
+  from the Map hero. **Today replaces that row.**
+- Today rows: (1) due reviews, (2) 3 cards · ~2 min, (3) next recommended depth
+  (omit if none), (4) one hire CTA, (5) three quest titles + `n/target`.
+- Due vs 3-card: two habit paths. Due → full `/review` (keep current review XP).
+  3-card → `/review?save=1` (0 lesson XP streak-save). Never `recordLesson`.
+  Never world-unlock from the pack.
+- Due empty: row stays, “Nothing due.” 3-card and hire CTA always show after
+  first clear.
+- Due badge: AppShell streak pill shows count only when due > 0; pill links to
+  `/review`. Local `dayKey` + `isDue`. Profile uses the same helper (not UTC
+  `toISOString().slice(0, 10)`). Profile due line stays.
+- 3-card fill (up to 3): due misses, then other queued misses, then filler quizzes
+  from the latest cleared world (else `rag-basics`). Misses: `recordReview` with
+  `xpEach: 0`. Filler: `recordActivity` with `xpEarned: 0`; wrong filler →
+  `addMiss`. Label stays “3 cards · ~2 min” even if the pack is 1–3.
+- Next depth: curriculum world order, depths 1–5. Skip locked worlds (W1–3 gate)
+  and locked depths (need previous depth cleared). First not in `depthsCleared`.
+  World 5/5 skip (boss is not a Today row). If every reachable depth is clear:
+  “Replay weakest” → lowest `bestScore` Play link. If none, omit the row.
+- Hire CTA (`Date.getDay()`): Sun–Mon `/weekly`, Tue–Thu `/incident`, Fri–Sat
+  `/interview`. Friday label stays “Mock interview” until Epic 5.
+- Quests: inline three titles + running totals on Today. Tap opens existing
+  `QuestsDrawer` from Map. No new AppShell items.
+- Chrome: Map / Glossary / Profile / Medals / Locker unchanged aside from the
+  due badge.
+
+- [x] First-run: if no depth cleared, hide Weekly / Interview / Incident extra
       CTAs. One button: Lab 01 → Play (action-first). After first clear, show Today.
-- [ ] Today strip: due reviews + “3 cards · ~2 min” (streak only, zero lesson XP,
+- [x] Today strip: due reviews + “3 cards · ~2 min” (streak only, zero lesson XP,
       no world unlock); next recommended depth; **one** hire CTA by weekday
-      (Mon weekly, midweek incident, Fri Screen). Do not add those routes to AppShell.
-- [ ] Due badge on streak pill or Profile nav. Completing due reviews still
+      (Sun–Mon weekly, Tue–Thu incident, Fri–Sat Mock interview). Do not add
+      those routes to AppShell.
+- [x] Due badge on streak pill or Profile nav. Completing due reviews still
       advances streak via `recordReview`.
-- [ ] Show 3 quest titles + running totals on Today (drawer already has n/target).
+- [x] Show 3 quest titles + running totals on Today (drawer already has n/target).
 
 ## Epic 5 — Screen vs Practice interview
 

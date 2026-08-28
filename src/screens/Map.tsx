@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { worlds } from '../content'
 import { useProgress } from '../game/state/progress'
+import { hasClearedAnyDepth } from '../game/engine/today'
 import { PipelineStrip } from '../components/PipelineStrip'
+import { TodayStrip } from '../components/TodayStrip'
 import { FieldProbe } from '../design/visuals/FieldProbe'
 import { Raggy } from '../design/visuals/Raggy'
 import { VectorGlobe } from '../design/visuals/VectorGlobe'
+import { QuestsDrawer } from './QuestsDrawer'
 
 function clearedCount(node: unknown): number {
   const arr = (node as { depthsCleared?: unknown })?.depthsCleared
@@ -14,8 +18,10 @@ function clearedCount(node: unknown): number {
 const GLOBE_COLORS = ['var(--rq-retrieval)', 'var(--rq-generation)', 'var(--rq-evalmint)', 'var(--rq-retrieval)', 'var(--rq-retrieval)', 'var(--rq-retrieval)', 'var(--rq-agentic)', 'var(--rq-evalmint)', 'var(--rq-evalmint)', 'var(--rq-generation)', 'var(--rq-agentic)', 'var(--rq-medal)']
 
 export default function Map() {
+  const [questsOpen, setQuestsOpen] = useState(false)
   const nodes = (useProgress((s) => s.nodes) ?? {}) as Record<string, unknown>
   const bosses = (useProgress((s) => s.bosses) ?? {}) as Record<string, number>
+  const firstRun = !hasClearedAnyDepth(nodes as Record<string, { depthsCleared?: number[] }>)
 
   // gate: worlds 1-3 (rag-basics, chunking, embeddings) gate rest per PLAN.md:53
   const gateDone = ['rag-basics', 'chunking', 'embeddings'].every((id) => {
@@ -41,16 +47,21 @@ export default function Map() {
               <span className="block text-retrieval">by debugging it.</span>
             </h1>
             <p className="mt-3 max-w-xl font-ui text-sm leading-relaxed text-mid sm:text-[15px]">
-              Twelve labs from “why guess?” to production. Each depth is <span className="font-semibold text-hi">Explain → Demo → Do → Check</span>. The strip above is the real system you’re building.{' '}
+              Twelve labs from “why guess?” to production. Play opens on the lab when there is one. The strip above is the real system you’re building.{' '}
               <span className="font-code text-xs text-mid">{totalCleared}/{totalDepth} depths</span>
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link to="/world/rag-basics" className="press inline-flex min-h-11 items-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold tracking-widest text-on-accent">START LAB 01 →</Link>
-              <Link to="/weekly" className="press inline-flex min-h-11 items-center rounded-sm border border-agentic bg-agentic/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-agentic">WEEKLY GAUNTLET →</Link>
-              <Link to="/interview" className="press inline-flex min-h-11 items-center rounded-sm border border-medal bg-medal/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-medal">MOCK INTERVIEW →</Link>
-              <Link to="/incident" className="press inline-flex min-h-11 items-center rounded-sm border border-danger bg-danger/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-danger">INCIDENT SIM →</Link>
-              <Link to="/profile" className="press inline-flex min-h-11 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-semibold text-mid hover:border-mid">PROFILE</Link>
-            </div>
+            {firstRun ? (
+              <div className="mt-4">
+                <Link
+                  to="/world/rag-basics/play/1"
+                  className="inline-flex min-h-11 items-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-on-accent"
+                >
+                  Lab 01 · Play
+                </Link>
+              </div>
+            ) : (
+              <TodayStrip onOpenQuests={() => setQuestsOpen(true)} />
+            )}
             {/* how to read — moved under CTAs so the globe owns the right column */}
             <ul className="mt-4 grid max-w-xl gap-1.5 font-code text-xs leading-relaxed text-mid">
               <li><span className="text-hi">● retrieval</span> blue · <span className="text-hi">● generation</span> amber · <span className="text-hi">● eval</span> mint — dot size = your mastery. Drag the sphere.</li>
@@ -228,6 +239,7 @@ export default function Map() {
           </div>
         </section>
       </div>
+      <QuestsDrawer open={questsOpen} onClose={() => setQuestsOpen(false)} />
     </main>
   )
 }
