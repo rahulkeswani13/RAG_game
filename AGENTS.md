@@ -3,6 +3,10 @@
 A free, addictive browser game teaching Retrieval-Augmented Generation (RAG).
 **The full product plan, locked decisions, and ordered TODO live in `PLAN.md` —
 read it before doing any work and check off tasks as you complete them.**
+Upcoming work is the **Hire-bar quarter (epics 0–10)** section in `PLAN.md`.
+Do not skip ahead: finish the next unchecked epic on a new branch + PR from
+latest `main`. Grill locks in that section override older copy in §§1–4 when
+they conflict (example: readiness weights, one play path, no 54-lesson studio).
 
 ## Stack
 Vite + React 19 + TypeScript + Tailwind v4 · Zustand (persist → localStorage,

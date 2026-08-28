@@ -4,6 +4,10 @@
 > ELI5 to interview-expert depth. Pure static SPA, no backend, no accounts,
 > localStorage progress, all content AI-generated at build time.
 > Portfolio piece + personal interview prep tool.
+>
+> **Next work:** [Hire-bar quarter (epics 0–10)](#hire-bar-quarter-epics-010).
+> Agents in a new chat: read that section first. One epic → one branch → one PR
+> from latest `main`. Do not implement later epics in the same PR.
 
 ## 1. Locked decisions
 - Stack: Vite + React 19 + TypeScript + Tailwind v4 + Zustand (persist → localStorage)
@@ -195,6 +199,14 @@ webapp-testing · verification-before-completion · playwright-best-practices
       play in LearnRunner, review, weekly, and mock interview via shared `QuizPrompt`.
 - [x] Incident simulator `/incident` (Map CTA).
 
+## Epic 1 — Loop integrity (2026-08-28)
+- [x] Quest day counters persist and merge (maxDepth is max, not sum). Drawer shows n/target.
+      Clear due removed. Streak copy: any play keeps the streak.
+- [x] Drill/Play calls `recordLessonSeen` and `addMiss`. Clear gate stays 70% && seen.
+- [x] Review plays scenarios as well as quizzes. Leitner copy is 1 / 2 / 5 / 12 / 30.
+- [x] `applyCombo` advances first (3rd hit ×2). `boss-all` at every world boss ≥70.
+      Rubric does not count toward readiness.
+
 ## Epic 2 — One runner + widgets (2026-08-28)
 - [x] One play path: LearnRunner on `/play/:depth`; `/learn/:depth` redirects there.
       NodeDetail is a single Play / Re-play CTA. Glossary links go to `/play`.
@@ -204,6 +216,152 @@ webapp-testing · verification-before-completion · playwright-best-practices
 - [x] Shared `ScenarioPrompt`. `grade()` 0..1 + `passed` (≥0.8; querylab uses minCoverage).
 - [x] Live-until-green on structured editors. Ship (not Submit) on quiz/scenario. Start over
       clears the draft on structured formats. MCQ/multi/hunt/judge stay unspoiled until Ship.
+
+---
+
+# Hire-bar quarter (epics 0–10)
+
+North star: a player who follows the designed path can survive a **45-min RAG
+systems screen** — delayed-feedback mock interview ≥70%, diagnose **3+** of **8**
+incident classes, and **Ship** a ParamLab config that hits goal chips with a
+reason (chunk / k / rerank; later hybrid + overlap).
+
+Content stays **targeted**. Do **not** author 54 missing Explain panels this
+quarter. Pedagogy catch-up (if any) is d1 teach for worlds 4–12 **after**
+Epic 3, as a later content pass — not a substitute for these epics.
+
+How to run each epic: `git checkout main && git pull` → new branch
+`cursor/epic-N-short-name-6309` → implement that epic only → new PR into `main`
+→ merge → delete the feature branch. Grill that epic if product forks appear.
+Do not reuse a merged branch.
+
+## Locked decisions (grill)
+
+These override older copy in §§1–4 when they conflict.
+
+- No hearts, no accounts, no analytics, no real leaderboards, localStorage only.
+  Ghost leagues (if ever) are personal simulations, not other humans.
+- One Play path (Epic 2). Optional explain / sandbox / paramlab; always scenario
+  + quiz burst.
+- **Done when:** Screen (delayed feedback) ≥70%, 3+ of 8 incident classes,
+  ParamLab Ship in-goal with a reason.
+- Readiness (Epic 7, not yet): 30% depths + 20% bosses + 15% coverage + 20%
+  Screen best + 15% incidents (best 3 grades; A=100, B=75, C=40; missing=0).
+  Rubric stays honor-system and does **not** count.
+- ParamLab: Run is free; Ship commits (combo/XP). Depths that have `PARAM_LABS`
+  cannot continue until chips are green. d1 never gates the whole world.
+- Interview: **Practice** (instant, today) vs **Screen** (delayed until the end).
+  Readiness uses Screen only. Screen pool: 15 items, mcq/multi/ordering/matching,
+  one commit per item.
+- Habit is thin and feeds the hire bar: quest day-totals (done), due-review
+  badge, 3-card ~2 min streak-save (no lesson XP), no Clear due (done). No
+  embers, ghost leagues, or gacha this quarter.
+- Incidents (8): stale index (exists), bad chunk/overlap, embedding mismatch,
+  k too small/large, hybrid/RRF wreck, ACL leak at retrieve, faithfulness with
+  junk context, cost/latency SLO. Park: eval vs online, prompt stuffing,
+  poisoned docs, rerank vs bi-encoder.
+- Teaching order after Epic 3: sandbox/ParamLab first when present; explain
+  panels after first Ship/green; then scenario + quiz. No lab → scenario-first.
+- Hints (Epic 8): optional per-item. Author for 8 incidents, ParamLab goals,
+  and d4–d5 in W1–3 + eval/query/faithfulness. Else generic format nudges.
+  Screen has **no** hints. hint1 free; hint2 −25% XP; reveal −50%.
+- Spellbook: 24–30 concept cards (glossary-keyed), unlock on world clear or
+  first miss; auto-open on second miss of that concept.
+- Widgets: live-until-green + Start over (done); XP/combo on Ship; `grade()`
+  with combo only if passed (done).
+- Discovery (Epic 4): Map **Today** strip. Chrome = due-review badge only.
+  Until first depth clear: **one door** (Lab 01).
+
+## Out of scope this quarter
+
+Embers, ghost league of 30, loot cosmetics, LLM tutor, 54 lessons, 4 parked
+incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificates.
+
+## Epic 0 — Write the locks (this section)
+
+- [x] Hire-bar quarter, readiness weights, one runner, thin habit, targeted
+      content, and out-of-scope live in this file so new chats can read them.
+
+## Epic 1 — Loop integrity
+
+- [x] See Post-launch → Epic 1 above. Quests accumulate, Drill feeds SRS,
+      review includes scenarios, combo ×2@3, boss-all, no Clear due.
+
+## Epic 2 — One runner + widgets
+
+- [x] See Post-launch → Epic 2 above. One Play path, `grade()` / Ship /
+      ScenarioPrompt / live-until-green.
+
+## Epic 3 — Action-first + ParamLab Ship
+
+- [ ] When a sandbox or ParamLab exists, open on that (goal chip + one RAGgy
+      line). Explain panels unlock after first Ship/green. Then scenario + quiz.
+      Depths with no lab stay scenario-first.
+- [ ] ParamLab: **Run** = sliders, meters live, no XP. **Ship** = `checkSliderGoals`.
+      If `PARAM_LABS` exist for that depth, Continue/next is disabled until green
+      (gate already exists; add explicit Run vs Ship + combo on Ship).
+- [ ] Do not dump three explain panels as one wall; one panel at a time after
+      the aha. Keep lesson data in `src/content/lessons.ts`.
+- [ ] RAGgy: one scripted noticing line on the do step; quiet after 3 successes
+      on that mechanic. No LLM.
+
+## Epic 4 — Today strip, first-run, thin habit UX
+
+- [ ] First-run: if no depth cleared, hide Weekly / Interview / Incident extra
+      CTAs. One button: Lab 01 → Play (action-first). After first clear, show Today.
+- [ ] Today strip: due reviews + “3 cards · ~2 min” (streak only, zero lesson XP,
+      no world unlock); next recommended depth; **one** hire CTA by weekday
+      (Mon weekly, midweek incident, Fri Screen). Do not add those routes to AppShell.
+- [ ] Due badge on streak pill or Profile nav. Completing due reviews still
+      advances streak via `recordReview`.
+- [ ] Show 3 quest titles + running totals on Today (drawer already has n/target).
+
+## Epic 5 — Screen vs Practice interview
+
+- [ ] `/interview`: Practice (instant, current) vs Screen (no per-item explain
+      until item 15; no hints; no live-until-green). Persist `interviewBest` (Screen only).
+- [ ] `buildInterview` pool: mcq | multi | ordering | matching only.
+- [ ] Recap: accuracy + weakest world + drill link. Practice does not write
+      `interviewBest`.
+
+## Epic 6 — Incident catalog (8)
+
+- [ ] Split the singleton in `src/game/engine/incident.ts` into a catalog
+      (data + pure `applyChoice`). Picker on `/incident`. Persist best grade per id.
+- [ ] Ship 8 graphs: stale index (exists) + the seven listed in Locked decisions.
+- [ ] Grade map for readiness: A=100, B=75, C=40. XP modest; 20% on replay like
+      lessons (or best-grade only). Each graph has ≥1 path to A and ≥1 to C.
+
+## Epic 7 — Readiness v4 + Profile honesty
+
+Depends on Epic 5 + 6 persist fields.
+
+- [ ] Schema v4+ fields as needed: `interviewBest`, `incidentBest`.
+- [ ] `R = round(0.30*depthMastery + 0.20*meanBoss + 0.15*coverage + 0.20*interviewBest + 0.15*incidentTerm)`.
+      incidentTerm = best 3 incident grades (missing slots 0). Three A's fill the 15%.
+- [ ] Profile copy **equals** this formula. Coverage still `lessonsSeen` / 60.
+
+## Epic 8 — Hint ladder + spellbook
+
+- [ ] Optional `hint1` / `hint2` / `reveal` on quiz schema. Generic fallbacks in
+      `src/content/format-hints.ts`. Author only the hire set (see Locked).
+- [ ] hint1 free; hint2 ×0.75 XP; reveal ×0.50. Haircut before click. Screen: hide hints.
+- [ ] Spellbook ~24–30 cards: id, glossaryTerm, worldId, definition, example,
+      antiPattern. Unlock on world clear or first miss; auto-open on second miss.
+
+## Epic 9 — ParamLab knobs + more goals
+
+- [ ] Extend `simulateRetrieval`: `overlap` 0–50% and `hybrid` 0–1 with unit-tested
+      monotone truths.
+- [ ] More reachable goal sets (W1–3 d1–d3, plus hybrid-rrf / reranking / eval one
+      each). Still no world-level d1 gate. Run vs Ship unchanged from Epic 3.
+
+## Epic 10 — Variant packs
+
+- [ ] Do not add formats. Clone the eight one-off widgets (numeric, scatter,
+      buckets, hunt, judge, querylab, stages, cloze) **twice** each with a
+      **different decision**. `npx tsx scripts/validate-content.ts`.
+- [ ] One-leap check: clones must change the decision, not just the nouns.
 
 ## Backlog (deliberately not built)
 - counterfactual tinkerer beyond ParamLab ·
