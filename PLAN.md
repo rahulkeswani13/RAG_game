@@ -190,6 +190,12 @@ webapp-testing · verification-before-completion · playwright-best-practices
       d1–2 (goal-constrained: "recall ≥70% under $4/1k").
 - [x] 6.4 Matching upgraded dropdowns → tap-to-pair cards everywhere (shared editor).
 
+## Extra formats + incident (now in product)
+- [x] Quiz formats `numeric | buckets | cloze | stages | hunt | judge | querylab | scatter`
+      play in Learn, Drill, review, weekly, and mock interview via shared `QuizPrompt`.
+- [x] Incident simulator `/incident` (Map CTA).
+
 ## Backlog (deliberately not built)
 - LearnRunner/LessonRunner consolidation · counterfactual tinkerer beyond ParamLab ·
-  share-as-image cards · speed-streak XP · New Game+.
+  share-as-image cards · speed-streak XP · New Game+ · hermes `kind: 'interactive'` /
+  ConceptFigure schema rewrite.

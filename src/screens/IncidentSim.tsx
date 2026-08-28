@@ -47,7 +47,7 @@ export default function IncidentSim() {
         <b className="tabular-nums text-hi">{fmt(value)}</b>
       </div>
       <span className="mt-1.5 block h-1.5 overflow-hidden rounded bg-line" aria-hidden>
-        <span className="block h-full rounded transition-all duration-300" style={{ width: `${Math.round(Math.min(1, value / max) * 100)}%`, background: color }} />
+        <span className="rq-meter-fill rounded" style={{ transform: `scaleX(${Math.max(0, Math.min(1, value / max))})`, background: color }} />
       </span>
     </div>
   )
@@ -115,7 +115,7 @@ export default function IncidentSim() {
 
           <div className="mt-5 flex gap-2">
             <Button onClick={() => { setCounted(false); setState(startIncident()) }} className="flex-1">Run it again ↻</Button>
-            <Link to="/" className="press flex-1 rounded-sm border border-retrieval bg-retrieval px-4 py-2.5 text-center font-code text-xs font-bold text-[#0b0e14]">Map →</Link>
+            <Link to="/" className="press flex-1 rounded-sm border border-retrieval bg-retrieval px-4 py-2.5 text-center font-code text-xs font-bold text-on-accent">Map →</Link>
           </div>
         </section>
       )}

@@ -59,7 +59,7 @@ export function GlossaryTip({ tag, children }: { tag: string; children: React.Re
           <span className="mt-2 flex items-center gap-2">
             <Link
               to={`/glossary#${entry.tag}`}
-              className="press inline-flex min-h-9 items-center rounded-sm border border-retrieval bg-retrieval px-2.5 font-code text-[11px] font-bold tracking-widest text-[#0b0e14]"
+              className="press inline-flex min-h-9 items-center rounded-sm border border-retrieval bg-retrieval px-2.5 font-code text-[11px] font-bold tracking-widest text-on-accent"
               onClick={() => setOpen(false)}
             >
               GLOSSARY →

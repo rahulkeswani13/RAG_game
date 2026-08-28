@@ -7,3 +7,8 @@ export function hashString(str: string): number {
   }
   return h >>> 0
 }
+
+/** Numerical Recipes LCG step. Shared by gauntlet + mock-interview selectors. */
+export function lcgNext(seed: number): number {
+  return (Math.imul(seed, 1664525) + 1013904223) >>> 0
+}

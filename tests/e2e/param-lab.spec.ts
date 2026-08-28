@@ -1,29 +1,42 @@
 import { expect, test } from '@playwright/test'
+import { findPassingParams, paramLabFor } from '../../src/game/engine/params'
 
-test('param lab appears between explain and do, sliders respond, advance works', async ({ page }) => {
-  // chunking depth 1 has a goal-constraint lab seeded
+async function setRange(page: import('@playwright/test').Page, label: string, value: number) {
+  const el = page.getByLabel(label)
+  await el.evaluate((input, v) => {
+    const node = input as HTMLInputElement
+    const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')
+    proto?.set?.call(node, String(v))
+    node.dispatchEvent(new Event('input', { bubbles: true }))
+    node.dispatchEvent(new Event('change', { bubbles: true }))
+  }, value)
+}
+
+test('param lab is gated until goals are met, then advances', async ({ page }) => {
   await page.goto('/world/chunking/learn/1')
 
-  const labHeading = page.getByText(/tune the pipeline/i)
-  await expect(labHeading).toBeVisible()
+  for (let i = 0; i < 6; i++) {
+    if (await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)) break
+    const btn = page.getByRole('button', { name: /I've got it|Continue|To the scenario/ })
+    if (await btn.isEnabled().catch(() => false)) await btn.click()
+  }
+  await expect(page.getByText(/tune the pipeline/i)).toBeVisible()
 
-  // three controls + four meters render
-  await expect(page.getByLabel('chunk size in characters')).toBeVisible()
-  await expect(page.getByLabel('top k passages retrieved')).toBeVisible()
-  await expect(page.getByLabel('toggle reranker')).toBeVisible()
-  await expect(page.getByText(/recall@k/).first()).toBeVisible()
+  const continueBtn = page.getByRole('button', { name: /To the scenario/ })
+  await expect(continueBtn).toBeDisabled()
 
-  // move the top-k slider by keyboard; its numeric readout must change
-  const topK = page.getByLabel('top k passages retrieved')
-  await topK.focus()
-  await topK.press('ArrowRight')
-  await topK.press('ArrowRight')
-  await expect(page.locator('label', { hasText: 'top-k' })).toContainText(/\b[6-9]\b|\b1\d\b/)
+  const goals = paramLabFor('chunking', 1)
+  expect(goals).toBeTruthy()
+  const hit = findPassingParams(goals!)
+  expect(hit).toBeTruthy()
 
-  // constraints listed as chips
-  await expect(page.getByText(/Recall@k of at least/i)).toBeVisible()
+  await setRange(page, 'chunk size in characters', hit!.chunkSize)
+  await setRange(page, 'top k passages retrieved', hit!.topK)
+  const rerank = page.getByLabel('toggle reranker')
+  const checked = await rerank.isChecked()
+  if (checked !== hit!.rerank) await rerank.click()
 
-  // advance past the lab into the scenario
-  await page.getByRole('button', { name: /To the scenario/ }).click()
+  await expect(continueBtn).toBeEnabled()
+  await continueBtn.click()
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 })

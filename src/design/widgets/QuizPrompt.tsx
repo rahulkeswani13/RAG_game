@@ -1,0 +1,234 @@
+import { useEffect } from 'react'
+import type { QuizItem } from '../../content/schema'
+import type { Response } from '../../game/engine/scoring'
+import {
+  BucketsEditor,
+  ClozeEditor,
+  HuntEditor,
+  JudgeEditor,
+  MatchingEditor,
+  NumericEditor,
+  OrderingEditor,
+  QueryLabEditor,
+  ScatterEditor,
+  StagesEditor,
+} from './QuizEditors'
+
+export function useQuizKeys({
+  item,
+  locked,
+  enabled = true,
+  onChange,
+  onEnter,
+}: {
+  item: QuizItem | undefined
+  locked: boolean
+  enabled?: boolean
+  onChange: React.Dispatch<React.SetStateAction<Response | null>>
+  onEnter?: () => void
+}): void {
+  useEffect(() => {
+    if (!enabled) return
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const typing =
+        !!target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      if (e.key === 'Enter') {
+        if (typing && target.tagName === 'TEXTAREA') return
+        e.preventDefault()
+        onEnter?.()
+        return
+      }
+      if (locked || !item || typing) return
+      if (item.format === 'mcq' || item.format === 'multi') {
+        const n = Number(e.key)
+        if (!Number.isInteger(n) || n < 1 || n > item.choices.length) return
+        if (item.format === 'multi') {
+          onChange((r) => {
+            const arr = Array.isArray(r) ? r : []
+            return arr.includes(n - 1) ? arr.filter((v) => v !== n - 1) : [...arr, n - 1]
+          })
+        } else {
+          onChange(n - 1)
+        }
+        return
+      }
+      if (item.format === 'hunt') {
+        const n = Number(e.key)
+        if (Number.isInteger(n) && n >= 1 && n <= item.claims.length) onChange(n - 1)
+        return
+      }
+      if (item.format === 'judge') {
+        if (e.key === '1' || e.key === 'a' || e.key === 'A') onChange('A')
+        if (e.key === '2' || e.key === 'b' || e.key === 'B') onChange('B')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+}
+
+export function QuizPrompt({
+  item,
+  locked,
+  value,
+  onChange,
+}: {
+  item: QuizItem
+  locked: boolean
+  value: Response | null
+  onChange: React.Dispatch<React.SetStateAction<Response | null>>
+}) {
+  if (item.format === 'mcq') {
+    return (
+      <>
+        {item.choices.map((c, i) => (
+          <button
+            key={i}
+            onClick={() => !locked && onChange(i)}
+            disabled={locked}
+            className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === i ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${locked && i === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${locked && value === i && i !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
+          >
+            <span className="mr-2 font-code text-xs text-mid">{i + 1}</span>
+            {c}
+          </button>
+        ))}
+      </>
+    )
+  }
+  if (item.format === 'multi') {
+    return (
+      <>
+        {item.choices.map((c, i) => {
+          const sel = Array.isArray(value) && value.includes(i)
+          return (
+            <button
+              key={i}
+              onClick={() =>
+                !locked &&
+                onChange((r) => {
+                  const arr = Array.isArray(r) ? r : []
+                  return arr.includes(i) ? arr.filter((v) => v !== i) : [...arr, i]
+                })
+              }
+              disabled={locked}
+              className={`press flex w-full items-center gap-3 rounded-sm border p-3 text-left font-ui text-sm ${sel && !locked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'}`}
+            >
+              <span
+                className={`grid h-5 w-5 place-items-center rounded-sm border font-code text-[10px] ${sel ? 'border-retrieval bg-retrieval text-on-accent' : 'border-line'}`}
+              >
+                {sel ? '✓' : ''}
+              </span>
+              {c}
+            </button>
+          )
+        })}
+      </>
+    )
+  }
+  if (item.format === 'ordering') {
+    return (
+      <OrderingEditor
+        item={item}
+        locked={locked}
+        value={Array.isArray(value) ? (value as number[]) : null}
+        onChange={(v) => onChange(v)}
+      />
+    )
+  }
+  if (item.format === 'matching') {
+    return (
+      <MatchingEditor
+        item={item}
+        locked={locked}
+        value={value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<number, number>) : null}
+        onChange={(v) => onChange(v)}
+      />
+    )
+  }
+  if (item.format === 'numeric') {
+    return (
+      <NumericEditor
+        item={item}
+        locked={locked}
+        value={typeof value === 'number' && Number.isFinite(value) ? value : null}
+        onChange={(v) => onChange(v)}
+      />
+    )
+  }
+  if (item.format === 'buckets') {
+    return (
+      <BucketsEditor
+        item={item}
+        locked={locked}
+        value={value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<number, number>) : null}
+        onChange={(v) => onChange(v)}
+      />
+    )
+  }
+  if (item.format === 'cloze') {
+    return (
+      <ClozeEditor
+        item={item}
+        locked={locked}
+        value={Array.isArray(value) ? (value as (number | undefined)[]) : null}
+        onChange={(v) => onChange(v as Response)}
+      />
+    )
+  }
+  if (item.format === 'stages') {
+    return (
+      <StagesEditor
+        locked={locked}
+        value={Array.isArray(value) ? (value as unknown as string[]) : null}
+        onChange={(v) => onChange(v as unknown as Response)}
+      />
+    )
+  }
+  if (item.format === 'hunt') {
+    return (
+      <HuntEditor
+        item={item}
+        locked={locked}
+        value={typeof value === 'number' ? value : null}
+        onChange={(v) => onChange(v)}
+      />
+    )
+  }
+  if (item.format === 'judge') {
+    return (
+      <JudgeEditor
+        item={item}
+        locked={locked}
+        value={typeof value === 'string' && (value === 'A' || value === 'B') ? value : null}
+        onChange={(v) => onChange(v)}
+      />
+    )
+  }
+  if (item.format === 'querylab') {
+    return (
+      <QueryLabEditor
+        item={item}
+        locked={locked}
+        value={typeof value === 'string' ? value : null}
+        onChange={(v) => onChange(v)}
+      />
+    )
+  }
+  if (item.format === 'scatter') {
+    return (
+      <ScatterEditor
+        item={item}
+        locked={locked}
+        value={
+          value && typeof value === 'object' && !Array.isArray(value)
+            ? (value as Record<number, { gx: number; gy: number }>)
+            : null
+        }
+        onChange={(v) => onChange(v)}
+      />
+    )
+  }
+  return null
+}

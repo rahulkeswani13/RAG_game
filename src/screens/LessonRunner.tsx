@@ -10,38 +10,16 @@ import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
 import { LinkifiedText } from '../design/GlossaryTip'
+import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 
 const BASE = { recallAtK: 0.55, faithfulness: 0.6, latencyMs: 900, costUsdPer1k: 1 }
 
 const LABELS_JARGON = { recall: 'recall@k', faithfulness: 'faithfulness', latency: 'latency', cost: 'cost' }
 const LABELS_PLAIN = { recall: 'found the right clues', faithfulness: 'stuck to the clues', latency: 'speed', cost: 'cost' }
 
-interface OrderingItem {
-  id: string
-  steps: string[]
-  correctOrder: number[]
-}
-
-interface MatchingItem {
-  id: string
-  pairs: { left: string; right: string }[]
-}
-
 type Step =
   | { kind: 'scenario'; item: ScenarioItem }
   | { kind: 'quiz'; item: QuizItem }
-
-function shuffleFor(id: string, n: number): number[] {
-  let h = 0
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
-  const arr = Array.from({ length: n }, (_, i) => i)
-  for (let i = n - 1; i > 0; i--) {
-    h = (h * 1664525 + 1013904223) >>> 0
-    const j = h % (i + 1)
-    ;[arr[i], arr[j]] = [arr[j], arr[i]]
-  }
-  return arr
-}
 
 function Meters({ recallAtK, faithfulness, latencyMs, costUsdPer1k, plain = false }: {
   recallAtK: number
@@ -56,14 +34,14 @@ function Meters({ recallAtK, faithfulness, latencyMs, costUsdPer1k, plain = fals
     <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 font-code text-xs text-mid">
       <span>
         {L.recall} <span className="text-hi">{(m.recallAtK * 100).toFixed(0)}%</span>
-        <span className="mt-1 block h-1.5 rounded bg-line">
-          <span className="block h-full rounded bg-retrieval transition-all duration-500 ease-out" style={{ width: `${m.recallAtK * 100}%` }} />
+        <span className="mt-1 block h-1.5 overflow-hidden rounded bg-line">
+          <span className="rq-meter-fill rounded bg-retrieval" style={{ transform: `scaleX(${m.recallAtK})` }} />
         </span>
       </span>
       <span>
         {L.faithfulness} <span className="text-hi">{(m.faithfulness * 100).toFixed(0)}%</span>
-        <span className="mt-1 block h-1.5 rounded bg-line">
-          <span className="block h-full rounded bg-evalmint transition-all duration-500 ease-out" style={{ width: `${m.faithfulness * 100}%` }} />
+        <span className="mt-1 block h-1.5 overflow-hidden rounded bg-line">
+          <span className="rq-meter-fill rounded bg-evalmint" style={{ transform: `scaleX(${m.faithfulness})` }} />
         </span>
       </span>
       <span>{L.latency} <span className="text-hi">{(m.latencyMs / 1000).toFixed(1)}s</span></span>
@@ -170,24 +148,22 @@ export default function LessonRunner() {
     setIndex((i) => i + 1)
   }
 
+  useQuizKeys({
+    item: step?.kind === 'quiz' ? step.item : undefined,
+    locked: checked,
+    enabled: !!step && !finished,
+    onChange: setResponse,
+    onEnter: () => {
+      if (checked) next()
+      else submit()
+    },
+  })
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        e.preventDefault()
-        if (checked) next()
-        else submit()
-        return
-      }
-      if (checked) return
-      if (!step) return
-      if (step.kind === 'scenario') {
-        const n = Number(e.key)
-        if (Number.isInteger(n) && n >= 1 && n <= step.item.options.length) setResponse(n - 1)
-        return
-      }
-      if (step.item.format !== 'mcq') return
+      if (!step || step.kind !== 'scenario' || checked) return
       const n = Number(e.key)
-      if (Number.isInteger(n) && n >= 1 && n <= step.item.choices.length) setResponse(n - 1)
+      if (Number.isInteger(n) && n >= 1 && n <= step.item.options.length) setResponse(n - 1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -199,7 +175,7 @@ export default function LessonRunner() {
         <div className="rounded-sm border border-line bg-raised p-6 text-center">
           <p className="font-code text-xs text-mid">No lesson here yet.</p>
           <p className="mt-2 font-code text-xs text-mid">World or depth not found. Try another lab or start from the map.</p>
-          <Link to={world ? `/world/${world.world.id}` : '/'} className="press mt-4 inline-flex min-h-10 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-[#0b0e14]">
+          <Link to={world ? `/world/${world.world.id}` : '/'} className="press mt-4 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-on-accent">
             {world ? 'Back to tower →' : 'Back to Map →'}
           </Link>
         </div>
@@ -313,76 +289,8 @@ export default function LessonRunner() {
         ) : (
           <>
             <h2 className="mt-2 font-display text-lg font-bold leading-snug"><LinkifiedText text={step.item.prompt} /></h2>
-            <div className="mt-4 space-y-2">
-              {(() => {
-                const it = step.item
-                if (it.format !== 'mcq') return null
-                return it.choices.map((c, i) => {
-                  const pickedCorrect = checked && i === it.answerIndex
-                  const pickedWrong = checked && response === i && !(i === it.answerIndex)
-                  return (
-                    <button
-                      key={i}
-                      onClick={() => !checked && setResponse(i)}
-                      disabled={checked}
-                      className={`press block w-full rounded-xl border p-3 text-left text-sm ${
-                        !checked && response === i ? 'border-retrieval bg-retrieval/10' : 'border-line hover:border-mid'
-                      } ${pickedCorrect ? 'border-evalmint' : ''} ${pickedWrong ? 'line-through opacity-70 decoration-danger decoration-2' : ''}`}
-                    >
-                      <span className="mr-2 font-code text-xs text-mid">{i + 1}</span>
-                      {c}
-                    </button>
-                  )
-                })
-              })()}
-
-              {(() => {
-                const it = step.item
-                if (it.format !== 'multi') return null
-                return it.choices.map((c, i) => {
-                  const sel = Array.isArray(response) && response.includes(i)
-                  const pickedWrong = checked && sel && !it.answerIndices.includes(i)
-                  return (
-                    <button
-                      key={i}
-                      onClick={() =>
-                        !checked &&
-                        setResponse((r) => {
-                          const arr = Array.isArray(r) ? r : []
-                          return arr.includes(i) ? arr.filter((v) => v !== i) : [...arr, i]
-                        })
-                      }
-                      disabled={checked}
-                      className={`press flex w-full items-center gap-3 rounded-xl border p-3 text-left text-sm ${
-                        sel && !checked ? 'border-retrieval bg-retrieval/10' : 'border-line hover:border-mid'
-                      } ${pickedWrong ? 'line-through opacity-70 decoration-danger decoration-2' : ''}`}
-                    >
-                      <span className={`grid h-5 w-5 place-items-center rounded border font-code text-[10px] ${sel ? 'border-retrieval bg-retrieval text-[#0b0e14]' : 'border-line'}`}>
-                        {sel ? '✓' : ''}
-                      </span>
-                      {c}
-                    </button>
-                  )
-                })
-              })()}
-
-              {step.item.format === 'ordering' && (
-                <OrderingEditor
-                  item={step.item}
-                  locked={checked}
-                  value={response as number[] | null}
-                  onChange={setResponse}
-                />
-              )}
-
-              {step.item.format === 'matching' && (
-                <MatchingEditor
-                  item={step.item}
-                  locked={checked}
-                  value={response as Record<number, number> | null}
-                  onChange={setResponse}
-                />
-              )}
+            <div className="mt-4 grid gap-2">
+              <QuizPrompt item={step.item} locked={checked} value={response} onChange={setResponse} />
             </div>
 
             {checked && (
@@ -407,97 +315,5 @@ export default function LessonRunner() {
         </p>
       </footer>
     </main>
-  )
-}
-
-function OrderingEditor({
-  item,
-  locked,
-  value,
-  onChange,
-}: {
-  item: OrderingItem
-  locked: boolean
-  value: number[] | null
-  onChange: (v: number[]) => void
-}) {
-  const stepsLen = item?.steps?.length ?? 0
-  const order = value ?? Array.from({ length: stepsLen }, (_, i) => i)
-  const safeOrder = order.filter((idx) => idx >= 0 && idx < stepsLen)
-  const displayOrder = safeOrder.length === stepsLen ? safeOrder : Array.from({ length: stepsLen }, (_, i) => i)
-  const move = (pos: number, dir: -1 | 1) => {
-    if (locked) return
-    const j = pos + dir
-    if (j < 0 || j >= displayOrder.length) return
-    const copy = [...displayOrder]
-    ;[copy[pos], copy[j]] = [copy[j], copy[pos]]
-    onChange(copy)
-  }
-  if (stepsLen === 0) return <p className="font-code text-xs text-mid">No steps to order.</p>
-  return (
-    <ol className="space-y-2">
-      {displayOrder.map((stepIdx, pos) => (
-        <li key={stepIdx} className="flex items-center gap-2 rounded-xl border border-line p-2 text-sm">
-          <span className="font-code text-xs text-mid">{pos + 1}.</span>
-          <span className="flex-1">{item.steps[stepIdx] ?? `step ${stepIdx}`}</span>
-          <span className="flex gap-1">
-            <button aria-label="move up" className="press min-h-11 min-w-11 rounded-lg border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === 0} onClick={() => move(pos, -1)}>↑</button>
-            <button aria-label="move down" className="press min-h-11 min-w-11 rounded-lg border border-line hover:border-mid disabled:opacity-30" disabled={locked || pos === displayOrder.length - 1} onClick={() => move(pos, 1)}>↓</button>
-          </span>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-function MatchingEditor({
-  item,
-  locked,
-  value,
-  onChange,
-}: {
-  item: MatchingItem
-  locked: boolean
-  value: Record<number, number> | null
-  onChange: (v: Record<number, number>) => void
-}) {
-  const pairLen = item?.pairs?.length ?? 0
-  const displayOrder = useMemo(() => {
-    try {
-      return shuffleFor(item.id ?? '', pairLen)
-    } catch {
-      return Array.from({ length: pairLen }, (_, i) => i)
-    }
-  }, [item.id, pairLen])
-  const current = value ?? {}
-  if (pairLen === 0) return <p className="font-code text-xs text-mid">No pairs to match.</p>
-  return (
-    <div className="space-y-2">
-      {item.pairs.map((pair, i) => (
-        <div key={i} className="flex items-center gap-2 rounded-xl border border-line p-2 text-sm">
-          <span className="min-w-0 flex-1 truncate font-semibold">{pair.left}</span>
-          <select
-            aria-label={`match for ${pair.left}`}
-            disabled={locked}
-            className="press min-h-11 max-w-[55%] flex-1 rounded-lg border border-line bg-base px-2"
-            value={current[i] != null ? displayOrder.indexOf(current[i]) : -1}
-            onChange={(e) => {
-              const displayIdx = Number(e.target.value)
-              if (displayIdx < 0 || Number.isNaN(displayIdx)) return
-              const target = displayOrder[displayIdx]
-              if (target == null) return
-              onChange({ ...current, [i]: target })
-            }}
-          >
-            <option value={-1}>pick…</option>
-            {displayOrder.map((origIdx, displayIdx) => (
-              <option key={origIdx} value={displayIdx}>
-                {item.pairs[origIdx]?.right ?? ''}
-              </option>
-            ))}
-          </select>
-        </div>
-      ))}
-    </div>
   )
 }

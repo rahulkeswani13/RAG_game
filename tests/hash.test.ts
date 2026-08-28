@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hashString } from '../src/game/engine/hash'
+import { hashString, lcgNext } from '../src/game/engine/hash'
 
 describe('hashString', () => {
   it('is deterministic (FNV-1a 32-bit)', () => {
@@ -20,5 +20,13 @@ describe('hashString', () => {
       return h >>> 0
     })()
     expect(hashString('gauntlet:2026-W34')).toBe(ref)
+  })
+})
+
+describe('lcgNext', () => {
+  it('is deterministic and advances the seed', () => {
+    expect(lcgNext(1)).toBe(lcgNext(1))
+    expect(lcgNext(1)).not.toBe(1)
+    expect(lcgNext(lcgNext(7))).not.toBe(lcgNext(7))
   })
 })

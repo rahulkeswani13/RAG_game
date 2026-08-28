@@ -65,7 +65,7 @@ export default function Profile() {
           <p className="mt-1 font-code text-xs leading-relaxed text-mid">Readiness = depth mastery + boss. Coverage = lessons seen across 12×5. Glossary = {gloss.seen}/{gloss.total} terms introduced — nothing hits you cold.</p>
           <p className="mt-3 font-code text-xs">
             LVL {level} · {into}/{need} XP · {s.streak.current}d (best {s.streak.best}) · ❄ {s.streak.freezes} ·{' '}
-            <Link to="/review" className="rounded-sm border border-line bg-base px-2 py-1 font-bold text-generation hover:border-generation" aria-label={`Review ${due} due misses`}>
+            <Link to="/review" className="inline-flex min-h-11 items-center rounded-sm border border-line bg-base px-2 py-1 font-bold text-generation hover:border-generation" aria-label={`Review ${due} due misses`}>
               review due {due}{due > 0 ? ' → drill now' : ''}
             </Link>
           </p>
@@ -88,11 +88,17 @@ export default function Profile() {
 
       {/* share row — the humblebrag loop */}
       <div className="mt-4 flex flex-wrap gap-2">
+        <Link
+          to="/interview"
+          className="press inline-flex min-h-11 items-center rounded-sm border border-medal bg-medal/15 px-4 font-code text-xs font-bold tracking-widest text-hi hover:border-medal"
+        >
+          Mock interview →
+        </Link>
         <a
           href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`My RAG Interview Readiness is ${ready}% — can you beat it? 12 labs of retrieval-augmented generation, ELI5 → L7. Free, no account:`)}&hashtags=RAGQuest`}
           target="_blank"
           rel="noreferrer"
-          className="press inline-flex min-h-10 items-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold tracking-widest text-[#0b0e14]"
+          className="press inline-flex min-h-11 items-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold tracking-widest text-on-accent"
         >
           TWEET MY READINESS →
         </a>
@@ -102,7 +108,7 @@ export default function Profile() {
               await navigator.clipboard.writeText(window.location.origin + '/')
             } catch { /* clipboard denied */ }
           }}
-          className="press inline-flex min-h-10 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-semibold text-mid hover:border-mid"
+          className="press inline-flex min-h-11 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-semibold text-mid hover:border-mid"
         >
           COPY LINK
         </button>
@@ -120,7 +126,7 @@ export default function Profile() {
               <p className="font-code text-[11px] uppercase tracking-widest text-medal">closest medal · open loop</p>
               <p className="mt-0.5 truncate font-ui text-sm font-semibold text-hi">{tease.icon} {tease.title} — {tease.need > 1 ? `${remaining.toLocaleString()} more to go` : 'one step away'}</p>
               <div className="mt-1.5 h-1.5 max-w-xs overflow-hidden rounded bg-line">
-                <div className="h-full rounded bg-medal transition-all duration-700 ease-out" style={{ width: `${Math.round(tease.frac * 100)}%` }} />
+                <div className="rq-meter-fill rounded bg-medal" style={{ transform: `scaleX(${tease.frac})` }} />
               </div>
             </div>
             <span className="hidden font-display text-2xl font-extrabold tabular-nums text-medal sm:block">{Math.round(tease.frac * 100)}%</span>

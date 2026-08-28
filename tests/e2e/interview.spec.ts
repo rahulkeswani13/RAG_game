@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
 
+test('profile links to mock interview', async ({ page }) => {
+  await page.goto('/profile')
+  const cta = page.getByRole('link', { name: /Mock interview/ })
+  await expect(cta).toBeVisible()
+  await cta.click()
+  await expect(page.getByText(/mock interview/i).first()).toBeVisible()
+})
+
 test('mock interview intro, three questions by input, progress advances', async ({ page }) => {
   await page.goto('/interview')
   await expect(page.getByText(/mock interview/i).first()).toBeVisible()
@@ -8,13 +16,16 @@ test('mock interview intro, three questions by input, progress advances', async 
     const submit = page.getByRole('button', { name: /^Answer$/ })
     await expect(submit).toBeVisible({ timeout: 5000 })
 
-    // respond according to the rendered widget
-    const select = page.locator('select').first()
+    const left = page.getByTestId('match-left').first()
     const moveDown = page.getByRole('button', { name: 'move down' }).first()
-    if (await select.isVisible().catch(() => false)) {
-      await select.selectOption({ index: 1 })
+    const hunt = page.getByTestId('hunt-claim').first()
+    if (await left.isVisible().catch(() => false)) {
+      await left.click()
+      await page.getByTestId('match-right').first().click()
     } else if (await moveDown.isVisible().catch(() => false)) {
       await moveDown.click()
+    } else if (await hunt.isVisible().catch(() => false)) {
+      await hunt.click()
     } else {
       await page.keyboard.press('1')
     }
@@ -27,6 +38,5 @@ test('mock interview intro, three questions by input, progress advances', async 
     await next.click()
   }
 
-  // advanced to at least question 4 of 15
   await expect(page.getByText(/4\/15/)).toBeVisible()
 })

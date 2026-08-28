@@ -10,7 +10,7 @@ function nav(label: string, to: string) {
       to={to}
       aria-label={label}
       className={({ isActive }) =>
-        `press inline-flex min-h-9 items-center rounded-sm border px-2.5 py-1.5 font-code text-[11px] font-bold tracking-widest ${isActive ? 'border-retrieval bg-retrieval text-[#0b0e14]' : 'border-line bg-raised text-mid hover:border-mid hover:text-hi'}`
+        `press inline-flex min-h-9 items-center rounded-sm border px-2.5 py-1.5 font-code text-[11px] font-bold tracking-widest ${isActive ? 'border-retrieval bg-retrieval text-on-accent' : 'border-line bg-raised text-mid hover:border-mid hover:text-hi'}`
       }
     >
       {label}
@@ -60,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-line bg-base/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-3 py-2.5 sm:px-4">
           <Link to="/" className="press inline-flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
-            <span className="grid h-6 w-6 place-items-center rounded-sm bg-retrieval font-code text-[10px] font-bold text-[#0b0e14]">RQ</span>
+            <span className="grid h-6 w-6 place-items-center rounded-sm bg-retrieval font-code text-[10px] font-bold text-on-accent">RQ</span>
             RAG<span className="text-retrieval">Q</span>
             <span className="hidden font-code text-[10px] font-normal tracking-widest text-mid sm:inline">LAB NOTEBOOK</span>
           </Link>

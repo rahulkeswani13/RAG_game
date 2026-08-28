@@ -58,7 +58,7 @@ export function QuestsDrawer({ open, onClose }: { open: boolean; onClose: () => 
                   </li>
                 ))}
               </ul>
-              <Link to="/review" onClick={onClose} className="press mt-2 block w-full rounded-sm border border-generation bg-generation py-2.5 text-center font-code text-xs font-bold text-[#0b0e14]">Drill {dueToday.length} now →</Link>
+              <Link to="/review" onClick={onClose} className="press mt-2 flex min-h-11 w-full items-center justify-center rounded-sm border border-generation bg-generation text-center font-code text-xs font-bold text-on-accent">Drill {dueToday.length} now →</Link>
               <button onClick={() => clearMisses(dueToday.map((m) => m.itemId))} className="press mt-1.5 w-full rounded-sm border border-line bg-base py-2 font-code text-xs font-semibold text-mid hover:border-mid">Clear due</button>
             </>
           )}

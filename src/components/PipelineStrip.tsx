@@ -72,7 +72,7 @@ export function PipelineMini({ highlight }: { highlight?: string }) {
   return (
     <div className="flex gap-1 overflow-x-auto">
       {STAGES.map((st) => (
-        <span key={st.id} className={`rounded-sm border px-1.5 py-0.5 font-code text-[10px] font-semibold tracking-widest ${st.id === activeId ? 'border-retrieval bg-retrieval text-[#0b0e14]' : 'border-line bg-raised text-mid'}`}>
+        <span key={st.id} className={`rounded-sm border px-1.5 py-0.5 font-code text-[10px] font-semibold tracking-widest ${st.id === activeId ? 'border-retrieval bg-retrieval text-on-accent' : 'border-line bg-raised text-mid'}`}>
           {st.label}
         </span>
       ))}

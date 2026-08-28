@@ -44,7 +44,7 @@ export class ErrorBoundary extends Component<Props, State> {
               >
                 Try again
               </button>
-              <Link to="/" className="press flex-1 rounded-sm border border-retrieval bg-retrieval px-3 py-2 text-center font-code text-xs font-bold text-[#0b0e14]">
+              <Link to="/" className="press flex-1 rounded-sm border border-retrieval bg-retrieval px-3 py-2 text-center font-code text-xs font-bold text-on-accent">
                 Back to Map →
               </Link>
             </div>
