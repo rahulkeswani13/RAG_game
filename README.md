@@ -18,7 +18,7 @@ progress lives in your own browser.
 - **WIRED-style depth towers**: every concept is playable at 5 altitudes, from ELI5 to grad-student-cruel.
 - **Lesson loop (~3 min)**: one production-failure *scenario challenge* (pick the fix, watch recall/faithfulness/latency/cost meters move) + a rapid 4-question quiz burst.
 - **Boss battles**: face a snarky interviewer — 10 timed questions, 3 lives — and grow your
-  **Interview Readiness %** (45% depth mastery + 35% boss scores + 20% lesson coverage).
+  **Interview Readiness %** (30% depth mastery + 20% boss scores + 15% lesson coverage + 20% Screen best + 15% best 3 incident grades).
 - **Retention stack**: streaks with freezes, daily quests, combo multipliers, XP/levels,
   22 medals, unlockable themes, and RAGgy the Retrieval Raccoon judging your answers.
 - **780 hand-shaped scenarios/questions**, all validated by a schema linter

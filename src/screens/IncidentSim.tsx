@@ -34,7 +34,7 @@ function Picker() {
       </header>
       <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight">Pick an incident</h1>
       <p className="mt-2 max-w-xl font-code text-xs leading-relaxed text-mid">
-        Diagnose production RAG failures. Best grade per class is saved. Readiness will use your top 3 later.
+        Diagnose production RAG failures. Best grade per class is saved. Readiness uses your best 3 grades.
         {n > 0 ? ` Cleared ${n}/8.` : ' None graded yet.'}
       </p>
       <ul className="mt-5 grid gap-2 sm:grid-cols-2">

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useProgress } from '../game/state/progress'
 import { levelForXp, xpIntoLevel } from '../game/progression/xp'
-import { readiness } from '../game/engine/readiness'
+import { readinessExplainer, readinessParts } from '../game/engine/readiness'
 import { dueCount } from '../game/engine/today'
 import { dayKey } from '../game/progression/streaks'
 import { coveragePct } from '../game/progression/migrations'
@@ -31,7 +31,14 @@ export default function Profile() {
   const [questsOpen, setQuestsOpen] = useState(false)
   const level = levelForXp(s.xp)
   const { into, need } = xpIntoLevel(s.xp)
-  const ready = readiness(s.nodes, s.bosses, s.lessonsSeen)
+  const parts = readinessParts({
+    nodes: s.nodes,
+    bosses: s.bosses,
+    lessonsSeen: s.lessonsSeen,
+    interviewBest: s.interviewBest,
+    incidentBest: s.incidentBest,
+  })
+  const ready = parts.total
   const cover = coveragePct(s as unknown as Parameters<typeof coveragePct>[0])
   const gloss = glossaryCoverage(getGlossary(), s.lessonsSeen)
 
@@ -65,9 +72,7 @@ export default function Profile() {
         <div className="text-center sm:text-left">
           <p className="font-display text-xl font-bold">Interview Readiness</p>
           <p className="mt-1 font-code text-xs leading-relaxed text-mid">
-            Readiness = depth mastery + boss. Coverage = lessons seen across 12×5. Glossary = {gloss.seen}/{gloss.total} terms introduced — nothing hits you cold.
-            {s.interviewBest > 0 ? ` Screen best ${s.interviewBest}% (not in this dial yet).` : ' Screen best is empty until you finish a Screen.'}
-            {` Incidents ${Object.keys(s.incidentBest).length}/8${Object.keys(s.incidentBest).length ? ` · best ${Object.values(s.incidentBest).join(' ')}` : ''} (not in this dial yet).`}
+            {readinessExplainer(parts)} Coverage = lessons seen / 60. Glossary = {gloss.seen}/{gloss.total} terms introduced — nothing hits you cold.
           </p>
           <p className="mt-3 font-code text-xs">
             LVL {level} · {into}/{need} XP · {s.streak.current}d (best {s.streak.best}) · ❄ {s.streak.freezes} ·{' '}

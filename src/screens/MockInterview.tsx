@@ -26,7 +26,7 @@ function Chooser() {
         <p className="font-code text-[11px] uppercase tracking-widest text-mid">interview</p>
         <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight">Practice or Screen</h1>
         <p className="mt-2 font-code text-xs leading-relaxed text-mid">
-          Practice gives instant feedback. Screen locks each answer and scores you at the end — that best is what readiness will use.
+          Practice gives instant feedback. Screen locks each answer and scores you at the end — that best is what readiness uses.
         </p>
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
           <Link

@@ -245,7 +245,7 @@ These override older copy in §§1–4 when they conflict.
   + quiz burst.
 - **Done when:** Screen (delayed feedback) ≥70%, 3+ of 8 incident classes,
   ParamLab Ship in-goal with a reason.
-- Readiness (Epic 7, not yet): 30% depths + 20% bosses + 15% coverage + 20%
+- Readiness: 30% depths + 20% bosses + 15% coverage + 20%
   Screen best + 15% incidents (best 3 grades; A=100, B=75, C=40; missing=0).
   Rubric stays honor-system and does **not** count.
 - ParamLab: Run is free; Ship commits (combo/XP). Depths that have `PARAM_LABS`
@@ -414,6 +414,15 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
 ## Epic 7 — Readiness v4 + Profile honesty
 
 Depends on Epic 5 + 6 persist fields.
+
+### Grill locks (Epic 7)
+
+- No schema bump. Use existing v6 `interviewBest` and v7 `incidentBest`. Rubric stays out.
+- `readiness(input)` takes a named object (`nodes`, `bosses`, `lessonsSeen`, `interviewBest`, `incidentBest`) so Profile cannot drop hire terms. Export `READINESS_WEIGHTS`, `incidentTerm`, `readinessParts`, `readinessExplainer`.
+- `incidentTerm` = mean of the best 3 grade scores, missing slots 0. A/S=100, B=75, C=40. Three A's fill the 15%. Extra grades beyond 3 are ignored.
+- Screen term is `interviewBest` (0–100, 0 if never finished). Practice does not write it. `meanBoss` still averages 12 worlds with missing=0.
+- `R = round(0.30*depthMastery + 0.20*meanBoss + 0.15*coverage + 0.20*interviewBest + 0.15*incidentTerm)`. Coverage still `lessonsSeen` / 60.
+- Profile copy **is** `readinessExplainer` (weights + current lever scores). Drop “not in this dial yet.” Dial uses `R`. README matches.
 
 - [ ] Schema v4+ fields as needed: `interviewBest`, `incidentBest`.
 - [ ] `R = round(0.30*depthMastery + 0.20*meanBoss + 0.15*coverage + 0.20*interviewBest + 0.15*incidentTerm)`.
