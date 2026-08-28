@@ -12,20 +12,27 @@ test('keyboard-only playthrough', async ({ page }) => {
   await page.getByRole('button', { name: /^Play$/ }).first().focus()
   await page.keyboard.press('Enter')
 
-  // full play run without touching the mouse: explain/sandbox advance with
+  // full play run without touching the mouse: sandbox/lab/explain advance with
   // Enter, answerable steps pick an option (1) then Enter to ship/advance.
-  // ParamLab Continue is hard-gated; set a known-passing triple then Enter.
-  for (let step = 0; step < 14; step++) {
+  // ParamLab Ship is hard-gated; set a known-passing triple then Enter.
+  for (let step = 0; step < 18; step++) {
     const primary = page.getByRole('button', { name: /^(I've got it →|Continue →|To the scenario →|Next →|See results|Ship)$/ }).first()
     await expect(primary).toBeVisible({ timeout: 5000 })
     const label = (await primary.innerText()).trim()
-    if (label === 'To the scenario →' && !(await primary.isEnabled())) {
-      await meetParamLab(page, 'rag-basics', 1)
-      await expect(primary).toBeEnabled()
-    }
-    if (label === 'Ship') {
-      await page.keyboard.press('1')
-      await expect(primary).toBeEnabled({ timeout: 3000 })
+    if (label === 'Ship' && !(await primary.isEnabled())) {
+      if (await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)) {
+        await meetParamLab(page, 'rag-basics', 1)
+        await expect(primary).toBeEnabled()
+      } else {
+        await page.keyboard.press('1')
+        await expect(primary).toBeEnabled({ timeout: 3000 })
+      }
+    } else if (label === 'Ship') {
+      const isLab = await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)
+      if (!isLab) {
+        await page.keyboard.press('1')
+        await expect(primary).toBeEnabled({ timeout: 3000 })
+      }
     }
     await primary.focus()
     await page.keyboard.press('Enter')

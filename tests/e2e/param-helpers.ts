@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { findPassingParams, paramLabFor } from '../../src/game/engine/params'
 
 export async function setRange(page: Page, label: string, value: number) {
@@ -12,7 +13,7 @@ export async function setRange(page: Page, label: string, value: number) {
   }, value)
 }
 
-/** Drive the ParamLab sliders to a known-passing triple so Continue unlocks. */
+/** Drive the ParamLab sliders to a known-passing triple so Ship unlocks. */
 export async function meetParamLab(page: Page, worldId: string, depth: 1 | 2) {
   await page.getByText(/tune the pipeline/i).waitFor()
   const lab = paramLabFor(worldId, depth)
@@ -25,12 +26,12 @@ export async function meetParamLab(page: Page, worldId: string, depth: 1 | 2) {
   if ((await rerank.isChecked()) !== triple.rerank) await rerank.click()
 }
 
-/** Click through explain/sandbox until the param lab or the scenario. */
+/** Click through sandbox/explain until the param lab or the scenario. */
 export async function skipLearnPreamble(page: Page) {
   for (let i = 0; i < 8; i++) {
     if (await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)) return 'paramlab'
     if (await page.getByText(/scenario challenge/i).first().isVisible().catch(() => false)) return 'scenario'
-    const btn = page.getByRole('button', { name: /I've got it|Continue|To the scenario/ })
+    const btn = page.getByRole('button', { name: /Continue|To the scenario|I've got it/ })
     if (await btn.isEnabled().catch(() => false)) {
       await btn.click()
       continue
@@ -40,11 +41,22 @@ export async function skipLearnPreamble(page: Page) {
   return 'unknown'
 }
 
-/** Skip explain/sandbox, satisfy the lab gate if present, land on the scenario. */
+/** Skip optional sandbox, Ship the lab if present, Continue through explain panels to the scenario. */
 export async function advanceLearnToScenario(page: Page, worldId: string, depth: 1 | 2) {
   const where = await skipLearnPreamble(page)
   if (where === 'paramlab' || await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)) {
     await meetParamLab(page, worldId, depth)
-    await page.getByRole('button', { name: /To the scenario/ }).click()
+    const ship = page.getByRole('button', { name: /^Ship$/ })
+    await expect(ship).toBeEnabled({ timeout: 5000 })
+    await ship.click()
+  }
+  for (let i = 0; i < 6; i++) {
+    if (await page.getByText(/scenario challenge/i).first().isVisible().catch(() => false)) return
+    const btn = page.getByRole('button', { name: /Continue →|To the scenario →/ })
+    if (await btn.isVisible().catch(() => false) && await btn.isEnabled().catch(() => false)) {
+      await btn.click()
+      continue
+    }
+    break
   }
 }
