@@ -65,3 +65,40 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
   expect(stored).toBeTruthy()
   expect(stored!).toContain('rag-basics-core')
 })
+
+test('drill depth-1 marks the lesson seen and clears at 70 percent', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Open world: What is RAG?').first().click()
+  await expect(page.getByRole('heading', { name: 'What is RAG?' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Drill' }).first().click()
+  await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
+
+  await page.getByRole('button', { name: /look around the room/i }).click()
+  await page.getByRole('button', { name: 'Submit' }).click()
+  await page.getByRole('button', { name: /Next/ }).click()
+
+  // Attempt 0 drills the first four d1 quizzes: mcq answers 0,0,1,1 (keys 1,1,2,2).
+  for (const key of ['1', '1', '2', '2']) {
+    await page.keyboard.press(key)
+    const submit = page.getByRole('button', { name: 'Submit' })
+    await expect(submit).toBeEnabled({ timeout: 2000 })
+    await submit.click()
+    const next = page.getByRole('button', { name: /Next|See results/ })
+    await expect(next).toBeVisible({ timeout: 5000 })
+    await next.click()
+  }
+
+  await expect(page.getByText(/depth 1 complete/i).first()).toBeVisible({ timeout: 8000 })
+  await expect(page.getByText(/100%/).first()).toBeVisible()
+
+  await page.getByRole('button', { name: 'Back to tower' }).click()
+  await expect(page.getByRole('heading', { name: 'What is RAG?' })).toBeVisible()
+
+  const stored = await page.evaluate(() => localStorage.getItem('ragquest-progress'))
+  expect(stored).toBeTruthy()
+  const parsed = JSON.parse(stored!) as { state?: { progress?: { lessonsSeen?: Record<string, number[]>; nodes?: Record<string, { depthsCleared?: number[] }> } } }
+  const progress = parsed.state?.progress
+  expect(progress?.lessonsSeen?.['rag-basics-core']).toContain(1)
+  expect(progress?.nodes?.['rag-basics-core']?.depthsCleared).toContain(1)
+})
