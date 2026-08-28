@@ -14,8 +14,7 @@ describe('migrateProgress v4', () => {
       },
       3,
     )
-    expect(PROGRESS_VERSION).toBe(5)
-    expect(out.version).toBe(5)
+    expect(out.version).toBe(PROGRESS_VERSION)
     expect(out.xp).toBe(40)
     expect(out.quests.dayKey).toBe('2026-08-21')
     expect(out.quests.completed).toEqual(['2026-08-21:lessons-2'])
@@ -37,7 +36,7 @@ describe('migrateProgress v4', () => {
       },
       4,
     )
-    expect(out.version).toBe(5)
+    expect(out.version).toBe(PROGRESS_VERSION)
     expect(out.quests.counters).toEqual({
       answers: 4,
       correct: 3,

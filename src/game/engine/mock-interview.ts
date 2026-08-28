@@ -1,5 +1,10 @@
 import { worlds } from '../../content'
+import type { QuizItem } from '../../content/schema'
 import { hashString, lcgNext } from './hash'
+
+export const INTERVIEW_FORMATS = ['mcq', 'multi', 'ordering', 'matching'] as const
+export type InterviewFormat = (typeof INTERVIEW_FORMATS)[number]
+export type InterviewMode = 'practice' | 'screen'
 
 export interface InterviewStep {
   itemId: string
@@ -13,15 +18,25 @@ export interface InterviewPlan {
 /** Depth ladder: starts gentle, escalates while you hold. */
 const LADDER: (2 | 3 | 4 | 5)[] = [2, 3, 3, 4, 4, 5]
 
+const FORMAT_SET: ReadonlySet<string> = new Set(INTERVIEW_FORMATS)
+
+function isInterviewQuiz(i: { kind: string; format?: string; depth: number }): i is QuizItem {
+  return i.kind === 'quiz' && i.depth >= 2 && i.depth <= 5 && typeof i.format === 'string' && FORMAT_SET.has(i.format)
+}
 
 /**
  * Day-seeded mock interview across all worlds.
  * - 15 questions, depth follows the ladder (capped at 5).
  * - World weights favor weakness: weight = 1 + unclearedDepths.
  * - No immediate world repeats; falls back a depth when a world lacks it.
- * Deterministic per (dayKey, nodes).
+ * - Pool is mcq | multi | ordering | matching only.
+ * Deterministic per (mode, dayKey, nodes).
  */
-export function buildInterview(dayKeyStr: string, nodes: Record<string, { depthsCleared: number[] }>): InterviewPlan {
+export function buildInterview(
+  dayKeyStr: string,
+  nodes: Record<string, { depthsCleared: number[] }>,
+  mode: InterviewMode = 'practice',
+): InterviewPlan {
   const clearedOf = (worldId: string): number => nodes[`${worldId}-core`]?.depthsCleared.length ?? 0
 
   const worldInfos = worlds.map((w) => ({
@@ -30,12 +45,12 @@ export function buildInterview(dayKeyStr: string, nodes: Record<string, { depths
     pools: new Map<number, string[]>(
       [2, 3, 4, 5].map((d) => [
         d,
-        w.items.filter((i) => i.kind === 'quiz' && i.depth === d).map((i) => i.id),
+        w.items.filter(isInterviewQuiz).filter((i) => i.depth === d).map((i) => i.id),
       ]),
     ),
   }))
 
-  let seed = lcgNext(hashString(`interview:${dayKeyStr}`))
+  let seed = lcgNext(hashString(`interview:${mode}:${dayKeyStr}`))
 
   const pickWorld = (excludeId: string | null): (typeof worldInfos)[number] => {
     const pool = worldInfos.filter((w) => w.id !== excludeId)
@@ -60,7 +75,6 @@ export function buildInterview(dayKeyStr: string, nodes: Record<string, { depths
         return { id, depth: d as 2 | 3 | 4 | 5 }
       }
     }
-    // whole pool dry: refill by allowing reuse at this depth
     const fallback = w.pools.get(depth) ?? []
     if (fallback.length > 0) {
       seed = lcgNext(seed)
@@ -74,16 +88,28 @@ export function buildInterview(dayKeyStr: string, nodes: Record<string, { depths
   for (let i = 0; i < 15; i++) {
     const targetDepth = LADDER[i % LADDER.length]
     let step: { id: string; depth: 2 | 3 | 4 | 5 } | null = null
-    // try up to 4 worlds to honor the no-immediate-repeat + depth rules
     let exclude = lastWorldId
     for (let attempt = 0; attempt < 4 && !step; attempt++) {
       const w = pickWorld(exclude)
       step = takeItem(w, targetDepth)
-      if (!step) exclude = w.id // dry world; try another
+      if (!step) exclude = w.id
     }
-    if (!step) break // content exhausted (never with 12×~55 items)
+    if (!step) break
     lastWorldId = step.id.split('.')[0]
     steps.push({ itemId: step.id, depth: step.depth })
   }
   return { steps }
+}
+
+/** World with the most misses. Ties go to the first world that hit that count. */
+export function weakestWorld(worldIds: string[], results: boolean[]): string | null {
+  const missesByWorld = new Map<string, number>()
+  worldIds.forEach((w, i) => {
+    if (results[i] === false) missesByWorld.set(w, (missesByWorld.get(w) ?? 0) + 1)
+  })
+  let weakest: { w: string; n: number } | null = null
+  for (const [w, n] of missesByWorld) {
+    if (!weakest || n > weakest.n) weakest = { w, n }
+  }
+  return weakest?.w ?? null
 }

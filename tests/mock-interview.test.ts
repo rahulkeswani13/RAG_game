@@ -1,23 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { buildInterview } from '../src/game/engine/mock-interview'
+import { buildInterview, INTERVIEW_FORMATS, weakestWorld } from '../src/game/engine/mock-interview'
 import { findItem } from '../src/content'
 
 describe('buildInterview', () => {
   const emptyNodes = {}
 
-  it('is deterministic for the same day and progress', () => {
-    expect(buildInterview('2026-08-24', emptyNodes)).toEqual(buildInterview('2026-08-24', emptyNodes))
+  it('is deterministic for the same day, mode, and progress', () => {
+    expect(buildInterview('2026-08-24', emptyNodes, 'practice')).toEqual(
+      buildInterview('2026-08-24', emptyNodes, 'practice'),
+    )
+    expect(buildInterview('2026-08-24', emptyNodes, 'screen')).toEqual(
+      buildInterview('2026-08-24', emptyNodes, 'screen'),
+    )
   })
 
-  it('returns 15 resolvable quiz steps at depths 2-5', () => {
+  it('practice and screen seeds diverge', () => {
+    const p = buildInterview('2026-08-24', emptyNodes, 'practice')
+    const s = buildInterview('2026-08-24', emptyNodes, 'screen')
+    expect(p.steps.map((x) => x.itemId)).not.toEqual(s.steps.map((x) => x.itemId))
+  })
+
+  it('returns 15 resolvable quiz steps at depths 2-5 in the hire formats', () => {
     const plan = buildInterview('2026-08-24', emptyNodes)
     expect(plan.steps).toHaveLength(15)
+    const allowed = new Set<string>(INTERVIEW_FORMATS)
     for (const s of plan.steps) {
       const item = findItem(s.itemId)
       expect(item, `${s.itemId} must resolve`).toBeDefined()
       expect(item!.kind).toBe('quiz')
       expect(item!.depth).toBeGreaterThanOrEqual(2)
       expect(item!.depth).toBeLessThanOrEqual(5)
+      if (item!.kind === 'quiz') expect(allowed.has(item.format)).toBe(true)
     }
   })
 
@@ -46,7 +59,6 @@ describe('buildInterview', () => {
       counts[w] = (counts[w] ?? 0) + 1
     }
     expect(counts['rag-basics'] ?? 0).toBeLessThanOrEqual(2)
-    // some uncleared world got meaningful airtime
     const maxOther = Math.max(...Object.entries(counts).filter(([w]) => w !== 'rag-basics').map(([, c]) => c))
     expect(maxOther).toBeGreaterThanOrEqual(2)
   })
@@ -55,5 +67,15 @@ describe('buildInterview', () => {
     const keys = Array.from({ length: 20 }, (_, i) => `d-${i}`)
     const sigs = new Set(keys.map((k) => JSON.stringify(buildInterview(k, emptyNodes).steps)))
     expect(sigs.size).toBeGreaterThanOrEqual(14)
+  })
+})
+
+describe('weakestWorld', () => {
+  it('returns the world with the most misses', () => {
+    expect(weakestWorld(['a', 'b', 'a', 'c'], [false, true, false, false])).toBe('a')
+  })
+
+  it('returns null when nothing was missed', () => {
+    expect(weakestWorld(['a', 'b'], [true, true])).toBeNull()
   })
 })

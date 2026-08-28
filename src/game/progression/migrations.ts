@@ -20,6 +20,8 @@ export interface ProgressShape {
   // v5 action-first aha + RAGgy quiet counters
   labShipped: Record<string, number[]>
   raggyQuiet: Record<string, number>
+  // v6 Screen interview best (0–100). Practice does not write this.
+  interviewBest: number
 }
 
 export interface MissItem {
@@ -59,7 +61,7 @@ export interface Settings {
   theme: 'dark' | 'light'
 }
 
-export const PROGRESS_VERSION = 5
+export const PROGRESS_VERSION = 6
 
 const DEFAULTS: Omit<ProgressShape, 'version'> = {
   xp: 0,
@@ -77,6 +79,7 @@ const DEFAULTS: Omit<ProgressShape, 'version'> = {
   gauntletBest: {},
   labShipped: {},
   raggyQuiet: {},
+  interviewBest: 0,
 }
 
 function num(v: unknown, fallback = 0): number {
@@ -229,7 +232,15 @@ export function migrateProgress(raw: unknown, _fromVersion: number): ProgressSha
     gauntletBest: stringNumRecord(r.gauntletBest),
     labShipped: depthListRecord(r.labShipped),
     raggyQuiet: quietRecord(r.raggyQuiet),
+    interviewBest: clampPct(r.interviewBest),
   }
+}
+
+function clampPct(v: unknown): number {
+  const n = num(v)
+  if (n <= 0) return 0
+  if (n >= 100) return 100
+  return Math.round(n)
 }
 
 export function coveragePct(shape: Pick<ProgressShape, 'lessonsSeen'>): number {

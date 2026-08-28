@@ -16,10 +16,8 @@ export interface TodayNode {
 
 export type TodayNodes = Record<string, TodayNode | undefined>
 
-export type HirePath = '/weekly' | '/incident' | '/interview'
-
 export interface HireCta {
-  to: HirePath
+  to: string
   label: string
 }
 
@@ -56,12 +54,12 @@ export function dueCount(misses: MissItem[], todayKey: string): number {
   return dueMisses(misses, todayKey).length
 }
 
-/** Local weekday: Sun–Mon weekly, Tue–Thu incident, Fri–Sat interview. */
+/** Local weekday: Sun–Mon weekly, Tue–Thu incident, Fri–Sat Screen. */
 export function hireCta(date: Date): HireCta {
   const day = date.getDay()
   if (day === 0 || day === 1) return { to: '/weekly', label: 'Weekly gauntlet' }
   if (day >= 2 && day <= 4) return { to: '/incident', label: 'Incident sim' }
-  return { to: '/interview', label: 'Mock interview' }
+  return { to: '/interview?mode=screen', label: 'Screen' }
 }
 
 function gateOpen(nodes: TodayNodes): boolean {

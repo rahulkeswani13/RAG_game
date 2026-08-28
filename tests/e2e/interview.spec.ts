@@ -1,16 +1,25 @@
 import { expect, test } from '@playwright/test'
 
-test('profile links to mock interview', async ({ page }) => {
+test('profile links to Screen and Practice', async ({ page }) => {
   await page.goto('/profile')
-  const cta = page.getByRole('link', { name: /Mock interview/ })
-  await expect(cta).toBeVisible()
-  await cta.click()
-  await expect(page.getByText(/mock interview/i).first()).toBeVisible()
+  const screen = page.getByRole('link', { name: /^Screen/ })
+  await expect(screen).toBeVisible()
+  await expect(screen).toHaveAttribute('href', '/interview?mode=screen')
+  await expect(page.getByRole('link', { name: /^Practice/ })).toHaveAttribute('href', '/interview?mode=practice')
+  await screen.click()
+  await expect(page.getByText(/screen/i).first()).toBeVisible()
 })
 
-test('mock interview intro, three questions by input, progress advances', async ({ page }) => {
+test('chooser offers Practice and Screen', async ({ page }) => {
   await page.goto('/interview')
-  await expect(page.getByText(/mock interview/i).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Practice or Screen/i })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Practice/ })).toHaveAttribute('href', '/interview?mode=practice')
+  await expect(page.getByRole('link', { name: /Screen/ })).toHaveAttribute('href', '/interview?mode=screen')
+})
+
+test('practice intro, three questions by input, progress advances', async ({ page }) => {
+  await page.goto('/interview?mode=practice')
+  await expect(page.getByText(/practice/i).first()).toBeVisible()
 
   for (let q = 0; q < 3; q++) {
     const submit = page.getByRole('button', { name: /^Ship$/ })
@@ -18,14 +27,11 @@ test('mock interview intro, three questions by input, progress advances', async 
 
     const left = page.getByTestId('match-left').first()
     const moveDown = page.getByRole('button', { name: 'move down' }).first()
-    const hunt = page.getByTestId('hunt-claim').first()
     if (await left.isVisible().catch(() => false)) {
       await left.click()
       await page.getByTestId('match-right').first().click()
     } else if (await moveDown.isVisible().catch(() => false)) {
       await moveDown.click()
-    } else if (await hunt.isVisible().catch(() => false)) {
-      await hunt.click()
     } else {
       await page.keyboard.press('1')
     }
@@ -35,8 +41,34 @@ test('mock interview intro, three questions by input, progress advances', async 
     await submit.click()
     const next = page.getByRole('button', { name: /Next question/ })
     await expect(next).toBeVisible()
+    await expect(page.getByText(/interviewer asks/i)).toBeVisible()
     await next.click()
   }
 
   await expect(page.getByText(/4\/15/)).toBeVisible()
+})
+
+test('screen locks without per-item explain and has no start over', async ({ page }) => {
+  await page.goto('/interview?mode=screen')
+  await expect(page.getByText(/screen/i).first()).toBeVisible()
+  await expect(page.getByTestId('start-over')).toHaveCount(0)
+
+  const submit = page.getByRole('button', { name: /^Ship$/ })
+  const left = page.getByTestId('match-left').first()
+  const moveDown = page.getByRole('button', { name: 'move down' }).first()
+  if (await left.isVisible().catch(() => false)) {
+    await left.click()
+    await page.getByTestId('match-right').first().click()
+  } else if (await moveDown.isVisible().catch(() => false)) {
+    await moveDown.click()
+  } else {
+    await page.keyboard.press('1')
+  }
+  if (!(await submit.isEnabled().catch(() => false))) {
+    await page.locator('section button').first().click().catch(() => {})
+  }
+  await submit.click()
+  await expect(page.getByText(/Answer locked/)).toBeVisible()
+  await expect(page.getByText(/Trash panda|Retrieved that like a pro|side-eyes/i)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Next question/ })).toBeVisible()
 })

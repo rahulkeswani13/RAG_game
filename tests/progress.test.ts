@@ -99,6 +99,33 @@ describe('quest counters on the progress store', () => {
   })
 })
 
+describe('recordScreen', () => {
+  it('writes interviewBest and awards full XP the first time', () => {
+    const use = makeStore()
+    use.getState().recordScreen({ scorePct: 80, xpEarned: 100, answers: 15, correct: 12 })
+    const s = use.getState()
+    expect(s.interviewBest).toBe(80)
+    expect(s.xp).toBe(100)
+    expect(s.stats.answers).toBe(15)
+  })
+
+  it('keeps the max best and 20% XP on later Screens', () => {
+    const use = makeStore()
+    use.getState().recordScreen({ scorePct: 80, xpEarned: 100, answers: 15, correct: 12 })
+    use.getState().recordScreen({ scorePct: 60, xpEarned: 50, answers: 15, correct: 9 })
+    const s = use.getState()
+    expect(s.interviewBest).toBe(80)
+    expect(s.xp).toBe(100 + Math.round(50 * 0.2))
+  })
+
+  it('raises interviewBest when a later Screen is better', () => {
+    const use = makeStore()
+    use.getState().recordScreen({ scorePct: 40, xpEarned: 10, answers: 15, correct: 6 })
+    use.getState().recordScreen({ scorePct: 90, xpEarned: 40, answers: 15, correct: 14 })
+    expect(use.getState().interviewBest).toBe(90)
+  })
+})
+
 describe('levelForXp', () => {
   it('starts at level 1', () => {
     expect(levelForXp(0)).toBe(1)

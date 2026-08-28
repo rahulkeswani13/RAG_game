@@ -86,17 +86,12 @@ describe('hireCta', () => {
       [25, '/incident', 'Incident sim'],
       [26, '/incident', 'Incident sim'],
       [27, '/incident', 'Incident sim'],
-      [28, '/interview', 'Mock interview'],
-      [29, '/interview', 'Mock interview'],
+      [28, '/interview?mode=screen', 'Screen'],
+      [29, '/interview?mode=screen', 'Screen'],
     ]
     for (const [dom, to, label] of rows) {
       expect(hireCta(new Date(2026, 7, dom))).toEqual({ to, label })
     }
-  })
-
-  it('Friday label stays Mock interview (not Screen)', () => {
-    expect(hireCta(new Date(2026, 7, 28)).label).toBe('Mock interview')
-    expect(hireCta(new Date(2026, 7, 28)).to).toBe('/interview')
   })
 })
 
