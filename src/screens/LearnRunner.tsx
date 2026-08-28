@@ -397,6 +397,10 @@ export default function LearnRunner() {
       footerDisabled = true
       footerAction = shipParamLab
     }
+  } else if (checked) {
+    footerLabel = index + 1 >= steps.length ? 'See results' : 'Next →'
+    footerDisabled = false
+    footerAction = next
   }
 
   return (
@@ -549,7 +553,16 @@ export default function LearnRunner() {
           {footerLabel}
         </Button>
         <span className="hidden font-code text-[11px] text-mid sm:inline">
-          ⏎ to {step.kind === 'paramlab' ? (paramLabCanShip ? 'ship' : 'continue') : checked || isExplain || isSandbox ? 'continue' : 'ship'}
+          ⏎ to{' '}
+          {step.kind === 'paramlab'
+            ? paramLabCanShip
+              ? 'ship'
+              : paramLabCanContinue
+                ? 'continue'
+                : 'ship'
+            : checked || isExplain || isSandbox
+              ? 'continue'
+              : 'ship'}
         </span>
       </footer>
     </main>

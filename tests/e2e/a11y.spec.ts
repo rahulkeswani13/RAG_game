@@ -15,7 +15,8 @@ test('keyboard-only playthrough', async ({ page }) => {
   // full play run without touching the mouse: sandbox/lab/explain advance with
   // Enter, answerable steps pick an option (1) then Enter to ship/advance.
   // ParamLab Ship is hard-gated; set a known-passing triple then Enter.
-  for (let step = 0; step < 18; step++) {
+  for (let step = 0; step < 24; step++) {
+    if (await page.getByText(/depth 1 · reflect/i).isVisible().catch(() => false)) break
     const primary = page.getByRole('button', { name: /^(I've got it →|Continue →|To the scenario →|Next →|See results|Ship)$/ }).first()
     await expect(primary).toBeVisible({ timeout: 5000 })
     const label = (await primary.innerText()).trim()

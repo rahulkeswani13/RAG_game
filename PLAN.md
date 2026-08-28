@@ -312,15 +312,15 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
   the opening do step; quiet after 3 greens of that mechanic. d1 does not
   world-gate.
 
-- [ ] When a sandbox or ParamLab exists, open on that (goal chip + one RAGgy
+- [x] When a sandbox or ParamLab exists, open on that (goal chip + one RAGgy
       line). Explain panels unlock after first Ship/green. Then scenario + quiz.
       Depths with no lab stay scenario-first.
-- [ ] ParamLab: **Run** = sliders, meters live, no XP. **Ship** = `checkSliderGoals`.
+- [x] ParamLab: **Run** = sliders, meters live, no XP. **Ship** = `checkSliderGoals`.
       If `PARAM_LABS` exist for that depth, Continue/next is disabled until green
       (gate already exists; add explicit Run vs Ship + combo on Ship).
-- [ ] Do not dump three explain panels as one wall; one panel at a time after
+- [x] Do not dump three explain panels as one wall; one panel at a time after
       the aha. Keep lesson data in `src/content/lessons.ts`.
-- [ ] RAGgy: one scripted noticing line on the do step; quiet after 3 successes
+- [x] RAGgy: one scripted noticing line on the do step; quiet after 3 successes
       on that mechanic. No LLM.
 
 ## Epic 4 — Today strip, first-run, thin habit UX
