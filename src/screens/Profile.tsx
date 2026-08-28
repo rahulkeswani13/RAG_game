@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { useProgress } from '../game/state/progress'
 import { levelForXp, xpIntoLevel } from '../game/progression/xp'
 import { readiness } from '../game/engine/readiness'
+import { dueCount } from '../game/engine/today'
+import { dayKey } from '../game/progression/streaks'
 import { coveragePct } from '../game/progression/migrations'
 import { glossaryCoverage } from '../content/prerequisites'
 import { getGlossary } from '../design/GlossaryTip'
@@ -45,7 +47,7 @@ export default function Profile() {
     }
   }
 
-  const due = s.misses.filter((m) => m.due <= new Date().toISOString().slice(0, 10)).length
+  const due = dueCount(s.misses, dayKey(new Date()))
 
   return (
     <main className="mx-auto max-w-6xl px-3 py-6 sm:px-4 sm:py-8">

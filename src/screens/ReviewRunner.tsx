@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { findItem, getWorld } from '../content'
+import { Link, useSearchParams } from 'react-router-dom'
+import { findItem, getWorld, worlds } from '../content'
 import type { QuizItem, ScenarioItem } from '../content/schema'
 import { applyCombo, passed, type Response } from '../game/engine/scoring'
 import { isDue } from '../game/engine/srs'
+import { buildStreakPack, latestClearedWorldId } from '../game/engine/today'
 import { dayKey } from '../game/progression/streaks'
+import type { MissItem } from '../game/progression/migrations'
 import { useProgress } from '../game/state/progress'
 import { raggySays } from '../data/raggy-lines'
 import { Raggy } from '../design/visuals/Raggy'
@@ -17,34 +19,71 @@ import { LinkifiedText } from '../design/GlossaryTip'
 
 type ReviewItem = QuizItem | ScenarioItem
 
+type QueueEntry = { miss: MissItem; item: ReviewItem; fromMiss: boolean }
+type TallyEntry = { itemId: string; correct: boolean; xpEach: number; fromMiss: boolean }
+
+function dueQueue(misses: MissItem[], today: string): QueueEntry[] {
+  return misses
+    .filter((m) => isDue(m, today))
+    .map((m) => ({ miss: m, item: findItem(m.itemId), fromMiss: true }))
+    .filter((e): e is QueueEntry => !!e.item && (e.item.kind === 'quiz' || e.item.kind === 'scenario'))
+}
+
+function saveQueue(
+  misses: MissItem[],
+  nodes: Record<string, { depthsCleared?: number[] }>,
+  today: string,
+): QueueEntry[] {
+  const worldId = latestClearedWorldId(nodes, worlds.map((w) => w.world))
+  const itemsForWorld = (getWorld(worldId)?.items ?? [])
+    .filter((i): i is QuizItem => i.kind === 'quiz')
+    .map((i) => ({ id: i.id, kind: 'quiz' as const }))
+  const pack = buildStreakPack({ misses, todayKey: today, itemsForWorld })
+  return pack
+    .map((p) => {
+      const item = findItem(p.itemId)
+      if (!item || (item.kind !== 'quiz' && item.kind !== 'scenario')) return null
+      const miss = misses.find((m) => m.itemId === p.itemId) ?? {
+        itemId: p.itemId,
+        tag: 'streak-save',
+        due: today,
+        created: today,
+        box: 1,
+      }
+      return { miss, item: item as ReviewItem, fromMiss: p.fromMiss }
+    })
+    .filter((e): e is QueueEntry => e !== null)
+}
+
 /**
  * Spaced-repetition drill: every miss whose due day has arrived, graded once,
  * then rescheduled by its Leitner box (see engine/srs). Results post as one
  * batched recordReview so quests/streak/XP update exactly once.
+ *
+ * `?save=1` is the 0-XP 3-card streak-save pack (due misses, then queued misses,
+ * then filler quizzes). Never recordLesson; never world-unlock.
  */
 export default function ReviewRunner() {
+  const [params] = useSearchParams()
+  const saveMode = params.get('save') === '1'
   const misses = useProgress((s) => s.misses)
+  const nodes = (useProgress((s) => s.nodes) ?? {}) as Record<string, { depthsCleared?: number[] }>
   const sound = useProgress((s) => s.settings.sound)
   const recordReview = useProgress((s) => s.recordReview)
+  const recordActivity = useProgress((s) => s.recordActivity)
+  const addMiss = useProgress((s) => s.addMiss)
 
   const today = dayKey(new Date())
   // Snapshot once per mount: grading reschedules misses mid-session, which would
   // otherwise mutate the queue out from under the player (and eat the summary).
-  const [queue] = useState(() =>
-    misses
-      .filter((m) => isDue(m, today))
-      .map((m) => ({ miss: m, item: findItem(m.itemId) }))
-      .filter((e): e is { miss: typeof e.miss; item: ReviewItem } =>
-        !!e.item && (e.item.kind === 'quiz' || e.item.kind === 'scenario'),
-      ),
-  )
+  const [queue] = useState(() => (saveMode ? saveQueue(misses, nodes, today) : dueQueue(misses, today)))
 
   const [index, setIndex] = useState(0)
   const [response, setResponse] = useState<Response | null>(null)
   const [checked, setChecked] = useState(false)
   const [lastCorrect, setLastCorrect] = useState(false)
   const [combo, setCombo] = useState({ streak: 0 })
-  const [tally, setTally] = useState<{ itemId: string; correct: boolean; xpEach: number }[]>([])
+  const [tally, setTally] = useState<TallyEntry[]>([])
 
   const step = queue[index]
 
@@ -70,13 +109,33 @@ export default function ReviewRunner() {
       try { (ok ? sfx.correct : sfx.wrong)(applied.combo.streak >= 5) } catch { /* audio may fail */ }
     }
     setLastCorrect(ok)
-    setTally((t) => [...t, { itemId: step.miss.itemId, correct: ok, xpEach: applied.xp }])
+    setTally((t) => [
+      ...t,
+      { itemId: step.miss.itemId, correct: ok, xpEach: saveMode ? 0 : applied.xp, fromMiss: step.fromMiss },
+    ])
     setChecked(true)
   }
 
-  const finish = (finalTally: typeof tally) => {
-    // one batched write: XP, answers, reviews counter, streak, quest progress
-    try { recordReview(finalTally) } catch { /* progression must never crash play */ }
+  const finish = (finalTally: TallyEntry[]) => {
+    try {
+      if (saveMode) {
+        const missHits = finalTally.filter((r) => r.fromMiss).map(({ itemId, correct, xpEach }) => ({ itemId, correct, xpEach }))
+        const fillers = finalTally.filter((r) => !r.fromMiss)
+        if (missHits.length > 0) recordReview(missHits)
+        if (fillers.length > 0) {
+          recordActivity({
+            answers: fillers.length,
+            correct: fillers.filter((r) => r.correct).length,
+            xpEarned: 0,
+          })
+          for (const r of fillers) {
+            if (!r.correct) addMiss(r.itemId, 'streak-save')
+          }
+        }
+      } else {
+        recordReview(finalTally.map(({ itemId, correct, xpEach }) => ({ itemId, correct, xpEach })))
+      }
+    } catch { /* progression must never crash play */ }
     if (sound) {
       try { sfx.fanfare() } catch { /* audio may fail */ }
     }
@@ -178,7 +237,9 @@ export default function ReviewRunner() {
 
       <section className="mt-4 flex-1">
         <div className="rounded-sm border border-line bg-raised p-4 sm:p-5">
-          <p className="font-code text-[11px] uppercase tracking-widest text-mid">review · box {Math.min(step.miss.box, 5)}</p>
+          <p className="font-code text-[11px] uppercase tracking-widest text-mid">
+            {saveMode ? 'streak save · ~2 min' : `review · box ${Math.min(step.miss.box, 5)}`}
+          </p>
           <h2 className="mt-2 font-display text-lg font-bold leading-snug"><LinkifiedText text={it.prompt} /></h2>
 
           {it.kind === 'scenario' ? (
