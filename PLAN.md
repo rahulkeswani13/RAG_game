@@ -358,15 +358,15 @@ incidents, New Game+, share-as-image, speed-streak XP, weekly timer, certificate
 - Chrome: Map / Glossary / Profile / Medals / Locker unchanged aside from the
   due badge.
 
-- [ ] First-run: if no depth cleared, hide Weekly / Interview / Incident extra
+- [x] First-run: if no depth cleared, hide Weekly / Interview / Incident extra
       CTAs. One button: Lab 01 → Play (action-first). After first clear, show Today.
-- [ ] Today strip: due reviews + “3 cards · ~2 min” (streak only, zero lesson XP,
+- [x] Today strip: due reviews + “3 cards · ~2 min” (streak only, zero lesson XP,
       no world unlock); next recommended depth; **one** hire CTA by weekday
       (Sun–Mon weekly, Tue–Thu incident, Fri–Sat Mock interview). Do not add
       those routes to AppShell.
-- [ ] Due badge on streak pill or Profile nav. Completing due reviews still
+- [x] Due badge on streak pill or Profile nav. Completing due reviews still
       advances streak via `recordReview`.
-- [ ] Show 3 quest titles + running totals on Today (drawer already has n/target).
+- [x] Show 3 quest titles + running totals on Today (drawer already has n/target).
 
 ## Epic 5 — Screen vs Practice interview
 
