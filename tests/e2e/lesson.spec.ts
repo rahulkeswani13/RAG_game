@@ -18,7 +18,7 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
 
   // scenario + 3 quiz (teach path)
   for (let step = 0; step < 6; step++) {
-    const ship = page.getByRole('button', { name: 'Ship' })
+    const ship = page.getByRole('button', { name: /^Ship$/ })
     if (!(await ship.isVisible().catch(() => false))) break
     if (step === 0) {
       const opt = page.getByRole('button', { name: /look around the room/i })
@@ -30,7 +30,7 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
       await page.locator('body').click({ position: { x: 100, y: 100 } }).catch(() => {})
       await page.keyboard.press('1')
       await page.waitForTimeout(150)
-      const shipEnabled = await page.getByRole('button', { name: 'Ship' }).isEnabled().catch(() => false)
+      const shipEnabled = await page.getByRole('button', { name: /^Ship$/ }).isEnabled().catch(() => false)
       if (!shipEnabled) {
         const firstChoice = page.locator('section button').first()
         if (await firstChoice.isVisible().catch(() => false)) await firstChoice.click().catch(() => {})
@@ -68,13 +68,14 @@ test('/learn redirects to /play and no-lesson depth still clears', async ({ page
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 
   await page.getByRole('button', { name: /Cut top-k from 20 to 5/i }).click()
-  await page.getByRole('button', { name: 'Ship' }).click()
+  await page.getByRole('button', { name: /^Ship$/ }).click()
   await page.getByRole('button', { name: /Next/ }).click()
 
   // attempt 0: first four d4 quizzes are mcq answers 0, 1, 1, 2
-  for (const key of ['1', '2', '2', '3']) {
-    await page.keyboard.press(key)
-    const ship = page.getByRole('button', { name: 'Ship' })
+  for (const choice of [0, 1, 1, 2]) {
+    await expect(page.getByText(/check · quiz/i).first()).toBeVisible({ timeout: 5000 })
+    await page.locator('section button.w-full').nth(choice).click()
+    const ship = page.getByRole('button', { name: /^Ship$/ })
     await expect(ship).toBeEnabled({ timeout: 2000 })
     await ship.click()
     const next = page.getByRole('button', { name: /Next|See results/ })
