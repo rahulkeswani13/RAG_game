@@ -1,6 +1,7 @@
 import type { ScenarioItem } from '../../content/schema'
 import { applyMetricsDelta } from '../../game/engine/simulation'
 import {
+  formatMeterValue,
   meterCopy,
   meterStartNote,
   SCENARIO_BASE,
@@ -10,16 +11,6 @@ import {
 import { Raggy } from '../visuals/Raggy'
 import { LinkifiedText } from '../GlossaryTip'
 
-function meterValue(
-  key: MeterLabel['key'],
-  m: { recallAtK: number; faithfulness: number; latencyMs: number; costUsdPer1k: number },
-): { text: string; fill?: number; bar: 'retrieval' | 'evalmint' | null } {
-  if (key === 'recall') return { text: `${(m.recallAtK * 100).toFixed(0)}%`, fill: m.recallAtK, bar: 'retrieval' }
-  if (key === 'faithfulness') return { text: `${(m.faithfulness * 100).toFixed(0)}%`, fill: m.faithfulness, bar: 'evalmint' }
-  if (key === 'latency') return { text: `${(m.latencyMs / 1000).toFixed(1)}s`, bar: null }
-  return { text: `$${m.costUsdPer1k.toFixed(2)}/1k`, bar: null }
-}
-
 function Meters({
   recallAtK,
   faithfulness,
@@ -28,6 +19,7 @@ function Meters({
   labels,
   baseline,
   showDelta,
+  worldId,
 }: {
   recallAtK: number
   faithfulness: number
@@ -36,13 +28,14 @@ function Meters({
   labels: MeterLabel[]
   baseline: { recallAtK: number; faithfulness: number; latencyMs: number; costUsdPer1k: number }
   showDelta: boolean
+  worldId: string
 }) {
   const metrics = { recallAtK, faithfulness, latencyMs, costUsdPer1k }
   return (
     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-live="polite">
       {labels.map((row) => {
-        const v = meterValue(row.key, metrics)
-        const start = meterValue(row.key, baseline)
+        const v = formatMeterValue(row.key, metrics, worldId)
+        const start = formatMeterValue(row.key, baseline, worldId)
         const moved = showDelta && v.text !== start.text
         return (
           <span key={row.key} className="block">
@@ -67,6 +60,11 @@ function Meters({
               </span>
             )}
             {row.hint && <span className="mt-1 block font-code text-[11px] leading-snug text-mid">{row.hint}</span>}
+            {!row.hint && row.better && (
+              <span className="mt-1 block font-code text-[11px] leading-snug text-mid">
+                {row.better === 'higher' ? 'Higher is better.' : 'Lower is better.'}
+              </span>
+            )}
           </span>
         )
       })}
@@ -114,6 +112,7 @@ export function ScenarioPrompt({
         labels={meterCopy(item.worldId, item.depth)}
         baseline={SCENARIO_BASE}
         showDelta={value !== null}
+        worldId={item.worldId}
       />
       <div className="mt-3 grid gap-2">
         {item.options.map((o, i) => {

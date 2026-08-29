@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { meterCopy, meterHint, meterStartNote, scenarioCoach } from './meter-labels'
+import { formatMeterValue, meterCopy, meterHint, meterStartNote, scenarioCoach, SCENARIO_BASE } from './meter-labels'
 
 describe('meterCopy', () => {
   it('rag-basics L1–2: two plain dials only, no named recall', () => {
@@ -25,23 +25,48 @@ describe('meterCopy', () => {
     }
   })
 
+  it('rag-basics cost omits /1k; other worlds keep it', () => {
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'rag-basics').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'chunking').text).toBe('$1.00/1k')
+  })
+
   it('later worlds keep a short choose-a-change coach', () => {
     const coach = scenarioCoach('chunking', 1)
     expect(coach.length).toBeGreaterThan(8)
     expect(coach).not.toMatch(/watch the meters/i)
   })
 
-  it('rag-basics L3: named Recall@k / Faithfulness only', () => {
+  it('rag-basics L3: named Recall@k / Faithfulness only, with starting-score coach', () => {
     const meters = meterCopy('rag-basics', 3)
     expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
     expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(meters.every((m) => m.better === 'higher')).toBe(true)
+    const coach = scenarioCoach('rag-basics', 3)
+    expect(coach).toMatch(/55%/)
+    expect(coach).toMatch(/60%/)
+    expect(coach).toMatch(/higher is better/i)
+    expect(coach).not.toMatch(/meter|ragas/i)
+    expect(meterStartNote('rag-basics', 3)).toMatch(/starting/i)
+    expect(meterHint('rag-basics', 3, 'recall')).toMatch(/needed page/i)
+    expect(meterHint('rag-basics', 3, 'faithfulness')).toMatch(/stay/i)
   })
 
-  it('rag-basics L4–5: named two dials plus Speed / Cost after L4 teaching', () => {
+  it('rag-basics L4–5: Speed / Cost after teaching, with which-way-is-good copy', () => {
     for (const depth of [4, 5] as const) {
       const meters = meterCopy('rag-basics', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
       expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(meters.find((m) => m.key === 'latency')?.better).toBe('lower')
+      expect(meters.find((m) => m.key === 'cost')?.better).toBe('lower')
+      const coach = scenarioCoach('rag-basics', depth)
+      expect(coach).toMatch(/55%/)
+      expect(coach).toMatch(/0\.9s/)
+      expect(coach).toMatch(/higher is better/i)
+      expect(coach).toMatch(/lower is better/i)
+      expect(coach).not.toMatch(/meter|ragas|1k/i)
+      expect(meterStartNote('rag-basics', depth)).toMatch(/wait|bill|paid/i)
+      expect(meterHint('rag-basics', depth, 'latency')).toMatch(/lower is better/i)
+      expect(meterHint('rag-basics', depth, 'cost')).toMatch(/lower is better/i)
     }
   })
 

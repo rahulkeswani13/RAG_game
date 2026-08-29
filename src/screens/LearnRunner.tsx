@@ -17,6 +17,14 @@ import { PipelineMini } from '../components/PipelineStrip'
 import ChunkSlicer from '../design/sandboxes/ChunkSlicer'
 import EmbedScatter from '../design/sandboxes/EmbedScatter'
 import { ClosedOpenVisual, FewPagesVisual, LookFirstVisual } from '../design/visuals/LookFirstVisual'
+import {
+  CiteOrStopVisual,
+  SpeedCostVisual,
+  ThreeLeversVisual,
+  TrimCiteVisual,
+  TwoJobsVisual,
+  TwoScoresVisual,
+} from '../design/visuals/World1Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -48,15 +56,29 @@ function VisualFor({
   worldId?: string
   depth?: number
 }) {
-  const beginnerWorld1 = worldId === 'rag-basics' && depth != null && depth <= 2
-  if (beginnerWorld1) {
+  if (worldId === 'rag-basics') {
     if (visual === 'closed-open') return <ClosedOpenVisual />
     if (visual === 'few-pages') return <FewPagesVisual />
-    return <LookFirstVisual />
+    if (visual === 'two-jobs') return <TwoJobsVisual />
+    if (visual === 'two-scores') return <TwoScoresVisual />
+    if (visual === 'trim-cite') return <TrimCiteVisual />
+    if (visual === 'speed-cost') return <SpeedCostVisual />
+    if (visual === 'cite-or-stop') return <CiteOrStopVisual />
+    if (visual === 'three-levers') return <ThreeLeversVisual />
+    if (depth != null && depth <= 2) return <LookFirstVisual />
+    if (depth === 3) return <TwoJobsVisual />
+    if (depth === 4) return <TrimCiteVisual />
+    return <CiteOrStopVisual />
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />
   if (visual === 'few-pages') return <FewPagesVisual />
+  if (visual === 'two-jobs') return <TwoJobsVisual />
+  if (visual === 'two-scores') return <TwoScoresVisual />
+  if (visual === 'trim-cite') return <TrimCiteVisual />
+  if (visual === 'speed-cost') return <SpeedCostVisual />
+  if (visual === 'cite-or-stop') return <CiteOrStopVisual />
+  if (visual === 'three-levers') return <ThreeLeversVisual />
   if (visual === 'pipeline') return <PipelineDiagram active={2} />
   if (visual === 'chunks') return <ChunksVisual size={lesson?.sandbox === 'chunkSlicer' ? 512 : 520} />
   if (visual === 'embed-scatter') return <EmbedScatter />
@@ -462,7 +484,7 @@ export default function LearnRunner() {
       <div className="app-atmosphere" aria-hidden />
       <header className="flex flex-wrap items-center gap-2 font-code text-xs text-mid">
         <Link to={`/world/${world.world.id}`} className="hover:text-hi">← Tower</Link>
-        {!(world.world.id === 'rag-basics' && depth <= 2) && (
+        {world.world.id !== 'rag-basics' && (
           <>
             <span className="mx-2 hidden h-3 w-px bg-line sm:inline" aria-hidden />
             <PipelineMini highlight={safeHighlight(world.world.id)} />
@@ -511,7 +533,7 @@ export default function LearnRunner() {
               <p className="font-code text-[11px] uppercase tracking-widest text-mid">
                 explain · depth {depth} · panel {step.panel + 1}/{explainCount} · {world.world.title}
               </p>
-              {!(world.world.id === 'rag-basics' && depth <= 2) && (() => {
+              {world.world.id !== 'rag-basics' && (() => {
                 try {
                   const gloss = getGlossary()
                   const newTerms = gloss.filter((g) => g.firstIntroduced.worldId === world.world.id && g.firstIntroduced.depth === depth)

@@ -46,13 +46,13 @@ export const lessons: Lesson[] = [
       {
         title: 'Two different jobs',
         body: 'Sometimes the right page never arrives. Sometimes the page is there and the writer still invents. Those are different failures. You cannot fix a miss by telling the writer to try harder, or a made-up claim by fetching more junk.',
-        visual: 'metrics-radar',
+        visual: 'two-jobs',
         caption: 'Missed pages versus made-up claims',
       },
       {
         title: 'Name the two dials',
         body: 'Recall@k asks whether the needed page made the cut. Faithfulness asks whether the write stayed inside those pages. Track them separately. A blended score hides which job broke.',
-        visual: 'metrics-radar',
+        visual: 'two-scores',
         caption: 'Recall@k = found it. Faithfulness = stuck to it.',
       },
     ],
@@ -65,13 +65,13 @@ export const lessons: Lesson[] = [
       {
         title: 'Tight context and citations',
         body: 'Keep only the few ranked pages the writer needs, and make every claim point at a page. Stuffing twenty noisy pages buries the useful line and invites fluent extras the pages never said.',
-        visual: 'rerank-bars',
+        visual: 'trim-cite',
         caption: 'Rank, trim, then cite',
       },
       {
         title: 'Stuffing hurts speed and cost',
         body: 'Extra pages are not free. The model must read them before the first word of the answer — that wait is speed. Tokens you stuffed also show up on the bill — that is cost. Trim first, then measure.',
-        visual: 'metrics-radar',
+        visual: 'speed-cost',
         caption: 'Speed = wait. Cost = tokens you paid for.',
       },
     ],
@@ -84,13 +84,13 @@ export const lessons: Lesson[] = [
       {
         title: 'Cite or say you do not know',
         body: 'If the pages do not support a claim, do not invent one. A correct RAG answer is a claim plus a pointer, or an honest gap. Fluency without a source is still a miss.',
-        visual: 'pipeline',
+        visual: 'cite-or-stop',
         caption: 'Claim plus source, or I do not know',
       },
       {
         title: 'Pick the lever that matches the change',
         body: 'Fresh facts belong in the index. Style and format belong in the weights. A one-off giant contract can sit in a long window. Do not fine-tune for yesterday’s price, and do not reload the whole corpus for every query.',
-        visual: 'pipeline',
+        visual: 'three-levers',
         caption: 'Index for facts. Weights for behavior. Long context for one-off reads.',
       },
     ],

@@ -31,6 +31,12 @@ export const lessonPanelSchema = z.object({
     'look-first',
     'closed-open',
     'few-pages',
+    'two-jobs',
+    'two-scores',
+    'trim-cite',
+    'speed-cost',
+    'cite-or-stop',
+    'three-levers',
     'none',
   ]).optional(),
   caption: z.string().max(120).optional(),
@@ -344,7 +350,7 @@ export type ContentItem = ScenarioItem | QuizItem
 export interface LessonPanel {
   title: string
   body: string
-  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'none'
+  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'two-jobs' | 'two-scores' | 'trim-cite' | 'speed-cost' | 'cite-or-stop' | 'three-levers' | 'none'
   caption?: string
 }
 
