@@ -23,6 +23,8 @@ describe('lessons data', () => {
     expect(getLesson('rag-basics', 99)).toBeUndefined()
     expect(hasLesson('chunking', 1)).toBe(true)
     expect(hasLesson('chunking', 5)).toBe(true)
+    expect(hasLesson('embeddings', 1)).toBe(true)
+    expect(hasLesson('embeddings', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -68,6 +70,16 @@ describe('lessons data', () => {
       'table-intact',
       'start-default',
       'when-to-deviate',
+      'meaning-nearby',
+      'name-embedding',
+      'same-embedder',
+      'mixed-spaces',
+      'angle-not-length',
+      'name-cosine',
+      'dims-cost',
+      'dims-waste',
+      'one-space',
+      'your-evals',
       'none',
       undefined,
     ])
@@ -130,6 +142,58 @@ describe('lessons data', () => {
     const banned = /pipeline|chunks|rerank-bars|metrics-radar|hybrid-venn/
     for (const depth of [3, 4, 5] as const) {
       const lesson = getLesson('chunking', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)
+        expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+    }
+  })
+
+  it('embeddings d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('embeddings', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring|nomic|bm25|cross-encoder|hybrid|rerank/i)
+    }
+  })
+
+  it('embeddings L1–2 never mount pipeline / scatter / rerank jargon visuals', () => {
+    const beginner = new Set(['meaning-nearby', 'name-embedding', 'same-embedder', 'mixed-spaces', 'none'])
+    for (const depth of [1, 2] as const) {
+      const lesson = getLesson('embeddings', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/vector|cosine|dimension|hybrid|rrf|bi-encoder|ragas|512/i)
+    }
+  })
+
+  it('embeddings L3 names vector, cosine, and the two scores', () => {
+    const lesson = getLesson('embeddings', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/vector/i)
+    expect(blob).toMatch(/cosine/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).not.toMatch(/dimension|MTEB|hybrid/i)
+  })
+
+  it('embeddings L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {
+    const allowed: Record<3 | 4 | 5, Set<string>> = {
+      3: new Set(['angle-not-length', 'name-cosine']),
+      4: new Set(['dims-cost', 'dims-waste']),
+      5: new Set(['one-space', 'your-evals']),
+    }
+    const banned = /pipeline|chunks|embed-scatter|rerank-bars|metrics-radar|hybrid-venn/
+    for (const depth of [3, 4, 5] as const) {
+      const lesson = getLesson('embeddings', depth)
       expect(lesson, `d${depth}`).toBeDefined()
       for (const p of lesson!.panels) {
         expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)

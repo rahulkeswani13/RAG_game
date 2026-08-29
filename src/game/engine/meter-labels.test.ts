@@ -25,14 +25,15 @@ describe('meterCopy', () => {
     }
   })
 
-  it('rag-basics and chunking cost omit /1k; later worlds keep it', () => {
+  it('teach-first worlds omit /1k on cost; later worlds keep it', () => {
     expect(formatMeterValue('cost', SCENARIO_BASE, 'rag-basics').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'chunking').text).toBe('$1.00')
-    expect(formatMeterValue('cost', SCENARIO_BASE, 'embeddings').text).toBe('$1.00/1k')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'embeddings').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'vector-search').text).toBe('$1.00/1k')
   })
 
   it('later worlds keep a short choose-a-change coach', () => {
-    const coach = scenarioCoach('embeddings', 1)
+    const coach = scenarioCoach('vector-search', 1)
     expect(coach.length).toBeGreaterThan(8)
     expect(coach).not.toMatch(/watch the meters/i)
   })
@@ -89,6 +90,37 @@ describe('meterCopy', () => {
     expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
     expect(scenarioCoach('chunking', 3)).toMatch(/needed chunk/i)
     expect(meterStartNote('chunking', 3)).toMatch(/starting/i)
+  })
+
+  it('embeddings L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('embeddings', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
+      expect(scenarioCoach('embeddings', depth)).toMatch(/55%/)
+      expect(scenarioCoach('embeddings', depth)).toMatch(/higher is better/i)
+      expect(meterStartNote('embeddings', depth)).toMatch(/meaning/i)
+    }
+  })
+
+  it('embeddings L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('embeddings', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(scenarioCoach('embeddings', 3)).toMatch(/needed page/i)
+    expect(meterStartNote('embeddings', 3)).toMatch(/starting/i)
+  })
+
+  it('embeddings L4–5: Speed / Cost after dimension teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('embeddings', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(scenarioCoach('embeddings', depth)).toMatch(/0\.9s/)
+      expect(scenarioCoach('embeddings', depth)).toMatch(/lower is better/i)
+      expect(meterStartNote('embeddings', depth)).toMatch(/wait|list/i)
+    }
   })
 
   it('chunking L4–5: Speed / Cost after overlap teaching', () => {

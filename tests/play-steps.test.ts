@@ -75,11 +75,24 @@ describe('buildPlaySteps (World 1 teach-first)', () => {
     expect(kinds).toEqual(['explain', 'explain', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
-  it('embeddings d3 is paramlab + scenario + 3 quiz (no lesson)', () => {
+  it('embeddings d1–d5 is always explain×2, scenario, quiz×3 — no ParamLab', () => {
     const world = getWorld('embeddings')
     expect(world).toBeDefined()
-    const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: true }).map((s) => s.kind)
-    expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      for (const unlocked of [false, true] as const) {
+        const kinds = buildPlaySteps(world!, depth, 0, { explainUnlocked: unlocked }).map((s) => s.kind)
+        expect(kinds, `d${depth} unlocked=${unlocked}`).toEqual([
+          'explain',
+          'explain',
+          'scenario',
+          'quiz',
+          'quiz',
+          'quiz',
+        ])
+        expect(kinds).not.toContain('paramlab')
+        expect(kinds).not.toContain('sandbox')
+      }
+    }
   })
 
   it('hybrid-rrf d1 is paramlab-first (action-first, no world gate)', () => {
@@ -89,11 +102,11 @@ describe('buildPlaySteps (World 1 teach-first)', () => {
     expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
-  it('embeddings d1 is paramlab + scenario + 3 quiz (no lesson)', () => {
+  it('embeddings d3 stays teach-first with no ParamLab', () => {
     const world = getWorld('embeddings')
     expect(world).toBeDefined()
-    const kinds = buildPlaySteps(world!, 1, 0, { explainUnlocked: true }).map((s) => s.kind)
-    expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
+    const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: false }).map((s) => s.kind)
+    expect(kinds).toEqual(['explain', 'explain', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
   it('no-lesson depths with no paramlab get scenario + 4 quiz', () => {

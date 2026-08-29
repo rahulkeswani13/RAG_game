@@ -193,28 +193,98 @@ export const lessons: Lesson[] = [
   },
   {
     worldId: 'embeddings',
+    depth: 1,
+    panels: [
+      {
+        title: 'Keywords miss the same idea',
+        body: 'A page can answer the question in other words and still never arrive. Shared-word lookup only finds matching strings. Place each page by what it is about, then take the nearest points.',
+        visual: 'meaning-nearby',
+        caption: 'Same idea sits close. Shared words are optional.',
+      },
+      {
+        title: 'Name the point an embedding',
+        body: 'That meaning point is an embedding. Nearby embeddings are alike even when the wording differs. Refund and money-back should sit together. Unrelated topics should sit far apart.',
+        visual: 'name-embedding',
+        caption: 'Embedding = a meaning point for one piece of text.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'embeddings',
     depth: 2,
     panels: [
       {
-        title: 'Numbers that mean something',
-        body: 'An embedder turns text into a vector — a point in high-dimensional space. Same meaning → nearby points. Closeness is cosine — smaller angle = closer meaning. Query and docs must use the same model or cosine is noise.',
-        visual: 'embed-scatter',
-        caption: 'Meaning ≈ angle',
+        title: 'One embedder, one map',
+        body: 'Pages and the live question must be placed by the same embedder. Two tools draw two maps. Nearby on mixed maps is noise, even if both lists have the same length.',
+        visual: 'same-embedder',
+        caption: 'Query and pages share one embedder.',
       },
       {
-        title: 'One rule + its partner',
-        body: 'Index with nomic-embed-text, query with nomic-embed-text. Mix models and retrieval silently collapses. For exact codes like E-4471, BM25 keyword search nails what vectors blur — that’s why hybrid exists.',
-        visual: 'embed-scatter',
-        caption: 'Vectors for paraphrase, BM25 for codes',
-      },
-      {
-        title: 'Storage has cost',
-        body: '768 dims local (nomic) vs 3072 dims API (text-embedding-3-large). Smaller dims = faster, cheaper search. In a retrieve-then-rerank pipeline, the cross-encoder reranker cleans up what dims only approximate.',
-        visual: 'metrics-radar',
-        caption: 'Dims trade quality for speed',
+        title: 'A swap needs a rebuild',
+        body: 'If you change the embedder, place every stored page again. Adding a constant or keeping the old index does not translate the maps. Upgrade both sides, or upgrade neither.',
+        visual: 'mixed-spaces',
+        caption: 'Mixed leftover pages quietly rot lookup.',
       },
     ],
-    sandbox: 'embedScatter',
+    sandbox: 'none',
+  },
+  {
+    worldId: 'embeddings',
+    depth: 3,
+    panels: [
+      {
+        title: 'Length is not meaning',
+        body: 'A long page can win because its list is huge, not because the idea matches. Compare the direction of the two lists. Or make every list the same length first, then compare.',
+        visual: 'angle-not-length',
+        caption: 'Angle matches meaning. Raw length does not.',
+      },
+      {
+        title: 'Name the vector and the angle',
+        body: 'The list is a vector. The angle between two vectors is cosine — closer angle, closer meaning. Then score two jobs: Recall@k (needed page arrived) and Faithfulness (write stayed on it).',
+        visual: 'name-cosine',
+        caption: 'Vector = the list. Cosine = the angle.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'embeddings',
+    depth: 4,
+    panels: [
+      {
+        title: 'Each extra number has a bill',
+        body: 'A dimension is one number in the vector. A longer list can separate closer ideas. It also raises wait before the first word and what you pay to store and scan the list.',
+        visual: 'dims-cost',
+        caption: 'More dimensions can help. They always cost.',
+      },
+      {
+        title: 'Measure before you pay for leftovers',
+        body: 'Quality often plateaus while the bill keeps climbing. Score your own questions, then keep the shorter list if the bars hold. Do not delete random numbers to save space.',
+        visual: 'dims-waste',
+        caption: 'Speed = wait. Cost = the list you stored and read.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'embeddings',
+    depth: 5,
+    panels: [
+      {
+        title: 'One frozen space in production',
+        body: 'Changing embedders means placing every page again. Leftover old points do not sit on the new map. Freeze the version until the next planned rebuild.',
+        visual: 'one-space',
+        caption: 'Swap the embedder only with a full rebuild.',
+      },
+      {
+        title: 'Your questions beat a public board',
+        body: 'A public leaderboard is a starting guess on other people’s tasks. Label your real queries and score candidates there. Domain jargon may need a model that saw that language.',
+        visual: 'your-evals',
+        caption: 'Shortlist publicly. Decide on your labeled set.',
+      },
+    ],
+    sandbox: 'none',
   },
 ]
 

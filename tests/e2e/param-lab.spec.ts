@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { meetParamLab, skipLearnPreamble } from './param-helpers'
 
 test('param lab Ship is gated until goals are met, then advances', async ({ page }) => {
-  await page.goto('/world/embeddings/play/1')
+  await page.goto('/world/eval-metrics/play/1')
   await expect(page.getByText(/lab · tune the pipeline/i)).toBeVisible({ timeout: 10_000 })
 
   await expect(page.getByLabel('chunk overlap percent')).toBeVisible()
@@ -11,7 +11,7 @@ test('param lab Ship is gated until goals are met, then advances', async ({ page
   const shipBtn = page.getByRole('button', { name: /^Ship$/ })
   await expect(shipBtn).toBeDisabled()
 
-  await meetParamLab(page, 'embeddings', 1)
+  await meetParamLab(page, 'eval-metrics', 1)
 
   await expect(shipBtn).toBeEnabled()
   await shipBtn.click()
@@ -29,12 +29,12 @@ test('hybrid-rrf lab stays gated until hybrid mix-in, then Ships', async ({ page
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 })
 
-test('embeddings d2 lab is reachable with the new knobs', async ({ page }) => {
-  await page.goto('/world/embeddings/play/2')
+test('reranking d1 lab is reachable with the new knobs', async ({ page }) => {
+  await page.goto('/world/reranking/play/1')
   await skipLearnPreamble(page)
   await expect(page.getByText(/lab · tune the pipeline/i)).toBeVisible({ timeout: 10_000 })
   const shipBtn = page.getByRole('button', { name: /^Ship$/ })
   await expect(shipBtn).toBeDisabled()
-  await meetParamLab(page, 'embeddings', 2)
+  await meetParamLab(page, 'reranking', 1)
   await expect(shipBtn).toBeEnabled()
 })
