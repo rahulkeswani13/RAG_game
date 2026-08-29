@@ -204,7 +204,7 @@ test('world 2 L3–5 explain and scenario stay teach-first', async ({ page }) =>
 
   await page.goto('/world/chunking/play/5')
   await expect(page.getByText(/respect headings and tables/i)).toBeVisible({ timeout: 5000 })
-  await expect(page.getByText('Heading path')).toBeVisible()
+  await expect(page.getByText('Heading path', { exact: true })).toBeVisible()
   await expect(page.getByText(banned)).toHaveCount(0)
   await page.getByRole('button', { name: /Continue →/ }).click()
   await expect(page.getByText(/start simple, then measure/i)).toBeVisible()
