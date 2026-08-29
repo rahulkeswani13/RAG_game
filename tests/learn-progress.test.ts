@@ -209,4 +209,27 @@ describe('progress store learn extensions', () => {
     expect(use.getState().nodes['chunking-core'].depthsCleared).toEqual([1, 2, 3, 4, 5])
     expect(use.getState().spellbookUnlocked).toContain('chunk')
   })
+
+  it('reset wipes persisted XP, nodes, and lesson seen', () => {
+    const use = makeStore()
+    use.getState().recordLessonSeen('rag-basics-core', 1)
+    use.getState().recordLesson({
+      nodeId: 'rag-basics-core',
+      depth: 1,
+      scorePct: 90,
+      xpEarned: 100,
+      answers: 4,
+      correct: 4,
+      bestCombo: 4,
+    })
+    expect(use.getState().xp).toBeGreaterThan(0)
+    expect(use.getState().nodes['rag-basics-core']?.depthsCleared).toEqual([1])
+
+    use.getState().reset()
+
+    expect(use.getState().xp).toBe(0)
+    expect(use.getState().nodes).toEqual({})
+    expect(use.getState().lessonsSeen).toEqual({})
+    expect(use.getState().reset).toBeTypeOf('function')
+  })
 })

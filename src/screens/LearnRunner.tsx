@@ -16,6 +16,15 @@ import { Button } from '../design/primitives'
 import { PipelineMini } from '../components/PipelineStrip'
 import ChunkSlicer from '../design/sandboxes/ChunkSlicer'
 import EmbedScatter from '../design/sandboxes/EmbedScatter'
+import { ClosedOpenVisual, FewPagesVisual, LookFirstVisual } from '../design/visuals/LookFirstVisual'
+import {
+  CiteOrStopVisual,
+  SpeedCostVisual,
+  ThreeLeversVisual,
+  TrimCiteVisual,
+  TwoJobsVisual,
+  TwoScoresVisual,
+} from '../design/visuals/World1Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -36,15 +45,47 @@ import {
 
 type Step = PlayStep
 
-function VisualFor({ visual, lesson }: { visual?: string; lesson?: { sandbox?: string } }) {
+function VisualFor({
+  visual,
+  lesson,
+  worldId,
+  depth,
+}: {
+  visual?: string
+  lesson?: { sandbox?: string }
+  worldId?: string
+  depth?: number
+}) {
+  if (worldId === 'rag-basics') {
+    if (visual === 'closed-open') return <ClosedOpenVisual />
+    if (visual === 'few-pages') return <FewPagesVisual />
+    if (visual === 'two-jobs') return <TwoJobsVisual />
+    if (visual === 'two-scores') return <TwoScoresVisual />
+    if (visual === 'trim-cite') return <TrimCiteVisual />
+    if (visual === 'speed-cost') return <SpeedCostVisual />
+    if (visual === 'cite-or-stop') return <CiteOrStopVisual />
+    if (visual === 'three-levers') return <ThreeLeversVisual />
+    if (depth != null && depth <= 2) return <LookFirstVisual />
+    if (depth === 3) return <TwoJobsVisual />
+    if (depth === 4) return <TrimCiteVisual />
+    return <CiteOrStopVisual />
+  }
+  if (visual === 'look-first') return <LookFirstVisual />
+  if (visual === 'closed-open') return <ClosedOpenVisual />
+  if (visual === 'few-pages') return <FewPagesVisual />
+  if (visual === 'two-jobs') return <TwoJobsVisual />
+  if (visual === 'two-scores') return <TwoScoresVisual />
+  if (visual === 'trim-cite') return <TrimCiteVisual />
+  if (visual === 'speed-cost') return <SpeedCostVisual />
+  if (visual === 'cite-or-stop') return <CiteOrStopVisual />
+  if (visual === 'three-levers') return <ThreeLeversVisual />
   if (visual === 'pipeline') return <PipelineDiagram active={2} />
   if (visual === 'chunks') return <ChunksVisual size={lesson?.sandbox === 'chunkSlicer' ? 512 : 520} />
   if (visual === 'embed-scatter') return <EmbedScatter />
   if (visual === 'rerank-bars') return <RerankBars k={20} keep={5} />
   if (visual === 'metrics-radar') return <MetricsRadar recall={0.72} faith={0.81} />
   if (visual === 'hybrid-venn') return <PipelineDiagram active={3} />
-  if (visual === 'none' || !visual) return <PipelineDiagram active={2} />
-  return <PipelineDiagram active={2} />
+  return null
 }
 
 function safeHighlight(worldId: string | undefined): string {
@@ -443,8 +484,12 @@ export default function LearnRunner() {
       <div className="app-atmosphere" aria-hidden />
       <header className="flex flex-wrap items-center gap-2 font-code text-xs text-mid">
         <Link to={`/world/${world.world.id}`} className="hover:text-hi">← Tower</Link>
-        <span className="mx-2 hidden h-3 w-px bg-line sm:inline" aria-hidden />
-        <PipelineMini highlight={safeHighlight(world.world.id)} />
+        {world.world.id !== 'rag-basics' && (
+          <>
+            <span className="mx-2 hidden h-3 w-px bg-line sm:inline" aria-hidden />
+            <PipelineMini highlight={safeHighlight(world.world.id)} />
+          </>
+        )}
         <span className="ml-auto tabular-nums">
           {index + 1}/{steps.length} {combo.streak >= 2 && <span className="ml-2 text-generation">combo ×{comboMultiplier(combo)}</span>}
         </span>
@@ -488,7 +533,7 @@ export default function LearnRunner() {
               <p className="font-code text-[11px] uppercase tracking-widest text-mid">
                 explain · depth {depth} · panel {step.panel + 1}/{explainCount} · {world.world.title}
               </p>
-              {(() => {
+              {world.world.id !== 'rag-basics' && (() => {
                 try {
                   const gloss = getGlossary()
                   const newTerms = gloss.filter((g) => g.firstIntroduced.worldId === world.world.id && g.firstIntroduced.depth === depth)
@@ -509,7 +554,7 @@ export default function LearnRunner() {
                 <LinkifiedText text={explainPanel.body} />
               </p>
               <div className="mt-4">
-                <VisualFor visual={explainPanel.visual} lesson={step.lesson} />
+                <VisualFor visual={explainPanel.visual} lesson={step.lesson} worldId={world.world.id} depth={depth} />
                 {explainPanel.caption && (
                   <p className="mt-1.5 text-center font-code text-[11px] text-mid">{explainPanel.caption}</p>
                 )}

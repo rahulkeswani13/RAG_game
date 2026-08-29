@@ -39,10 +39,56 @@ describe('lessons data', () => {
     for (const l of lessons) expect(valid.has(l.sandbox as string)).toBe(true)
   })
   it('visuals are among allowed set and captions <=120', () => {
-    const visuals = new Set(['pipeline', 'chunks', 'embed-scatter', 'hybrid-venn', 'rerank-bars', 'metrics-radar', 'none', undefined])
+    const visuals = new Set([
+      'pipeline',
+      'chunks',
+      'embed-scatter',
+      'hybrid-venn',
+      'rerank-bars',
+      'metrics-radar',
+      'look-first',
+      'closed-open',
+      'few-pages',
+      'two-jobs',
+      'two-scores',
+      'trim-cite',
+      'speed-cost',
+      'cite-or-stop',
+      'three-levers',
+      'none',
+      undefined,
+    ])
     for (const l of lessons) for (const p of l.panels) {
       expect(visuals.has(p.visual as string)).toBe(true)
       if (p.caption) expect(p.caption.length).toBeLessThanOrEqual(120)
+    }
+  })
+
+  it('rag-basics L1–2 never mount pipeline / chunks / rerank jargon visuals', () => {
+    const beginner = new Set(['look-first', 'closed-open', 'few-pages', 'none'])
+    for (const depth of [1, 2] as const) {
+      const lesson = getLesson('rag-basics', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+    }
+  })
+
+  it('rag-basics L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {
+    const allowed: Record<3 | 4 | 5, Set<string>> = {
+      3: new Set(['two-jobs', 'two-scores']),
+      4: new Set(['trim-cite', 'speed-cost']),
+      5: new Set(['cite-or-stop', 'three-levers']),
+    }
+    const banned = /pipeline|chunks|rerank-bars|metrics-radar|hybrid-venn/
+    for (const depth of [3, 4, 5] as const) {
+      const lesson = getLesson('rag-basics', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)
+        expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
     }
   })
 })

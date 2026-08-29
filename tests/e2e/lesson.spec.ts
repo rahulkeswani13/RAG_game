@@ -13,9 +13,15 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
   await expect(playBtn).toBeVisible()
   await playBtn.click()
   await expect(page.getByText(/closed book invents/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText('Look up pages', { exact: true })).toBeVisible()
+  await expect(page.getByText(/512t/i)).toHaveCount(0)
+  await expect(page.getByText(/idea-shaped/i)).toHaveCount(0)
   await expect(page.getByText(/tune the pipeline/i)).toHaveCount(0)
   await advanceLearnToScenario(page, 'rag-basics', 1)
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/watch the meters/i)).toHaveCount(0)
+  await expect(page.getByText(/higher is better/i)).toBeVisible()
+  await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
 
   // scenario + 3 quiz (teach path)
   for (let step = 0; step < 6; step++) {
@@ -23,7 +29,11 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
     if (!(await ship.isVisible().catch(() => false))) break
     if (step === 0) {
       const opt = page.getByRole('button', { name: /look up the handbook/i })
-      if (await opt.isVisible().catch(() => false)) await opt.click()
+      if (await opt.isVisible().catch(() => false)) {
+        await opt.click()
+        await expect(page.getByText('55% → 80%')).toBeVisible()
+        await expect(page.getByText('60% → 90%')).toBeVisible()
+      }
       else {
         await page.locator('section button').first().click().catch(async () => await page.keyboard.press('1'))
       }
@@ -67,7 +77,10 @@ test('/learn redirects to /play and no-lesson depth still clears', async ({ page
 
   await page.goto('/world/rag-basics/play/4')
   await expect(page.getByText(/explain · depth/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/512t|idea-shaped|ragas|bi-encoder|watch the meters/i)).toHaveCount(0)
   await advanceLearnToScenario(page, 'rag-basics', 4)
+  await expect(page.getByText(/lower is better/i).first()).toBeVisible()
+  await expect(page.getByText('0.9s', { exact: true })).toBeVisible()
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 
   await page.getByRole('button', { name: /Cut from 20 pages to 5/i }).click()
@@ -105,4 +118,42 @@ test('/learn redirects to /play and no-lesson depth still clears', async ({ page
   const progress = parsed.state?.progress
   expect(progress?.lessonsSeen?.['rag-basics-core']).toContain(4)
   expect(progress?.nodes?.['rag-basics-core']?.depthsCleared).toContain(4)
+})
+
+test('world 1 L3–5 explain and scenario stay teach-first', async ({ page }) => {
+  const banned = /512t|idea-shaped|ragas|bi-encoder|hybrid \+ rrf|watch the meters/i
+
+  await page.goto('/world/rag-basics/play/3')
+  await expect(page.getByText(/two different jobs/i)).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText('Missed page', { exact: true })).toBeVisible()
+  await expect(page.getByText(banned)).toHaveCount(0)
+  await page.getByRole('button', { name: /Continue →/ }).click()
+  await expect(page.getByText(/name the two dials/i)).toBeVisible()
+  await expect(page.getByText('Recall@k').first()).toBeVisible()
+  await page.getByRole('button', { name: /To the scenario →/ }).click()
+  await expect(page.getByText(/higher is better/i)).toBeVisible()
+  await expect(page.getByText(/needed page making the cut/i)).toBeVisible()
+  await expect(page.getByText(banned)).toHaveCount(0)
+
+  await page.goto('/world/rag-basics/play/4')
+  await expect(page.getByText(/tight context and citations/i)).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/few pages, then cite/i)).toBeVisible()
+  await expect(page.getByText(banned)).toHaveCount(0)
+  await page.getByRole('button', { name: /Continue →/ }).click()
+  await expect(page.getByText(/stuffing hurts speed and cost/i)).toBeVisible()
+  await expect(page.getByText('Lower wait is better.')).toBeVisible()
+  await page.getByRole('button', { name: /To the scenario →/ }).click()
+  await expect(page.getByText(/lower is better/i).first()).toBeVisible()
+  await expect(page.getByText(banned)).toHaveCount(0)
+
+  await page.goto('/world/rag-basics/play/5')
+  await expect(page.getByText(/cite or say you do not know/i)).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText('Cite or stop')).toBeVisible()
+  await expect(page.getByText(banned)).toHaveCount(0)
+  await page.getByRole('button', { name: /Continue →/ }).click()
+  await expect(page.getByText(/pick the lever/i)).toBeVisible()
+  await expect(page.getByText('Long window', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /To the scenario →/ }).click()
+  await expect(page.getByText('0.9s', { exact: true })).toBeVisible()
+  await expect(page.getByText(banned)).toHaveCount(0)
 })

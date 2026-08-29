@@ -341,7 +341,7 @@ export function createProgressStore(storage: StateStorage) {
         toggleSound: () =>
           set((s) => ({ settings: { ...s.settings, sound: !s.settings.sound } })),
 
-        reset: () => freshState(),
+        reset: () => set(freshState()),
       }),
       {
         name: 'ragquest-progress',
