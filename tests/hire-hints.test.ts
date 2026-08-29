@@ -4,6 +4,7 @@ import { isHireHintItem } from '../src/content/hire-set'
 import { INCIDENT_CATALOG } from '../src/content/incidents'
 import { PARAM_LAB_HINTS } from '../src/content/format-hints'
 import { isCompleteHintSet } from '../src/game/engine/hints'
+import { paramLabSlots } from '../src/game/engine/params'
 
 describe('hire-set authored hints', () => {
   it('every hire-set quiz/scenario has three distinct rungs', () => {
@@ -29,15 +30,13 @@ describe('hire-set authored hints', () => {
   })
 
   it('each current ParamLab has authored hints', () => {
-    const keys = [
-      'rag-basics:1',
-      'rag-basics:2',
-      'chunking:1',
-      'chunking:2',
-      'embeddings:1',
-      'embeddings:2',
-    ]
-    expect(Object.keys(PARAM_LAB_HINTS).sort()).toEqual([...keys].sort())
-    for (const k of keys) expect(isCompleteHintSet(PARAM_LAB_HINTS[k])).toBe(true)
+    const keys = paramLabSlots().map((s) => `${s.worldId}:${s.depth}`).sort()
+    expect(Object.keys(PARAM_LAB_HINTS).sort()).toEqual(keys)
+    for (const k of keys) {
+      expect(isCompleteHintSet(PARAM_LAB_HINTS[k])).toBe(true)
+      expect(PARAM_LAB_HINTS[k].hint1.length).toBeLessThanOrEqual(160)
+      expect(PARAM_LAB_HINTS[k].hint2.length).toBeLessThanOrEqual(160)
+      expect(PARAM_LAB_HINTS[k].reveal.length).toBeLessThanOrEqual(160)
+    }
   })
 })

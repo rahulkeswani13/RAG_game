@@ -17,7 +17,7 @@ export const raggyLines = {
 
 /** One scripted noticing line per opening do mechanic (Epic 3). */
 export const raggyNoticing = {
-  paramlab: 'Watch the meters move when you drag. Cost and recall never rise together for free.',
+  paramlab: 'Watch the meters. Overlap and hybrid lift recall; cost and latency still collect a tax.',
   chunkSlicer: 'Slide the cut. If a chunk can’t stand alone cold, retrieval will choke on it too.',
   embedScatter: 'Drag the points. Same meaning should cluster; mixed embedders scatter into noise.',
 } as const

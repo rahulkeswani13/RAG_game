@@ -449,9 +449,18 @@ Depends on Epic 5 + 6 persist fields.
 
 ## Epic 9 — ParamLab knobs + more goals
 
-- [ ] Extend `simulateRetrieval`: `overlap` 0–50% and `hybrid` 0–1 with unit-tested
+### Grill locks (Epic 9)
+
+- `overlap` is 0–50% sliding-window overlap (default 0). Recall and faithfulness rise weakly with overlap (boundary recovery). Cost and latency rise (more chunks). No inverted-U inside the range; budget chips teach “don’t max it.”
+- `hybrid` is 0–1 lexical mix-in on top of dense (never drops dense). Recall rises weakly. Cost/latency rise weakly. Faithfulness unchanged — hybrid is coverage, not a reranker.
+- Signature stays additive: `overlap` / `hybrid` optional, default 0. W1–3 d1–d2 first-hits stay the old triples at overlap 0 / hybrid 0.
+- UI always shows five knobs (chunk, k, overlap, hybrid, rerank). Run = live sliders. Ship / Continue / XP / combo unchanged from Epic 3. No schema bump.
+- Catalog: keep W1–3 d1–d2. Add W1–3 d3 (unreachable at overlap 0 and hybrid 0). `hybrid-rrf` d1 requires hybrid. `reranking` d1 requires rerank. `eval-metrics` d1 is quality under a cost cap. Extra-world labs are d1 (action-first) and do **not** open the W1–3 map gate.
+- `findPassingParams` searches overlap 0–50 step 5 and hybrid 0–1 step 0.1, zeros first. Authored `PARAM_LAB_HINTS` for every catalog slot.
+
+- [x] Extend `simulateRetrieval`: `overlap` 0–50% and `hybrid` 0–1 with unit-tested
       monotone truths.
-- [ ] More reachable goal sets (W1–3 d1–d3, plus hybrid-rrf / reranking / eval one
+- [x] More reachable goal sets (W1–3 d1–d3, plus hybrid-rrf / reranking / eval one
       each). Still no world-level d1 gate. Run vs Ship unchanged from Epic 3.
 
 ## Epic 10 — Variant packs

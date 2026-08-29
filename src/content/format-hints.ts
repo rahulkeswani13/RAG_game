@@ -124,12 +124,42 @@ export const PARAM_LAB_HINTS: Record<string, HintSet> = {
     hint2: 'Turn rerank on, then back k off so you do not blow the other chip.',
     reveal: 'Enable rerank and keep chunk size near 400 with a moderate k.',
   },
+  'rag-basics:3': {
+    hint1: 'Eighty percent recall needs more than max k. Overlap or hybrid has to move.',
+    hint2: 'Rerank is a cost bomb. Lift coverage with overlap or a lexical mix instead.',
+    reveal: 'Park near 400 chars, add overlap or hybrid, and keep rerank off to stay under $4.',
+  },
+  'chunking:3': {
+    hint1: 'The latency cap forbids the reranker. Overlap has to save the cut sentences.',
+    hint2: 'Ten to twenty percent overlap restores boundary tokens without a second pass.',
+    reveal: 'Sweet-spot chunks, modest k, overlap around 10–20%, rerank off.',
+  },
+  'embeddings:3': {
+    hint1: 'Faithfulness at 76% still wants the reranker. Recall at 82% wants a mix-in.',
+    hint2: 'Turn rerank on, then raise hybrid or overlap until recall clears.',
+    reveal: 'Rerank on, chunk near 400, hybrid above 0.4 or overlap above 25%.',
+  },
+  'hybrid-rrf:1': {
+    hint1: 'Dense-only cannot hit 88%. The lexical mix-in is the point of this lab.',
+    hint2: 'Slide hybrid up. Overlap helps a little; hybrid is the lever that clears 88%.',
+    reveal: 'Set hybrid near 1.0, keep chunk near 400, and leave rerank off if cost is tight.',
+  },
+  'reranking:1': {
+    hint1: 'Faithfulness at 75% is a reranker job, not a bigger k.',
+    hint2: 'Turn rerank on, then drop k so latency stays under 1.6s.',
+    reveal: 'Enable rerank, park chunk near 400, and keep k modest so the latency chip stays green.',
+  },
+  'eval-metrics:1': {
+    hint1: 'The cost cap is tight. Max k plus rerank will miss the budget chip.',
+    hint2: 'Use overlap or a little hybrid for recall, and skip the reranker.',
+    reveal: 'Sweet-spot chunks, moderate k, overlap for the last recall points, rerank off.',
+  },
 }
 
 export function paramLabHints(worldId: string, depth: number): HintSet {
   return PARAM_LAB_HINTS[`${worldId}:${depth}`] ?? {
     hint1: 'Watch the live meters while you drag. Run is free.',
     hint2: 'Every chip must go green before Ship. Extremes usually fail a constraint.',
-    reveal: 'Find the reachable band: mid-size chunks, enough k, rerank only if a chip demands it.',
+    reveal: 'Find the reachable band: mid-size chunks, enough k, overlap or hybrid if recall is short, rerank only if a chip demands it.',
   }
 }
