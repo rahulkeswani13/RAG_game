@@ -431,10 +431,20 @@ Depends on Epic 5 + 6 persist fields.
 
 ## Epic 8 — Hint ladder + spellbook
 
-- [ ] Optional `hint1` / `hint2` / `reveal` on quiz schema. Generic fallbacks in
+### Grill locks (Epic 8)
+
+- Hints are a sequential ladder: hint1 before hint2 before reveal. No skipping. Highest rung used is the haircut. Start over does not reset the rung.
+- Haircut applies to `xpBase` **before** `applyCombo`. hint1 ×1.0; hint2 ×0.75; reveal ×0.50; `Math.round`. Wrong answer still 0 XP.
+- Optional `hint1` / `hint2` / `reveal` (8–160 chars) on quiz **and** scenario items. Generic fallbacks live in `src/content/format-hints.ts`. Author the hire set: 8 incident graphs, 6 ParamLab goal sets, W1–3 d4–d5, and all of eval / query-rewrite / faithfulness.
+- Incidents: one ladder per graph (not per node). Max rung used haircuts `incidentXp` at close. ParamLab: authored per world+depth; haircut the 10 / 2 Ship XP.
+- Show hints on Learn, Review (including 3-card; XP already 0), Weekly, Practice, incidents, ParamLab. **Hide on Screen.** Hide on boss. Practice still haircuts; Screen never writes hint XP.
+- Spellbook is 30 glossary-keyed cards (`id`, `glossaryTerm`, `worldId`, `definition`, `example`, `antiPattern`). Schema v8: `spellbookUnlocked`, `conceptMisses`. Unlock on world 5/5 clear or first miss of that concept (item tag, else world primary). Second miss auto-opens a peek overlay. No new AppShell nav (Epic 4 chrome). `/spellbook` from Profile + Glossary. Screen does not unlock or auto-open.
+- Untagged misses map via `WORLD_PRIMARY_CONCEPT`. Same item missed twice still increments concept counts (`noteSpellbookMiss` is independent of `addMiss` dedupe).
+
+- [x] Optional `hint1` / `hint2` / `reveal` on quiz schema. Generic fallbacks in
       `src/content/format-hints.ts`. Author only the hire set (see Locked).
-- [ ] hint1 free; hint2 ×0.75 XP; reveal ×0.50. Haircut before click. Screen: hide hints.
-- [ ] Spellbook ~24–30 cards: id, glossaryTerm, worldId, definition, example,
+- [x] hint1 free; hint2 ×0.75 XP; reveal ×0.50. Haircut before combo. Screen: hide hints.
+- [x] Spellbook ~24–30 cards: id, glossaryTerm, worldId, definition, example,
       antiPattern. Unlock on world clear or first miss; auto-open on second miss.
 
 ## Epic 9 — ParamLab knobs + more goals

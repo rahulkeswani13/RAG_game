@@ -3,6 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { findItem, getWorld, worlds } from '../content'
 import type { QuizItem, ScenarioItem } from '../content/schema'
 import { applyCombo, passed, type Response } from '../game/engine/scoring'
+import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { conceptForItem } from '../game/engine/spellbook'
+import { formatHints } from '../content/format-hints'
 import { isDue } from '../game/engine/srs'
 import { buildStreakPack, latestClearedWorldId } from '../game/engine/today'
 import { dayKey } from '../game/progression/streaks'
@@ -15,6 +18,7 @@ import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
+import { HintLadder } from '../design/widgets/HintLadder'
 import { LinkifiedText } from '../design/GlossaryTip'
 
 type ReviewItem = QuizItem | ScenarioItem
@@ -72,6 +76,7 @@ export default function ReviewRunner() {
   const recordReview = useProgress((s) => s.recordReview)
   const recordActivity = useProgress((s) => s.recordActivity)
   const addMiss = useProgress((s) => s.addMiss)
+  const noteSpellbookMiss = useProgress((s) => s.noteSpellbookMiss)
 
   const today = dayKey(new Date())
   // Snapshot once per mount: grading reschedules misses mid-session, which would
@@ -84,12 +89,14 @@ export default function ReviewRunner() {
   const [lastCorrect, setLastCorrect] = useState(false)
   const [combo, setCombo] = useState({ streak: 0 })
   const [tally, setTally] = useState<TallyEntry[]>([])
+  const [hintTier, setHintTier] = useState<HintTier>(0)
 
   const step = queue[index]
 
   useEffect(() => {
     setResponse(null)
     setChecked(false)
+    setHintTier(0)
   }, [index])
 
   const submit = () => {
@@ -103,7 +110,7 @@ export default function ReviewRunner() {
     } catch {
       ok = false
     }
-    const applied = applyCombo(combo, ok, step.item.xpBase ?? 10)
+    const applied = applyCombo(combo, ok, haircutXp(step.item.xpBase ?? 10, hintTier))
     setCombo(applied.combo)
     if (sound) {
       try { (ok ? sfx.correct : sfx.wrong)(applied.combo.streak >= 5) } catch { /* audio may fail */ }
@@ -114,6 +121,9 @@ export default function ReviewRunner() {
       { itemId: step.miss.itemId, correct: ok, xpEach: saveMode ? 0 : applied.xp, fromMiss: step.fromMiss },
     ])
     setChecked(true)
+    if (!ok) {
+      try { noteSpellbookMiss(conceptForItem(step.item)) } catch { /* ignore */ }
+    }
   }
 
   const finish = (finalTally: TallyEntry[]) => {
@@ -271,6 +281,12 @@ export default function ReviewRunner() {
               )}
             </>
           )}
+          <HintLadder
+            hints={resolveHints(it, formatHints(it.kind === 'quiz' ? it.format : 'scenario'))}
+            tier={hintTier}
+            onTier={setHintTier}
+            locked={checked}
+          />
         </div>
       </section>
 

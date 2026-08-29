@@ -131,7 +131,9 @@ describe('progress store learn extensions', () => {
     }
     const use = createProgressStore(storage as never)
     const s = use.getState()
-    expect(s.version).toBe(7)
+    expect(s.version).toBe(8)
+    expect(s.spellbookUnlocked).toEqual([])
+    expect(s.conceptMisses).toEqual({})
     expect(s.misses[0]?.box).toBe(1)
     expect(s.gauntletBest).toEqual({})
     expect(s.labShipped).toEqual({})
@@ -175,5 +177,36 @@ describe('progress store learn extensions', () => {
     expect(use.getState().gauntletBest['2026-W34']).toBe(90)
     use.getState().recordGauntlet('2026-W34', 80)
     expect(use.getState().gauntletBest['2026-W34']).toBe(90)
+  })
+
+  it('noteSpellbookMiss unlocks on first miss and returns the card on the second', () => {
+    const use = makeStore()
+    expect(use.getState().noteSpellbookMiss('chunk')).toBeNull()
+    expect(use.getState().spellbookUnlocked).toEqual(['chunk'])
+    expect(use.getState().conceptMisses.chunk).toBe(1)
+    expect(use.getState().noteSpellbookMiss('chunk')).toBe('chunk')
+    expect(use.getState().conceptMisses.chunk).toBe(2)
+  })
+
+  it('clearing all 5 depths unlocks that world’s spellbook cards', () => {
+    const use = makeStore()
+    use.getState().recordLessonSeen('chunking-core', 1)
+    use.getState().recordLessonSeen('chunking-core', 2)
+    use.getState().recordLessonSeen('chunking-core', 3)
+    use.getState().recordLessonSeen('chunking-core', 4)
+    use.getState().recordLessonSeen('chunking-core', 5)
+    for (const depth of [1, 2, 3, 4, 5]) {
+      use.getState().recordLesson({
+        nodeId: 'chunking-core',
+        depth,
+        scorePct: 80,
+        xpEarned: 10,
+        answers: 4,
+        correct: 3,
+        bestCombo: 1,
+      })
+    }
+    expect(use.getState().nodes['chunking-core'].depthsCleared).toEqual([1, 2, 3, 4, 5])
+    expect(use.getState().spellbookUnlocked).toContain('chunk')
   })
 })

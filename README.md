@@ -21,8 +21,7 @@ progress lives in your own browser.
   **Interview Readiness %** (30% depth mastery + 20% boss scores + 15% lesson coverage + 20% Screen best + 15% best 3 incident grades).
 - **Retention stack**: streaks with freezes, daily quests, combo multipliers, XP/levels,
   22 medals, unlockable themes, and RAGgy the Retrieval Raccoon judging your answers.
-- **780 hand-shaped scenarios/questions**, all validated by a schema linter
-  (answer oracles, jargon gates for low depths, duplicate detection).
+- **Hints + spellbook**: optional three-rung ladder (free hint, then 75% XP, then 50% reveal). Screen has no hints. 30 concept cards unlock on world clear or a miss, and auto-open on a second miss.
 
 ## Stack
 

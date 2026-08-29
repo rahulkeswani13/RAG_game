@@ -1011,6 +1011,9 @@
         }
       ],
       "explanation": "Leaderboards are priors, not proofs. Your queries, your metrics, your winner.",
+      "hint1": "Same model for docs and query, or cosine is noise. Pick the option that fixes retrieval or grounding. This one is about MTEB, leader, flopped.",
+      "hint2": "Narrow it: leaderboards are priors, not proofs. Your queries, your metrics, your winner.",
+      "reveal": "Leaderboards are priors, not proofs. Your queries, your metrics, your winner.",
       "xpBase": 46
     },
     {
@@ -1053,6 +1056,9 @@
         }
       ],
       "explanation": "Finetuning pulls specialized language together. No infrastructure knob fixes representation gaps.",
+      "hint1": "Same model for docs and query, or cosine is noise. Pick the option that fixes retrieval or grounding. This one is about Clinician, abbreviations, scatter.",
+      "hint2": "Narrow it: finetuning pulls specialized language together. No infrastructure knob fixes representation gaps.",
+      "reveal": "Finetuning pulls specialized language together. No infrastructure knob fixes representation gaps.",
       "xpBase": 46
     },
     {
@@ -1095,6 +1101,9 @@
         }
       ],
       "explanation": "Shrink dtype or dimensions — but measure recall before and after, never ship blind.",
+      "hint1": "Same model for docs and query, or cosine is noise. Pick the option that fixes retrieval or grounding. This one is about float32, vectors, swapping.",
+      "hint2": "Narrow it: shrink dtype or dimensions — but measure recall before and after, never ship blind.",
+      "reveal": "Shrink dtype or dimensions — but measure recall before and after, never ship blind.",
       "xpBase": 46
     },
     {
@@ -1112,6 +1121,9 @@
       ],
       "answerIndex": 1,
       "explanation": "MTEB scores embedders across tasks — a starting prior for selection, not a verdict.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about MTEB, best, described.",
+      "hint2": "Narrow it: mTEB scores embedders across tasks — a starting prior for selection, not a verdict.",
+      "reveal": "MTEB scores embedders across tasks — a starting prior for selection, not a verdict.",
       "xpBase": 30
     },
     {
@@ -1129,6 +1141,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Only evaluation on your distribution predicts your production behavior.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about Strongest, evidence, embedder.",
+      "hint2": "Narrow it: only evaluation on your distribution predicts your production behavior.",
+      "reveal": "Only evaluation on your distribution predicts your production behavior.",
       "xpBase": 30
     },
     {
@@ -1146,6 +1161,9 @@
       ],
       "answerIndex": 1,
       "explanation": "With unit norm, dot product equals cosine — cheaper to compute in ANN engines.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about L2-normalized, vectors, let.",
+      "hint2": "Narrow it: with unit norm, dot product equals cosine — cheaper to compute in ANN engines.",
+      "reveal": "With unit norm, dot product equals cosine — cheaper to compute in ANN engines.",
       "xpBase": 32
     },
     {
@@ -1166,6 +1184,9 @@
         1
       ],
       "explanation": "The objective pulls relevant pairs together and pushes irrelevant ones apart.",
+      "hint1": "Same model for docs and query, or cosine is noise. More than one real lever is in play. This one is about Pick, TWO, effects.",
+      "hint2": "Narrow it: the objective pulls relevant pairs together and pushes irrelevant ones apart.",
+      "reveal": "The objective pulls relevant pairs together and pushes irrelevant ones apart.",
       "xpBase": 30
     },
     {
@@ -1183,6 +1204,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Every added dimension is paid for at index time and again at query time.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about Doubling, dimensions, roughly.",
+      "hint2": "Narrow it: every added dimension is paid for at index time and again at query time.",
+      "reveal": "Every added dimension is paid for at index time and again at query time.",
       "xpBase": 32
     },
     {
@@ -1205,6 +1229,9 @@
         2
       ],
       "explanation": "Label first, measure second, choose third, freeze last. Never re-embed on vibes.",
+      "hint1": "Same model for docs and query, or cosine is noise. Dependencies first, later stages after. This one is about Order, disciplined, model-adoption.",
+      "hint2": "Narrow it: label first, measure second, choose third, freeze last. Never re-embed on vibes.",
+      "reveal": "Label first, measure second, choose third, freeze last. Never re-embed on vibes.",
       "xpBase": 36
     },
     {
@@ -1229,6 +1256,9 @@
         }
       ],
       "explanation": "Selection vocabulary: what counts as found, how early, and how tightly it packs.",
+      "hint1": "Same model for docs and query, or cosine is noise. Each left side owns one job. This one is about Match, term, definition.",
+      "hint2": "Narrow it: selection vocabulary: what counts as found, how early, and how tightly it packs.",
+      "reveal": "Selection vocabulary: what counts as found, how early, and how tightly it packs.",
       "xpBase": 32
     },
     {
@@ -1246,6 +1276,9 @@
       ],
       "answerIndex": 2,
       "explanation": "New model, new space: every stored vector must be regenerated to match.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about Swapping, embedders, mid-production.",
+      "hint2": "Narrow it: new model, new space: every stored vector must be regenerated to match.",
+      "reveal": "New model, new space: every stored vector must be regenerated to match.",
       "xpBase": 30
     },
     {
@@ -1263,6 +1296,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Representation gaps come from unseen jargon; finetuning closes exactly that gap.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about Domain, finetunes, pay.",
+      "hint2": "Narrow it: representation gaps come from unseen jargon; finetuning closes exactly that gap.",
+      "reveal": "Representation gaps come from unseen jargon; finetuning closes exactly that gap.",
       "xpBase": 30
     },
     {
@@ -1280,6 +1316,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Dimensions buy accuracy at a price; evals tell you where the exchange rate stops paying.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about Choosing, between, dim.",
+      "hint2": "Narrow it: dimensions buy accuracy at a price; evals tell you where the exchange rate stops paying.",
+      "reveal": "Dimensions buy accuracy at a price; evals tell you where the exchange rate stops paying.",
       "xpBase": 34
     },
     {
@@ -1322,6 +1361,9 @@
         }
       ],
       "explanation": "MRL training makes truncation graceful: one model, coarse-to-fine, half the plumbing.",
+      "hint1": "Same model for docs and query, or cosine is noise. Pick the option that fixes retrieval or grounding. This one is about Dual, indexes, coarse.",
+      "hint2": "Narrow it: mRL training makes truncation graceful: one model, coarse-to-fine, half the plumbing.",
+      "reveal": "MRL training makes truncation graceful: one model, coarse-to-fine, half the plumbing.",
       "xpBase": 52
     },
     {
@@ -1364,6 +1406,9 @@
         }
       ],
       "explanation": "Instruction embedders train on stated task intent; honoring the input contract is part of the model.",
+      "hint1": "Same model for docs and query, or cosine is noise. Pick the option that fixes retrieval or grounding. This one is about Dropping, task, prefixes.",
+      "hint2": "Narrow it: instruction embedders train on stated task intent; honoring the input contract is part of the model.",
+      "reveal": "Instruction embedders train on stated task intent; honoring the input contract is part of the model.",
       "xpBase": 52
     },
     {
@@ -1406,6 +1451,9 @@
         }
       ],
       "explanation": "Late interaction keeps per-token vectors and MaxSim-scores pairs — precision bought with storage.",
+      "hint1": "Same model for docs and query, or cosine is noise. Pick the option that fixes retrieval or grounding. This one is about Pooled, vectors, blur.",
+      "hint2": "Narrow it: late interaction keeps per-token vectors and MaxSim-scores pairs — precision bought with storage.",
+      "reveal": "Late interaction keeps per-token vectors and MaxSim-scores pairs — precision bought with storage.",
       "xpBase": 52
     },
     {
@@ -1423,6 +1471,9 @@
       ],
       "answerIndex": 0,
       "explanation": "MRL optimizes nested prefixes jointly, so early dimensions carry a usable summary.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about Matryoshka, MRL, embeddings.",
+      "hint2": "Narrow it: mRL optimizes nested prefixes jointly, so early dimensions carry a usable summary.",
+      "reveal": "MRL optimizes nested prefixes jointly, so early dimensions carry a usable summary.",
       "xpBase": 38
     },
     {
@@ -1440,6 +1491,9 @@
       ],
       "answerIndex": 1,
       "explanation": "MaxSim lets each query token find its best-matching document token, then sums the evidence.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about ColBERT-style, late, interaction.",
+      "hint2": "Narrow it: maxSim lets each query token find its best-matching document token, then sums the evidence.",
+      "reveal": "MaxSim lets each query token find its best-matching document token, then sums the evidence.",
       "xpBase": 40
     },
     {
@@ -1457,6 +1511,9 @@
       ],
       "answerIndex": 2,
       "explanation": "The instruction conditions the representation: same text, different task, different geometry.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about Instruction-tuned, embedders, alter.",
+      "hint2": "Narrow it: the instruction conditions the representation: same text, different task, different geometry.",
+      "reveal": "The instruction conditions the representation: same text, different task, different geometry.",
       "xpBase": 38
     },
     {
@@ -1474,6 +1531,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Shortlisting at truncated dimensions slashes scanned bytes before full-dim rescoring runs.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about Coarse-to-fine, retrieval, single.",
+      "hint2": "Narrow it: shortlisting at truncated dimensions slashes scanned bytes before full-dim rescoring runs.",
+      "reveal": "Shortlisting at truncated dimensions slashes scanned bytes before full-dim rescoring runs.",
       "xpBase": 38
     },
     {
@@ -1491,6 +1551,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Token-level alignment matters when distinct clauses each require their own evidence.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about MaxSim, delivers, largest.",
+      "hint2": "Narrow it: token-level alignment matters when distinct clauses each require their own evidence.",
+      "reveal": "Token-level alignment matters when distinct clauses each require their own evidence.",
       "xpBase": 40
     },
     {
@@ -1511,6 +1574,9 @@
         2
       ],
       "explanation": "ColBERT keeps token-level vectors — richer interaction, heavier storage and indexing needs.",
+      "hint1": "Same model for docs and query, or cosine is noise. More than one real lever is in play. This one is about Pick, TWO, defining.",
+      "hint2": "Narrow it: colBERT keeps token-level vectors — richer interaction, heavier storage and indexing needs.",
+      "reveal": "ColBERT keeps token-level vectors — richer interaction, heavier storage and indexing needs.",
       "xpBase": 42
     },
     {
@@ -1528,6 +1594,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Without nested-prefix training, dropped dimensions carry uncontrolled information.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about Naively, truncating, non-MRL.",
+      "hint2": "Narrow it: without nested-prefix training, dropped dimensions carry uncontrolled information.",
+      "reveal": "Without nested-prefix training, dropped dimensions carry uncontrolled information.",
       "xpBase": 38
     },
     {
@@ -1550,6 +1619,9 @@
         2
       ],
       "explanation": "Encode once, shortlist cheap, rescore rich, rerank finest — spend compute on survivors only.",
+      "hint1": "Same model for docs and query, or cosine is noise. Dependencies first, later stages after. This one is about Order, frontier, coarse-to-fine.",
+      "hint2": "Narrow it: encode once, shortlist cheap, rescore rich, rerank finest — spend compute on survivors only.",
+      "reveal": "Encode once, shortlist cheap, rescore rich, rerank finest — spend compute on survivors only.",
       "xpBase": 44
     },
     {
@@ -1574,6 +1646,9 @@
         }
       ],
       "explanation": "The frontier toolkit: truncation-tolerant training, task-conditioned inputs, token-level alignment.",
+      "hint1": "Same model for docs and query, or cosine is noise. Each left side owns one job. This one is about Match, frontier, technique.",
+      "hint2": "Narrow it: the frontier toolkit: truncation-tolerant training, task-conditioned inputs, token-level alignment.",
+      "reveal": "The frontier toolkit: truncation-tolerant training, task-conditioned inputs, token-level alignment.",
       "xpBase": 40
     },
     {
@@ -1591,6 +1666,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Hundreds of vectors per document buy alignment quality — and inflate the bill accordingly.",
+      "hint1": "Same model for docs and query, or cosine is noise. Drop the cosmetic option first. This one is about defining, cost, late.",
+      "hint2": "Narrow it: hundreds of vectors per document buy alignment quality — and inflate the bill accordingly.",
+      "reveal": "Hundreds of vectors per document buy alignment quality — and inflate the bill accordingly.",
       "xpBase": 40
     }
   ]

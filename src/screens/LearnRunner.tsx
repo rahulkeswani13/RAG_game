@@ -3,6 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getWorld } from '../content'
 import type { QuizItem, ScenarioItem } from '../content/schema'
 import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
+import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { conceptForItem } from '../game/engine/spellbook'
+import { formatHints, paramLabHints } from '../content/format-hints'
 import { useProgress } from '../game/state/progress'
 import { raggyNotice, raggySays, type RaggyMechanic } from '../data/raggy-lines'
 import { Raggy } from '../design/visuals/Raggy'
@@ -18,6 +21,7 @@ import { getGlossary } from '../design/GlossaryTip'
 import ParamLab from '../design/widgets/ParamLab'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
+import { HintLadder } from '../design/widgets/HintLadder'
 import { type SliderGoal } from '../game/engine/params'
 import { glossaryCoverage } from '../content/prerequisites'
 import { buildPlaySteps, type PlayStep } from '../game/engine/play-steps'
@@ -62,6 +66,7 @@ export default function LearnRunner() {
   const recordRaggyQuiet = useProgress((s) => s.recordRaggyQuiet)
   const recordActivity = useProgress((s) => s.recordActivity)
   const addMiss = useProgress((s) => s.addMiss)
+  const noteSpellbookMiss = useProgress((s) => s.noteSpellbookMiss)
   const sound = useProgress((s) => s.settings.sound)
   const lessonsSeenMap = useProgress((s) => s.lessonsSeen) ?? {}
   const lessonsSeen = (worldId ? lessonsSeenMap[`${worldId}-core`] : undefined) ?? []
@@ -92,6 +97,8 @@ export default function LearnRunner() {
   const [bestCombo, setBestCombo] = useState(0)
   const [finished, setFinished] = useState(false)
   const [labMet, setLabMet] = useState(false)
+  const [hintTier, setHintTier] = useState<HintTier>(0)
+  const [scenarioHintTier, setScenarioHintTier] = useState<HintTier>(0)
 
   const step = steps[index]
   const lastCorrect = results[results.length - 1]
@@ -108,6 +115,7 @@ export default function LearnRunner() {
     setResponse(null)
     setChecked(false)
     setLabMet(false)
+    setHintTier(0)
   }, [index, steps.length])
 
   const jumpAfterAha = (nextSteps: Step[]) => {
@@ -119,7 +127,7 @@ export default function LearnRunner() {
   const shipParamLab = () => {
     if (!step || step.kind !== 'paramlab' || !labMet || labShippedThisVisit) return
     const firstShip = !labShippedPersisted
-    const baseXp = firstShip ? LAB_XP_BASE : Math.round(LAB_XP_BASE * 0.2)
+    const baseXp = haircutXp(firstShip ? LAB_XP_BASE : Math.round(LAB_XP_BASE * 0.2), hintTier)
     const applied = applyCombo(combo, true, baseXp)
     setCombo(applied.combo)
     setBestCombo((b) => Math.max(b, applied.combo.streak))
@@ -159,7 +167,8 @@ export default function LearnRunner() {
     } catch {
       ok = false
     }
-    const applied = applyCombo(combo, ok, step.kind === 'quiz' ? step.item.xpBase : 0)
+    const applied = applyCombo(combo, ok, step.kind === 'quiz' ? haircutXp(step.item.xpBase, hintTier) : 0)
+    if (step.kind === 'scenario') setScenarioHintTier(hintTier)
     if (step.kind === 'quiz') {
       try {
         setXpEarned((x) => x + applied.xp)
@@ -170,9 +179,11 @@ export default function LearnRunner() {
     if (!ok && step.kind === 'quiz') {
       const tag = (step.item as QuizItem & { tags?: string[] }).tags?.[0] ?? `w${depth}-miss`
       try { addMiss(step.item.id, tag) } catch { /* ignore */ }
+      try { noteSpellbookMiss(conceptForItem(step.item)) } catch { /* ignore */ }
     }
     if (!ok && step.kind === 'scenario') {
       try { addMiss(step.item.id, 'scenario-miss') } catch { /* ignore */ }
+      try { noteSpellbookMiss(conceptForItem(step.item)) } catch { /* ignore */ }
     }
     // No lab/sandbox: first scenario Ship persists explain unlock for later visits.
     if (step.kind === 'scenario' && worldId) {
@@ -230,7 +241,7 @@ export default function LearnRunner() {
       const total = quizSteps.length || 1
       const scorePct = Math.round((results.filter(Boolean).length / total) * 100)
       const scenarioPart = steps.find((s) => s.kind === 'scenario') as { item: ScenarioItem } | undefined
-      const scenarioXp = scenarioPart?.item.xpBase ?? 0
+      const scenarioXp = haircutXp(scenarioPart?.item.xpBase ?? 0, scenarioHintTier)
       try {
         if (worldId && !lessonsSeen.includes(depth)) recordLessonSeen(`${worldId}-core`, depth)
       } catch { /* ignore */ }
@@ -319,7 +330,7 @@ export default function LearnRunner() {
     const total = quizSteps.length || 1
     const scorePct = Math.round((results.filter(Boolean).length / total) * 100)
     const scenarioPart = steps.find((s) => s.kind === 'scenario') as { item: ScenarioItem } | undefined
-    const xpTotal = xpEarned + (scenarioPart ? scenarioPart.item.xpBase : 0)
+    const xpTotal = xpEarned + haircutXp(scenarioPart?.item.xpBase ?? 0, scenarioHintTier)
     return (
       <main className="mx-auto max-w-2xl px-3 py-8 sm:px-4">
         <div className="rounded-sm border border-line bg-raised p-6 text-center">
@@ -438,6 +449,12 @@ export default function LearnRunner() {
             <div className="mt-4">
               <ParamLab goals={step.goals} onGoalsMet={setLabMet} />
             </div>
+            <HintLadder
+              hints={paramLabHints(world.world.id, depth)}
+              tier={hintTier}
+              onTier={setHintTier}
+              locked={labShippedThisVisit}
+            />
           </div>
         )}
 
@@ -537,6 +554,12 @@ export default function LearnRunner() {
                     )}
                   </>
                 )}
+                <HintLadder
+                  hints={resolveHints(step.item, formatHints(step.kind === 'quiz' ? step.item.format : 'scenario'))}
+                  tier={hintTier}
+                  onTier={setHintTier}
+                  locked={checked}
+                />
               </div>
             </div>
           )

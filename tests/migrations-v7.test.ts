@@ -3,7 +3,7 @@ import { migrateProgress, PROGRESS_VERSION } from '../src/game/progression/migra
 
 describe('migrateProgress v7', () => {
   it('bumps PROGRESS_VERSION to 7 and defaults incidentBest to {}', () => {
-    expect(PROGRESS_VERSION).toBe(7)
+    expect(PROGRESS_VERSION).toBeGreaterThanOrEqual(7)
     const out = migrateProgress(
       {
         version: 6,
@@ -12,7 +12,7 @@ describe('migrateProgress v7', () => {
       },
       6,
     )
-    expect(out.version).toBe(7)
+    expect(out.version).toBe(PROGRESS_VERSION)
     expect(out.incidentBest).toEqual({})
     expect(out.interviewBest).toBe(72)
     expect(out.xp).toBe(40)

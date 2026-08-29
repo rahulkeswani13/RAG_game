@@ -69,6 +69,7 @@ test('screen locks without per-item explain and has no start over', async ({ pag
   }
   await submit.click()
   await expect(page.getByText(/Answer locked/)).toBeVisible()
+  await expect(page.getByTestId('hint-ladder')).toHaveCount(0)
   await expect(page.getByText(/Trash panda|Retrieved that like a pro|side-eyes/i)).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Next question/ })).toBeVisible()
 })

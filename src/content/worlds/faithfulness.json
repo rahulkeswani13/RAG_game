@@ -47,6 +47,9 @@
         }
       ],
       "explanation": "Adding dragons to a true story makes the whole telling false. Stick to what the page says.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about bedtime, robot, retells.",
+      "hint2": "Narrow it: adding dragons to a true story makes the whole telling false. Stick to what the page says.",
+      "reveal": "Adding dragons to a true story makes the whole telling false. Stick to what the page says.",
       "xpBase": 20
     },
     {
@@ -89,6 +92,9 @@
         }
       ],
       "explanation": "When the book can't help, saying so beats inventing. Honest gaps beat fake facts.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about animal, book, has.",
+      "hint2": "Narrow it: when the book can't help, saying so beats inventing. Honest gaps beat fake facts.",
+      "reveal": "When the book can't help, saying so beats inventing. Honest gaps beat fake facts.",
       "xpBase": 20
     },
     {
@@ -131,6 +137,9 @@
         }
       ],
       "explanation": "Each part of an answer needs a real page behind it. Mixing pages invents new false facts.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about helper, glued, two.",
+      "hint2": "Narrow it: each part of an answer needs a real page behind it. Mixing pages invents new false facts.",
+      "reveal": "Each part of an answer needs a real page behind it. Mixing pages invents new false facts.",
       "xpBase": 20
     },
     {
@@ -148,6 +157,9 @@
       ],
       "answerIndex": 2,
       "explanation": "One invented part makes the whole telling unfaithful, even if the rest was right.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about happens, add, dragon.",
+      "hint2": "Narrow it: one invented part makes the whole telling unfaithful, even if the rest was right.",
+      "reveal": "One invented part makes the whole telling unfaithful, even if the rest was right.",
       "xpBase": 12
     },
     {
@@ -165,6 +177,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Faithful means using the page's exact meaning without extras or hedges.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about answer, sticks, exactly.",
+      "hint2": "Narrow it: faithful means using the page's exact meaning without extras or hedges.",
+      "reveal": "Faithful means using the page's exact meaning without extras or hedges.",
       "xpBase": 10
     },
     {
@@ -182,6 +197,9 @@
       ],
       "answerIndex": 2,
       "explanation": "'The page doesn't tell us' is a perfect answer when your source is silent.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about page, doesn't, say.",
+      "hint2": "Narrow it: 'The page doesn't tell us' is a perfect answer when your source is silent.",
+      "reveal": "'The page doesn't tell us' is a perfect answer when your source is silent.",
       "xpBase": 14
     },
     {
@@ -199,6 +217,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Invented details come from no page. If nothing backs them, they're made up.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about can, spot, helper.",
+      "hint2": "Narrow it: invented details come from no page. If nothing backs them, they're made up.",
+      "reveal": "Invented details come from no page. If nothing backs them, they're made up.",
       "xpBase": 10
     },
     {
@@ -219,6 +240,9 @@
         2
       ],
       "explanation": "Two habits keep answers true: stick to the pages, and admit silence.",
+      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Pick, TWO, rules.",
+      "hint2": "Narrow it: two habits keep answers true: stick to the pages, and admit silence.",
+      "reveal": "Two habits keep answers true: stick to the pages, and admit silence.",
       "xpBase": 12
     },
     {
@@ -241,6 +265,9 @@
         2
       ],
       "explanation": "Look first, read closely, answer from the page, admit gaps.",
+      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Put, careful-answer, steps.",
+      "hint2": "Narrow it: look first, read closely, answer from the page, admit gaps.",
+      "reveal": "Look first, read closely, answer from the page, admit gaps.",
       "xpBase": 14
     },
     {
@@ -265,6 +292,9 @@
         }
       ],
       "explanation": "Every answer mirrors its page — or admits the page is silent.",
+      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, page, fact.",
+      "hint2": "Narrow it: every answer mirrors its page — or admits the page is silent.",
+      "reveal": "Every answer mirrors its page — or admits the page is silent.",
       "xpBase": 12
     },
     {
@@ -282,6 +312,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Checkers compare every answer piece to the pages. Match found, answer ships.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about job, belongs, checker.",
+      "hint2": "Narrow it: checkers compare every answer piece to the pages. Match found, answer ships.",
+      "reveal": "Checkers compare every answer piece to the pages. Match found, answer ships.",
       "xpBase": 10
     },
     {
@@ -299,6 +332,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Sticking to sources makes every claim checkable by anyone.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about want, answers, stick.",
+      "hint2": "Narrow it: sticking to sources makes every claim checkable by anyone.",
+      "reveal": "Sticking to sources makes every claim checkable by anyone.",
       "xpBase": 12
     },
     {
@@ -316,6 +352,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Real pages give the same facts every time. Changing tales signal invention.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about ask, three, times.",
+      "hint2": "Narrow it: real pages give the same facts every time. Changing tales signal invention.",
+      "reveal": "Real pages give the same facts every time. Changing tales signal invention.",
       "xpBase": 10
     },
     {
@@ -358,6 +397,9 @@
         }
       ],
       "explanation": "Quotes must exist word-for-word in sources you can open. No source, no quote.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about study, app, quotes.",
+      "hint2": "Narrow it: quotes must exist word-for-word in sources you can open. No source, no quote.",
+      "reveal": "Quotes must exist word-for-word in sources you can open. No source, no quote.",
       "xpBase": 36
     },
     {
@@ -400,6 +442,9 @@
         }
       ],
       "explanation": "Numeric claims must trace to retrieved data. A disclaimer doesn't fix a wrong digit.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Box, score, says.",
+      "hint2": "Narrow it: numeric claims must trace to retrieved data. A disclaimer doesn't fix a wrong digit.",
+      "reveal": "Numeric claims must trace to retrieved data. A disclaimer doesn't fix a wrong digit.",
       "xpBase": 36
     },
     {
@@ -442,6 +487,9 @@
         }
       ],
       "explanation": "Label or drop unsupported sentences. Silent mixing erodes trust fastest.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Half, summary, sourced.",
+      "hint2": "Narrow it: label or drop unsupported sentences. Silent mixing erodes trust fastest.",
+      "reveal": "Label or drop unsupported sentences. Silent mixing erodes trust fastest.",
       "xpBase": 36
     },
     {
@@ -459,6 +507,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Grounded means anchored in fetched context. Confidence alone grounds nothing.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about grounded, claim, one.",
+      "hint2": "Narrow it: grounded means anchored in fetched context. Confidence alone grounds nothing.",
+      "reveal": "Grounded means anchored in fetched context. Confidence alone grounds nothing.",
       "xpBase": 18
     },
     {
@@ -476,6 +527,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Verification means checking claims against sources, not against vibes.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Fastest, way, catch.",
+      "hint2": "Narrow it: verification means checking claims against sources, not against vibes.",
+      "reveal": "Verification means checking claims against sources, not against vibes.",
       "xpBase": 18
     },
     {
@@ -493,6 +547,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Polish reads as credibility. Fluency masks unsupported claims from busy readers.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Fluent, well-written, wrong.",
+      "hint2": "Narrow it: polish reads as credibility. Fluency masks unsupported claims from busy readers.",
+      "reveal": "Polish reads as credibility. Fluency masks unsupported claims from busy readers.",
       "xpBase": 20
     },
     {
@@ -510,6 +567,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Restating context faithfully beats adding spin, praise, or contradictions.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Context, states, Revenue.",
+      "hint2": "Narrow it: restating context faithfully beats adding spin, praise, or contradictions.",
+      "reveal": "Restating context faithfully beats adding spin, praise, or contradictions.",
       "xpBase": 22
     },
     {
@@ -527,6 +587,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Faithfulness allows rewording; it forbids new claims beyond the source.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about model, restates, source.",
+      "hint2": "Narrow it: faithfulness allows rewording; it forbids new claims beyond the source.",
+      "reveal": "Faithfulness allows rewording; it forbids new claims beyond the source.",
       "xpBase": 18
     },
     {
@@ -547,6 +610,9 @@
         1
       ],
       "explanation": "Unsourced specifics and context-absent claims are classic invention markers.",
+      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Pick, TWO, signs.",
+      "hint2": "Narrow it: unsourced specifics and context-absent claims are classic invention markers.",
+      "reveal": "Unsourced specifics and context-absent claims are classic invention markers.",
       "xpBase": 20
     },
     {
@@ -569,6 +635,9 @@
         2
       ],
       "explanation": "Draft, list claims, check each against sources, strip the unsupported.",
+      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Order, verification, pass.",
+      "hint2": "Narrow it: draft, list claims, check each against sources, strip the unsupported.",
+      "reveal": "Draft, list claims, check each against sources, strip the unsupported.",
       "xpBase": 22
     },
     {
@@ -593,6 +662,9 @@
         }
       ],
       "explanation": "Three buckets: grounded, invented, faithful paraphrase.",
+      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, claim, type.",
+      "hint2": "Narrow it: three buckets: grounded, invented, faithful paraphrase.",
+      "reveal": "Three buckets: grounded, invented, faithful paraphrase.",
       "xpBase": 20
     },
     {
@@ -610,6 +682,9 @@
       ],
       "answerIndex": 0,
       "explanation": "No evidence, no answer. Reporting the gap preserves trust.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Retrieval, returns, zero.",
+      "hint2": "Narrow it: no evidence, no answer. Reporting the gap preserves trust.",
+      "reveal": "No evidence, no answer. Reporting the gap preserves trust.",
       "xpBase": 18
     },
     {
@@ -627,6 +702,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Hallucinations are confident fabrications — fluent, specific, and unsupported.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about hallucination, RAG, terms.",
+      "hint2": "Narrow it: hallucinations are confident fabrications — fluent, specific, and unsupported.",
+      "reveal": "Hallucinations are confident fabrications — fluent, specific, and unsupported.",
       "xpBase": 22
     },
     {
@@ -663,6 +741,9 @@
         }
       ],
       "explanation": "Missing evidence = retrieval. Present-but-contradicted or invented evidence = generation. Track recall and faithfulness separately to tell them apart.",
+      "hint1": "Every claim needs a passage, or it is a guess. Sort by failure class, not by feel. This one is about symptom, points, one.",
+      "hint2": "Narrow it: missing evidence = retrieval. Present-but-contradicted or invented evidence = generation. Track recall and faithfulness separately to tell them.",
+      "reveal": "Missing evidence = retrieval. Present-but-contradicted or invented evidence = generation. Track recall and faithfulness separately to tell them apart.",
       "tags": [
         "context-recall"
       ],
@@ -708,6 +789,9 @@
         }
       ],
       "explanation": "Abstention needs an explicit rule and threshold, not vibes. Unanswered beats misanswered.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about bot, answers, even.",
+      "hint2": "Narrow it: abstention needs an explicit rule and threshold, not vibes. Unanswered beats misanswered.",
+      "reveal": "Abstention needs an explicit rule and threshold, not vibes. Unanswered beats misanswered.",
       "xpBase": 40
     },
     {
@@ -750,6 +834,9 @@
         }
       ],
       "explanation": "Decorative citations are worse than none. Enforce support at span level before release.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Citations, appear, but.",
+      "hint2": "Narrow it: decorative citations are worse than none. Enforce support at span level before release.",
+      "reveal": "Decorative citations are worse than none. Enforce support at span level before release.",
       "xpBase": 40
     },
     {
@@ -792,6 +879,9 @@
         }
       ],
       "explanation": "Self-check passes trade latency for precision. Stripping unsupported clauses pays for itself.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Drafts, pad, true.",
+      "hint2": "Narrow it: self-check passes trade latency for precision. Stripping unsupported clauses pays for itself.",
+      "reveal": "Self-check passes trade latency for precision. Stripping unsupported clauses pays for itself.",
       "xpBase": 40
     },
     {
@@ -809,6 +899,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Abstention means declining when evidence is missing, protecting users from fabrication.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Abstention, RAG, means.",
+      "hint2": "Narrow it: abstention means declining when evidence is missing, protecting users from fabrication.",
+      "reveal": "Abstention means declining when evidence is missing, protecting users from fabrication.",
       "xpBase": 24
     },
     {
@@ -826,6 +919,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Explicit permission to abstain removes pressure to fabricate under uncertainty.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about system, instruction, most.",
+      "hint2": "Narrow it: explicit permission to abstain removes pressure to fabricate under uncertainty.",
+      "reveal": "Explicit permission to abstain removes pressure to fabricate under uncertainty.",
       "xpBase": 26
     },
     {
@@ -843,6 +939,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Requiring a supporting chunk per claim blocks unevidenced assertions.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Citation, enforcement, primarily.",
+      "hint2": "Narrow it: requiring a supporting chunk per claim blocks unevidenced assertions.",
+      "reveal": "Requiring a supporting chunk per claim blocks unevidenced assertions.",
       "xpBase": 28
     },
     {
@@ -860,6 +959,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Support is semantic: the chunk must entail the claim, not merely mention topic words.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about citation, counts, supported'.",
+      "hint2": "Narrow it: support is semantic: the chunk must entail the claim, not merely mention topic words.",
+      "reveal": "Support is semantic: the chunk must entail the claim, not merely mention topic words.",
       "xpBase": 24
     },
     {
@@ -877,6 +979,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Copying spans leaves little room to introduce unsourced content.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Extractive, answering, improves.",
+      "hint2": "Narrow it: copying spans leaves little room to introduce unsourced content.",
+      "reveal": "Copying spans leaves little room to introduce unsourced content.",
       "xpBase": 26
     },
     {
@@ -894,6 +999,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Under weak retrieval, flagging missing evidence beats stretching thin signals.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Only, tangential, passages.",
+      "hint2": "Narrow it: under weak retrieval, flagging missing evidence beats stretching thin signals.",
+      "reveal": "Under weak retrieval, flagging missing evidence beats stretching thin signals.",
       "xpBase": 28
     },
     {
@@ -911,6 +1019,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Self-checks make the model review its draft against sources and cut unsupported parts.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about self-check, instruction, tells.",
+      "hint2": "Narrow it: self-checks make the model review its draft against sources and cut unsupported parts.",
+      "reveal": "Self-checks make the model review its draft against sources and cut unsupported parts.",
       "xpBase": 26
     },
     {
@@ -931,6 +1042,9 @@
         3
       ],
       "explanation": "Claim-level citations plus explicit abstention permission cut fabricated content.",
+      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Select, TWO, inference-time.",
+      "hint2": "Narrow it: claim-level citations plus explicit abstention permission cut fabricated content.",
+      "reveal": "Claim-level citations plus explicit abstention permission cut fabricated content.",
       "xpBase": 26
     },
     {
@@ -953,6 +1067,9 @@
         2
       ],
       "explanation": "Retrieve, draft with citations, verify support, repair failures.",
+      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Order, cited-answer, workflow.",
+      "hint2": "Narrow it: retrieve, draft with citations, verify support, repair failures.",
+      "reveal": "Retrieve, draft with citations, verify support, repair failures.",
       "xpBase": 28
     },
     {
@@ -977,6 +1094,9 @@
         }
       ],
       "explanation": "Three levers: refuse gracefully, cite honestly, review yourself.",
+      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, faithfulness, lever.",
+      "hint2": "Narrow it: three levers: refuse gracefully, cite honestly, review yourself.",
+      "reveal": "Three levers: refuse gracefully, cite honestly, review yourself.",
       "xpBase": 24
     },
     {
@@ -998,6 +1118,9 @@
       ],
       "badIndex": 2,
       "explanation": "Nothing retrieved mentions domains. The bot stitched that in from its priors — classic unsupported claim.",
+      "hint1": "Every claim needs a passage, or it is a guess. Find the claim the context never said. This one is about support, bot, wrote.",
+      "hint2": "Narrow it: nothing retrieved mentions domains. The bot stitched that in from its priors — classic unsupported claim.",
+      "reveal": "Nothing retrieved mentions domains. The bot stitched that in from its priors — classic unsupported claim.",
       "tags": [
         "faithfulness"
       ],
@@ -1016,6 +1139,9 @@
       "better": "A",
       "why": "A rounds honestly and stays within what the context supports. B adds 'reaches our warehouse' — plausible, but not stated.",
       "explanation": "Grounding beats precision-theatre: never ship details the context did not state, even accurate-sounding ones.",
+      "hint1": "Every claim needs a passage, or it is a guess. Prefer the grounded answer even if it is shorter. This one is about Same, context, two.",
+      "hint2": "Narrow it: grounding beats precision-theatre: never ship details the context did not state, even accurate-sounding ones.",
+      "reveal": "Grounding beats precision-theatre: never ship details the context did not state, even accurate-sounding ones.",
       "tags": [
         "faithfulness"
       ],
@@ -1061,6 +1187,9 @@
         }
       ],
       "explanation": "Contradictions (intrinsic) differ from unverifiable additions (extrinsic); fixes differ too.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Error, audit, failures.",
+      "hint2": "Narrow it: contradictions (intrinsic) differ from unverifiable additions (extrinsic); fixes differ too.",
+      "reveal": "Contradictions (intrinsic) differ from unverifiable additions (extrinsic); fixes differ too.",
       "xpBase": 46
     },
     {
@@ -1103,6 +1232,9 @@
         }
       ],
       "explanation": "Risk-tiered gating balances faithfulness gains against latency and spend.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Entailment-gate, every, sentence.",
+      "hint2": "Narrow it: risk-tiered gating balances faithfulness gains against latency and spend.",
+      "reveal": "Risk-tiered gating balances faithfulness gains against latency and spend.",
       "xpBase": 46
     },
     {
@@ -1145,6 +1277,9 @@
         }
       ],
       "explanation": "Attribution scoring turns vague trust into measurable, routable confidence.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Legal, wants, per-sentence.",
+      "hint2": "Narrow it: attribution scoring turns vague trust into measurable, routable confidence.",
+      "reveal": "Attribution scoring turns vague trust into measurable, routable confidence.",
       "xpBase": 46
     },
     {
@@ -1162,6 +1297,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Intrinsic errors conflict with the given source; comparison exposes them.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about intrinsic, hallucination.",
+      "hint2": "Narrow it: intrinsic errors conflict with the given source; comparison exposes them.",
+      "reveal": "Intrinsic errors conflict with the given source; comparison exposes them.",
       "xpBase": 32
     },
     {
@@ -1179,6 +1317,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Extrinsic additions may be true or false — nothing in context confirms either way.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about extrinsic, hallucination.",
+      "hint2": "Narrow it: extrinsic additions may be true or false — nothing in context confirms either way.",
+      "reveal": "Extrinsic additions may be true or false — nothing in context confirms either way.",
       "xpBase": 30
     },
     {
@@ -1196,6 +1337,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Ask: does the context (premise) entail this sentence (hypothesis)? Direction matters.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about entailment, check, between.",
+      "hint2": "Narrow it: ask: does the context (premise) entail this sentence (hypothesis)? Direction matters.",
+      "reveal": "Ask: does the context (premise) entail this sentence (hypothesis)? Direction matters.",
       "xpBase": 34
     },
     {
@@ -1213,6 +1357,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Contradiction means the answer conflicts with evidence — an intrinsic error.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about NLI, returns, contradiction'.",
+      "hint2": "Narrow it: contradiction means the answer conflicts with evidence — an intrinsic error.",
+      "reveal": "Contradiction means the answer conflicts with evidence — an intrinsic error.",
       "xpBase": 30
     },
     {
@@ -1230,6 +1377,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Attribution links each output piece to the strength of its evidential backing.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about attribution, score, measures.",
+      "hint2": "Narrow it: attribution links each output piece to the strength of its evidential backing.",
+      "reveal": "Attribution links each output piece to the strength of its evidential backing.",
       "xpBase": 36
     },
     {
@@ -1247,6 +1397,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Neutral means no support either direction: treat as unsupported unless external evidence exists.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about NLI, label, neutral'.",
+      "hint2": "Narrow it: neutral means no support either direction: treat as unsupported unless external evidence exists.",
+      "reveal": "Neutral means no support either direction: treat as unsupported unless external evidence exists.",
       "xpBase": 32
     },
     {
@@ -1264,6 +1417,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Faithfulness and coverage trade off; excessive refusal degrades utility.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Pushing, abstention, thresholds.",
+      "hint2": "Narrow it: faithfulness and coverage trade off; excessive refusal degrades utility.",
+      "reveal": "Faithfulness and coverage trade off; excessive refusal degrades utility.",
       "xpBase": 34
     },
     {
@@ -1284,6 +1440,9 @@
         2
       ],
       "explanation": "Segment into claims, then classify each against context — the core verification loop.",
+      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Pick, TWO, steps.",
+      "hint2": "Narrow it: segment into claims, then classify each against context — the core verification loop.",
+      "reveal": "Segment into claims, then classify each against context — the core verification loop.",
       "xpBase": 34
     },
     {
@@ -1306,6 +1465,9 @@
         1
       ],
       "explanation": "Segment, score, repair, report — the canonical verification sequence.",
+      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Build, verification, pipeline.",
+      "hint2": "Narrow it: segment, score, repair, report — the canonical verification sequence.",
+      "reveal": "Segment, score, repair, report — the canonical verification sequence.",
       "xpBase": 36
     },
     {
@@ -1338,6 +1500,9 @@
         }
       ],
       "explanation": "Taxonomy plus measurement: classify errors, then quantify support.",
+      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, term, definition.",
+      "hint2": "Narrow it: taxonomy plus measurement: classify errors, then quantify support.",
+      "reveal": "Taxonomy plus measurement: classify errors, then quantify support.",
       "xpBase": 30
     },
     {
@@ -1380,6 +1545,9 @@
         }
       ],
       "explanation": "Corrective loops fix bad evidence upstream instead of refusing or hallucinating around it.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about stale, wiki, keeps.",
+      "hint2": "Narrow it: corrective loops fix bad evidence upstream instead of refusing or hallucinating around it.",
+      "reveal": "Corrective loops fix bad evidence upstream instead of refusing or hallucinating around it.",
       "xpBase": 52
     },
     {
@@ -1422,6 +1590,9 @@
         }
       ],
       "explanation": "Targeted verification concentrates compute where hallucination risk concentrates.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Full, claim-level, verification.",
+      "hint2": "Narrow it: targeted verification concentrates compute where hallucination risk concentrates.",
+      "reveal": "Targeted verification concentrates compute where hallucination risk concentrates.",
       "xpBase": 52
     },
     {
@@ -1464,6 +1635,9 @@
         }
       ],
       "explanation": "Calibration plots risk versus coverage; pick the operating point deliberately, not by default.",
+      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Post-launch, system, refuses.",
+      "hint2": "Narrow it: calibration plots risk versus coverage; pick the operating point deliberately, not by default.",
+      "reveal": "Calibration plots risk versus coverage; pick the operating point deliberately, not by default.",
       "xpBase": 52
     },
     {
@@ -1481,6 +1655,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Corrective loops evaluate evidence adequacy first, then retrieve anew or decompose the query.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Corrective, retrieval, frameworks.",
+      "hint2": "Narrow it: corrective loops evaluate evidence adequacy first, then retrieve anew or decompose the query.",
+      "reveal": "Corrective loops evaluate evidence adequacy first, then retrieve anew or decompose the query.",
       "xpBase": 40
     },
     {
@@ -1498,6 +1675,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Atomic claims localize failure: verify, blame, and fix statement by statement.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Decomposing, answers, atomic.",
+      "hint2": "Narrow it: atomic claims localize failure: verify, blame, and fix statement by statement.",
+      "reveal": "Atomic claims localize failure: verify, blame, and fix statement by statement.",
       "xpBase": 38
     },
     {
@@ -1515,6 +1695,9 @@
       ],
       "answerIndex": 2,
       "explanation": "CoV separates drafting from fact-checking via independent Q&A, then revises the draft.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Chain-of-Verification, reduces, hallucination.",
+      "hint2": "Narrow it: coV separates drafting from fact-checking via independent Q&A, then revises the draft.",
+      "reveal": "CoV separates drafting from fact-checking via independent Q&A, then revises the draft.",
       "xpBase": 42
     },
     {
@@ -1532,6 +1715,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Reflection tokens score evidence usefulness and output support inline, gating generation.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Self-RAG, reflection, tokens.",
+      "hint2": "Narrow it: reflection tokens score evidence usefulness and output support inline, gating generation.",
+      "reveal": "Reflection tokens score evidence usefulness and output support inline, gating generation.",
       "xpBase": 38
     },
     {
@@ -1549,6 +1735,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Coverage up, risk up: selective prediction trades how often you answer against how wrong you may be.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about risk, coverage, curve.",
+      "hint2": "Narrow it: coverage up, risk up: selective prediction trades how often you answer against how wrong you may be.",
+      "reveal": "Coverage up, risk up: selective prediction trades how often you answer against how wrong you may be.",
       "xpBase": 44
     },
     {
@@ -1566,6 +1755,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Lower area under the risk–coverage curve means better abstention quality overall.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about AURC, summarizes, selective-prediction.",
+      "hint2": "Narrow it: lower area under the risk–coverage curve means better abstention quality overall.",
+      "reveal": "Lower area under the risk–coverage curve means better abstention quality overall.",
       "xpBase": 42
     },
     {
@@ -1583,6 +1775,9 @@
       ],
       "answerIndex": 1,
       "explanation": "In high-stakes domains, calibrated refusal beats plausible fabrication.",
+      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about high, refusal, rate.",
+      "hint2": "Narrow it: in high-stakes domains, calibrated refusal beats plausible fabrication.",
+      "reveal": "In high-stakes domains, calibrated refusal beats plausible fabrication.",
       "xpBase": 44
     },
     {
@@ -1603,6 +1798,9 @@
         2
       ],
       "explanation": "Correct low evidence quality or unsupported drafts — not cosmetic signals.",
+      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Select, TWO, signals.",
+      "hint2": "Narrow it: correct low evidence quality or unsupported drafts — not cosmetic signals.",
+      "reveal": "Correct low evidence quality or unsupported drafts — not cosmetic signals.",
       "xpBase": 42
     },
     {
@@ -1627,6 +1825,9 @@
         1
       ],
       "explanation": "Draft, decompose, score, repair with new evidence, refuse only what survives nothing.",
+      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Assemble, verified-generation, loop.",
+      "hint2": "Narrow it: draft, decompose, score, repair with new evidence, refuse only what survives nothing.",
+      "reveal": "Draft, decompose, score, repair with new evidence, refuse only what survives nothing.",
       "xpBase": 44
     },
     {
@@ -1659,6 +1860,9 @@
         }
       ],
       "explanation": "Expert stack: fix evidence, audit claims, calibrate refusal, measure the trade-off.",
+      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, technique, mechanism.",
+      "hint2": "Narrow it: expert stack: fix evidence, audit claims, calibrate refusal, measure the trade-off.",
+      "reveal": "Expert stack: fix evidence, audit claims, calibrate refusal, measure the trade-off.",
       "xpBase": 38
     }
   ]
