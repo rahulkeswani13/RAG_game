@@ -535,7 +535,7 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "BM25 is…",
+      "prompt": "What is BM25 in this mix?",
       "choices": ["The keyword ranker that loves rare exact terms", "A meaning map of every page", "A writer style guide"],
       "answerIndex": 0,
       "explanation": "BM25 scores overlapping terms, with rare tokens counting more.",
