@@ -109,15 +109,7 @@
     "shortDef": "Hierarchical graph index that hops between nearby points.",
     "longDef": "HNSW turns stored points into a layered neighbor graph. Search hops toward the query. Extra RAM for links. Widen the hop search to buy recall.",
     "firstIntroduced": { "worldId": "vector-search", "depth": 5 },
-    "related": ["ann", "ivf", "vector-search"]
-  },
-  {
-    "tag": "ivf",
-    "term": "IVF",
-    "shortDef": "Inverted file — cluster buckets, then search a few groups.",
-    "longDef": "IVF groups stored pages by cluster. Search opens promising groups only. Training builds the buckets. Visit more groups to buy recall at the cost of wait.",
-    "firstIntroduced": { "worldId": "vector-search", "depth": 5 },
-    "related": ["hnsw", "ann"]
+    "related": ["ann", "vector-search"]
   },
   {
     "tag": "ann",
