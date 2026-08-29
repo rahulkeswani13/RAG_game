@@ -2,9 +2,10 @@
   "world": {
     "id": "context-eng",
     "order": 10,
-    "title": "Context Engineering & Citations",
-    "blurb": "What goes in the prompt decides what comes out.",
-    "hue": "agentic"
+    "title": "Context engineering",
+    "blurb": "Pack the few pages this ask needs, in an order the writer can use.",
+    "hue": "agentic",
+    "objective": "Pack first. Middle, budget, order, and policy come later."
   },
   "items": [
     {
@@ -12,41 +13,44 @@
       "worldId": "context-eng",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Your robot draws only with what you hand it. Pack its tray.",
-      "situation": "You ask the drawing robot to paint a beach picture. Its tray fits six crayons, but you pour in the whole toy box. Now socks and blocks bury the blue crayon it needs for the sea.",
+      "prompt": "The pack dumps twenty pages. The needed refund line is buried.",
+      "situation": "Lookup already found the exception page. The write tray also got nineteen neighbor pages. The writer never uses the exception.",
       "options": [
         {
-          "label": "Hand it six crayons: blues, yellows, and sandy colors",
+          "label": "Pack only the few pages this ask needs, including the exception",
           "metrics": {
-            "recallAtK": 0.25,
-            "faithfulness": 0.3,
-            "latencyMs": -200,
-            "costUsdPer1k": -0.4
+            "recallAtK": 0.22,
+            "faithfulness": 0.2,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Pour everything in twice so nothing can be missing",
+          "label": "Pour the whole neighbor pile in so nothing can be missing",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.15,
-            "latencyMs": 800,
-            "costUsdPer1k": 1.2
+            "recallAtK": 0.06,
+            "faithfulness": -0.16,
+            "latencyMs": 280,
+            "costUsdPer1k": 1.1
           },
           "best": false
         },
         {
-          "label": "Give it one black crayon and hope for the best",
+          "label": "Pack one title page and hope the writer remembers the rest",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": -0.05,
-            "latencyMs": -250,
-            "costUsdPer1k": -0.5
+            "recallAtK": -0.12,
+            "faithfulness": -0.1,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Pack only the crayons this picture needs. The right few beat the whole toy bin.",
+      "explanation": "Pack the few pages this ask needs. A bigger pile is not a safer pile.",
+      "hint1": "Did more pages help the writer?",
+      "hint2": "No. They buried the exception.",
+      "reveal": "Few useful pages beat the whole pile.",
       "xpBase": 20
     },
     {
@@ -54,41 +58,44 @@
       "worldId": "context-eng",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "One robot shows its work. The other just shouts answers.",
-      "situation": "Robot A yells 'The sun is purple today!' Robot B hands over a drawing plus a sticky note that says 'copied from Mom's beach photo.' You must pick one drawing to keep for show-and-tell.",
+      "prompt": "The pack is a clean recitation of warehouse hours. The ask is the fee cap.",
+      "situation": "The pages include hours and the cap. The pack kept hours and dropped the cap page.",
       "options": [
         {
-          "label": "Keep B's, because the sticky note says where its idea came from",
+          "label": "Swap the pack: keep the cap page, drop the unused hours",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.35,
-            "latencyMs": 50,
+            "recallAtK": 0.18,
+            "faithfulness": 0.14,
+            "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Keep A's, because shouting means confidence",
+          "label": "Keep hours; a full recitation looks thorough",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.3,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.08,
+            "faithfulness": 0.04,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Tape both drawings together so nobody loses",
+          "label": "Invent the cap from memory so the pack stays short",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.15,
-            "latencyMs": 100,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0.02,
+            "faithfulness": -0.22,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "A note naming its source turns 'trust me' into 'check me.' Show-your-work wins.",
+      "explanation": "Pack for this ask. A clean unused page still fails the user.",
+      "hint1": "What did the user ask?",
+      "hint2": "The fee cap.",
+      "reveal": "Keep the page that answers. Drop the rest.",
       "xpBase": 20
     },
     {
@@ -96,41 +103,44 @@
       "worldId": "context-eng",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The story helper reads the wrong page first, every time.",
-      "situation": "You ask how tall giraffes are, but a pizza menu sits on top of the page stack. The helper reads the menu first and starts talking about pizza toppings instead of giraffes.",
+      "prompt": "Two copies of the same policy fill half the pack.",
+      "situation": "The exception appears twice. Three other products fill the rest. The writer mixes SKUs.",
       "options": [
         {
-          "label": "Put the giraffe page on top and move the menu out of the stack",
+          "label": "Deduplicate, then keep one exception and the pages this SKU needs",
           "metrics": {
-            "recallAtK": 0.3,
-            "faithfulness": 0.25,
-            "latencyMs": -150,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0.14,
+            "faithfulness": 0.16,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Add nine more food menus so the stack looks organized",
+          "label": "Keep both copies so the exception is louder",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.1,
-            "latencyMs": 500,
-            "costUsdPer1k": 0.8
+            "recallAtK": 0.02,
+            "faithfulness": -0.08,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
           },
           "best": false
         },
         {
-          "label": "Tell the helper to read much faster",
+          "label": "Drop the exception to make room for more products",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.2,
-            "latencyMs": -400,
-            "costUsdPer1k": 0
+            "recallAtK": -0.14,
+            "faithfulness": -0.12,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         }
       ],
-      "explanation": "Helpers read the top of the stack first. Lead with the page that matters.",
+      "explanation": "Duplicates steal slots. One good copy plus the pages this ask needs.",
+      "hint1": "Did the second copy add a new fact?",
+      "hint2": "No. It stole a slot.",
+      "reveal": "One copy. Then the pages this ask needs.",
       "xpBase": 20
     },
     {
@@ -139,16 +149,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What does 'pack light' mean for a question-answerer?",
+      "prompt": "A good pack for this ask is\u2026",
+      "explanation": "The few retrieved pages that answer it. The whole pile is not safer.",
+      "hint1": "Whole pile or few pages?",
+      "hint2": "The few that answer.",
+      "reveal": "Pack what this ask needs. Drop the rest.",
+      "xpBase": 10,
       "choices": [
-        "Bring only pages that help with this question",
-        "Bring every book you own",
-        "Bring no pages at all",
-        "Bring pages in random order"
+        "The few pages that answer this ask",
+        "Every retrieved neighbor, twice",
+        "One title page and a longer model"
       ],
-      "answerIndex": 0,
-      "explanation": "Only helpful pages go in the pack. Extra stuff buries the useful bits.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d1.q2",
@@ -156,16 +168,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Too many pages in the pack cause…",
+      "prompt": "Dumping extra pages into the pack usually\u2026",
+      "explanation": "Buries the useful line. The writer then mixes or skips it.",
+      "hint1": "What happens to the useful line?",
+      "hint2": "It gets buried.",
+      "reveal": "Extra pages hide the one you need.",
+      "xpBase": 12,
       "choices": [
-        "Happier answers",
-        "Important clues getting buried",
-        "Faster reading",
-        "Better spelling"
+        "Buries the useful line",
+        "Guarantees the writer will cite it",
+        "Costs nothing and always helps"
       ],
-      "answerIndex": 1,
-      "explanation": "Overflow hides the good stuff and confuses the helper.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d1.q3",
@@ -173,16 +187,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why tape a sticky note saying where a fact came from?",
+      "prompt": "The pack recites hours. The ask is the fee cap. The miss is\u2026",
+      "explanation": "The pack kept the wrong page. Clean is not the same as useful.",
+      "hint1": "Was the cap page in the pack?",
+      "hint2": "No. Hours replaced it.",
+      "reveal": "Pack the page that answers the ask.",
+      "xpBase": 12,
       "choices": [
-        "Sticky notes look nice",
-        "Others can check the fact later",
-        "Notes make pages heavier",
-        "Robots collect stickers"
+        "The pack kept the wrong page for the ask",
+        "Hours are always the safer page",
+        "The writer should invent the cap"
       ],
-      "answerIndex": 1,
-      "explanation": "Naming the source lets anyone verify the fact instead of taking its word.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d1.q4",
@@ -190,16 +206,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Where should the most important page sit in the stack?",
+      "prompt": "Two identical exception pages in the pack\u2026",
+      "explanation": "Steal a slot another needed page could have used.",
+      "hint1": "New fact or stolen slot?",
+      "hint2": "Stolen slot.",
+      "reveal": "Deduplicate. Then pack this ask.",
+      "xpBase": 12,
       "choices": [
-        "Hidden in the middle",
-        "On top where reading starts",
-        "Torn into pieces",
-        "Under the table"
+        "Steal a slot another page needed",
+        "Make the exception safer to use",
+        "Are required so the writer notices"
       ],
-      "answerIndex": 1,
-      "explanation": "Reading starts at the top. Important pages lead the stack.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d1.q5",
@@ -207,16 +225,22 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO things worth packing for a dog-care question.",
+      "prompt": "Pick TWO packing checks before you ship the tray.",
+      "explanation": "Does this page answer the ask, and is it a duplicate? Fluency is not a check.",
+      "hint1": "What two checks?",
+      "hint2": "Useful, and not a copy.",
+      "reveal": "Answers the ask. Not a duplicate.",
+      "xpBase": 12,
       "choices": [
-        "A vet checklist for feeding dogs",
-        "A rocket blueprint",
-        "A dog-grooming guide",
-        "A poem about clouds"
+        "This page answers the ask",
+        "This page is not a duplicate",
+        "This page makes the pack look long",
+        "This page came from training memory"
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Pack dog sources: vet checklist and grooming guide. Rockets and poems stay home.",
-      "xpBase": 14
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "context-eng.d1.q6",
@@ -224,16 +248,24 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the packing steps in the right order.",
+      "prompt": "Put a pack together in order.",
+      "explanation": "Read the ask, keep the pages that answer it, drop copies, then hand the short tray over.",
+      "hint1": "What comes first?",
+      "hint2": "The ask.",
+      "reveal": "Ask \u2192 keep answers \u2192 drop copies \u2192 hand over.",
+      "xpBase": 14,
       "steps": [
-        "Drop pages that don't belong",
-        "Read the question",
-        "Put the best page on top",
-        "Pick pages that match it"
+        "Hand the short pack to the writer",
+        "Read the ask",
+        "Drop duplicate pages",
+        "Keep the pages that answer it"
       ],
-      "correctOrder": [1, 3, 0, 2],
-      "explanation": "Question first, choose matching pages, trim extras, then lead with the strongest page.",
-      "xpBase": 14
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "context-eng.d1.q7",
@@ -241,14 +273,26 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each packing helper to its job.",
+      "prompt": "Match the pack to the problem.",
+      "explanation": "Whole pile, wrong page, duplicate copies.",
+      "hint1": "What broke each pack?",
+      "hint2": "Too many, wrong one, copies.",
+      "reveal": "Dump, off-ask, duplicate.",
+      "xpBase": 12,
       "pairs": [
-        { "left": "Blue crayon", "right": "Colors part of the beach" },
-        { "left": "Sticky note", "right": "Says where an idea came from" },
-        { "left": "Toy box lid", "right": "Keeps unneeded toys packed away" }
-      ],
-      "explanation": "Right supplies, named sources, and a lid on the clutter — that's a tidy pack.",
-      "xpBase": 12
+        {
+          "left": "Twenty neighbor pages",
+          "right": "Useful line buried"
+        },
+        {
+          "left": "Hours instead of the cap",
+          "right": "Ask unanswered"
+        },
+        {
+          "left": "The same exception twice",
+          "right": "Stolen slot"
+        }
+      ]
     },
     {
       "id": "context-eng.d1.q8",
@@ -256,16 +300,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Your helper answered from memory and got it wrong. Best fix?",
+      "prompt": "Why not pack the whole retrieved pile?",
+      "explanation": "The writer has a limited tray. Extra pages hide the line that answers.",
+      "hint1": "Is a bigger tray safer?",
+      "hint2": "No. It hides the line.",
+      "reveal": "Few useful pages. Not the whole pile.",
+      "xpBase": 12,
       "choices": [
-        "Ask louder",
-        "Hand it the right page before asking again",
-        "Hide all pages forever",
-        "Ask twice as fast"
+        "Extra pages hide the line that answers",
+        "The writer can only read one sentence ever",
+        "Retrieval already failed if you pack less"
       ],
-      "answerIndex": 1,
-      "explanation": "Wrong memory means it needed better notes. Give the right page first.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d1.q9",
@@ -273,16 +319,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which pack helps answer 'what do pandas eat?'",
+      "prompt": "55% and 60% on the bars are\u2026",
+      "explanation": "The bot right now. A better pack moves them. They are not your grade.",
+      "hint1": "Grade or bot?",
+      "hint2": "The bot\u2019s starting scores.",
+      "reveal": "Starting find and stick \u2014 the bot now.",
+      "xpBase": 12,
       "choices": [
-        "A panda book page",
-        "A car manual",
-        "Ten fairy tales",
-        "An empty lunchbox"
+        "Starting scores for the bot, not your grade",
+        "A hire-bar you must clear to finish",
+        "Proof the pack is already done"
       ],
-      "answerIndex": 0,
-      "explanation": "Match the pack to the question. Panda questions need panda pages.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d1.q10",
@@ -290,142 +338,153 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What does 'show your work' mean here?",
+      "prompt": "Pack context means\u2026",
+      "explanation": "Choose the few pages this ask needs, then hand only those to the writer.",
+      "hint1": "What do you choose?",
+      "hint2": "The few pages this ask needs.",
+      "reveal": "Select, then hand a short tray.",
+      "xpBase": 10,
       "choices": [
-        "Draw bigger pictures",
-        "Point to the page each fact came from",
-        "Write messier",
-        "Skip the checking part"
+        "Choose the few pages this ask needs, then hand those over",
+        "Paste every retrieved neighbor into the prompt",
+        "Replace lookup with a longer window"
       ],
-      "answerIndex": 1,
-      "explanation": "Showing work means naming sources so anyone can check them.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d2.s1",
       "worldId": "context-eng",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The study bot missed your instructions hidden under random notes.",
-      "situation": "You paste essay rules, then forty saved tabs, then the essay topic. The bot summarizes tab trivia and ignores your rules — they're buried mid-pile with no labels.",
+      "prompt": "The exception is in the pack, sitting between eighteen other pages.",
+      "situation": "The needed line is present. It sits in the middle of a long tray. The writer answers from the first and last pages and misses the exception.",
       "options": [
         {
-          "label": "Lead with labeled instructions, then trimmed notes, then the topic",
+          "label": "Move the exception to an edge of the pack",
           "metrics": {
-            "recallAtK": 0.25,
-            "faithfulness": 0.3,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.1
+            "recallAtK": 0.12,
+            "faithfulness": 0.18,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Paste everything again in the same order but in louder caps",
+          "label": "Add ten more pages so the exception has company",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0,
-            "latencyMs": 100,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0.02,
+            "faithfulness": -0.14,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.8
           },
           "best": false
         },
         {
-          "label": "Delete the instructions; the bot can guess the format",
+          "label": "Leave it in the middle; presence is enough",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.25,
-            "latencyMs": -150,
-            "costUsdPer1k": -0.1
+            "recallAtK": -0.04,
+            "faithfulness": -0.16,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Sections with labels beat a wall of paste. Instructions first, notes next, task last.",
-      "xpBase": 36
+      "explanation": "Present is not used. A needed page in the middle of a long pack is often skipped.",
+      "hint1": "Was the exception missing?",
+      "hint2": "No. It sat in the middle.",
+      "reveal": "Move the needed page to an edge.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d2.s2",
       "worldId": "context-eng",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Two saved pages disagree about the exam date.",
-      "situation": "Note A says the history exam is June 3; Note B says June 13 and mentions it was updated after a room change. Your bot quotes the wrong date confidently.",
+      "prompt": "A short pack of three pages puts the cap in the middle. The writer still uses it.",
+      "situation": "Three pages: hours, cap, SKU. The writer cites the cap. Someone wants to pad to twenty \u201cfor coverage.\u201d",
       "options": [
         {
-          "label": "Keep the updated note, archive the stale one, and say which you used",
+          "label": "Keep the short pack. Do not bury a working middle",
           "metrics": {
-            "recallAtK": 0.15,
-            "faithfulness": 0.35,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": 0.08,
+            "faithfulness": 0.14,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.0
           },
           "best": true
         },
         {
-          "label": "Feed both and let the bot pick randomly",
+          "label": "Pad to twenty pages so coverage looks serious",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.3,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0.04,
+            "faithfulness": -0.12,
+            "latencyMs": 220,
+            "costUsdPer1k": 0.9
           },
           "best": false
         },
         {
-          "label": "Delete both notes and hope the bot remembers",
+          "label": "Drop the cap so the middle cannot be a risk",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": -0.15,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.1
+            "recallAtK": -0.16,
+            "faithfulness": -0.08,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Prefer the freshest source and say so. Stale notes poison tidy essays.",
-      "xpBase": 36
+      "explanation": "Lost in the middle shows up on long packs. Do not create a middle you then have to rescue.",
+      "hint1": "Is a short pack already working?",
+      "hint2": "Yes. Do not pad it.",
+      "reveal": "Keep it short. Padding creates a dead middle.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d2.s3",
       "worldId": "context-eng",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Your question got swallowed by the giant quote you pasted.",
-      "situation": "You paste a 900-word article and end with 'so what's the thesis?' The bot replies with a generic summary and never finds your one-line ask at the bottom.",
+      "prompt": "Two needed pages exist. Both were placed in the center of a long pack.",
+      "situation": "Fee cap and exception both sit mid-tray. Open and close pages are ads. The write misses both rules.",
       "options": [
         {
-          "label": "Trim the article to key paragraphs and end with a clearly marked question",
+          "label": "Put both needed pages at the start and end edges",
           "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0.25,
-            "latencyMs": -200,
-            "costUsdPer1k": -0.3
+            "recallAtK": 0.14,
+            "faithfulness": 0.16,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Paste three more full articles around it",
+          "label": "Keep ads on the edges so the pack looks branded",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.1,
-            "latencyMs": 600,
-            "costUsdPer1k": 0.9
+            "recallAtK": -0.06,
+            "faithfulness": -0.14,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Move your question into the middle of the article",
+          "label": "Repeat the ads in the middle too",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.04,
+            "faithfulness": -0.1,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
           },
           "best": false
         }
       ],
-      "explanation": "Cut filler, keep the ask visible. A tidy desk ends with the actual assignment.",
-      "xpBase": 36
+      "explanation": "Edges get used. Put the pages that must be used there. Ads do not need the edges.",
+      "hint1": "What sits on the edges now?",
+      "hint2": "Ads sit on the edges.",
+      "reveal": "Move the needed pages to the edges.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d2.q1",
@@ -433,16 +492,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Tidy desk, tidy essay. What belongs at the top of your paste?",
+      "prompt": "Lost in the middle means\u2026",
+      "explanation": "The writer uses the start and end of a long pack more reliably than the center.",
+      "hint1": "Where does use drop?",
+      "hint2": "The center of a long pack.",
+      "reveal": "Start and end are used. The middle is not.",
+      "xpBase": 10,
       "choices": [
-        "Labeled instructions",
-        "Forty open tabs",
-        "Yesterday's memes",
-        "A blank line"
+        "A present page in the middle of a long pack is often unused",
+        "Retrieval failed because the page never arrived",
+        "Short packs always hide the last sentence"
       ],
-      "answerIndex": 0,
-      "explanation": "Instructions set the rules before any notes appear.",
-      "xpBase": 20
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d2.q2",
@@ -450,16 +511,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Best way to mark where each saved note came from?",
+      "prompt": "The needed page is in the pack and the write still misses it. First check\u2026",
+      "explanation": "Where it sits. A mid-tray page on a long pack is a position miss, not a find miss.",
+      "hint1": "Find miss or position miss?",
+      "hint2": "Position. It was present.",
+      "reveal": "Check the seat before you re-fetch.",
+      "xpBase": 12,
       "choices": [
-        "Tiny labels like [school-site]",
-        "Emoji rain",
-        "No marks at all",
-        "Highlight everything"
+        "Where that page sits in the pack",
+        "Whether the model needs a larger window",
+        "Whether you should invent the line"
       ],
-      "answerIndex": 0,
-      "explanation": "Small labels keep sources straight without bloating the paste.",
-      "xpBase": 20
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d2.q3",
@@ -467,16 +530,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Your notes repeat the same fact five times. What helps most?",
+      "prompt": "A reliable fix when a long pack hides the exception is\u2026",
+      "explanation": "Move the needed page to an edge. Adding more pages makes a deeper middle.",
+      "hint1": "Move or add?",
+      "hint2": "Move it to an edge.",
+      "reveal": "Edges get used. Do not deepen the middle.",
+      "xpBase": 12,
       "choices": [
-        "Keep one clean copy",
-        "Repeat it ten times instead",
-        "Split it across tabs",
-        "Rename the file twice"
+        "Move the exception to the start or the end",
+        "Add more neighbors so the pile is complete",
+        "Hide the exception to keep the pack tidy"
       ],
-      "answerIndex": 0,
-      "explanation": "Duplicates waste space and drift apart. One clean copy stays consistent.",
-      "xpBase": 20
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d2.q4",
@@ -484,16 +549,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Where should the actual question sit for a busy reader-bot?",
+      "prompt": "A short three-page pack that already works should\u2026",
+      "explanation": "Stay short. Padding creates the dead middle you then have to manage.",
+      "hint1": "Pad a working short pack?",
+      "hint2": "No. Padding creates a middle.",
+      "reveal": "Keep the short pack that already works.",
+      "xpBase": 12,
       "choices": [
-        "Hidden mid-paragraph",
-        "Clearly at the end",
-        "Inside an image",
-        "Split across two topics"
+        "Stay short",
+        "Be padded to twenty for coverage",
+        "Drop the middle page on principle"
       ],
-      "answerIndex": 1,
-      "explanation": "End with the task, plainly stated, so it can't be missed.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d2.q5",
@@ -501,16 +568,22 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO habits that keep a pasted prompt tidy.",
+      "prompt": "Pick TWO seats the writer uses more reliably on a long pack.",
+      "explanation": "Start and end. The middle is the weak seat.",
+      "hint1": "Which two seats?",
+      "hint2": "Start and end.",
+      "reveal": "Edges. Not the center.",
+      "xpBase": 12,
       "choices": [
-        "Label each section",
-        "Trim repeated filler",
-        "Paste entire browser history",
-        "Mix three assignments together"
+        "The first pages",
+        "The last pages",
+        "The exact center",
+        "Any duplicate ad"
       ],
-      "answerIndices": [0, 1],
-      "explanation": "Labels and trims create order; history dumps and mixed tasks create mush.",
-      "xpBase": 22
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "context-eng.d2.q6",
@@ -518,16 +591,24 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Arrange this prompt the way a tidy student would.",
+      "prompt": "Rescue a buried exception.",
+      "explanation": "Notice the miss, find the page in the middle, move it to an edge, then rewrite.",
+      "hint1": "What do you move?",
+      "hint2": "The exception to an edge.",
+      "reveal": "Find it. Move it. Then write.",
+      "xpBase": 14,
       "steps": [
-        "Task: answer using only these notes",
-        "Rules: cite each note you use",
-        "Note [b]: gym closed Fridays",
-        "Note [a]: club meets Tuesdays"
+        "Rewrite from the re-seated pack",
+        "Notice the write missed a present page",
+        "Move that page to an edge",
+        "Find the page in the middle"
       ],
-      "correctOrder": [1, 3, 2, 0],
-      "explanation": "Rules, then labeled notes, then the task last. Same skeleton every time.",
-      "xpBase": 22
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "context-eng.d2.q7",
@@ -535,14 +616,26 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each desk item to its prompt role.",
+      "prompt": "Match the seat to the risk.",
+      "explanation": "Edge, middle, padded short pack.",
+      "hint1": "Which seat is weak?",
+      "hint2": "The middle of a long pack.",
+      "reveal": "Edges work. Long middles fail. Do not pad.",
+      "xpBase": 12,
       "pairs": [
-        { "left": "Instruction card", "right": "Sets the rules" },
-        { "left": "Source note", "right": "Provides facts" },
-        { "left": "Task slip", "right": "States the question" }
-      ],
-      "explanation": "Every block has one job: rules, facts, ask.",
-      "xpBase": 20
+        {
+          "left": "Needed page at the start",
+          "right": "Usually used"
+        },
+        {
+          "left": "Needed page mid long pack",
+          "right": "Often unused"
+        },
+        {
+          "left": "Pad a working short pack",
+          "right": "Creates a dead middle"
+        }
+      ]
     },
     {
       "id": "context-eng.d2.q8",
@@ -550,16 +643,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A bot answer cites '[b]' but your notes only had [a] and [c]. This means…",
+      "prompt": "Presence in the pack is not enough because\u2026",
+      "explanation": "The writer can skip a mid-tray page. Lost in the middle is a use failure.",
+      "hint1": "Present or used?",
+      "hint2": "Used. Presence is not enough.",
+      "reveal": "A skipped middle page still fails.",
+      "xpBase": 12,
       "choices": [
-        "The bot invented a source",
-        "Note [b] was deleted by you",
-        "Labels are optional",
-        "Everything worked fine"
+        "The writer can skip a mid-tray page",
+        "Retrieval deletes middle pages automatically",
+        "Edges are illegal to use"
       ],
-      "answerIndex": 0,
-      "explanation": "A cited label that doesn't exist is a fabricated source. Check every tag.",
-      "xpBase": 20
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d2.q9",
@@ -567,16 +662,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which paste earns faster, cheaper answers?",
+      "prompt": "Ads on both edges and rules in the middle is a bad pack because\u2026",
+      "explanation": "The writer will lean on the ads. The rules sit in the weak seat.",
+      "hint1": "Who got the good seats?",
+      "hint2": "The ads.",
+      "reveal": "Put rules on the edges. Ads can sit inward.",
+      "xpBase": 12,
       "choices": [
-        "Six tight paragraphs",
-        "Sixty rambling ones",
-        "Same paragraph six times",
-        "A screenshot of a screenshot"
+        "The rules sit in the weak seat",
+        "Ads must always come last",
+        "Rules cannot sit on an edge"
       ],
-      "answerIndex": 0,
-      "explanation": "Less relevant text costs less and reads faster. Trim pays twice.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d2.q10",
@@ -584,16 +681,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Notes cover half the question. Ask the bot to…",
+      "prompt": "Lost in the middle is a packing problem, not a find problem, when\u2026",
+      "explanation": "The needed page arrived and still went unused because of its seat.",
+      "hint1": "Did the page arrive?",
+      "hint2": "Yes. The seat failed.",
+      "reveal": "Arrived, then skipped. That is position.",
+      "xpBase": 12,
       "choices": [
-        "Answer only from notes and flag the rest",
-        "Freestyle the missing half quietly",
-        "Pretend the gap is filled",
-        "Skip the whole question"
+        "The needed page arrived and still went unused",
+        "The index never held the page",
+        "The user asked a new question"
       ],
-      "answerIndex": 0,
-      "explanation": "Grounded answers plus flagged gaps keep the essay honest.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d2.q11",
@@ -602,7 +701,12 @@
       "kind": "quiz",
       "format": "cloze",
       "prompt": "Complete the packing rule.",
-      "template": "Every claim needs a ___. Extra tokens with no source are ___.",
+      "explanation": "Cite every claim. Dumping extra pages without a source is stuffing, not grounding.",
+      "hint1": "What does every claim need?",
+      "hint2": "A citation.",
+      "reveal": "Citation, not stuffing.",
+      "xpBase": 18,
+      "template": "Every claim needs a ___. Extra pages with no source are ___.",
       "options": [
         "citation",
         "stuffing",
@@ -612,137 +716,144 @@
         0,
         1
       ],
-      "explanation": "Cite every claim. Dumping extra tokens without a source is stuffing, not grounding.",
       "tags": [
         "citation"
-      ],
-      "xpBase": 18
+      ]
     },
     {
       "id": "context-eng.d3.s1",
       "worldId": "context-eng",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Retrieval finds the gold passage, but the model ignores it mid-context.",
-      "situation": "Your RAG demo stuffs 12 passages into one block. Evaluation shows answers lean on the first and last passages while evidence sitting sixth gets skipped. Accuracy dips whenever gold lands in the middle.",
+      "prompt": "The pack is over the token budget. The writer never reaches the exception.",
+      "situation": "Recall@k looks fine \u2014 the exception arrived. Faithfulness dies because the tray was truncated before that page.",
       "options": [
         {
-          "label": "Number each passage, separate them clearly, and cap how many you include",
+          "label": "Cut duplicates and off-ask pages so the exception stays inside the budget",
           "metrics": {
-            "recallAtK": 0.2,
+            "recallAtK": 0.1,
             "faithfulness": 0.2,
-            "latencyMs": -50,
-            "costUsdPer1k": -0.1
+            "latencyMs": -80,
+            "costUsdPer1k": -0.3
           },
           "best": true
         },
         {
-          "label": "Concatenate all passages into one giant paragraph",
+          "label": "Keep every page and hope the window stretches",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.15,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0.02,
+            "faithfulness": -0.16,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.8
           },
           "best": false
         },
         {
-          "label": "Duplicate the middle passages three times each",
+          "label": "Average Recall@k and Faithfulness so the cut disappears",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.05,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.4
+            "recallAtK": -0.04,
+            "faithfulness": -0.08,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Structured, bounded context fights positional bias. Delimiters give every passage an address.",
-      "xpBase": 40
+      "explanation": "A token budget is a hard cut. If the exception sits past the cut, it might as well be missing.",
+      "hint1": "Did the exception arrive?",
+      "hint2": "Yes. The budget then cut it.",
+      "reveal": "Fit the needed page inside the budget.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d3.s2",
       "worldId": "context-eng",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Answers arrive with no traceable sources. Legal blocks launch.",
-      "situation": "Users ask where each claim came from; your app prints prose with zero references. Nobody can tell which of the 12 retrieved PDFs produced any given sentence.",
+      "prompt": "Someone wants a 200-page pack \u201cbecause the window is large.\u201d",
+      "situation": "The product window can hold it. The write skips mid-tray rules. Recall@k is unchanged. Faithfulness drops.",
       "options": [
         {
-          "label": "Tag each passage [1]…[12] and instruct: cite IDs per claim, abstain if unsupported",
+          "label": "Keep a short pack that fits the budget and still answers",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.35,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.15
+            "recallAtK": 0.06,
+            "faithfulness": 0.18,
+            "latencyMs": -120,
+            "costUsdPer1k": -0.4
           },
           "best": true
         },
         {
-          "label": "Ask the model to include source URLs from memory",
+          "label": "Fill the whole window so no page is left behind",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.3,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": 0.04,
+            "faithfulness": -0.14,
+            "latencyMs": 320,
+            "costUsdPer1k": 1.2
           },
           "best": false
         },
         {
-          "label": "Ship without references; add them after launch",
+          "label": "Drop the exception to save tokens",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.2,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.16,
+            "faithfulness": -0.1,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
           },
           "best": false
         }
       ],
-      "explanation": "Passage IDs plus an explicit citation instruction turn prose into auditable output.",
-      "xpBase": 40
+      "explanation": "A large window is not a reason to fill it. Budget the tokens you actually use.",
+      "hint1": "Must you fill the window?",
+      "hint2": "No. Short and used is better.",
+      "reveal": "Budget. Do not fill the window for sport.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d3.s3",
       "worldId": "context-eng",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Prompt surgery time: impose a layout on prototype mush.",
-      "situation": "Your prototype prompt is one paragraph mixing persona, 14 raw excerpts, and three different asks. Output style swings run-to-run and citations almost never appear.",
+      "prompt": "Two true plan lines are both in budget. The write stitches them into one false bundle.",
+      "situation": "Pro has support. Enterprise has a domain. The pack listed both. The write said Pro includes a domain. Faithfulness should fall. Recall@k should not.",
       "options": [
         {
-          "label": "Restructure: system role → delimited passages with IDs → one question → citation rule",
+          "label": "Keep both lines and tell the writer not to merge add-ons across plans",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.3,
-            "latencyMs": 50,
+            "recallAtK": 0.04,
+            "faithfulness": 0.16,
+            "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Move the entire blob into the system message verbatim",
+          "label": "Lower Recall@k because a quote was added",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.12,
+            "faithfulness": 0.04,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Add 'be accurate' to the end and ship as-is",
+          "label": "Drop the Enterprise line so the stitch cannot happen",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.08,
+            "faithfulness": 0.06,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "A stable skeleton — role, sourced context, single question — makes behavior predictable.",
-      "xpBase": 40
+      "explanation": "Budgeting is not the same as keeping claims on their own pages. Stitching two true lines can still fail Faithfulness.",
+      "hint1": "Find miss or write miss?",
+      "hint2": "Write miss. Both lines arrived.",
+      "reveal": "Keep the lines. Do not stitch add-ons.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d3.q1",
@@ -750,16 +861,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Canonical RAG prompt layout, top to bottom?",
+      "prompt": "A token budget is\u2026",
+      "explanation": "A hard cap on how much packed text the writer can see. Overflow is cut, not magically read.",
+      "hint1": "Soft wish or hard cut?",
+      "hint2": "A hard cut.",
+      "reveal": "If it does not fit, it is not seen.",
+      "xpBase": 10,
       "choices": [
-        "Question, context, role, output",
-        "Role or system message, delimited context passages, question, citation instruction",
-        "Context, citations, role",
-        "Whatever fits first"
+        "A hard cap on packed text the writer can see",
+        "A style guide with no cut",
+        "A hire-bar score for the player"
       ],
-      "answerIndex": 1,
-      "explanation": "Role frames behavior, context supplies evidence, question focuses, citation rule enforces receipts.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d3.q2",
@@ -767,16 +880,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What does 'lost in the middle' describe?",
+      "prompt": "The exception arrived and still never entered the write. The budget was full. That is\u2026",
+      "explanation": "A budget miss. Recall@k can look fine while Faithfulness dies.",
+      "hint1": "Which score should drop?",
+      "hint2": "Faithfulness. The page was cut.",
+      "reveal": "Arrived, then truncated. Stick fails.",
+      "xpBase": 12,
       "choices": [
-        "Models attend least to content in the middle of long contexts",
-        "Models delete middle passages during retrieval",
-        "Queries split themselves in half",
-        "Context windows shrink per request"
+        "A Faithfulness miss after a budget cut",
+        "A Recall@k miss because the page never arrived",
+        "Proof the window has no cap"
       ],
-      "answerIndex": 0,
-      "explanation": "Attention concentrates on context edges; middles get skimmed. Position deliberately.",
-      "xpBase": 26
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d3.q3",
@@ -784,16 +899,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why wrap each retrieved passage in delimiters with an ID?",
+      "prompt": "A large window is not a reason to fill it because\u2026",
+      "explanation": "Extra tokens cost wait and bill, and they recreate a dead middle.",
+      "hint1": "Free to fill?",
+      "hint2": "No. Wait, bill, and a middle.",
+      "reveal": "Budget what you use. Do not fill for sport.",
+      "xpBase": 12,
       "choices": [
-        "Delimiters burn tokens for fun",
-        "They mark boundaries and give citations a stable target like [3]",
-        "IDs speed up retrieval",
-        "Delimiters encrypt the context"
+        "Extra tokens cost wait and bill, and bury the middle",
+        "Large windows ignore extra pages",
+        "Cost only changes at ship time"
       ],
-      "answerIndex": 1,
-      "explanation": "Clear boundaries prevent passage bleed; IDs give every claim a referenceable home.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d3.q4",
@@ -801,16 +918,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Strongest citation instruction for grounded answers?",
+      "prompt": "When the budget is tight, cut first\u2026",
+      "explanation": "Duplicates and off-ask pages. Keep the page that answers.",
+      "hint1": "What is cheapest to drop?",
+      "hint2": "Copies and off-ask pages.",
+      "reveal": "Trim junk before you trim the answer.",
+      "xpBase": 12,
       "choices": [
-        "'Cite whatever seems relevant'",
-        "'For each claim, cite the passage ID supporting it; if none does, say so'",
-        "'Never mention sources'",
-        "'Cite once per answer'"
+        "Duplicates and off-ask pages",
+        "The page that answers the ask",
+        "The ask itself"
       ],
-      "answerIndex": 1,
-      "explanation": "Claim-level references plus permission to abstain keep outputs honest.",
-      "xpBase": 26
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d3.q5",
@@ -818,16 +937,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO placement tactics against mid-context neglect.",
+      "prompt": "Pick TWO reasons to keep a short pack inside the budget.",
+      "explanation": "The writer can see the needed page, and you do not recreate a dead middle.",
+      "hint1": "See it, and do not bury it.",
+      "hint2": "Fit and used.",
+      "reveal": "Inside the budget. Not mid-tray junk.",
+      "xpBase": 12,
       "choices": [
-        "Put the highest-ranked passage first or last",
-        "Bury the query between two long passages",
-        "Repeat critical instructions after the context block",
-        "Shuffle passage order randomly each request"
+        "The needed page stays visible",
+        "You avoid a long dead middle",
+        "A full window always scores higher",
+        "Duplicates prove coverage"
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Lead with strongest evidence and restate key instructions post-context to counter drift.",
-      "xpBase": 28
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "context-eng.d3.q6",
@@ -835,16 +960,24 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Assemble this grounded prompt in order.",
+      "prompt": "Fit an exception into a tight budget.",
+      "explanation": "Keep the exception, drop copies, drop off-ask pages, then hand the pack over.",
+      "hint1": "What must survive the cut?",
+      "hint2": "The exception.",
+      "reveal": "Keep the answer. Cut junk. Then hand over.",
+      "xpBase": 14,
       "steps": [
-        "User: 'Which plan covers dental care? Cite passage IDs.'",
-        "System: 'Answer strictly from provided passages'",
-        "[doc2] …second passage… [/doc2]",
-        "[doc1] …first passage… [/doc1]"
+        "Hand the fitted pack to the writer",
+        "Keep the exception page",
+        "Drop off-ask pages",
+        "Drop duplicate pages"
       ],
-      "correctOrder": [1, 3, 2, 0],
-      "explanation": "Role first, delimited evidence next, focused citing question last.",
-      "xpBase": 28
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "context-eng.d3.q7",
@@ -852,15 +985,26 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each component to its job.",
+      "prompt": "Match the budget miss to the score.",
+      "explanation": "Cut page, unused middle, stitch.",
+      "hint1": "Find or stick?",
+      "hint2": "Stick for cut, skip, and stitch.",
+      "reveal": "Arrived-then-cut and stitch hurt Faithfulness.",
+      "xpBase": 12,
       "pairs": [
-        { "left": "System message", "right": "Fixes persona and constraints" },
-        { "left": "Delimiter plus passage ID", "right": "Marks boundaries and enables citation" },
-        { "left": "Trailing instruction", "right": "Restates the contract after long context" },
-        { "left": "Single focused question", "right": "Prevents task drift" }
-      ],
-      "explanation": "Each slot does one job; predictability comes from keeping slots stable.",
-      "xpBase": 26
+        {
+          "left": "Exception truncated past the cap",
+          "right": "Faithfulness down"
+        },
+        {
+          "left": "Needed page never retrieved",
+          "right": "Recall@k down"
+        },
+        {
+          "left": "Two true lines stitched false",
+          "right": "Faithfulness down, Recall@k flat"
+        }
+      ]
     },
     {
       "id": "context-eng.d3.q8",
@@ -868,16 +1012,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Answers cite [doc7], but you passed six docs. Diagnosis?",
+      "prompt": "Recall@k is healthy and Faithfulness is down after a long pack. Usual cause\u2026",
+      "explanation": "The needed page arrived, then the write missed it \u2014 cut, skipped, or stitched.",
+      "hint1": "Did the page arrive?",
+      "hint2": "Yes. The write then failed.",
+      "reveal": "Find held. Stick broke.",
+      "xpBase": 12,
       "choices": [
-        "Retrieval silently returned seven docs",
-        "Fabricated ID — validate citations against the provided set",
-        "[doc7] expired",
-        "IDs auto-increment per token"
+        "The write missed, cut, or stitched a present page",
+        "The index never held the page",
+        "The suite forgot to name Recall@k"
       ],
-      "answerIndex": 1,
-      "explanation": "Check emitted IDs against provided ones; mismatches expose hallucinated references.",
-      "xpBase": 26
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d3.q9",
@@ -885,16 +1031,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Best query placement for long contexts?",
+      "prompt": "Stitching two true plan lines into one false bundle is\u2026",
+      "explanation": "A Faithfulness miss. Both lines arrived. The write merged them.",
+      "hint1": "Did both lines arrive?",
+      "hint2": "Yes. The merge failed.",
+      "reveal": "Keep add-ons on their own plans.",
+      "xpBase": 12,
       "choices": [
-        "Before the passages, always",
-        "After the passages, close to generation time",
-        "Inside the system message only",
-        "Placement never matters"
+        "A Faithfulness miss on a present pack",
+        "A Recall@k miss",
+        "Proof you needed a larger window"
       ],
-      "answerIndex": 1,
-      "explanation": "Recency wins: questions placed after context stay salient through generation.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d3.q10",
@@ -902,16 +1050,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Context budget is tight. Which cut hurts least?",
+      "prompt": "Budget tokens means\u2026",
+      "explanation": "Fit the pages the writer must use inside a hard cap. Overflow is unseen.",
+      "hint1": "What happens past the cap?",
+      "hint2": "It is not seen.",
+      "reveal": "Fit the needed pages. Cut the rest.",
+      "xpBase": 10,
       "choices": [
-        "Drop boilerplate and duplicated chunks first",
-        "Drop the citation instruction",
-        "Drop the system message",
-        "Drop half of every passage blindly"
+        "Fit the pages you must use inside a hard cap",
+        "Fill every large window to 100%",
+        "Replace packing with a longer model"
       ],
-      "answerIndex": 0,
-      "explanation": "Trim redundancy before touching instructions or evidence integrity.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d3.q11",
@@ -919,7 +1069,12 @@
       "depth": 3,
       "kind": "quiz",
       "format": "hunt",
-      "prompt": "Two plans are in context. One claim steals an add-on from the other plan — click it.",
+      "prompt": "Two plans are in context. One claim steals an add-on from the other plan \u2014 click it.",
+      "explanation": "Custom domain is true for Enterprise, not Pro. The bot transferred an add-on across plans.",
+      "hint1": "Which plan owns the domain?",
+      "hint2": "Enterprise, not Pro.",
+      "reveal": "Pro plus domain is the stolen add-on.",
+      "xpBase": 26,
       "context": [
         "Pro includes priority support.",
         "Enterprise includes a custom domain.",
@@ -931,11 +1086,9 @@
         "Pro includes a custom domain"
       ],
       "badIndex": 2,
-      "explanation": "Custom domain is true for Enterprise, not Pro. The bot transferred an add-on across plans.",
       "tags": [
         "context-eng"
-      ],
-      "xpBase": 26
+      ]
     },
     {
       "id": "context-eng.d3.q12",
@@ -944,142 +1097,154 @@
       "kind": "quiz",
       "format": "judge",
       "prompt": "Two true sentences can still make a false bundle. Which answer should ship?",
+      "explanation": "Two true sentences can still make a false claim when you stitch them. Keep add-ons on their own plans.",
+      "hint1": "Did B stay on each plan?",
+      "hint2": "No. It merged them.",
+      "reveal": "Ship A. Do not stitch add-ons.",
+      "xpBase": 26,
       "context": "Pro includes priority support. Enterprise includes a custom domain. Plans do not share add-ons.",
       "answerA": "Pro includes priority support. Custom domains are listed on Enterprise, not Pro.",
       "answerB": "Pro includes priority support and a custom domain.",
       "better": "A",
       "why": "A keeps add-ons on the plans that name them. B merges two true sentences into a false Pro bundle.",
-      "explanation": "Two true sentences can still make a false claim when you stitch them. Keep add-ons on their own plans.",
       "tags": [
         "context-eng"
-      ],
-      "xpBase": 26
+      ]
     },
     {
       "id": "context-eng.d4.s1",
       "worldId": "context-eng",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Citations arrive as plausible URLs that 404.",
-      "situation": "You asked the model to append source links inline. It fabricates convincing URLs mixing real domains with fake paths. You already hold the true mapping from passage IDs to URLs.",
+      "prompt": "The needed page is last in a 20-page pack. The ask is first. The write misses it.",
+      "situation": "Order is the lever now. Speed starts at 0.9s. Cost starts at $1.00. Moving the page to the end edge, next to the ask, is cheaper than adding pages.",
       "options": [
         {
-          "label": "Emit symbolic refs like [src:12]; resolve to real URLs post-hoc from your map",
+          "label": "Place the needed page at the end, next to the ask",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.3,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.05
+            "recallAtK": 0.1,
+            "faithfulness": 0.18,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Fine-tune the model until it memorizes the URL table",
+          "label": "Add another twenty pages so order will not matter",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": 0,
-            "costUsdPer1k": 2
+            "recallAtK": 0.02,
+            "faithfulness": -0.14,
+            "latencyMs": 280,
+            "costUsdPer1k": 1.0
           },
           "best": false
         },
         {
-          "label": "Trust URLs whose domains look official",
+          "label": "Move the ask to the middle so it sits on the page",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.35,
-            "latencyMs": -50,
-            "costUsdPer1k": -0.05
+            "recallAtK": -0.04,
+            "faithfulness": -0.1,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Models shouldn't emit ground-truth pointers. Resolve IDs to links yourself after generation.",
-      "xpBase": 46
+      "explanation": "Order matters. Put the page you must use on an edge, close to the ask.",
+      "hint1": "Add pages or move one?",
+      "hint2": "Move it next to the ask.",
+      "reveal": "Seat the needed page on an edge.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d4.s2",
       "worldId": "context-eng",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Auditors need claim-level provenance, not vibes.",
-      "situation": "Your summarizer returns flowing paragraphs; fact-checkers can't map sentences to sources, and downstream tooling wants machine-checkable output with explicit support links.",
+      "prompt": "A template always appends retrieved pages in index order, oldest first.",
+      "situation": "The exception is page 14 of 16. The writer uses page 1. Re-ranking never runs. Wait and bill are already high.",
       "options": [
         {
-          "label": "Constrain output to JSON: claims[], each with text plus ref_ids validated against sources",
+          "label": "Reorder: needed pages on the edges, ask at the end",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.3,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0.12,
+            "faithfulness": 0.16,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Request footnotes politely inside free prose",
+          "label": "Keep index order so the pack is reproducible",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.02,
+            "faithfulness": -0.14,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Generate twice and keep whichever sounds surer",
+          "label": "Delete page numbers so order cannot bias the writer",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.1,
-            "latencyMs": 1200,
-            "costUsdPer1k": 1.8
+            "recallAtK": -0.06,
+            "faithfulness": -0.08,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Schema-bound claims with ref arrays make provenance computable, not decorative.",
-      "xpBase": 46
+      "explanation": "Index order is not use order. Re-seat what must be used.",
+      "hint1": "Is index order use order?",
+      "hint2": "No. Re-seat the needed pages.",
+      "reveal": "Edges for use. Not file order.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d4.s3",
       "worldId": "context-eng",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Context exceeds budget before the question even fits.",
-      "situation": "Top-k retrieval returns 40k tokens; window and latency allow 12k. Naive truncation slices passages mid-thought and drops entity definitions the answer depends on.",
+      "prompt": "Someone shuffles the pack at random each request \u201cto be fair.\u201d",
+      "situation": "The same exception sometimes sits first, sometimes mid-tray. Scores bounce. Cost is unchanged.",
       "options": [
         {
-          "label": "Compress extractively: dedupe chunks, strip boilerplate, keep entities and numbers intact",
+          "label": "Stop the shuffle. Pin needed pages to the edges every time",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.15,
-            "latencyMs": -400,
-            "costUsdPer1k": -1.2
+            "recallAtK": 0.08,
+            "faithfulness": 0.14,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.0
           },
           "best": true
         },
         {
-          "label": "Hard-truncate every chunk at a fixed character count",
+          "label": "Shuffle more so the average seat is fair",
           "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.15,
-            "latencyMs": -300,
-            "costUsdPer1k": -0.8
+            "recallAtK": -0.04,
+            "faithfulness": -0.12,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         },
         {
-          "label": "Raise top-k further for safety",
+          "label": "Fill the window so shuffle noise drowns",
           "metrics": {
             "recallAtK": 0.02,
-            "faithfulness": -0.2,
-            "latencyMs": 800,
-            "costUsdPer1k": 2.5
+            "faithfulness": -0.1,
+            "latencyMs": 240,
+            "costUsdPer1k": 0.9
           },
           "best": false
         }
       ],
-      "explanation": "Compress semantically: dedupe, summarize boilerplate, preserve load-bearing details.",
-      "xpBase": 46
+      "explanation": "Random order makes lost-in-the-middle a lottery. Pin the seats that matter.",
+      "hint1": "Does shuffle make seats fair?",
+      "hint2": "No. It makes a lottery.",
+      "reveal": "Pin needed pages to the edges.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d4.q1",
@@ -1087,16 +1252,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why resolve citation IDs to URLs post-hoc?",
+      "prompt": "Order matters means\u2026",
+      "explanation": "The same pages in a different seat change whether the writer uses them.",
+      "hint1": "Same pages, different seat?",
+      "hint2": "Yes. Use can change.",
+      "reveal": "Seat the pages you must use.",
+      "xpBase": 10,
       "choices": [
-        "URLs shorten prompts",
-        "Models memorize URLs reliably",
-        "Ground truth lives in your systems; models only need stable local IDs",
-        "Post-hoc resolution trains the retriever"
+        "The same pages can be used or skipped by seat",
+        "Order is only a style choice",
+        "Index order is the only legal pack"
       ],
-      "answerIndex": 2,
-      "explanation": "Keep authoritative mappings server-side; swap IDs for links after generation.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d4.q2",
@@ -1104,16 +1271,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Structured outputs of claims plus refs primarily buy…",
+      "prompt": "A cheap first move when a present page is unused is\u2026",
+      "explanation": "Move it to an edge, close to the ask. Adding pages costs wait and bill.",
+      "hint1": "Move or add?",
+      "hint2": "Move it to an edge.",
+      "reveal": "Re-seat. Do not grow the pile.",
+      "xpBase": 12,
       "choices": [
-        "Lower token counts",
-        "Machine-verifiable provenance per claim",
-        "Faster embeddings",
-        "Automatic reranking"
+        "Move it to an edge, close to the ask",
+        "Add twenty more pages",
+        "Delete the ask so the page can lead"
       ],
-      "answerIndex": 1,
-      "explanation": "Typed fields turn provenance into something tests and UIs can consume.",
-      "xpBase": 34
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d4.q3",
@@ -1121,16 +1290,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Generated ref_id='doc_42' isn't in your source set. Treat it as…",
+      "prompt": "Index order is a bad default because\u2026",
+      "explanation": "File order is not use order. The needed page can land in the middle.",
+      "hint1": "File order or use order?",
+      "hint2": "Use order.",
+      "reveal": "Re-seat. Do not ship file order.",
+      "xpBase": 12,
       "choices": [
-        "A valid niche source",
-        "A hallucinated citation; fail validation and retry or abstain",
-        "Proof the corpus grew",
-        "An alias to accept silently"
+        "The needed page can land in the middle",
+        "Indexes cannot store page ids",
+        "Writers can only read file order"
       ],
-      "answerIndex": 1,
-      "explanation": "Refs outside the provided set are fabrications — gate them in validation.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d4.q4",
@@ -1138,16 +1309,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Extractive compression differs from abstractive because it…",
+      "prompt": "Shuffling the pack each request\u2026",
+      "explanation": "Turns lost-in-the-middle into a lottery. Pin the seats that matter.",
+      "hint1": "Fair or lottery?",
+      "hint2": "A lottery.",
+      "reveal": "Pin needed pages. Do not shuffle seats.",
+      "xpBase": 12,
       "choices": [
-        "Rewrites passages freely",
-        "Selects existing sentences verbatim, preserving entities and numbers",
-        "Always drops numbers",
-        "Requires fine-tuning"
+        "Makes use a lottery",
+        "Removes lost-in-the-middle",
+        "Is required for Faithfulness"
       ],
-      "answerIndex": 1,
-      "explanation": "Extraction keeps original spans; abstraction paraphrases and risks distorting specifics.",
-      "xpBase": 34
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d4.q5",
@@ -1155,16 +1328,22 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Select TWO safe context-compression moves.",
+      "prompt": "Pick TWO order moves that help a long pack.",
+      "explanation": "Needed pages on the edges, ask at the end. Random shuffle does not help.",
+      "hint1": "Which two seats?",
+      "hint2": "Needed pages and the ask on edges.",
+      "reveal": "Edges for use. Ask at the end.",
+      "xpBase": 12,
       "choices": [
-        "Deduplicate near-identical chunks",
-        "Drop every numeric value",
-        "Strip repeated headers and boilerplate",
-        "Replace entity names with pronouns"
+        "Put needed pages on the edges",
+        "Place the ask at the end",
+        "Shuffle every request",
+        "Lead with ads"
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Remove redundancy and scaffolding; never sacrifice entities, figures, or definitions.",
-      "xpBase": 36
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "context-eng.d4.q6",
@@ -1172,16 +1351,24 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Pipeline these steps for verifiable answers.",
+      "prompt": "Re-seat a long pack.",
+      "explanation": "Keep the needed pages, put them on the edges, put the ask last, then write.",
+      "hint1": "What sits last?",
+      "hint2": "The ask.",
+      "reveal": "Needed pages on edges. Ask last. Then write.",
+      "xpBase": 14,
       "steps": [
-        "Generate structured claims with ref_ids",
-        "Resolve surviving IDs to human-readable links",
-        "Retrieve and rank passages",
-        "Validate refs are within the provided source set"
+        "Write from the re-seated pack",
+        "Keep the pages this ask needs",
+        "Place the ask at the end",
+        "Put those pages on the edges"
       ],
-      "correctOrder": [2, 0, 3, 1],
-      "explanation": "Retrieve, generate with refs, validate membership, then render links.",
-      "xpBase": 36
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "context-eng.d4.q7",
@@ -1189,15 +1376,26 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match term to definition.",
+      "prompt": "Match the order choice to the result.",
+      "explanation": "Edge, middle, shuffle.",
+      "hint1": "Which order is used?",
+      "hint2": "Edge. Middle skips. Shuffle rolls.",
+      "reveal": "Pin edges. Do not shuffle.",
+      "xpBase": 12,
       "pairs": [
-        { "left": "Claim-level citation", "right": "Each atomic statement carries its own refs" },
-        { "left": "Post-hoc resolution", "right": "Mapping symbolic IDs to real URLs after generation" },
-        { "left": "Extractive compression", "right": "Keeping verbatim high-value spans, dropping the rest" },
-        { "left": "Grounding constraint", "right": "Restricting answers to provided context" }
-      ],
-      "explanation": "Four building blocks of audit-friendly RAG output.",
-      "xpBase": 34
+        {
+          "left": "Needed page at the end",
+          "right": "Usually used"
+        },
+        {
+          "left": "Needed page mid-tray",
+          "right": "Often skipped"
+        },
+        {
+          "left": "Random shuffle each call",
+          "right": "Lottery scores"
+        }
+      ]
     },
     {
       "id": "context-eng.d4.q8",
@@ -1205,16 +1403,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Schema-constrained JSON occasionally fails validation. Best response?",
+      "prompt": "Speed and cost on an order change are\u2026",
+      "explanation": "Wait before the first word, and what you paid to pack. Re-seating is cheaper than adding pages.",
+      "hint1": "Cheaper lever?",
+      "hint2": "Re-seat, do not add pages.",
+      "reveal": "0.9s and $1.00 are the bot now.",
+      "xpBase": 12,
       "choices": [
-        "Ignore schema errors",
-        "Retry with error feedback, then fall back to abstention",
-        "Parse leniently with regex",
-        "Disable validation in prod"
+        "Wait and bill for this pack \u2014 the bot now, not your grade",
+        "A hire-bar you must clear to finish",
+        "Proof order does not change cost"
       ],
-      "answerIndex": 1,
-      "explanation": "Repair loops plus graceful abstention beat silent corruption.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d4.q9",
@@ -1222,16 +1422,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why keep entity mentions intact during compression?",
+      "prompt": "Putting the ask at the end of a long pack helps because\u2026",
+      "explanation": "The writer sees the question next to generation, on a strong seat.",
+      "hint1": "Where should the ask sit?",
+      "hint2": "At the end.",
+      "reveal": "Ask last, on an edge.",
+      "xpBase": 12,
       "choices": [
-        "Entities tokenize cheaply",
-        "Verification matches claims against source entities",
-        "Entities boost style scores",
-        "Pronouns compress better"
+        "The question sits on a strong seat next to the write",
+        "Asks are illegal at the end",
+        "The middle is reserved for questions"
       ],
-      "answerIndex": 1,
-      "explanation": "Swapping names for pronouns breaks the link between claim and source.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d4.q10",
@@ -1239,142 +1441,153 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Claim-level versus answer-level citations: claim-level…",
+      "prompt": "Order is a lever only after you have packed the right pages because\u2026",
+      "explanation": "Re-seating junk still leaves junk. Find the pages, then seat them.",
+      "hint1": "Seat junk?",
+      "hint2": "No. Pack first, then seat.",
+      "reveal": "Right pages first. Then order.",
+      "xpBase": 10,
       "choices": [
-        "Costs more tokens but pinpoints support per statement",
-        "Is always cheaper",
-        "Eliminates hallucination entirely",
-        "Works only with fine-tuning"
+        "Re-seating junk still leaves junk",
+        "Order replaces retrieval",
+        "Edges create missing pages"
       ],
-      "answerIndex": 0,
-      "explanation": "Finer granularity raises overhead yet makes auditing surgical.",
-      "xpBase": 34
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d5.s1",
       "worldId": "context-eng",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "You enabled provider caching, but the bill barely moved.",
-      "situation": "Each request mutates a timestamp and user avatar into the prefix before the static system preamble and few-shot exemplars. Cache hit rate sits near zero despite identical payloads otherwise.",
+      "prompt": "Every team packs differently. One pads. One shuffles. One drops the exception when over budget.",
+      "situation": "Tickets bounce by team. You need one written rule for what to keep, where to seat it, and what to cut.",
       "options": [
         {
-          "label": "Reorder: immutable prefix first (system, tools, exemplars), volatile fields last",
+          "label": "Write a pack policy: keep the answering pages, seat them on edges, cut junk first",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": -800,
-            "costUsdPer1k": -3
+            "recallAtK": 0.12,
+            "faithfulness": 0.18,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Cache the whole conversation including live timestamps",
+          "label": "Let each team keep its habit so ownership stays local",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": -100,
-            "costUsdPer1k": 0.5
+            "recallAtK": -0.06,
+            "faithfulness": -0.14,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Drop caching and negotiate a volume discount instead",
+          "label": "Fill every window and skip a written rule",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": 0,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0.02,
+            "faithfulness": -0.12,
+            "latencyMs": 240,
+            "costUsdPer1k": 0.9
           },
           "best": false
         }
       ],
-      "explanation": "Prefix stability drives hit rate: static content leads, dynamic tail follows.",
-      "xpBase": 52
+      "explanation": "A context policy is a written rule for pack, seat, and cut. Habits are not a policy.",
+      "hint1": "Habit or written rule?",
+      "hint2": "A written rule.",
+      "reveal": "Keep, seat, cut. Same every time.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d5.s2",
       "worldId": "context-eng",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Two retrieved docs disagree on refund windows. The model coin-flips.",
-      "situation": "Policy v2 says 30 days; a stale mirror says 90. Both rank highly, answers alternate unpredictably, and ticket volume spikes whenever users receive the outdated figure.",
+      "prompt": "The policy says cut junk first. A launch thread says keep all twenty pages for the demo.",
+      "situation": "The exception will sit mid-tray again. Speed starts at 0.9s. Cost starts at $1.00.",
       "options": [
         {
-          "label": "Attach version/date/authority metadata and instruct: prefer authority then recency, surface conflicts",
+          "label": "Keep the policy. Cut junk. Seat the exception. Demo the short pack",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.35,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.15
+            "recallAtK": 0.1,
+            "faithfulness": 0.16,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Average the two numbers into one safe figure",
+          "label": "Override the policy for the demo, restore it later",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.3,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.04,
+            "faithfulness": -0.14,
+            "latencyMs": 180,
+            "costUsdPer1k": 0.7
           },
           "best": false
         },
         {
-          "label": "Demote older docs below rank 50 in the index",
+          "label": "Invent a twenty-first summary page so the demo looks complete",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": 0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": 0.02,
+            "faithfulness": -0.18,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
           },
           "best": false
         }
       ],
-      "explanation": "Arbitration needs provenance signals plus an explicit precedence policy stated up front.",
-      "xpBase": 52
+      "explanation": "A demo does not waive the policy. Do not invent a page to fill the tray.",
+      "hint1": "Does a demo waive the cut?",
+      "hint2": "No. Keep the policy.",
+      "reveal": "Cut junk. Do not invent a filler.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d5.s3",
       "worldId": "context-eng",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "A 60-turn agent degrades: early constraints vanish, costs balloon.",
-      "situation": "You resend the full transcript every turn. Early constraints scroll out of effective attention, raw tool results dominate tokens, and p95 latency breaches SLA.",
+      "prompt": "Over budget, the policy is silent on what to drop. Someone drops the citation rule.",
+      "situation": "The pack still fits. Writes lose pointers. Faithfulness looks fine until users cannot check a claim.",
       "options": [
         {
-          "label": "Partition context: pinned system, rolling summary of old turns, verbatim recent k, tool scratchpad",
+          "label": "Amend the policy: never cut the citation rule; cut junk and extras first",
           "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0.25,
-            "latencyMs": -1200,
-            "costUsdPer1k": -2.5
+            "recallAtK": 0.06,
+            "faithfulness": 0.14,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.0
           },
           "best": true
         },
         {
-          "label": "Summarize every turn immediately, including in-flight tool calls",
+          "label": "Keep dropping the citation rule when the budget is tight",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.15,
-            "latencyMs": -600,
-            "costUsdPer1k": -1
+            "recallAtK": -0.02,
+            "faithfulness": -0.16,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Extend the max-window setting and resend everything verbatim",
+          "label": "Drop the ask so more pages fit",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.1,
-            "latencyMs": 2000,
-            "costUsdPer1k": 4
+            "recallAtK": -0.1,
+            "faithfulness": -0.08,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Layer memory: durable pins, compact summary, hot verbatim tail, disposable scratch.",
-      "xpBase": 52
+      "explanation": "A policy must name what is never cut. Pointers stay. Junk goes.",
+      "hint1": "What is never cut?",
+      "hint2": "The citation rule.",
+      "reveal": "Name the untouchables. Cut junk first.",
+      "xpBase": 20
     },
     {
       "id": "context-eng.d5.q1",
@@ -1382,16 +1595,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Provider prompt-caching discounts apply when…",
+      "prompt": "A context policy is\u2026",
+      "explanation": "A written rule for what to pack, where to seat it, and what to cut when over budget.",
+      "hint1": "Written or habitual?",
+      "hint2": "Written. Keep, seat, cut.",
+      "reveal": "One rule. Same seats. Same cuts.",
+      "xpBase": 10,
       "choices": [
-        "Any tokens overlap across requests",
-        "The longest identical prefix matches a cached entry within TTL",
-        "Responses are byte-identical",
-        "Temperature equals zero"
+        "A written keep / seat / cut rule",
+        "Each team\u2019s private habit",
+        "A nightly score with no pack step"
       ],
-      "answerIndex": 1,
-      "explanation": "Providers match exact prefixes; any early divergence forfeits cached-token pricing.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d5.q2",
@@ -1399,16 +1614,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Cache-friendliest ordering of prompt sections?",
+      "prompt": "When the budget is exceeded, a good policy cuts first\u2026",
+      "explanation": "Duplicates and off-ask pages. Not the answering page, and not the citation rule.",
+      "hint1": "Junk or the answer?",
+      "hint2": "Junk first.",
+      "reveal": "Cut copies and extras. Keep the answer.",
+      "xpBase": 12,
       "choices": [
-        "Static system preamble, then tools, exemplars, dynamic user content",
-        "Timestamps first so they're read sooner",
-        "User content interleaved through the preamble",
-        "Random shuffle maximizes overlap"
+        "Duplicates and off-ask pages",
+        "The answering page",
+        "The citation rule"
       ],
-      "answerIndex": 0,
-      "explanation": "Anything immutable goes first; volatile data rides the tail.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d5.q3",
@@ -1416,16 +1633,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Trade-off when tuning cache TTL for a RAG corpus updated hourly?",
+      "prompt": "A launch demo does not waive the policy because\u2026",
+      "explanation": "Users will get the same pack. A one-off pad recreates the dead middle.",
+      "hint1": "Demo exception?",
+      "hint2": "No. Same rule.",
+      "reveal": "Policy stays. Do not pad for a thread.",
+      "xpBase": 12,
       "choices": [
-        "Short TTL wastes refresh budget; long TTL serves stale prefixes",
-        "TTL only affects latency, never correctness",
-        "Longer TTL always improves faithfulness",
-        "Corpus updates invalidate nothing"
+        "Users get the same pack after the demo",
+        "Demos are scored on length",
+        "Policies only apply in staging"
       ],
-      "answerIndex": 0,
-      "explanation": "Balance hit rate against staleness risk; align TTL with update cadence.",
-      "xpBase": 42
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d5.q4",
@@ -1433,16 +1652,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Soundest arbitration policy for conflicting retrieved docs?",
+      "prompt": "Inventing a summary page to fill the tray is a policy miss because\u2026",
+      "explanation": "The writer may cite a page you made up. Fill is not a reason to invent.",
+      "hint1": "May you invent to fill?",
+      "hint2": "No. Do not invent a page.",
+      "reveal": "Cut junk. Do not fabricate filler.",
+      "xpBase": 12,
       "choices": [
-        "Average numeric values across documents",
-        "Prefer highest authority tier, then recency; surface unresolved conflicts explicitly",
-        "Always trust the first chunk retrieved",
-        "Pick whichever document is longer"
+        "You added a page the index never held",
+        "Summaries are required on every pack",
+        "Fillers raise Recall@k by definition"
       ],
-      "answerIndex": 1,
-      "explanation": "Encode precedence rules in metadata plus instructions, and never hide disagreements.",
-      "xpBase": 42
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d5.q5",
@@ -1450,16 +1671,22 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Select TWO patterns that break prompt caches.",
+      "prompt": "Pick TWO things a policy must name.",
+      "explanation": "What is never cut, and where needed pages sit. Vibes are not a clause.",
+      "hint1": "Untouchables and seats?",
+      "hint2": "Yes. Name both.",
+      "reveal": "Never-cut list. Edge seats.",
+      "xpBase": 12,
       "choices": [
-        "Embedding a fresh timestamp early in the prompt",
-        "Editing the shared system preamble",
-        "Appending new turns after a fixed prefix",
-        "Reusing stable tool schemas"
+        "What is never cut",
+        "Where needed pages sit",
+        "Which team owns the vibe",
+        "How to shuffle for fairness"
       ],
-      "answerIndices": [0, 1],
-      "explanation": "Mutations anywhere before the cache breakpoint invalidate everything downstream.",
-      "xpBase": 44
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "context-eng.d5.q6",
@@ -1467,16 +1694,24 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Assemble a partitioned multi-turn context in assembly order.",
+      "prompt": "Apply the policy when over budget.",
+      "explanation": "Keep answering pages, seat them on edges, cut junk, block if an untouchable would be dropped.",
+      "hint1": "What is kept first?",
+      "hint2": "The answering pages.",
+      "reveal": "Keep \u2192 seat \u2192 cut junk \u2192 block if needed.",
+      "xpBase": 14,
       "steps": [
-        "Keep the last k turns verbatim",
-        "Pin durable system and tool instructions",
-        "Route tool output to a disposable buffer",
-        "Fold aged turns into a rolling summary"
+        "Block if an untouchable would be dropped",
+        "Keep the pages that answer the ask",
+        "Cut duplicates and off-ask pages",
+        "Seat those pages on the edges"
       ],
-      "correctOrder": [1, 3, 0, 2],
-      "explanation": "Pin permanents, compress history, hold the hot tail verbatim, quarantine ephemera.",
-      "xpBase": 44
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "context-eng.d5.q7",
@@ -1484,15 +1719,26 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match concept to definition.",
+      "prompt": "Match the miss to the policy clause.",
+      "explanation": "Pad, shuffle, drop pointers.",
+      "hint1": "Which clause stops each?",
+      "hint2": "No pad, pin seats, keep cites.",
+      "reveal": "Policy names the refuse.",
+      "xpBase": 12,
       "pairs": [
-        { "left": "Cache breakpoint", "right": "Prefix boundary where identical content starts billing less" },
-        { "left": "Staleness risk", "right": "Cached prefix serving facts superseded by newer corpus updates" },
-        { "left": "Authority tiering", "right": "Ranking sources by trustworthiness for arbitration" },
-        { "left": "Context partitioning", "right": "Splitting memory into pinned, summarized, verbatim, and ephemeral zones" }
-      ],
-      "explanation": "Four levers for cost-aware, trustworthy multi-turn context.",
-      "xpBase": 42
+        {
+          "left": "Pad to twenty for a demo",
+          "right": "Keep the short pack"
+        },
+        {
+          "left": "Shuffle seats each call",
+          "right": "Pin needed pages to edges"
+        },
+        {
+          "left": "Drop the citation rule",
+          "right": "Never-cut list"
+        }
+      ]
     },
     {
       "id": "context-eng.d5.q8",
@@ -1500,16 +1746,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Two same-authority docs differ only by date. Tiebreak?",
+      "prompt": "Policy belongs in the pack step because\u2026",
+      "explanation": "A nightly review still lets users see a padded or shuffled tray first.",
+      "hint1": "When do users see a bad pack?",
+      "hint2": "Immediately, if you wait.",
+      "reveal": "Apply at pack time, not after tickets.",
+      "xpBase": 12,
       "choices": [
-        "Prefer the more recent effective date",
-        "Concatenate both verbatim and stop",
-        "Discard both as unreliable",
-        "Let sampling temperature decide"
+        "Users should not see a bad pack first",
+        "Pack-time rules are illegal",
+        "Nightly scores replace seating"
       ],
-      "answerIndex": 0,
-      "explanation": "Recency breaks authority ties; quote the winner and disclose the conflict.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d5.q9",
@@ -1517,16 +1765,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Main failure mode of rolling summaries in long chats?",
+      "prompt": "55% and 60% on late meters are\u2026",
+      "explanation": "The bot right now. Use them to see if the policy helped packing.",
+      "hint1": "Grade or bot?",
+      "hint2": "The bot\u2019s starting scores.",
+      "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
+      "xpBase": 12,
       "choices": [
-        "Summaries cost more than raw turns",
-        "Drift: small distortions accumulate until pinned facts get contradicted",
-        "Summaries cannot be generated incrementally",
-        "Models refuse to read their own summaries"
+        "Starting Recall@k and Faithfulness for the bot, not your grade",
+        "A hire-bar you must clear to finish the level",
+        "Proof the policy is already done"
       ],
-      "answerIndex": 1,
-      "explanation": "Anchor summaries to durable pins and periodically re-ground against sources.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "context-eng.d5.q10",
@@ -1534,16 +1784,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Raising cache hit rate from 60% to 90% on a mostly-static workload…",
+      "prompt": "Context policy means\u2026",
+      "explanation": "Write the keep / seat / cut rule, apply it every time, and never invent a page to fill the tray.",
+      "hint1": "What is the rule?",
+      "hint2": "Keep, seat, cut. No invented filler.",
+      "reveal": "Same pack rule. No demo waiver.",
+      "xpBase": 10,
       "choices": [
-        "Cuts billed input tokens roughly in half for the static share",
-        "Doubles inference latency",
-        "Forces re-embedding of the corpus",
-        "Has no billing effect"
+        "A written keep / seat / cut rule with no invented filler",
+        "Fill the window whenever a demo is booked",
+        "Replace packing with a larger writer"
       ],
-      "answerIndex": 0,
-      "explanation": "Cached prefix tokens bill at a steep discount, so hits translate near-linearly to savings.",
-      "xpBase": 38
+      "answerIndex": 0
     }
   ]
 }

@@ -29,6 +29,20 @@ describe('lessons data', () => {
     expect(hasLesson('vector-search', 5)).toBe(true)
     expect(hasLesson('hybrid-rrf', 1)).toBe(true)
     expect(hasLesson('hybrid-rrf', 5)).toBe(true)
+    expect(hasLesson('reranking', 1)).toBe(true)
+    expect(hasLesson('reranking', 5)).toBe(true)
+    expect(hasLesson('query-rewrite', 1)).toBe(true)
+    expect(hasLesson('query-rewrite', 5)).toBe(true)
+    expect(hasLesson('eval-metrics', 1)).toBe(true)
+    expect(hasLesson('eval-metrics', 5)).toBe(true)
+    expect(hasLesson('faithfulness', 1)).toBe(true)
+    expect(hasLesson('faithfulness', 5)).toBe(true)
+    expect(hasLesson('context-eng', 1)).toBe(true)
+    expect(hasLesson('context-eng', 5)).toBe(true)
+    expect(hasLesson('agentic-rag', 1)).toBe(true)
+    expect(hasLesson('agentic-rag', 5)).toBe(true)
+    expect(hasLesson('production', 1)).toBe(true)
+    expect(hasLesson('production', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -104,6 +118,76 @@ describe('lessons data', () => {
       'dual-retrieve',
       'measure-mix',
       'lean-mix',
+      'second-pass',
+      'name-rerank',
+      'pair-score',
+      'name-cross',
+      'pair-wait',
+      'name-rerank-scores',
+      'when-skip',
+      'skip-budget',
+      'cascade-funnel',
+      'spend-few',
+      'restated-ask',
+      'name-rewrite',
+      'fake-passage',
+      'name-hyde',
+      'several-asks',
+      'name-multi-scores',
+      'dangling-that',
+      'followup-budget',
+      'rewrite-vs-raw',
+      'keep-ids',
+      'two-jobs-score',
+      'name-score-answers',
+      'gold-card',
+      'name-gold-set',
+      'offline-run',
+      'name-offline-scores',
+      'live-signals',
+      'online-budget',
+      'gate-bar',
+      'ship-or-stop',
+      'stay-on-pages',
+      'name-grounded',
+      'cite-span',
+      'name-cite-claim',
+      'two-hallucinations',
+      'name-faith-scores',
+      'judge-rubric',
+      'judge-budget',
+      'cite-or-stop-guard',
+      'guard-stack',
+      'pack-few',
+      'name-pack',
+      'lost-middle',
+      'name-u-shape',
+      'token-budget',
+      'name-budget-scores',
+      'order-edges',
+      'order-budget',
+      'policy-card',
+      'policy-drop',
+      'look-then-check',
+      'name-tool-loop',
+      'next-look-first',
+      'name-plan-act',
+      'chain-of-looks',
+      'name-multi-hop',
+      'pass-cap-refuse',
+      'stop-budget',
+      'path-not-last-line',
+      'name-agent-eval',
+      'ship-gate',
+      'name-ship-safely',
+      'fresh-clock',
+      'name-fresh-sla',
+      'acl-at-retrieve',
+      'name-acl-scores',
+      'cost-cap',
+      'cost-budget-meters',
+      'ops-card',
+      'ops-never-cut',
       'none',
       undefined,
     ])
@@ -333,6 +417,291 @@ describe('lessons data', () => {
         expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
       }
     }
+  })
+
+  it('reranking d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('reranking', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring|hyde|ragas|colbert|listwise/i)
+    }
+  })
+
+  it('reranking L1 never names cross-encoder or mounts pipeline visuals', () => {
+    const lesson = getLesson('reranking', 1)
+    expect(lesson).toBeDefined()
+    const beginner = new Set(['second-pass', 'name-rerank'])
+    for (const p of lesson!.panels) {
+      expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+    }
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/cross-encoder|bi-encoder|Recall@k|cascade|512t|idea-shaped/i)
+    expect(blob).toMatch(/rerank/i)
+  })
+
+  it('reranking L2 names bi-encoder and cross-encoder', () => {
+    const lesson = getLesson('reranking', 2)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/bi-encoder/i)
+    expect(blob).toMatch(/cross-encoder/i)
+    expect(blob).not.toMatch(/cascade|Recall@k/i)
+    for (const p of lesson!.panels) {
+      expect(['pair-score', 'name-cross'].includes(p.visual as string), `${p.title}`).toBe(true)
+    }
+  })
+
+  it('reranking L3 names the two scores before scenario meters', () => {
+    const lesson = getLesson('reranking', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).not.toMatch(/cascade|typeahead/i)
+  })
+
+  it('reranking L3–5 stay on teach-first visuals, no pipeline / rerank-bars / radar', () => {
+    const allowed: Record<3 | 4 | 5, Set<string>> = {
+      3: new Set(['pair-wait', 'name-rerank-scores']),
+      4: new Set(['when-skip', 'skip-budget']),
+      5: new Set(['cascade-funnel', 'spend-few']),
+    }
+    const banned = /pipeline|chunks|rerank-bars|metrics-radar|hybrid-venn/
+    for (const depth of [3, 4, 5] as const) {
+      const lesson = getLesson('reranking', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)
+        expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+    }
+  })
+
+  it('query-rewrite d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('query-rewrite', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring|ragas|colbert|listwise/i)
+    }
+  })
+
+  it('query-rewrite L1 never names HyDE or mounts pipeline visuals', () => {
+    const lesson = getLesson('query-rewrite', 1)
+    expect(lesson).toBeDefined()
+    const beginner = new Set(['restated-ask', 'name-rewrite'])
+    for (const p of lesson!.panels) {
+      expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+    }
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/hyde|multi-query|follow-up|Recall@k|512t|idea-shaped/i)
+    expect(blob).toMatch(/rewrite/i)
+  })
+
+  it('query-rewrite L2 names HyDE', () => {
+    const lesson = getLesson('query-rewrite', 2)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/hyde/i)
+    expect(blob).not.toMatch(/multi-query|follow-up|Recall@k/i)
+    for (const p of lesson!.panels) {
+      expect(['fake-passage', 'name-hyde'].includes(p.visual as string), `${p.title}`).toBe(true)
+    }
+  })
+
+  it('query-rewrite L3 names the two scores before scenario meters', () => {
+    const lesson = getLesson('query-rewrite', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).not.toMatch(/follow-up|ragas/i)
+  })
+
+  it('query-rewrite L3–5 stay on teach-first visuals, no pipeline / rerank-bars / radar', () => {
+    const allowed: Record<3 | 4 | 5, Set<string>> = {
+      3: new Set(['several-asks', 'name-multi-scores']),
+      4: new Set(['dangling-that', 'followup-budget']),
+      5: new Set(['rewrite-vs-raw', 'keep-ids']),
+    }
+    const banned = /pipeline|chunks|rerank-bars|metrics-radar|hybrid-venn/
+    for (const depth of [3, 4, 5] as const) {
+      const lesson = getLesson('query-rewrite', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)
+        expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+    }
+  })
+
+  it('eval-metrics d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('eval-metrics', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|ragas|colbert|llm-as-judge/i)
+    }
+  })
+
+  it('eval-metrics L1 never names gold set or Recall@k', () => {
+    const lesson = getLesson('eval-metrics', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/gold set|offline|online|Recall@k|ragas/i)
+    expect(blob).toMatch(/score/i)
+    for (const p of lesson!.panels) {
+      expect(['two-jobs-score', 'name-score-answers'].includes(p.visual as string)).toBe(true)
+    }
+  })
+
+  it('eval-metrics L3 names the two scores', () => {
+    const lesson = getLesson('eval-metrics', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).toMatch(/offline/i)
+  })
+
+  it('faithfulness d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('faithfulness', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|hamster|bedtime|class robot/i)
+    }
+  })
+
+  it('faithfulness L1 never names hallucination, judge, or Recall@k', () => {
+    const lesson = getLesson('faithfulness', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/hallucination|judge|ragas|Recall@k/i)
+    expect(blob).toMatch(/grounded|pages/i)
+    for (const p of lesson!.panels) {
+      expect(['stay-on-pages', 'name-grounded'].includes(p.visual as string)).toBe(true)
+    }
+  })
+
+  it('faithfulness L3 names hallucination and the two scores', () => {
+    const lesson = getLesson('faithfulness', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/hallucination/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+  })
+
+  it('faithfulness L4 names judge and RAGAS', () => {
+    const lesson = getLesson('faithfulness', 4)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/judge/i)
+    expect(blob).toMatch(/RAGAS/)
+  })
+
+  it('context-eng d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('context-eng', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|crayon|show-and-tell|drawing robot/i)
+    }
+  })
+
+  it('context-eng L1 never names lost-in-the-middle or Recall@k', () => {
+    const lesson = getLesson('context-eng', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/lost in the middle|token|Recall@k/i)
+    expect(blob).toMatch(/pack/i)
+    for (const p of lesson!.panels) {
+      expect(['pack-few', 'name-pack'].includes(p.visual as string)).toBe(true)
+    }
+  })
+
+  it('context-eng L2 names lost in the middle', () => {
+    const lesson = getLesson('context-eng', 2)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/lost in the middle/i)
+  })
+
+  it('context-eng L3 names the token budget and the two scores', () => {
+    const lesson = getLesson('context-eng', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/token budget/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+  })
+
+  it('agentic-rag d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('agentic-rag', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|parrot|penguin|stamp/i)
+    }
+  })
+
+  it('agentic-rag L1 never names multi-hop or Recall@k', () => {
+    const lesson = getLesson('agentic-rag', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/plan then act|multi-hop|Recall@k/i)
+    expect(blob).toMatch(/loop|check/i)
+  })
+
+  it('agentic-rag L3 names multi-hop and the two scores', () => {
+    const lesson = getLesson('agentic-rag', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/multi-hop/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+  })
+
+  it('production d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('production', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|parrot|penguin|stamp|lemonade/i)
+    }
+  })
+
+  it('production L1 never names freshness SLA, ACL, or Recall@k', () => {
+    const lesson = getLesson('production', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/freshness sla|acl filter|Recall@k|cost budget|ops playbook/i)
+    expect(blob).toMatch(/ship|replay|slice/i)
+  })
+
+  it('production L3 names ACL filters and the two scores', () => {
+    const lesson = getLesson('production', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/ACL filter/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
   })
 
   it('rag-basics L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {

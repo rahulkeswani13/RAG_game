@@ -31,11 +31,18 @@ describe('meterCopy', () => {
     expect(formatMeterValue('cost', SCENARIO_BASE, 'embeddings').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'vector-search').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'hybrid-rrf').text).toBe('$1.00')
-    expect(formatMeterValue('cost', SCENARIO_BASE, 'reranking').text).toBe('$1.00/1k')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'reranking').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'query-rewrite').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'eval-metrics').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'faithfulness').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'context-eng').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'agentic-rag').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'production').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'unconverted-lab').text).toBe('$1.00/1k')
   })
 
   it('later worlds keep a short choose-a-change coach', () => {
-    const coach = scenarioCoach('reranking', 1)
+    const coach = scenarioCoach('unconverted-lab', 1)
     expect(coach.length).toBeGreaterThan(8)
     expect(coach).not.toMatch(/watch the meters/i)
   })
@@ -187,6 +194,94 @@ describe('meterCopy', () => {
     }
   })
 
+  it('reranking L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('reranking', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
+      expect(scenarioCoach('reranking', depth)).toMatch(/55%/)
+      expect(scenarioCoach('reranking', depth)).toMatch(/higher is better/i)
+      expect(meterStartNote('reranking', depth)).toMatch(/shortlist/i)
+    }
+  })
+
+  it('reranking L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('reranking', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(scenarioCoach('reranking', 3)).toMatch(/needed page/i)
+    expect(meterStartNote('reranking', 3)).toMatch(/starting/i)
+  })
+
+  it('query-rewrite L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('query-rewrite', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
+      expect(scenarioCoach('query-rewrite', depth)).toMatch(/55%/)
+      expect(scenarioCoach('query-rewrite', depth)).toMatch(/higher is better/i)
+      expect(meterStartNote('query-rewrite', depth)).toMatch(/restated ask|page/i)
+    }
+  })
+
+  it('query-rewrite L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('query-rewrite', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(scenarioCoach('query-rewrite', 3)).toMatch(/needed page/i)
+    expect(meterStartNote('query-rewrite', 3)).toMatch(/starting/i)
+  })
+
+  it('eval-metrics L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('eval-metrics', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(scenarioCoach('eval-metrics', depth)).toMatch(/55%/)
+      expect(meterStartNote('eval-metrics', depth)).toMatch(/official ask|page/i)
+    }
+  })
+
+  it('eval-metrics L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('eval-metrics', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(meterStartNote('eval-metrics', 3)).toMatch(/gold page/i)
+  })
+
+  it('eval-metrics L4–5: Speed / Cost after live-signal teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('eval-metrics', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(scenarioCoach('eval-metrics', depth)).toMatch(/0\.9s/)
+      expect(meterStartNote('eval-metrics', depth)).toMatch(/wait|live/i)
+    }
+  })
+
+  it('query-rewrite L4–5: Speed / Cost after follow-up teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('query-rewrite', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(scenarioCoach('query-rewrite', depth)).toMatch(/0\.9s/)
+      expect(scenarioCoach('query-rewrite', depth)).toMatch(/lower is better/i)
+      expect(meterStartNote('query-rewrite', depth)).toMatch(/wait|rewrite/i)
+    }
+  })
+
+  it('reranking L4–5: Speed / Cost after skip teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('reranking', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(scenarioCoach('reranking', depth)).toMatch(/0\.9s/)
+      expect(scenarioCoach('reranking', depth)).toMatch(/lower is better/i)
+      expect(meterStartNote('reranking', depth)).toMatch(/wait|pair/i)
+    }
+  })
+
   it('chunking L4–5: Speed / Cost after overlap teaching', () => {
     for (const depth of [4, 5] as const) {
       const meters = meterCopy('chunking', depth)
@@ -195,6 +290,118 @@ describe('meterCopy', () => {
       expect(scenarioCoach('chunking', depth)).toMatch(/0\.9s/)
       expect(scenarioCoach('chunking', depth)).toMatch(/lower is better/i)
       expect(meterStartNote('chunking', depth)).toMatch(/wait|copies/i)
+    }
+  })
+
+  it('faithfulness L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('faithfulness', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(scenarioCoach('faithfulness', depth)).toMatch(/55%/)
+      expect(meterStartNote('faithfulness', depth)).toMatch(/starting/i)
+    }
+  })
+
+  it('faithfulness L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('faithfulness', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(meterStartNote('faithfulness', 3)).toMatch(/retrieved pile|making the cut/i)
+  })
+
+  it('faithfulness L4–5: Speed / Cost after judge teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('faithfulness', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(scenarioCoach('faithfulness', depth)).toMatch(/0\.9s/)
+      expect(scenarioCoach('faithfulness', depth)).toMatch(/lower is better/i)
+      expect(meterStartNote('faithfulness', depth)).toMatch(/wait|judge/i)
+    }
+  })
+
+  it('context-eng L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('context-eng', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(scenarioCoach('context-eng', depth)).toMatch(/55%/)
+      expect(meterStartNote('context-eng', depth)).toMatch(/starting/i)
+    }
+  })
+
+  it('context-eng L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('context-eng', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(meterStartNote('context-eng', 3)).toMatch(/actually saw|making the cut/i)
+  })
+
+  it('context-eng L4–5: Speed / Cost after order teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('context-eng', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(scenarioCoach('context-eng', depth)).toMatch(/0\.9s/)
+      expect(scenarioCoach('context-eng', depth)).toMatch(/lower is better/i)
+      expect(meterStartNote('context-eng', depth)).toMatch(/wait|pack/i)
+    }
+  })
+
+  it('agentic-rag L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('agentic-rag', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(scenarioCoach('agentic-rag', depth)).toMatch(/55%/)
+      expect(meterStartNote('agentic-rag', depth)).toMatch(/starting/i)
+    }
+  })
+
+  it('agentic-rag L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('agentic-rag', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(meterStartNote('agentic-rag', 3)).toMatch(/hops|making the cut/i)
+  })
+
+  it('agentic-rag L4–5: Speed / Cost after stop teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('agentic-rag', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(scenarioCoach('agentic-rag', depth)).toMatch(/0\.9s/)
+      expect(scenarioCoach('agentic-rag', depth)).toMatch(/lower is better/i)
+      expect(meterStartNote('agentic-rag', depth)).toMatch(/wait|look/i)
+    }
+  })
+
+  it('production L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('production', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(scenarioCoach('production', depth)).toMatch(/55%/)
+      expect(meterStartNote('production', depth)).toMatch(/starting/i)
+    }
+  })
+
+  it('production L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('production', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(meterStartNote('production', 3)).toMatch(/authorized|making the cut/i)
+  })
+
+  it('production L4–5: Speed / Cost after budget teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('production', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(scenarioCoach('production', depth)).toMatch(/0\.9s/)
+      expect(scenarioCoach('production', depth)).toMatch(/lower is better/i)
+      expect(meterStartNote('production', depth)).toMatch(/wait|paid/i)
     }
   })
 })

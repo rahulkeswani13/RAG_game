@@ -99,7 +99,12 @@ for (const file of files) {
     }
     if (item.depth <= 2 && !item.explanation.startsWith('http')) {
       const hit = containsJargon(`${item.prompt} ${item.explanation} ${item.hint1 ?? ''} ${item.hint2 ?? ''} ${item.reveal ?? ''}`)
-      if (hit) findings.push({ level: 'warn', where: w, message: `jargon "${hit}" at depth ${item.depth}` })
+      const taughtHere =
+        (world.id === 'reranking' &&
+          item.depth === 2 &&
+          (hit === 'cross-encoder' || hit === 'bi-encoder')) ||
+        (world.id === 'query-rewrite' && item.depth === 2 && hit === 'hyde')
+      if (hit && !taughtHere) findings.push({ level: 'warn', where: w, message: `jargon "${hit}" at depth ${item.depth}` })
     }
     if (isHireHintItem(item.worldId, item.depth)) {
       if (!item.hint1 || !item.hint2 || !item.reveal) {

@@ -3,8 +3,9 @@
     "id": "reranking",
     "order": 6,
     "title": "Reranking",
-    "blurb": "A sharper second pass on your top results.",
-    "hue": "retrieval"
+    "blurb": "Re-score a shortlist so the writer sees the pages that actually answer.",
+    "hue": "retrieval",
+    "objective": "Second pass on a shortlist. Joint scoring, wait, skip, and cascade come later."
   },
   "items": [
     {
@@ -12,41 +13,41 @@
       "worldId": "reranking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Your page-grabbing robot brings a huge messy pile. What now?",
-      "situation": "You ask 'how do plants drink water?' The fast robot slams 20 pages on the table in one second. Some pages are right, some are about watering flowers at a race track. The answering robot gets confused.",
+      "prompt": "The refund exception sits at page twelve of forty.",
+      "situation": "A support bot fetches forty policy pages in one grab. The writer reads the first few and misses the exception buried mid-list. The reply sounds sure and skips the cap.",
       "options": [
         {
-          "label": "Teach a patient friend to slowly read the pile and hand over the best three pages",
+          "label": "Re-score the shortlist against this question and put the best pages first",
           "metrics": {
-            "recallAtK": 0.25,
+            "recallAtK": 0.22,
             "faithfulness": 0.2,
-            "latencyMs": 150,
+            "latencyMs": 140,
             "costUsdPer1k": 0.5
           },
           "best": true
         },
         {
-          "label": "Tell the fast robot to grab even more pages next time",
+          "label": "Fetch eighty pages so the exception is somewhere in the pile",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.05,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.8
+            "recallAtK": 0.04,
+            "faithfulness": -0.12,
+            "latencyMs": 320,
+            "costUsdPer1k": 1.1
           },
           "best": false
         },
         {
-          "label": "Make everyone read faster and grab quicker",
+          "label": "Tell the writer to try harder on the same messy pile",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.1,
-            "latencyMs": -200,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0,
+            "faithfulness": 0.04,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "A quick grab gets maybes. A careful second reader turns maybes into your best three pages.",
+      "explanation": "A second pass re-orders the shortlist. Grabbing more pages buries the useful one. The writer cannot fix a bad top slot.",
       "xpBase": 20
     },
     {
@@ -54,41 +55,41 @@
       "worldId": "reranking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The perfect page is buried at spot number eight.",
-      "situation": "The best page about kite flying hides near the bottom of the pile. The answering robot reads the top pages, gives up on the rest, and repeats the wrong stuff it saw first.",
+      "prompt": "The needed page is in the pile. The order is wrong.",
+      "situation": "Logs show the needed page lands in the top forty every time. The writer still cites a near-match that sat on top. First-pass order is not answer order.",
       "options": [
         {
-          "label": "Throw away half the pile so the pile looks tidy",
+          "label": "Run a second pass that ranks each shortlisted page by whether it answers this question",
           "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.05,
-            "latencyMs": -150,
-            "costUsdPer1k": -0.3
-          },
-          "best": false
-        },
-        {
-          "label": "Have the careful reader move the best page up to the very front",
-          "metrics": {
-            "recallAtK": 0.22,
-            "faithfulness": 0.18,
+            "recallAtK": 0.18,
+            "faithfulness": 0.22,
             "latencyMs": 120,
             "costUsdPer1k": 0.4
           },
           "best": true
         },
         {
-          "label": "Ask the answering robot to try harder and read all ten pages",
+          "label": "Rebuild the whole index with a longer meaning list",
+          "metrics": {
+            "recallAtK": 0.03,
+            "faithfulness": 0,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Paste all forty pages into the prompt and hope",
           "metrics": {
             "recallAtK": 0.02,
-            "faithfulness": 0.05,
+            "faithfulness": -0.1,
             "latencyMs": 400,
-            "costUsdPer1k": 1.2
+            "costUsdPer1k": 1.6
           },
           "best": false
         }
       ],
-      "explanation": "Moving the right page to the front beats hoping someone reads to the bottom.",
+      "explanation": "If the page is already in the shortlist, re-order it. A longer index or a stuffed prompt does not fix rank.",
       "xpBase": 20
     },
     {
@@ -96,41 +97,41 @@
       "worldId": "reranking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Answers got better, but now everything takes a bit longer.",
-      "situation": "Since the careful reader joined, answers are right much more often. But waiting went from quick to a little less quick. Your friend says any extra wait at all is terrible.",
+      "prompt": "A teammate wants the careful pass to scan the whole library.",
+      "situation": "Someone says the second reader should score every stored page, not just the shortlist. The first grab already took a second. The library has tens of thousands of pages.",
       "options": [
         {
-          "label": "Fire the careful reader to save every second",
-          "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": -0.2,
-            "latencyMs": -180,
-            "costUsdPer1k": -0.5
-          },
-          "best": false
-        },
-        {
-          "label": "Keep the careful reader — a small extra wait buys much better answers",
+          "label": "Keep the careful pass on the shortlist. A miss outside that list cannot be recovered",
           "metrics": {
             "recallAtK": 0.2,
-            "faithfulness": 0.2,
-            "latencyMs": 140,
-            "costUsdPer1k": 0.4
+            "faithfulness": 0.18,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.3
           },
           "best": true
         },
         {
-          "label": "Add five readers who each read everything twice",
+          "label": "Score every stored page on every question",
           "metrics": {
-            "recallAtK": 0.03,
-            "faithfulness": 0.02,
-            "latencyMs": 900,
-            "costUsdPer1k": 3
+            "recallAtK": 0.05,
+            "faithfulness": 0.04,
+            "latencyMs": 8000,
+            "costUsdPer1k": 12
+          },
+          "best": false
+        },
+        {
+          "label": "Drop the first grab and run only the careful pass",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.05,
+            "latencyMs": 6000,
+            "costUsdPer1k": 10
           },
           "best": false
         }
       ],
-      "explanation": "A small, patient wait that buys right answers is usually a great deal.",
+      "explanation": "The second pass only re-orders what arrived. It cannot invent a page the first grab missed. Do not score the whole library.",
       "xpBase": 20
     },
     {
@@ -139,15 +140,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What does the careful friend do with the big pile of pages?",
+      "prompt": "What does the second pass change?",
       "choices": [
-        "Reads them properly and picks the best three",
-        "Eats them",
-        "Hides them under the bed",
-        "Makes the pile bigger"
+        "The order of pages already in the shortlist",
+        "The stored library itself",
+        "The user’s wording"
       ],
       "answerIndex": 0,
-      "explanation": "The second reader checks each page properly and hands over only the best few.",
+      "explanation": "Rerank re-scores the shortlist. It does not rebuild the index or rewrite the question.",
       "xpBase": 10
     },
     {
@@ -156,15 +156,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why not just grab MORE pages instead of picking carefully?",
+      "prompt": "The needed page is not in the shortlist. What can a second pass do?",
       "choices": [
-        "More paper always wins",
-        "The right page gets lost in a giant pile",
-        "Robots love heavy backpacks",
-        "Pages get lonely"
+        "Recover it from the rest of the library",
+        "Nothing — a miss stays a miss",
+        "Guess the missing page from nearby titles"
       ],
       "answerIndex": 1,
-      "explanation": "A mountain of maybe-right pages buries the good ones. Picking beats piling.",
+      "explanation": "The second pass only sees what the first grab sent. A miss outside that list is gone.",
       "xpBase": 10
     },
     {
@@ -173,15 +172,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Where should the very best page end up?",
+      "prompt": "Why not just grab more pages instead of re-ordering?",
       "choices": [
-        "Under the pile",
-        "Torn into pieces",
-        "Right at the top, in front",
-        "In a locked drawer"
+        "More pages always raise answer quality",
+        "The useful page gets buried and the writer reads the wrong top slot",
+        "The first grab refuses large piles"
       ],
-      "answerIndex": 2,
-      "explanation": "What sits on top gets read first and used most. Order matters.",
+      "answerIndex": 1,
+      "explanation": "A wider pile without a second pass still leaves junk on top. Order is the fix.",
       "xpBase": 10
     },
     {
@@ -190,15 +188,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which teammate should be slow and careful?",
+      "prompt": "The first grab is fast and wide. The second pass should be…",
       "choices": [
-        "The grabbing teammate",
-        "Both teammates always",
-        "Neither teammate",
-        "The checking teammate"
+        "Just as wide, over the whole library",
+        "Careful, and only on the shortlist",
+        "Skipped whenever answers already sound fluent"
       ],
-      "answerIndex": 3,
-      "explanation": "Grabbing should be quick; checking should be careful. Different jobs, different speeds.",
+      "answerIndex": 1,
+      "explanation": "Fast coverage first, careful order second. Fluency is not a quality check.",
       "xpBase": 10
     },
     {
@@ -207,18 +204,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO jobs of the careful checker.",
+      "prompt": "Pick TWO jobs of the second pass.",
       "choices": [
-        "Read the question and each page together",
-        "Grab pages super fast",
-        "Put the best pages at the front",
-        "Shred leftover pages"
+        "Score each shortlisted page against this question",
+        "Put the best pages first for the writer",
+        "Add new pages from outside the shortlist",
+        "Rebuild the stored meaning map"
       ],
       "answerIndices": [
         0,
-        2
+        1
       ],
-      "explanation": "The checker judges pages against your exact question and ranks winners first.",
+      "explanation": "Rerank judges the shortlist and re-orders it. It does not fetch extras or rebuild storage.",
       "xpBase": 12
     },
     {
@@ -227,20 +224,20 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the helper's steps in order.",
+      "prompt": "Put the two-pass lookup in order.",
       "steps": [
-        "Read the pile and pick the best three",
-        "Answer using those three pages",
-        "Grab a big pile of maybe-right pages fast",
+        "Re-score the shortlist against the question",
+        "Grab a wide set of maybe-right pages fast",
+        "Keep the best few for the writer",
         "Hear the question"
       ],
       "correctOrder": [
         3,
-        2,
+        1,
         0,
-        1
+        2
       ],
-      "explanation": "Question, quick grab, careful pick, answer. Two passes, one good answer.",
+      "explanation": "Question, wide grab, careful re-score, then a tight handoff. That is rerank.",
       "xpBase": 14
     },
     {
@@ -249,22 +246,22 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each teammate to its job.",
+      "prompt": "Match each stage to its job.",
       "pairs": [
         {
-          "left": "Grabbing robot",
-          "right": "Fetches lots of maybe-right pages fast"
+          "left": "First grab",
+          "right": "Fast, wide shortlist"
         },
         {
-          "left": "Careful reader",
-          "right": "Finds the truly best three"
+          "left": "Second pass",
+          "right": "Careful order on that list"
         },
         {
-          "left": "Answering robot",
-          "right": "Uses those pages to reply"
+          "left": "Writer",
+          "right": "Answers from the re-ordered few"
         }
       ],
-      "explanation": "Fast hands, careful eyes, and a voice: the two-pass team.",
+      "explanation": "Coverage, then order, then the write. Three jobs, not one.",
       "xpBase": 12
     },
     {
@@ -273,15 +270,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Checking pages carefully makes answers…",
+      "prompt": "A wrong page sits on top of the shortlist. What usually happens?",
       "choices": [
-        "Slower but better",
-        "Faster and worse",
-        "Purple",
-        "Exactly the same"
+        "The writer copies the wrong page",
+        "The pile re-sorts itself",
+        "The first grab deletes the wrong page"
       ],
       "answerIndex": 0,
-      "explanation": "The careful pass trades a little speed for much better answers.",
+      "explanation": "The writer reads what sits first. A bad top slot becomes a bad answer.",
       "xpBase": 10
     },
     {
@@ -290,16 +286,15 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A wrong page sits on top of the pile. What probably happens?",
+      "prompt": "When is a second pass the right fix?",
       "choices": [
-        "Nothing ever",
-        "The answer copies the wrong page",
-        "The pile fixes itself",
-        "Everyone celebrates"
+        "The needed page never arrives at all",
+        "The needed page arrives but sits too far down",
+        "The writer invents a claim the pages never made"
       ],
       "answerIndex": 1,
-      "explanation": "Top-of-pile pages steer the answer. Bad top slot, bad answer.",
-      "xpBase": 10
+      "explanation": "Rerank fixes order. A total miss is a first-grab problem. An invented claim is a write problem.",
+      "xpBase": 12
     },
     {
       "id": "reranking.d1.q10",
@@ -307,15 +302,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which job is most like the careful friend's?",
+      "prompt": "Rerank means…",
       "choices": [
-        "A sprinter who never looks back",
-        "A judge who reads every essay and picks the best three",
-        "A chef who dumps all the spices in",
-        "An artist who paints faster than anyone"
+        "A second pass that re-orders a shortlist for this question",
+        "A wider first grab with no extra scoring",
+        "A rebuild of every stored page"
       ],
-      "answerIndex": 1,
-      "explanation": "Judging entries against what was asked and ranking them — that's the careful pass.",
+      "answerIndex": 0,
+      "explanation": "Rerank is re-scoring the shortlist, not fetching more or rebuilding storage.",
       "xpBase": 10
     },
     {
@@ -323,41 +317,41 @@
       "worldId": "reranking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Search returns 50 results; only about five are useful.",
-      "situation": "Your study app searches notes in milliseconds but returns 50 mixed results. The answer step grabs whatever it sees first and often misses genuinely useful paragraphs sitting mid-list.",
+      "prompt": "“Causes nausea” ranks next to “treatment for nausea.”",
+      "situation": "The first pass encoded the question and each page on its own. Those two pages sit near each other. The writer cites the wrong one. Separate lists never saw the pair together.",
       "options": [
         {
-          "label": "Return all 50 and hope the answer step sorts it out",
+          "label": "Score each candidate as a pair with the question so the model reads them together",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.15,
-            "latencyMs": 350,
-            "costUsdPer1k": 1.5
-          },
-          "best": false
-        },
-        {
-          "label": "Add a second-pass checker that scores each result against the actual question",
-          "metrics": {
-            "recallAtK": 0.18,
+            "recallAtK": 0.12,
             "faithfulness": 0.22,
-            "latencyMs": 140,
+            "latencyMs": 150,
             "costUsdPer1k": 0.9
           },
           "best": true
         },
         {
-          "label": "Show results raw and let users scroll forever",
+          "label": "Double the shortlist and keep the same separate scoring",
           "metrics": {
-            "recallAtK": -0.1,
+            "recallAtK": 0.04,
             "faithfulness": -0.05,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.5
+            "latencyMs": 200,
+            "costUsdPer1k": 0.6
+          },
+          "best": false
+        },
+        {
+          "label": "Ask the writer to ignore pages that share a word",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.05,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "The first pass finds candidates; a scoring second pass surfaces the ones that truly answer.",
+      "explanation": "A cross-encoder reads question and page together. Separate encodings flatten negation and conditions.",
       "xpBase": 36
     },
     {
@@ -365,41 +359,41 @@
       "worldId": "reranking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "After adding the careful checker, the app feels laggy.",
-      "situation": "The new checker scores all 50 candidates and adds noticeable lag on every search. Users complain the app got slower, though answers did improve.",
+      "prompt": "A teammate wants the joint reader on the whole corpus.",
+      "situation": "The careful pair-scorer is accurate. Someone proposes running it against every stored page so nothing is missed. The library is large. Each pair needs a fresh pass.",
       "options": [
         {
-          "label": "Score only the top 10 candidates instead of all 50",
+          "label": "Keep the joint reader on the shortlist. It cannot be the first grab",
           "metrics": {
-            "recallAtK": 0.12,
+            "recallAtK": 0.1,
             "faithfulness": 0.18,
-            "latencyMs": -90,
-            "costUsdPer1k": -0.4
+            "latencyMs": 140,
+            "costUsdPer1k": 0.8
           },
           "best": true
         },
         {
-          "label": "Remove the checker entirely",
+          "label": "Run the joint reader on every stored page",
           "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.2,
-            "latencyMs": -150,
-            "costUsdPer1k": -0.8
+            "recallAtK": 0.06,
+            "faithfulness": 0.08,
+            "latencyMs": 9000,
+            "costUsdPer1k": 18
           },
           "best": false
         },
         {
-          "label": "Double the candidates to 100 for safety",
+          "label": "Precompute pair scores overnight and reuse them for any question",
           "metrics": {
-            "recallAtK": 0.03,
-            "faithfulness": 0,
-            "latencyMs": 400,
-            "costUsdPer1k": 2
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.4
           },
           "best": false
         }
       ],
-      "explanation": "Run the expensive pass on fewer candidates: you keep most of the quality and lose the lag.",
+      "explanation": "A cross-encoder score depends on this question. You cannot precompute it, and you cannot afford it on the whole library.",
       "xpBase": 36
     },
     {
@@ -407,41 +401,41 @@
       "worldId": "reranking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Easy lookups shouldn't pay the same tax as hard questions.",
-      "situation": "'What's the office wifi password?' triggers the full two-step pipeline and feels sluggish. Hard research questions benefit from the checker; this simple one clearly doesn't.",
+      "prompt": "The first pass still uses separate encodings. Should you throw it out?",
+      "situation": "After adding a joint reader on the top forty, a teammate wants to delete the first-pass encoder. “If the pair scorer is better, use it alone.”",
       "options": [
         {
-          "label": "Send simple lookups straight through, saving the checker for harder queries",
+          "label": "Keep both: separate encodings grab a shortlist; the joint reader re-orders it",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.05,
-            "latencyMs": -120,
-            "costUsdPer1k": -0.5
+            "recallAtK": 0.16,
+            "faithfulness": 0.2,
+            "latencyMs": 130,
+            "costUsdPer1k": 0.7
           },
           "best": true
         },
         {
-          "label": "Force every single query through the checker",
+          "label": "Delete the first pass and pair-score the library",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.02,
-            "latencyMs": 130,
-            "costUsdPer1k": 0.7
+            "recallAtK": -0.1,
+            "faithfulness": 0.05,
+            "latencyMs": 7000,
+            "costUsdPer1k": 14
           },
           "best": false
         },
         {
-          "label": "Remove the checker for everyone because one query felt slow",
+          "label": "Average the two scores as if they were the same number",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.12,
-            "latencyMs": -110,
-            "costUsdPer1k": -0.4
+            "recallAtK": -0.08,
+            "faithfulness": -0.06,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         }
       ],
-      "explanation": "Spend the second pass where ambiguity lives. Routing keeps easy queries snappy.",
+      "explanation": "A bi-encoder is the cheap first grab. A cross-encoder is the careful second pass. They are a team, not substitutes.",
       "xpBase": 36
     },
     {
@@ -450,15 +444,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why does the fast sorter misrank things?",
+      "prompt": "A bi-encoder scores a page by…",
       "choices": [
-        "It compares the question and pages separately, skimming for overlap",
-        "It reads too slowly",
-        "It refuses to rank anything",
-        "It only works on weekends"
+        "Encoding the question and the page separately, then comparing the two lists",
+        "Reading the question and the page as one input",
+        "Counting shared words only"
       ],
       "answerIndex": 0,
-      "explanation": "Fast first passes match surface signals quickly; they never deeply test if a page answers the question.",
+      "explanation": "Separate encodings are cheap and can be stored. They never see the pair together.",
       "xpBase": 18
     },
     {
@@ -467,15 +460,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What makes the careful checker more accurate?",
+      "prompt": "A cross-encoder scores a page by…",
       "choices": [
-        "It guesses randomly",
-        "It reads the question and each candidate together before scoring",
-        "It ranks by font size",
-        "It sorts alphabetically"
+        "Reading the question and that page together, then emitting one score",
+        "Reusing the stored page list from last week",
+        "Sorting pages by length"
       ],
-      "answerIndex": 1,
-      "explanation": "Reading question and passage together catches real answerability, not just shared words.",
+      "answerIndex": 0,
+      "explanation": "Joint reading is the accuracy edge. One forward pass per pair, at question time.",
       "xpBase": 18
     },
     {
@@ -484,15 +476,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What's the trade-off of adding a second scoring pass?",
+      "prompt": "Why can’t you fully precompute cross-encoder scores?",
       "choices": [
-        "Free in every way",
-        "Only works at night",
-        "Slightly slower and pricier, but sharper results",
-        "Breaks the search bar"
+        "The score depends on this question paired with this page",
+        "Disk cannot store numbers",
+        "The first grab forbids caching"
       ],
-      "answerIndex": 2,
-      "explanation": "Extra compute per query buys precision. Budget for the milliseconds it costs.",
+      "answerIndex": 0,
+      "explanation": "The question is an input. Cached pairs from other questions do not transfer.",
       "xpBase": 18
     },
     {
@@ -501,15 +492,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Second pass too slow. Best first fix?",
+      "prompt": "Why is a cross-encoder the second pass, not the first grab?",
       "choices": [
-        "Delete the whole pipeline",
-        "Check fewer candidates, like the top 10 instead of 50",
-        "Add a loading spinner and accept it",
-        "Make users type shorter questions"
+        "Each pair needs a full joint pass; the library is too large",
+        "Joint reading is less accurate",
+        "Writers refuse jointly scored pages"
       ],
-      "answerIndex": 1,
-      "explanation": "Cutting the candidate count slashes the second pass's workload with minimal quality loss.",
+      "answerIndex": 0,
+      "explanation": "Accuracy is high per pair. Cost is high per pair. Use it on a shortlist.",
       "xpBase": 18
     },
     {
@@ -518,18 +508,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO signs your app needs a second scoring pass.",
+      "prompt": "Pick TWO things joint reading catches that separate lists flatten.",
       "choices": [
-        "The right info appears but buried mid-list",
-        "Answers cite junk passages that merely share keywords",
-        "Search returns instantly",
-        "Users love the lag"
+        "Negation, like “not covered” versus “covered”",
+        "A condition that flips the advice",
+        "Which disk the page is stored on",
+        "The file’s creation date"
       ],
       "answerIndices": [
         0,
         1
       ],
-      "explanation": "Buried gold and keyword-bait noise are classic first-pass failures.",
+      "explanation": "Token-level interaction sees “not” and conditions. Separate vectors compress those away.",
       "xpBase": 20
     },
     {
@@ -538,20 +528,20 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the two-pass flow.",
+      "prompt": "Order a retrieve-then-rerank stack.",
       "steps": [
-        "Score each candidate against the question",
-        "Fetch many candidates quickly",
-        "Keep only the top few",
-        "Sort by the new scores"
+        "Cross-encoder scores each shortlisted pair",
+        "Bi-encoder grabs a wide shortlist",
+        "Keep the top few for the writer",
+        "Encode the question for the first grab"
       ],
       "correctOrder": [
+        3,
         1,
         0,
-        3,
         2
       ],
-      "explanation": "Fetch wide, score deeply, sort, trim. That's the two-pass pattern.",
+      "explanation": "Encode, grab wide, score pairs, then trim. Cheap first, joint second.",
       "xpBase": 22
     },
     {
@@ -560,22 +550,22 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each stage to its priority.",
+      "prompt": "Match each encoder to its property.",
       "pairs": [
         {
-          "left": "First pass",
-          "right": "Speed and wide coverage"
+          "left": "Bi-encoder",
+          "right": "Separate lists; pages can be stored"
         },
         {
-          "left": "Second pass",
-          "right": "Accuracy on the shortlist"
+          "left": "Cross-encoder",
+          "right": "Question and page read together"
         },
         {
-          "left": "Answer step",
-          "right": "Staying faithful to what survived"
+          "left": "Shortlist",
+          "right": "The only set the joint reader sees"
         }
       ],
-      "explanation": "Each stage optimizes something different: coverage, precision, fidelity.",
+      "explanation": "Store what you can. Interact where accuracy needs the pair.",
       "xpBase": 20
     },
     {
@@ -584,15 +574,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Trimming 50 candidates down to 5 mainly improves…",
+      "prompt": "Calling the first-pass encoder a reranker is wrong because…",
       "choices": [
-        "Storage bills",
-        "Font rendering",
-        "Nothing measurable",
-        "What the answer step focuses on"
+        "It never reads question and page as one pair",
+        "It cannot store page lists",
+        "It always fails on paraphrases"
       ],
-      "answerIndex": 3,
-      "explanation": "A tight shortlist cuts noise so the generator reads signal, not clutter.",
+      "answerIndex": 0,
+      "explanation": "Rerank here means a joint second pass. A bi-encoder is the first grab.",
       "xpBase": 18
     },
     {
@@ -601,15 +590,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "For a simple 'wifi password' lookup, the second pass is…",
+      "prompt": "The bi-encoder’s cost advantage is…",
       "choices": [
-        "Legally required",
-        "Often unnecessary overhead",
-        "Impossible to skip",
-        "The fun part"
+        "Page lists are computed once and reused across questions",
+        "It needs no training data",
+        "It is always more accurate than a cross-encoder"
       ],
-      "answerIndex": 1,
-      "explanation": "When one document obviously matches, extra scoring just wastes milliseconds.",
+      "answerIndex": 0,
+      "explanation": "Stored page encodings make the first grab cheap. The joint reader re-pays per pair.",
       "xpBase": 18
     },
     {
@@ -618,15 +606,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The checker's score really answers which question?",
+      "prompt": "If the gold page never entered the shortlist, a cross-encoder…",
       "choices": [
-        "How long is this page?",
-        "Who wrote this page?",
-        "Does this page actually answer THIS question?",
-        "Is this page funny?"
+        "Cannot surface it",
+        "Pulls it from the rest of the library",
+        "Invent a substitute page"
       ],
-      "answerIndex": 2,
-      "explanation": "Relevance scoring measures answer fit for the query at hand, not generic quality.",
+      "answerIndex": 0,
+      "explanation": "Joint scoring still only sees the shortlist. First-grab coverage is the ceiling.",
       "xpBase": 18
     },
     {
@@ -634,21 +621,11 @@
       "worldId": "reranking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Recall is fine but the top 10 is a mess. Diagnose and fix.",
-      "situation": "Your dense retriever lands the gold passage inside the top 50 nearly every time, yet the top 10 is littered with tangential matches. Downstream answers keep citing the tangential ones.",
+      "prompt": "Recall is fine. The top five is a mess.",
+      "situation": "The first grab lands the gold page inside the top fifty almost every time. The top five is still full of near-matches. The writer cites those.",
       "options": [
         {
-          "label": "Increase embedding dimensions and rebuild the index",
-          "metrics": {
-            "recallAtK": 0.03,
-            "faithfulness": 0,
-            "latencyMs": -20,
-            "costUsdPer1k": 0.3
-          },
-          "best": false
-        },
-        {
-          "label": "Insert a reranker: score the top 50 jointly with the query, keep the best 5",
+          "label": "Cross-encode the top fifty, keep the best five",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": 0.2,
@@ -658,17 +635,27 @@
           "best": true
         },
         {
-          "label": "Prompt the model to ignore irrelevant context",
+          "label": "Raise first-grab width to 400 and skip the second pass",
+          "metrics": {
+            "recallAtK": 0.04,
+            "faithfulness": -0.08,
+            "latencyMs": 280,
+            "costUsdPer1k": 1.4
+          },
+          "best": false
+        },
+        {
+          "label": "Prompt the writer to ignore weak pages",
           "metrics": {
             "recallAtK": 0,
-            "faithfulness": 0.06,
+            "faithfulness": 0.05,
             "latencyMs": 10,
             "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "First-stage recall is healthy; ordering isn't. A reranker re-sorts candidates by true query fit.",
+      "explanation": "Recall@k is already healthy. Faithfulness dies on order. Re-score the shortlist; do not just widen it.",
       "xpBase": 40
     },
     {
@@ -676,41 +663,41 @@
       "worldId": "reranking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "You have a 300ms end-to-end latency budget. Does reranking fit?",
-      "situation": "First-stage retrieval takes 40ms. A neural reranker processes 50 candidates in about 150ms. Generation needs roughly 100ms.",
+      "prompt": "Pair-scoring two hundred candidates blows the wait.",
+      "situation": "The joint reader is on. Answers improved. Wait jumped because every question scores two hundred pairs. Users notice the pause before the first word.",
       "options": [
         {
-          "label": "Skip reranking; the budget is clearly too tight for any second stage",
+          "label": "Score the top forty and keep five. Wait drops; most of the quality stays",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.1,
-            "latencyMs": -150,
+            "recallAtK": 0.08,
+            "faithfulness": 0.16,
+            "latencyMs": -120,
+            "costUsdPer1k": -0.6
+          },
+          "best": true
+        },
+        {
+          "label": "Score all two hundred and add a spinner",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.02,
+            "latencyMs": 400,
+            "costUsdPer1k": 2
+          },
+          "best": false
+        },
+        {
+          "label": "Remove the second pass to save every millisecond",
+          "metrics": {
+            "recallAtK": -0.08,
+            "faithfulness": -0.18,
+            "latencyMs": -160,
             "costUsdPer1k": -1
           },
           "best": false
-        },
-        {
-          "label": "Rerank all 800 retrieved candidates to be thorough",
-          "metrics": {
-            "recallAtK": 0.12,
-            "faithfulness": 0.2,
-            "latencyMs": 2400,
-            "costUsdPer1k": 15
-          },
-          "best": false
-        },
-        {
-          "label": "Rerank the top 50 and keep the best 5; total stays near 290ms",
-          "metrics": {
-            "recallAtK": 0.12,
-            "faithfulness": 0.18,
-            "latencyMs": 150,
-            "costUsdPer1k": 1.4
-          },
-          "best": true
         }
       ],
-      "explanation": "Budget math: 40 + 150 + 100 ≈ 290ms. Reranking fits when scoped to a sane candidate count.",
+      "explanation": "Wait and bill scale with how many pairs you score. Right-size the shortlist before you delete the pass.",
       "xpBase": 40
     },
     {
@@ -718,41 +705,41 @@
       "worldId": "reranking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Reranking improved relevance, but answers didn't get better.",
-      "situation": "After adding a reranker, gold passages rank first — yet measured answer quality barely moved. Logs show the generator receiving ten passages with the gold one buried mid-list.",
+      "prompt": "Someone wants to pair-score a thousand hits “to be safe.”",
+      "situation": "A lead asks for the joint reader on the top thousand. Quality already flattened after about fifty. The extra pairs still add wait and bill.",
       "options": [
         {
-          "label": "Truncate to the top 5 and place the best-scoring passage first in the prompt",
+          "label": "Keep a shortlist near where quality flattened, then measure again",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.22,
-            "latencyMs": -30,
-            "costUsdPer1k": -0.6
+            "recallAtK": 0.04,
+            "faithfulness": 0.12,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.8
           },
           "best": true
         },
         {
-          "label": "Feed all fifty scored passages to the generator",
+          "label": "Score the thousand pairs on every question",
           "metrics": {
             "recallAtK": 0.02,
-            "faithfulness": -0.1,
-            "latencyMs": 500,
-            "costUsdPer1k": 4
+            "faithfulness": 0.03,
+            "latencyMs": 1200,
+            "costUsdPer1k": 8
           },
           "best": false
         },
         {
-          "label": "Remove the reranker since metrics didn't move",
+          "label": "Cut the first grab to five so the second pass is cheap",
           "metrics": {
-            "recallAtK": -0.12,
-            "faithfulness": -0.08,
-            "latencyMs": -160,
-            "costUsdPer1k": -1.2
+            "recallAtK": -0.18,
+            "faithfulness": -0.05,
+            "latencyMs": -100,
+            "costUsdPer1k": -0.5
           },
           "best": false
         }
       ],
-      "explanation": "Ranking only pays if generation respects it: fewer passages, gold first, position bias beaten.",
+      "explanation": "Extra pairs past a plateau are a bill. A tiny first grab drops Recall@k and the second pass cannot recover it.",
       "xpBase": 40
     },
     {
@@ -761,15 +748,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why retrieve 50 candidates when you'll only keep 5?",
+      "prompt": "Why retrieve fifty candidates if you will only keep five?",
       "choices": [
-        "Because storage is free",
-        "First-stage misses are unrecoverable downstream, so you fish wider",
-        "To slow down attackers",
-        "Round numbers debug better"
+        "A miss outside the shortlist cannot be recovered later",
+        "Storage is free",
+        "Writers require fifty citations"
       ],
-      "answerIndex": 1,
-      "explanation": "Wide recall guarantees the gold passage enters the pool; reranking then handles precision.",
+      "answerIndex": 0,
+      "explanation": "Wide first-grab coverage sets the Recall@k ceiling. Rerank then handles order.",
       "xpBase": 24
     },
     {
@@ -778,15 +764,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What exactly does a reranker change?",
+      "prompt": "Recall@k after you add a reranker mainly asks…",
       "choices": [
-        "The corpus contents",
-        "The user's query",
-        "The order and membership of candidates passed onward",
-        "The model's weights"
+        "Did the needed page make the first-grab cut?",
+        "Did the write stay inside those pages?",
+        "How long until the first word?"
       ],
-      "answerIndex": 2,
-      "explanation": "It re-scores and reorders the shortlist; nothing upstream is rebuilt.",
+      "answerIndex": 0,
+      "explanation": "Rerank re-orders. It does not add pages. Recall@k still tracks whether the page arrived.",
       "xpBase": 24
     },
     {
@@ -795,15 +780,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why does scoring query and passage together beat comparing separate vectors?",
+      "prompt": "Faithfulness after a better top five usually rises because…",
       "choices": [
-        "Joint scoring captures word-level interactions that fixed vectors blur away",
-        "Separate embeddings are illegal",
-        "Concatenation compresses data",
-        "It avoids floating-point math"
+        "The writer now reads pages that actually answer",
+        "The index stored more copies",
+        "Wait went down by law"
       ],
       "answerIndex": 0,
-      "explanation": "Independent vectors compress early; joint scoring sees exact term interactions per pair.",
+      "explanation": "Better order means the write has the right pages in front. That is Faithfulness.",
       "xpBase": 24
     },
     {
@@ -812,18 +796,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO real costs of adding a reranker.",
+      "prompt": "Pick TWO real costs of a cross-encoder pass.",
       "choices": [
-        "Per-query inference latency",
-        "Higher serving cost per request",
-        "Larger corpus storage",
-        "Slower ingestion forever"
+        "Wait before the first word, from scoring each pair",
+        "A higher bill per question",
+        "A larger stored library",
+        "Slower ingestion of every new file"
       ],
       "answerIndices": [
         0,
         1
       ],
-      "explanation": "Rerankers charge latency and compute per query, not per stored document.",
+      "explanation": "Pair scoring charges wait and compute per question, not per stored page.",
       "xpBase": 26
     },
     {
@@ -832,20 +816,20 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the reranked pipeline stages.",
+      "prompt": "Order a disciplined shortlist resize.",
       "steps": [
-        "Nearest-neighbor search over passage vectors",
-        "Encode the query",
-        "Jointly score each candidate against the query",
-        "Truncate to the top 5 and generate"
+        "Measure Recall@k and Faithfulness on your questions",
+        "Score fewer pairs if wait is the problem",
+        "Note where quality flattened",
+        "Watch that the gold page still enters the shortlist"
       ],
       "correctOrder": [
-        1,
         0,
         2,
-        3
+        3,
+        1
       ],
-      "explanation": "Embed, search, rescore, trim, generate — the canonical cascading funnel.",
+      "explanation": "Measure, find the plateau, protect first-grab coverage, then cut pairs.",
       "xpBase": 28
     },
     {
@@ -854,22 +838,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each component to its role.",
+      "prompt": "Match each dial to what it asks.",
       "pairs": [
         {
-          "left": "First-stage retriever",
-          "right": "Cheap, wide candidate pull"
+          "left": "Recall@k",
+          "right": "Did the needed page make the cut?"
         },
         {
-          "left": "Reranker",
-          "right": "Accurate ordering of the shortlist"
+          "left": "Faithfulness",
+          "right": "Did the write stay on those pages?"
         },
         {
-          "left": "Generator",
-          "right": "Grounded answer writing"
+          "left": "Pair count",
+          "right": "How much wait and bill the second pass adds"
         }
       ],
-      "explanation": "Funnel economics: cheap and broad first, expensive and precise last.",
+      "explanation": "Coverage, honesty, and the pair-scoring bill are three different questions.",
       "xpBase": 26
     },
     {
@@ -878,15 +862,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "You rerank all 1,000 candidates per query. Expected symptom?",
+      "prompt": "You pair-score a thousand candidates. Likely result?",
       "choices": [
-        "Latency and cost spike with little quality gain past ~100 candidates",
-        "Index corruption",
-        "Better spelling",
-        "Lower storage use"
+        "Wait and bill keep rising after quality has flattened",
+        "The index shrinks",
+        "Recall@k jumps by law"
       ],
       "answerIndex": 0,
-      "explanation": "Quality gains flatten while cost keeps growing linearly with candidate count.",
+      "explanation": "Cost stays linear in pair count. Quality often does not.",
       "xpBase": 24
     },
     {
@@ -895,15 +878,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why place the strongest passage first in the prompt?",
+      "prompt": "Shrinking the first grab to five to “save” the second pass usually…",
       "choices": [
-        "Models attend unevenly, and mid-list context gets lost",
-        "APIs require alphabetical sorting",
-        "Shorter prompts bill less",
-        "It disables safety filters"
+        "Drops Recall@k; the reranker cannot recover the miss",
+        "Raises Faithfulness for free",
+        "Deletes the stored library"
       ],
       "answerIndex": 0,
-      "explanation": "Position bias is real: models overweight beginnings and lose the middle.",
+      "explanation": "Save wait by scoring fewer pairs, not by starving the shortlist.",
       "xpBase": 24
     },
     {
@@ -912,15 +894,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Adding a reranker — which measurement proves it earns its keep?",
+      "prompt": "Which measurement proves the second pass earns its keep?",
       "choices": [
-        "Index size on disk",
-        "Number of servers running",
-        "Uptime percentage",
-        "End-to-end answer quality against a labeled eval set"
+        "Answer quality on a labeled set, plus the added wait",
+        "How large the model card looks",
+        "Whether the pipeline diagram has more boxes"
       ],
-      "answerIndex": 3,
-      "explanation": "Judge reranking by downstream task metrics, not internal beauty.",
+      "answerIndex": 0,
+      "explanation": "Judge rerank by downstream answers and the wait you paid. Not by chrome.",
       "xpBase": 24
     },
     {
@@ -929,15 +910,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Where does reranking pay off LEAST?",
+      "prompt": "The biggest wait lever in a reranked stack is…",
       "choices": [
-        "High-stakes legal retrieval with strict quality floors",
-        "Autocomplete-style lookups with a tiny latency allowance",
-        "Domain Q&A over noisy corpora",
-        "Long-form research assistance"
+        "How many pairs the cross-encoder scores",
+        "The programming language",
+        "The color of the UI"
       ],
-      "answerIndex": 1,
-      "explanation": "Ultra-low-latency pipelines can't afford the extra pass regardless of quality upside.",
+      "answerIndex": 0,
+      "explanation": "Pair count is the linear lever. Halve the pairs, roughly halve the second-pass wait.",
       "xpBase": 24
     },
     {
@@ -945,73 +925,121 @@
       "worldId": "reranking",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Precision@5 stalls at 0.6 despite solid recall@50.",
-      "situation": "Your bi-encoder retrieves well but tops out on fine-grained relevance: paraphrases and negations confuse dot products. Leadership wants precision@5 above 0.8 within a 300ms budget.",
+      "prompt": "Ticket-ID lookups now wait for a full pair-scoring pass.",
+      "situation": "“Where is ticket 1842?” already returns one exact page. The joint reader still scores forty pairs. Users feel a pause that buys nothing.",
       "options": [
         {
-          "label": "Retrain the bi-encoder on 100× more data",
+          "label": "Skip the second pass on exact-ID lookups; keep it for ambiguous questions",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0,
-            "latencyMs": 0,
-            "costUsdPer1k": 5
-          },
-          "best": false
-        },
-        {
-          "label": "Add a cross-encoder over the top 50 candidates (~120ms on your GPUs)",
-          "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.2,
-            "latencyMs": 120,
-            "costUsdPer1k": 2.5
+            "recallAtK": 0.02,
+            "faithfulness": 0.04,
+            "latencyMs": -140,
+            "costUsdPer1k": -0.6
           },
           "best": true
         },
         {
-          "label": "Switch generation to a larger LLM",
+          "label": "Force every question through the cross-encoder",
           "metrics": {
             "recallAtK": 0,
-            "faithfulness": 0.05,
-            "latencyMs": 200,
-            "costUsdPer1k": 6
+            "faithfulness": 0.02,
+            "latencyMs": 130,
+            "costUsdPer1k": 0.7
+          },
+          "best": false
+        },
+        {
+          "label": "Remove the second pass for everyone because one query felt slow",
+          "metrics": {
+            "recallAtK": -0.12,
+            "faithfulness": -0.16,
+            "latencyMs": -120,
+            "costUsdPer1k": -0.5
           },
           "best": false
         }
       ],
-      "explanation": "Bi-encoders cap out on subtle relevance; cross-encoding the shortlist targets exactly that gap.",
-      "xpBase": 46
+      "explanation": "Skip when the first grab is already exact. Keep the pass where near-matches fool the writer.",
+      "xpBase": 46,
+      "hint1": "This question already has one obvious page. Extra scoring is a tax.",
+      "hint2": "Do not delete the pass for policy questions. Route the easy ones around it.",
+      "reveal": "Skip exact-ID lookups. Keep the second pass for ambiguous questions."
     },
     {
       "id": "reranking.d4.s2",
       "worldId": "reranking",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "p99 latency breached after the cross-encoder rollout.",
-      "situation": "Median latency is fine at 210ms, but p99 hits 900ms during traffic spikes — the cross-encoder queue backs up. Your SLO allows 400ms at p99.",
+      "prompt": "Typeahead has a twenty-millisecond budget.",
+      "situation": "Search-as-you-type must stay under 20ms. A cross-encoder pass is closer to a tenth of a second. Product still wants “the same quality as the assistant.”",
       "options": [
         {
-          "label": "Halve candidates to 25 and cap concurrent reranks with graceful degradation",
+          "label": "Skip rerank on typeahead. Keep it on the assistant where the writer only sees a few pages",
           "metrics": {
-            "recallAtK": 0.04,
-            "faithfulness": 0.12,
-            "latencyMs": -450,
-            "costUsdPer1k": -1
+            "recallAtK": 0.02,
+            "faithfulness": 0.06,
+            "latencyMs": -180,
+            "costUsdPer1k": -0.7
           },
           "best": true
         },
         {
-          "label": "Provision 10× GPUs to absorb spikes",
+          "label": "Run the same pair scorer on every keystroke",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": -400,
-            "costUsdPer1k": 20
+            "recallAtK": 0.01,
+            "faithfulness": 0.04,
+            "latencyMs": 160,
+            "costUsdPer1k": 2
           },
           "best": false
         },
         {
-          "label": "Raise the SLO to 1000ms and document it",
+          "label": "Raise the typeahead budget to a second and call it quality",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 200,
+            "costUsdPer1k": 0
+          },
+          "best": false
+        }
+      ],
+      "explanation": "A tiny wait budget cannot pay for joint scoring. Spend the pass where a few pages decide the answer.",
+      "xpBase": 46,
+      "hint1": "Twenty milliseconds is smaller than a typical pair-scoring pass.",
+      "hint2": "The assistant can wait. Typeahead cannot. Split the paths.",
+      "reveal": "Skip rerank on typeahead. Keep it on the assistant path."
+    },
+    {
+      "id": "reranking.d4.s3",
+      "worldId": "reranking",
+      "depth": 4,
+      "kind": "scenario",
+      "prompt": "The second pass added wait and almost no quality.",
+      "situation": "You turned on a cross-encoder. Wait rose about 200ms. Labeled answers moved one point. The first grab was already precise on this corpus.",
+      "options": [
+        {
+          "label": "Score fewer pairs or skip the pass on this flow, then re-measure",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": 0.04,
+            "latencyMs": -160,
+            "costUsdPer1k": -0.8
+          },
+          "best": true
+        },
+        {
+          "label": "Widen the shortlist to two hundred to force a gain",
+          "metrics": {
+            "recallAtK": 0.01,
+            "faithfulness": 0,
+            "latencyMs": 400,
+            "costUsdPer1k": 3
+          },
+          "best": false
+        },
+        {
+          "label": "Hide the wait from the dashboard so the pass looks free",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": 0,
@@ -1021,50 +1049,11 @@
           "best": false
         }
       ],
-      "explanation": "Candidate count is your main latency lever; load-shedding beats hardware shopping.",
-      "xpBase": 46
-    },
-    {
-      "id": "reranking.d4.s3",
-      "worldId": "reranking",
-      "depth": 4,
-      "kind": "scenario",
-      "prompt": "Cross-encoder shines on general queries but fails domain slang.",
-      "situation": "On medical abbreviations ('NPO', 'TID'), your off-the-shelf cross-encoder ranks patient-education pages above clinically correct ones. Plenty of in-domain docs exist for tuning.",
-      "options": [
-        {
-          "label": "Fine-tune the cross-encoder on in-domain query–passage labels",
-          "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.18,
-            "latencyMs": 0,
-            "costUsdPer1k": 0.5
-          },
-          "best": true
-        },
-        {
-          "label": "Increase the candidate pool to 500",
-          "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.05,
-            "latencyMs": 600,
-            "costUsdPer1k": 8
-          },
-          "best": false
-        },
-        {
-          "label": "Add a synonym glossary to the generator prompt",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.04,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.2
-          },
-          "best": false
-        }
-      ],
-      "explanation": "The bottleneck is scoring judgment, not breadth — tune the scorer, not the funnel width.",
-      "xpBase": 46
+      "explanation": "If first-pass precision is already high, rerank may not pay. Right-size or skip, then measure.",
+      "xpBase": 46,
+      "hint1": "A 1-point lift for 200ms is a bad exchange on this flow.",
+      "hint2": "Do not widen the pile to invent a gain. Shrink or skip, then re-score.",
+      "reveal": "Fewer pairs or a skip on this flow. Measure again. Do not hide wait."
     },
     {
       "id": "reranking.d4.q1",
@@ -1072,16 +1061,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Fundamentally, why is a cross-encoder slower than a bi-encoder?",
+      "prompt": "When should you skip the second pass?",
       "choices": [
-        "It runs a full transformer forward pass per query–passage pair",
-        "It uses spinning disks",
-        "It sorts everything in Python",
-        "It waits for network replies"
+        "The first grab is already an exact match, or the wait budget cannot pay for pairs",
+        "The writer only sees five pages and near-matches are common",
+        "A labeled set shows Faithfulness stuck on junk top slots"
       ],
       "answerIndex": 0,
-      "explanation": "No precomputed passage vector exists; every pair pays full inference at query time.",
-      "xpBase": 30
+      "explanation": "Skip exact lookups and tiny budgets. Keep the pass when order is the failure.",
+      "xpBase": 30,
+      "hint1": "Think ticket IDs and typeahead, not the assistant.",
+      "hint2": "If the first grab is already exact, extra scoring is a tax.",
+      "reveal": "Skip when the first grab is exact or the wait budget is too small."
     },
     {
       "id": "reranking.d4.q2",
@@ -1089,16 +1080,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why can't cross-encoder scores be fully precomputed offline?",
+      "prompt": "When does a cross-encoder usually pay off?",
       "choices": [
-        "Vectors are too large for disk",
-        "Scores depend on the exact query paired with each passage",
-        "Regulations forbid caching",
-        "Databases dislike numbers"
+        "The writer sees a few pages and first-pass order is messy",
+        "You must finish in under 20ms",
+        "The corpus has three documents"
       ],
-      "answerIndex": 1,
-      "explanation": "Joint encoding makes the query an input — caching is impossible beyond pairs already seen.",
-      "xpBase": 30
+      "answerIndex": 0,
+      "explanation": "Spend joint scoring where a short, messy top list decides the write.",
+      "xpBase": 30,
+      "hint1": "RAG answers from a handful of pages. That is the usual win.",
+      "hint2": "Tiny wait budgets and tiny corpora are the skip cases.",
+      "reveal": "Keep the pass when a few pages decide the answer and order is messy."
     },
     {
       "id": "reranking.d4.q3",
@@ -1106,16 +1099,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Budget check: retrieval 30ms, cross-encoder ~2ms × 50 candidates, generation 150ms. Total?",
+      "prompt": "One slow lookup is not a reason to…",
       "choices": [
-        "Unknowable without profiling",
-        "~30 seconds",
-        "~280ms — fits a 300ms budget",
-        "~5ms"
+        "Delete the second pass for every question",
+        "Route that class of question around the pass",
+        "Re-measure after you skip the easy class"
       ],
-      "answerIndex": 2,
-      "explanation": "Rerank cost scales roughly linearly with candidate count: 50 × 2ms = 100ms here.",
-      "xpBase": 30
+      "answerIndex": 0,
+      "explanation": "Route the easy class. Do not throw away the pass that still helps hard questions.",
+      "xpBase": 30,
+      "hint1": "One ticket-ID query is a class, not the product.",
+      "hint2": "Keep the pass where near-matches still fool the writer.",
+      "reveal": "Do not delete the pass globally. Skip the easy class."
     },
     {
       "id": "reranking.d4.q4",
@@ -1123,21 +1118,24 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the latency-budgeting steps for a reranked stack.",
+      "prompt": "Order a skip decision.",
       "steps": [
-        "Choose a candidate count that fits the remainder",
-        "Set the end-to-end latency target (e.g., p95 < 400ms)",
-        "Alert and degrade gracefully when the budget breaks",
-        "Measure each stage's contribution"
+        "Skip or shrink the pass if the exchange is bad",
+        "Measure answer quality and wait on that flow",
+        "Name the flow’s wait budget",
+        "See whether first-pass order is already precise"
       ],
       "correctOrder": [
-        1,
+        2,
         3,
-        0,
-        2
+        1,
+        0
       ],
-      "explanation": "Budget first, measure second, scope third, defend fourth.",
-      "xpBase": 36
+      "explanation": "Budget, first-pass precision, measure, then skip or keep.",
+      "xpBase": 36,
+      "hint1": "You cannot skip honestly without a budget and a measurement.",
+      "hint2": "Precision already high plus a tiny budget is a skip.",
+      "reveal": "Name the budget, check first-pass precision, measure, then skip or keep."
     },
     {
       "id": "reranking.d4.q5",
@@ -1145,23 +1143,26 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each approach to its signature property.",
+      "prompt": "Match each flow to the usual call.",
       "pairs": [
         {
-          "left": "Bi-encoder",
-          "right": "Passage vectors precomputed; query encoded once"
+          "left": "Ticket-ID lookup",
+          "right": "Skip the second pass"
         },
         {
-          "left": "Cross-encoder",
-          "right": "Query and passage encoded jointly, per pair"
+          "left": "Typeahead",
+          "right": "Skip — the wait budget is too small"
         },
         {
-          "left": "Cascade",
-          "right": "Candidates routed through increasingly expensive scorers"
+          "left": "Policy assistant",
+          "right": "Keep the pass; order decides the write"
         }
       ],
-      "explanation": "Precompute what you can; interact where accuracy demands it.",
-      "xpBase": 34
+      "explanation": "Skip exact and tiny-budget paths. Keep the pass where a few pages decide the answer.",
+      "xpBase": 34,
+      "hint1": "Exact match and typeahead are the skips.",
+      "hint2": "The assistant still needs order.",
+      "reveal": "Skip IDs and typeahead. Keep the pass on the assistant."
     },
     {
       "id": "reranking.d4.q6",
@@ -1169,19 +1170,22 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO conditions where a reranker clearly pays off.",
+      "prompt": "Pick TWO honest skip signals.",
       "choices": [
-        "Traffic tolerates +100–200ms latency",
-        "First-stage precision leaves headroom on a high-value flow",
-        "Queries must finish under 20ms",
-        "Corpus contains exactly three documents"
+        "First-pass precision is already high on this flow",
+        "The wait budget is smaller than a pair-scoring pass",
+        "The pipeline diagram looks simpler without the box",
+        "A teammate dislikes extra models"
       ],
       "answerIndices": [
         0,
         1
       ],
-      "explanation": "Rerank when users can afford the wait and the quality gap matters commercially.",
-      "xpBase": 33
+      "explanation": "Skip on measured precision and a real wait cap. Taste is not a signal.",
+      "xpBase": 33,
+      "hint1": "Think measurement and budget.",
+      "hint2": "Diagrams and taste do not decide.",
+      "reveal": "High first-pass precision or a tiny wait budget. Not chrome."
     },
     {
       "id": "reranking.d4.q7",
@@ -1189,16 +1193,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Widen the pool to top-100 but rerank down to 5. What happens to recall?",
+      "prompt": "Speed in this altitude is…",
       "choices": [
-        "Recall drops because rerank discards documents",
-        "Recall is preserved or improves; final-5 precision rises",
-        "Both crash immediately",
-        "Nothing ever changes"
+        "Wait before the first word. Pair scoring raises it. Lower is better",
+        "How colorful the rank list looks",
+        "Whether the filename is short"
       ],
-      "answerIndex": 1,
-      "explanation": "Wider pools raise recall ceilings; reranking converts that headroom into precision.",
-      "xpBase": 30
+      "answerIndex": 0,
+      "explanation": "Speed is wait. The second pass adds wait on purpose. Lower is better.",
+      "xpBase": 30,
+      "hint1": "The starting wait is 0.9s — the bot now, not your grade.",
+      "hint2": "Lower wait is better. A skip should move that bar down.",
+      "reveal": "Speed is wait before the first word. Lower is better."
     },
     {
       "id": "reranking.d4.q8",
@@ -1206,16 +1212,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The bi-encoder's key economic advantage:",
+      "prompt": "Cost in this altitude is…",
       "choices": [
-        "It stores text as audio",
-        "It needs no training data",
-        "It runs on printers",
-        "Passage embeddings computed once at index time, amortized across queries"
+        "What you paid to score those pairs. Lower is better",
+        "How many medals the player has",
+        "The number of headings on a page"
       ],
-      "answerIndex": 3,
-      "explanation": "Amortized indexing makes bi-encoders pennies per query; cross-encoders re-pay per pair.",
-      "xpBase": 30
+      "answerIndex": 0,
+      "explanation": "Each pair is a bill. Skipping an unneeded pass drops cost.",
+      "xpBase": 30,
+      "hint1": "The starting bill is $1.00 — the bot now.",
+      "hint2": "Lower cost is better when quality holds.",
+      "reveal": "Cost is the pair-scoring bill. Lower is better."
     },
     {
       "id": "reranking.d4.q9",
@@ -1223,16 +1231,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Your cross-encoder adds 250ms but answers improved only 1%. Cheapest sensible move?",
+      "prompt": "A 1-point quality lift for 200ms extra wait on an already-precise flow is…",
       "choices": [
-        "Drop to 25 candidates or a lighter reranker, then re-measure",
-        "Quadruple the candidate count",
-        "Delete the eval set so regressions stop showing up",
-        "Move generation to another region"
+        "A skip or a smaller pair count, then a re-measure",
+        "Proof you should score more pairs",
+        "A reason to hide wait from the dashboard"
       ],
       "answerIndex": 0,
-      "explanation": "Right-size the scorer to its marginal value; measure after every change.",
-      "xpBase": 30
+      "explanation": "Marginal quality that fails the budget is a skip. Measure after you change it.",
+      "xpBase": 30,
+      "hint1": "The exchange rate failed. Do not buy more pairs.",
+      "hint2": "Shrink or skip, then re-score your questions.",
+      "reveal": "Right-size or skip, then measure. Do not hide wait."
     },
     {
       "id": "reranking.d4.q10",
@@ -1240,142 +1250,153 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Single biggest latency lever in a reranking system?",
+      "prompt": "Returning hundreds of results to a human browser usually means…",
       "choices": [
-        "Choice of programming language",
-        "Number of candidates scored",
-        "Color scheme of the UI",
-        "Disk vendor"
+        "Skip or lighten rerank — users will scan past a tiny top slice",
+        "Pair-score every result so the list is perfect",
+        "Delete the first grab"
       ],
-      "answerIndex": 1,
-      "explanation": "Cost scales roughly linearly with k; halving k halves rerank time.",
-      "xpBase": 30
+      "answerIndex": 0,
+      "explanation": "A long browse list does not need a perfect top five. Spend the pass when a writer only sees a few pages.",
+      "xpBase": 30,
+      "hint1": "The writer-of-five is the usual win. A long scan is not.",
+      "hint2": "Scoring hundreds of pairs for a browse list rarely pays.",
+      "reveal": "Skip or lighten rerank on long browse lists."
     },
     {
       "id": "reranking.d5.s1",
       "worldId": "reranking",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Cross-encoder quality wanted, but 500 candidates won't fit the budget.",
-      "situation": "You retrieve 500 candidates. Scoring all with a 110M-param cross-encoder takes ~600ms against a 250ms budget, and precision@10 targets stay strict.",
+      "prompt": "Four hundred candidates will not fit the expensive scorer.",
+      "situation": "First grab returns 400. The accurate joint reader needs about 200ms on forty pairs and would blow the budget on 400. Precision on the final five still matters.",
       "options": [
         {
-          "label": "Quantize the teacher to 4-bit and score all 500 anyway",
+          "label": "Cascade: a cheap scorer cuts 400 to 40, then the expensive scorer picks 5",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.1,
-            "latencyMs": 320,
-            "costUsdPer1k": 3
-          },
-          "best": false
-        },
-        {
-          "label": "Cascade: distilled pointwise rerank over 500, then full cross-encoder on the top 30",
-          "metrics": {
-            "recallAtK": 0.09,
-            "faithfulness": 0.15,
-            "latencyMs": 210,
-            "costUsdPer1k": 1.8
+            "recallAtK": 0.08,
+            "faithfulness": 0.16,
+            "latencyMs": 180,
+            "costUsdPer1k": 1.4
           },
           "best": true
         },
         {
-          "label": "Shrink the candidate pool to 30 and use the teacher directly",
+          "label": "Run the expensive scorer on all 400",
           "metrics": {
-            "recallAtK": -0.12,
-            "faithfulness": 0.05,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.5
+            "recallAtK": 0.06,
+            "faithfulness": 0.12,
+            "latencyMs": 900,
+            "costUsdPer1k": 6
+          },
+          "best": false
+        },
+        {
+          "label": "Shrink the first grab to 20 so the expensive scorer is cheap",
+          "metrics": {
+            "recallAtK": -0.16,
+            "faithfulness": 0.04,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.4
           },
           "best": false
         }
       ],
-      "explanation": "A cheap scorer narrows the field; the expensive one spends where precision is decided.",
-      "xpBase": 52
+      "explanation": "A cascade spends cheap scoring to shrink the set, then expensive scoring where the final five are decided.",
+      "xpBase": 52,
+      "hint1": "400 expensive pairs miss the budget. 20 first-grab hits miss Recall@k.",
+      "hint2": "Put a cheap cut in the middle. Keep first-grab width.",
+      "reveal": "Cheap scorer to 40, expensive scorer to 5. Do not starve the first grab."
     },
     {
       "id": "reranking.d5.s2",
       "worldId": "reranking",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Query-time budget is 50ms, corpus is huge, interactions still wanted.",
-      "situation": "Full joint encoding per pair is impossible at 50ms. The team wants query–passage token interactions without paying full inference per pair at query time.",
+      "prompt": "The cheap stage is dropping pages the expensive stage never sees.",
+      "situation": "A light scorer cuts 400 to 15 to save wait. Gold pages die in that cut. The expensive scorer looks great on what remains and still misses.",
       "options": [
         {
-          "label": "Adopt late interaction: precompute passage token embeddings, run MaxSim at query time",
+          "label": "Widen the cheap cut until Recall@k holds, then let the expensive stage order the survivors",
           "metrics": {
-            "recallAtK": 0.07,
-            "faithfulness": 0.08,
-            "latencyMs": 35,
-            "costUsdPer1k": 0.9
+            "recallAtK": 0.14,
+            "faithfulness": 0.12,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.6
           },
           "best": true
         },
         {
-          "label": "Fall back to a vanilla bi-encoder with dot product",
+          "label": "Keep the tight cheap cut and blame the expensive model",
           "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": 0,
-            "latencyMs": 5,
-            "costUsdPer1k": 0.2
+            "recallAtK": -0.12,
+            "faithfulness": -0.04,
+            "latencyMs": -20,
+            "costUsdPer1k": -0.2
           },
           "best": false
         },
         {
-          "label": "Cache cross-encoder scores for popular queries and hope",
+          "label": "Average the cheap and expensive scores as if they shared units",
           "metrics": {
-            "recallAtK": 0.01,
-            "faithfulness": 0,
-            "latencyMs": -20,
-            "costUsdPer1k": -0.5
+            "recallAtK": -0.06,
+            "faithfulness": -0.05,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.2
           },
           "best": false
         }
       ],
-      "explanation": "Late interaction splits the difference: token-level precompute, light interaction per query.",
-      "xpBase": 52
+      "explanation": "Each stage can only rank what it received. A cheap cut that drops gold pages sets a new, worse ceiling.",
+      "xpBase": 52,
+      "hint1": "The expensive model never saw the gold page.",
+      "hint2": "Widen the cheap cut. Do not average unlike scores.",
+      "reveal": "Protect Recall@k at the cheap cut. The last stage only orders survivors."
     },
     {
       "id": "reranking.d5.s3",
       "worldId": "reranking",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "LLM listwise reranker nails quality; finance wants unit costs halved.",
-      "situation": "Your listwise LLM reranker (sliding window of 20) tops internal evals but costs 4× the previous setup. Constraint: NDCG@10 may not regress by more than 1%.",
+      "prompt": "A lead wants the largest model on every surviving pair.",
+      "situation": "The cascade already has a cheap cut and a mid scorer. Leadership wants the largest joint reader on all 80 survivors. The budget is 250ms. Quality flattened after the top 25.",
       "options": [
         {
-          "label": "Distill listwise permutations into a compact pointwise student, gated on the eval floor",
+          "label": "Spend the large model on the fewest survivors that still hold the precision target",
           "metrics": {
-            "recallAtK": -0.01,
-            "faithfulness": 0.02,
-            "latencyMs": -180,
-            "costUsdPer1k": -2.5
+            "recallAtK": 0.04,
+            "faithfulness": 0.1,
+            "latencyMs": -80,
+            "costUsdPer1k": -1.2
           },
           "best": true
         },
         {
-          "label": "Drop half the eval set so regressions stop appearing",
+          "label": "Run the large model on all 80 every time",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": 0.02,
+            "faithfulness": 0.03,
+            "latencyMs": 320,
+            "costUsdPer1k": 4
           },
           "best": false
         },
         {
-          "label": "Run the LLM reranker twice per candidate set for consistency",
+          "label": "Drop the cheap stage so the large model sees the raw 400",
           "metrics": {
-            "recallAtK": 0.01,
-            "faithfulness": 0,
+            "recallAtK": 0.03,
+            "faithfulness": 0.04,
             "latencyMs": 700,
-            "costUsdPer1k": 8
+            "costUsdPer1k": 7
           },
           "best": false
         }
       ],
-      "explanation": "Teacher–student distillation keeps most ranking signal at a fraction of serving cost.",
-      "xpBase": 52
+      "explanation": "Cascade rule: expensive scoring on the fewest candidates that still hit the target. Not on everything that survived a prior cut.",
+      "xpBase": 52,
+      "hint1": "Quality already flattened. Extra large-model pairs are a bill.",
+      "hint2": "Keep the cheap cut. Narrow the expensive set.",
+      "reveal": "Use the large model on the smallest set that still holds precision."
     },
     {
       "id": "reranking.d5.q1",
@@ -1383,16 +1404,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Core distinction between pointwise and listwise reranking?",
+      "prompt": "A cascade ranks by…",
       "choices": [
-        "Pointwise scores each passage independently; listwise optimizes the permutation of the whole set",
-        "Pointwise uses images; listwise uses audio",
-        "Listwise requires no model at all",
-        "They're identical in cost and output"
+        "Cheaper scorers first, then a costlier scorer on the survivors",
+        "The largest model on the whole library",
+        "Random stage order per question"
       ],
       "answerIndex": 0,
-      "explanation": "Pointwise grades items solo; listwise reasons about relative order across the set.",
-      "xpBase": 38
+      "explanation": "Cheap to expensive. Each stage shrinks the set. The last stage picks the final few.",
+      "xpBase": 38,
+      "hint1": "Think funnel, not a single giant pass.",
+      "hint2": "Do not start with the costliest model.",
+      "reveal": "Cheap first, expensive last, on fewer and fewer pages."
     },
     {
       "id": "reranking.d5.q2",
@@ -1400,16 +1423,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Principal advantage of listwise scoring?",
+      "prompt": "Why not run the expensive scorer on the raw first grab of 400?",
       "choices": [
-        "Zero compute",
-        "Decisions calibrated against competing candidates improve relative orderings",
-        "Immunity to bad passages",
-        "Infinite context windows"
+        "Wait and bill scale with pair count; most of those pairs will be cut anyway",
+        "Expensive scorers cannot read shortlists",
+        "First-grab pages are illegal inputs"
       ],
-      "answerIndex": 1,
-      "explanation": "Comparisons among candidates capture 'better-than' structure pointwise scores miss.",
-      "xpBase": 38
+      "answerIndex": 0,
+      "explanation": "A cheap cut removes obvious junk so the expensive pass spends where order is decided.",
+      "xpBase": 38,
+      "hint1": "400 expensive pairs are the budget problem.",
+      "hint2": "A cheap stage exists to shrink that set.",
+      "reveal": "Shrink first. Spend the expensive model on survivors."
     },
     {
       "id": "reranking.d5.q3",
@@ -1417,33 +1442,41 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "ColBERT's MaxSim computes…",
+      "prompt": "A cheap stage that drops the gold page means…",
       "choices": [
-        "Average similarity between pooled sentence vectors",
-        "For each query token, max similarity over passage tokens, summed across query tokens",
-        "Levenshtein distance between texts",
-        "Count of overlapping stopwords"
+        "Later stages cannot recover it",
+        "The expensive model will fetch it from storage",
+        "Recall@k is unchanged"
       ],
-      "answerIndex": 1,
-      "explanation": "MaxSim preserves token granularity: late interaction without full joint encoding.",
-      "xpBase": 38
+      "answerIndex": 0,
+      "explanation": "Every stage inherits the previous ceiling. A harsh cheap cut is a new miss.",
+      "xpBase": 38,
+      "hint1": "Same rule as the first shortlist: a miss stays a miss.",
+      "hint2": "Widen the cheap cut until Recall@k holds.",
+      "reveal": "Later stages only see survivors. Protect the gold page at every cut."
     },
     {
       "id": "reranking.d5.q4",
       "worldId": "reranking",
       "depth": 5,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Why distill a cross-encoder into a smaller student?",
+      "format": "multi",
+      "prompt": "Pick TWO cascade mistakes.",
       "choices": [
-        "Smaller models are legally safer",
-        "Students learn faster overnight",
-        "Match teacher ranking quality at a fraction of the latency and cost",
-        "To shrink the dataset size"
+        "Starving the first grab so the last model stays cheap",
+        "Running the largest model on every survivor after quality flattened",
+        "Measuring Recall@k after the cheap cut",
+        "Spending the expensive model on a smaller set that still holds precision"
       ],
-      "answerIndex": 2,
-      "explanation": "The student mimics teacher scores on (query, passage) pairs — quality retained, FLOPs slashed.",
-      "xpBase": 38
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Do not starve coverage to save the last model. Do not spend the last model past the plateau.",
+      "xpBase": 42,
+      "hint1": "Two ways to waste a funnel: too tight early, too wide late.",
+      "hint2": "Measuring the cheap cut is required, not a mistake.",
+      "reveal": "Keep first-grab width. Narrow the expensive set after quality flattens."
     },
     {
       "id": "reranking.d5.q5",
@@ -1451,21 +1484,24 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a production three-stage cascade.",
+      "prompt": "Order a three-stage cascade.",
       "steps": [
-        "Dense/learned-sparse retrieval pulls ~1,000 candidates",
-        "Listwise LLM reranks the top 20",
-        "Distilled pointwise reranker prunes to the top 30",
-        "Generator receives the top 5"
+        "Expensive joint reader picks the final five",
+        "Cheap scorer cuts the shortlist",
+        "Writer receives the top five",
+        "First grab pulls a wide candidate set"
       ],
       "correctOrder": [
-        0,
-        2,
+        3,
         1,
-        3
+        0,
+        2
       ],
-      "explanation": "Broad recall → cheap pruning → expensive refinement → tight generation context.",
-      "xpBase": 44
+      "explanation": "Wide grab, cheap cut, expensive order, then write.",
+      "xpBase": 44,
+      "hint1": "The writer is last, not a scoring stage.",
+      "hint2": "Cheap sits between grab and expensive.",
+      "reveal": "Grab wide, cut cheap, order expensive, then write."
     },
     {
       "id": "reranking.d5.q6",
@@ -1473,47 +1509,45 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each technique to its core idea.",
+      "prompt": "Match each stage to its job.",
       "pairs": [
         {
-          "left": "Pointwise reranker",
-          "right": "Independent relevance grade per passage"
+          "left": "First grab",
+          "right": "Coverage — get the gold page in"
         },
         {
-          "left": "Listwise reranker",
-          "right": "Optimizes order across the candidate set"
+          "left": "Cheap scorer",
+          "right": "Drop obvious junk without a big wait"
         },
         {
-          "left": "Late interaction (ColBERT)",
-          "right": "Token-level vectors, MaxSim at query time"
-        },
-        {
-          "left": "Distillation",
-          "right": "Small student imitates a large teacher's scores"
+          "left": "Expensive scorer",
+          "right": "Final order on a small set"
         }
       ],
-      "explanation": "Four levers: how you score, what you compare, where you interact, what you compress.",
-      "xpBase": 41
+      "explanation": "Coverage, then cheap shrink, then precise order.",
+      "xpBase": 40,
+      "hint1": "Each stage buys something different.",
+      "hint2": "The last stage is order, not coverage.",
+      "reveal": "Grab for coverage. Cheap-cut junk. Expensive-order the rest."
     },
     {
       "id": "reranking.d5.q7",
       "worldId": "reranking",
       "depth": 5,
       "kind": "quiz",
-      "format": "multi",
-      "prompt": "Pick TWO genuine drawbacks of LLM listwise rerankers.",
+      "format": "mcq",
+      "prompt": "Guiding rule for a rerank cascade?",
       "choices": [
-        "Prompt size and latency grow with candidate count",
-        "Sensitive to candidate order within the prompt",
-        "Unable to follow instructions",
-        "Require no GPU at all"
+        "Spend expensive scoring on the fewest candidates that still hit the precision target",
+        "Always run the largest model on everything",
+        "Never combine scorers of different sizes"
       ],
-      "answerIndices": [
-        0,
-        1
-      ],
-      "explanation": "Cost scales with window size, and permutation bias can skew outputs.",
-      "xpBase": 42
+      "answerIndex": 0,
+      "explanation": "Each stage’s job is to shrink the set cheaply until only precision-critical decisions remain.",
+      "xpBase": 38,
+      "hint1": "Expensive work belongs at the narrow end.",
+      "hint2": "Mixing sizes is the point of a cascade.",
+      "reveal": "Fewest expensive pairs that still hit the target."
     },
     {
       "id": "reranking.d5.q8",
@@ -1521,16 +1555,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Standard recipe for building distillation training data?",
+      "prompt": "Averaging a cheap score and an expensive score is risky because…",
       "choices": [
-        "Train only on random noise",
-        "Copy Wikipedia into the prompt",
-        "Use the student to label the teacher",
-        "Label pairs with the teacher's scores; train the student to match them via KL/margin losses"
+        "The numbers do not share a scale",
+        "Averages are illegal in ranking",
+        "Cheap scores are always zero"
       ],
-      "answerIndex": 3,
-      "explanation": "Teacher soft labels carry ranking structure; students regress toward them efficiently.",
-      "xpBase": 39
+      "answerIndex": 0,
+      "explanation": "Stages emit unlike numbers. Route survivors. Do not blend raw scores.",
+      "xpBase": 38,
+      "hint1": "Unlike maps do not add. Same idea as mixed embedders.",
+      "hint2": "A cascade is a funnel, not an average.",
+      "reveal": "Keep stages as a funnel. Do not average unlike scores."
     },
     {
       "id": "reranking.d5.q9",
@@ -1538,16 +1574,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Late-interaction models sit between bi- and cross-encoders because…",
+      "prompt": "You added a cheap stage and Recall@k fell. First check…",
       "choices": [
-        "They precompute token-level passage representations yet still interact at query time",
-        "They skip precomputation entirely",
-        "They only work on images",
-        "They're just renamed cross-encoders"
+        "Whether the cheap cut dropped gold pages",
+        "Whether the writer used a longer prompt",
+        "Whether the UI font changed"
       ],
       "answerIndex": 0,
-      "explanation": "Passage side amortizes like a bi-encoder; query-time token interaction recovers fine-grained fit.",
-      "xpBase": 38
+      "explanation": "A new miss at the cheap cut is the usual regression. Widen that cut.",
+      "xpBase": 38,
+      "hint1": "The expensive stage cannot see what the cheap stage dropped.",
+      "hint2": "Prompt length is not the cascade bug.",
+      "reveal": "Inspect the cheap cut. Restore gold pages, then re-measure."
     },
     {
       "id": "reranking.d5.q10",
@@ -1555,16 +1593,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Guiding principle when designing a reranking cascade?",
+      "prompt": "Speed and cost in a cascade should fall when you…",
       "choices": [
-        "Always run the largest model on everything",
-        "Never combine scorers of different sizes",
-        "Randomize stage order per query",
-        "Spend expensive scoring on the fewest candidates that still hit target precision"
+        "Move expensive pairs onto a smaller survivor set that still holds quality",
+        "Score the raw first grab with the largest model",
+        "Hide the wait from the dashboard"
       ],
-      "answerIndex": 3,
-      "explanation": "Each stage's job: shrink the set cheaply until only precision-critical decisions remain.",
-      "xpBase": 38
+      "answerIndex": 0,
+      "explanation": "The win is fewer expensive pairs, not hidden meters. Lower wait and bill are the point.",
+      "xpBase": 40,
+      "hint1": "0.9s and $1.00 start as the bot now. A good cascade moves them down.",
+      "hint2": "Quality must hold. Then the cheaper funnel is the save.",
+      "reveal": "Fewer expensive pairs, quality held. That is a cascade win."
     }
   ]
 }

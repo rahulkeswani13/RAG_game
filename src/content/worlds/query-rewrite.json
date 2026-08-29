@@ -2,9 +2,10 @@
   "world": {
     "id": "query-rewrite",
     "order": 7,
-    "title": "Query Rewriting & HyDE",
-    "blurb": "Fix the question before you search it.",
-    "hue": "generation"
+    "title": "Query rewriting",
+    "blurb": "Restate the ask so lookup finds the pages that actually answer.",
+    "hue": "generation",
+    "objective": "Rewrite the question first. Fake passages, extra asks, follow-ups, and measurement come later."
   },
   "items": [
     {
@@ -12,44 +13,44 @@
       "worldId": "query-rewrite",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Your helper heard a mixed-up question and got lost.",
-      "situation": "You ask: 'the thing with the kite that time at the park when it rained?' The helper shrugs and finds nothing, because nobody can tell what is being asked.",
+      "prompt": "The refund cap sits in a policy the user never named.",
+      "situation": "A buyer types 'that fee thing from last week.' Lookup sees a dangling phrase and returns shipping FAQs. The cap lives in the refund policy.",
       "options": [
         {
-          "label": "Say it plainly first: 'When did it rain on kite day at the park?'",
+          "label": "Rewrite it as a standalone ask: refund fee cap for last week's order",
           "metrics": {
-            "recallAtK": 0.3,
-            "faithfulness": 0.15,
-            "latencyMs": 150,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0.22,
+            "faithfulness": 0.2,
+            "latencyMs": 140,
+            "costUsdPer1k": 0.4
           },
           "best": true
         },
         {
-          "label": "Repeat the same confusing words, just louder",
+          "label": "Search the raw phrase and hope the index guesses the policy",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.05,
-            "latencyMs": -50,
+            "recallAtK": -0.08,
+            "faithfulness": -0.1,
+            "latencyMs": -20,
             "costUsdPer1k": 0
           },
           "best": false
         },
         {
-          "label": "Search for every single word apart, even 'the' and 'with'",
+          "label": "Paste the whole chat log into the prompt and skip lookup",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.1,
-            "latencyMs": 600,
-            "costUsdPer1k": 0.8
+            "recallAtK": -0.12,
+            "faithfulness": -0.18,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.9
           },
           "best": false
         }
       ],
-      "explanation": "A clear restatement tells the search what to look for. Clear ask, better finds.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about helper, heard, mixed-up.",
-      "hint2": "Narrow it: a clear restatement tells the search what to look for. Clear ask, better finds.",
-      "reveal": "A clear restatement tells the search what to look for. Clear ask, better finds.",
+      "explanation": "Lookup matches the words you send. Restate the ask so the policy name is in the query.",
+      "hint1": "What did the buyer actually need named?",
+      "hint2": "Name the policy and the fee, then search.",
+      "reveal": "Rewrite to a standalone refund-fee ask.",
       "xpBase": 20
     },
     {
@@ -57,44 +58,44 @@
       "worldId": "query-rewrite",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "One giant question hides three little ones.",
-      "situation": "Maya asks: 'dogs, cats, and parrots — which one, why, and how much do they eat?' The helper mixes all three animal answers into one big muddle.",
+      "prompt": "Ticket ERR-2041 is already exact. The rewrite dropped the code.",
+      "situation": "A user pastes ERR-2041 refund status. A helper paraphrases it to 'why is my money late' and keyword lookup loses the ticket page.",
       "options": [
         {
-          "label": "Break it into three small questions, one per animal",
+          "label": "Keep ERR-2041 in the search string. Add refund status next to it",
           "metrics": {
-            "recallAtK": 0.28,
-            "faithfulness": 0.2,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.4
+            "recallAtK": 0.24,
+            "faithfulness": 0.16,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Answer all three at once from one messy search",
+          "label": "Drop the code so the ask sounds more natural",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.2,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.1
+            "recallAtK": -0.2,
+            "faithfulness": -0.08,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         },
         {
-          "label": "Pick a random animal and hope it is the right one",
+          "label": "Replace the ticket id with a longer story about the purchase",
           "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.15,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.16,
+            "faithfulness": -0.12,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.5
           },
           "best": false
         }
       ],
-      "explanation": "Big mashed-up questions hide small ones. Split them so each gets its own hunt.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about One, giant, question.",
-      "hint2": "Narrow it: big mashed-up questions hide small ones. Split them so each gets its own hunt.",
-      "reveal": "Big mashed-up questions hide small ones. Split them so each gets its own hunt.",
+      "explanation": "Identifiers already match a page. A rewrite that deletes them hides the hit.",
+      "hint1": "What token already names the page?",
+      "hint2": "Keep the ticket id. Add the status ask beside it.",
+      "reveal": "Preserve ERR-2041. Do not paraphrase it away.",
       "xpBase": 20
     },
     {
@@ -102,44 +103,44 @@
       "worldId": "query-rewrite",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "A friend's question uses a nickname nobody knows.",
-      "situation": "Leo asks about 'the red speedy guy', but the library pages call him 'the Flash'. Searching for the nickname finds nothing helpful at all.",
+      "prompt": "The ask is vague. The rewrite invents a constraint the user never said.",
+      "situation": "A user asks for the return window. The helper rewrites it as '30-day return window for Prime members' and lookup misses the standard policy.",
       "options": [
         {
-          "label": "Rewrite it as 'How fast is the Flash superhero?' using the real name",
+          "label": "Restate only what they asked: return window for this order type",
           "metrics": {
-            "recallAtK": 0.3,
-            "faithfulness": 0.12,
-            "latencyMs": 120,
+            "recallAtK": 0.2,
+            "faithfulness": 0.18,
+            "latencyMs": 100,
             "costUsdPer1k": 0.3
           },
           "best": true
         },
         {
-          "label": "Search for 'red speedy guy' exactly as spoken",
+          "label": "Add a membership tier so the query looks more complete",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": 0,
-            "latencyMs": -80,
-            "costUsdPer1k": 0
+            "recallAtK": -0.1,
+            "faithfulness": -0.16,
+            "latencyMs": 90,
+            "costUsdPer1k": 0.3
           },
           "best": false
         },
         {
-          "label": "Add ten extra color questions just in case",
+          "label": "Leave the vague ask unchanged and fetch twenty extra pages",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.1,
-            "latencyMs": 700,
-            "costUsdPer1k": 1.2
+            "recallAtK": 0.04,
+            "faithfulness": -0.14,
+            "latencyMs": 280,
+            "costUsdPer1k": 1.1
           },
           "best": false
         }
       ],
-      "explanation": "Swap nicknames for the words the pages actually use, and the right page appears.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about friend's, question, uses.",
-      "hint2": "Narrow it: swap nicknames for the words the pages actually use, and the right page appears.",
-      "reveal": "Swap nicknames for the words the pages actually use, and the right page appears.",
+      "explanation": "A rewrite must stay faithful to the ask. Extra constraints hide the real page.",
+      "hint1": "Did the user name a membership tier?",
+      "hint2": "Restate the return window. Do not add extras.",
+      "reveal": "Faithful rewrite. No invented filters.",
       "xpBase": 20
     },
     {
@@ -148,19 +149,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Your friend asks a wobbly, confusing question. What helps most before searching?",
+      "prompt": "Lookup searches\u2026",
+      "explanation": "The index never sees your private intent. It sees the string you send.",
+      "hint1": "What text actually hits the index?",
+      "hint2": "The sent string, not the thought behind it.",
+      "reveal": "Lookup matches the rewritten (or raw) ask.",
+      "xpBase": 10,
       "choices": [
-        "Search faster",
-        "Guess the answer",
-        "Say the question again in clear words",
-        "Skip ahead"
+        "The exact string you send it",
+        "The user's private intent",
+        "Every page in the company drive"
       ],
-      "answerIndex": 2,
-      "explanation": "Restating clearly shows what to actually look for.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about friend, asks, wobbly.",
-      "hint2": "Narrow it: restating clearly shows what to actually look for.",
-      "reveal": "Restating clearly shows what to actually look for.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d1.q2",
@@ -168,19 +168,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why repeat a question in clear words before looking it up?",
+      "prompt": "A good rewrite does which job?",
+      "explanation": "Make a standalone search string. Do not invent facts or drop codes.",
+      "hint1": "What should change about the ask?",
+      "hint2": "Clearer search words. Same intent.",
+      "reveal": "Standalone, faithful, identifiers kept.",
+      "xpBase": 10,
       "choices": [
-        "Clear words point straight to the right pages",
-        "Questions must be long",
-        "Robots dislike short questions",
-        "It makes searching slower on purpose"
+        "Turn a messy ask into a standalone search string",
+        "Invent extra filters so lookup looks smart",
+        "Delete ticket ids so the sentence reads well"
       ],
-      "answerIndex": 0,
-      "explanation": "A tidy question matches tidy pages. Clear in, found fast.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about repeat, question, clear.",
-      "hint2": "Narrow it: a tidy question matches tidy pages. Clear in, found fast.",
-      "reveal": "A tidy question matches tidy pages. Clear in, found fast.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d1.q3",
@@ -188,19 +187,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which question is easiest to find an answer for?",
+      "prompt": "Why rewrite before you look up pages?",
+      "explanation": "A muddy ask retrieves the wrong pile. The writer then cites that pile.",
+      "hint1": "When does the miss happen?",
+      "hint2": "At lookup, if the query is muddy.",
+      "reveal": "Rewrite first so lookup can match.",
+      "xpBase": 12,
       "choices": [
-        "That thing from before, you know?",
-        "What time does the pool close on Sunday?",
-        "The usual one, please",
-        "Stuff about yesterday at the place"
+        "A muddy ask retrieves the wrong pages",
+        "The writer cannot read a clean query",
+        "Rewriting replaces the need for an index"
       ],
-      "answerIndex": 1,
-      "explanation": "Specific words give search something solid to grab.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about question, easiest, find.",
-      "hint2": "Narrow it: specific words give search something solid to grab.",
-      "reveal": "Specific words give search something solid to grab.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d1.q4",
@@ -208,19 +206,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "One question mashes dogs, cats, and parrots together. Best fix?",
+      "prompt": "The user typed checkout error E-4471. The worst rewrite is\u2026",
+      "explanation": "The error code is the page title. Dropping it is a miss you caused.",
+      "hint1": "What token is already a perfect key?",
+      "hint2": "Keep E-4471 in the query.",
+      "reveal": "Do not paraphrase an identifier away.",
+      "xpBase": 12,
       "choices": [
-        "Shout the question louder",
-        "Add five more animals",
-        "Answer with a story",
-        "Make three little questions, one per animal"
+        "checkout problem, drop the code",
+        "checkout error E-4471",
+        "E-4471 checkout error status"
       ],
-      "answerIndex": 3,
-      "explanation": "Small questions get small, right answers. Splitting keeps facts untangled.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about One, question, mashes.",
-      "hint2": "Narrow it: small questions get small, right answers. Splitting keeps facts untangled.",
-      "reveal": "Small questions get small, right answers. Splitting keeps facts untangled.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d1.q5",
@@ -228,22 +225,22 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO signs that a question needs a clearer version.",
+      "prompt": "Pick TWO marks of a useful rewrite.",
+      "explanation": "Standalone and faithful. Fluency is not the goal.",
+      "hint1": "What must the new string still do?",
+      "hint2": "Name the thing. Do not add a new thing.",
+      "reveal": "Self-contained and true to the ask.",
+      "xpBase": 12,
       "choices": [
-        "Three questions are mashed together",
-        "It uses a nickname nobody knows",
-        "It fits in one short breath",
-        "The answer is a single number"
+        "It can be searched with no prior chat",
+        "It keeps the user's real constraint",
+        "It adds a deadline the user never gave",
+        "It sounds like marketing copy"
       ],
       "answerIndices": [
         0,
         1
-      ],
-      "explanation": "Mashed questions and mystery nicknames both hide what is really being asked.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, signs.",
-      "hint2": "Narrow it: mashed questions and mystery nicknames both hide what is really being asked.",
-      "reveal": "Mashed questions and mystery nicknames both hide what is really being asked.",
-      "xpBase": 12
+      ]
     },
     {
       "id": "query-rewrite.d1.q6",
@@ -251,24 +248,24 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the helper's four steps in the right order.",
+      "prompt": "Put the rewrite-then-lookup path in order.",
+      "explanation": "Hear the ask, restate it, look up pages, then write from those pages.",
+      "hint1": "What comes before lookup?",
+      "hint2": "Restate, then search.",
+      "reveal": "Ask \u2192 rewrite \u2192 lookup \u2192 write.",
+      "xpBase": 14,
       "steps": [
-        "Say it back in clear words",
-        "Hear the mixed-up question",
-        "Answer using the found pages",
-        "Look for pages matching the clear words"
+        "Look up pages with that string",
+        "Hear the messy ask",
+        "Write from the pages you found",
+        "Restate it as a standalone search string"
       ],
       "correctOrder": [
         1,
-        0,
         3,
+        0,
         2
-      ],
-      "explanation": "Hear, restate, search, answer — the friendly loop.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Put, helper's, four.",
-      "hint2": "Narrow it: hear, restate, search, answer — the friendly loop.",
-      "reveal": "Hear, restate, search, answer — the friendly loop.",
-      "xpBase": 14
+      ]
     },
     {
       "id": "query-rewrite.d1.q7",
@@ -276,26 +273,26 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each mixed-up question to its clear rewrite.",
+      "prompt": "Match each mess to the fix.",
+      "explanation": "Name the thing, keep the code, drop the venting.",
+      "hint1": "What does each mess hide?",
+      "hint2": "Policy name, ticket id, or noise words.",
+      "reveal": "Name it, keep the id, drop the vent.",
+      "xpBase": 12,
       "pairs": [
         {
-          "left": "The slide place?",
-          "right": "Where is the playground?"
+          "left": "that fee thing",
+          "right": "Name the refund fee policy"
         },
         {
-          "left": "That cake from the party!",
-          "right": "What cake did we eat at the party?"
+          "left": "ERR-2041 late??",
+          "right": "Keep the ticket id"
         },
         {
-          "left": "Red fast car movie?",
-          "right": "What is the race-car movie called?"
+          "left": "ugh refunds suck",
+          "right": "Drop the venting words"
         }
-      ],
-      "explanation": "Each rewrite names the thing plainly so search can find it.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, mixed-up, question.",
-      "hint2": "Narrow it: each rewrite names the thing plainly so search can find it.",
-      "reveal": "Each rewrite names the thing plainly so search can find it.",
-      "xpBase": 12
+      ]
     },
     {
       "id": "query-rewrite.d1.q8",
@@ -303,19 +300,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Searching for a nickname finds nothing useful. Why?",
+      "prompt": "A rewrite that swaps the real ask for a different one is\u2026",
+      "explanation": "That is a new question. Lookup will hunt the wrong page.",
+      "hint1": "Did intent survive?",
+      "hint2": "If not, you corrupted the ask.",
+      "reveal": "Intent change is worse than no rewrite.",
+      "xpBase": 12,
       "choices": [
-        "The pages do not use that nickname",
-        "Libraries close early",
-        "The question was too polite",
-        "Someone deleted the letter N"
+        "A broken rewrite \u2014 worse than searching the raw ask",
+        "A style win the index will reward",
+        "Required so sentences look complete"
       ],
-      "answerIndex": 0,
-      "explanation": "Search can only match words the pages actually contain.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Searching, nickname, finds.",
-      "hint2": "Narrow it: search can only match words the pages actually contain.",
-      "reveal": "Search can only match words the pages actually contain.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d1.q9",
@@ -323,19 +319,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A question is missing a key detail. Best move?",
+      "prompt": "When should you leave the raw ask alone?",
+      "explanation": "If it already names the page, extra wording is delay.",
+      "hint1": "Is the raw string already a key?",
+      "hint2": "Then do not decorate it.",
+      "reveal": "Exact ids can skip the rewrite.",
+      "xpBase": 12,
       "choices": [
-        "Invent the detail silently",
-        "Notice the gap and fix the question first",
-        "Refuse forever",
-        "Search for emojis instead"
+        "It already contains a unique ticket or error code",
+        "It uses a pronoun you have not resolved",
+        "It names three products in one breath"
       ],
-      "answerIndex": 1,
-      "explanation": "Spotting what is missing comes before finding anything.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about question, missing, key.",
-      "hint2": "Narrow it: spotting what is missing comes before finding anything.",
-      "reveal": "Spotting what is missing comes before finding anything.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d1.q10",
@@ -343,154 +338,153 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "After restating the question clearly, the helper should…",
+      "prompt": "Query rewrite means\u2026",
+      "explanation": "Restate the ask so lookup can match. It is not an answer.",
+      "hint1": "Is rewrite an answer or a search string?",
+      "hint2": "A search string.",
+      "reveal": "Rewrite = restate the ask for lookup.",
+      "xpBase": 10,
       "choices": [
-        "Take a nap",
-        "Change the subject",
-        "Search for matching pages",
-        "Tell a joke"
+        "Restate the ask so lookup can match the right pages",
+        "Write the final answer before you look anything up",
+        "Rebuild the index with longer page titles"
       ],
-      "answerIndex": 2,
-      "explanation": "Clear question first, then hunt for pages that match it.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about After, restating, question.",
-      "hint2": "Narrow it: clear question first, then hunt for pages that match it.",
-      "reveal": "Clear question first, then hunt for pages that match it.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d2.s1",
       "worldId": "query-rewrite",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Casual chat-style queries defeat the support search.",
-      "situation": "Support logs fill with queries like 'hey umm my order never came?? whats up with that'. Keyword search chokes on filler and returns unrelated shipping pages.",
+      "prompt": "The question uses 'heat pump'. The pages say 'vapor-compression'.",
+      "situation": "Short questions and long policy pages do not share words. Embedding the question lands in the wrong neighborhood.",
       "options": [
         {
-          "label": "Add a quick cleanup pass that strips filler and states intent: track order status",
+          "label": "Write a short fake passage about how the system works, embed that, retrieve real neighbors",
           "metrics": {
-            "recallAtK": 0.25,
+            "recallAtK": 0.24,
             "faithfulness": 0.1,
-            "latencyMs": 250,
-            "costUsdPer1k": 0.5
+            "latencyMs": 220,
+            "costUsdPer1k": 0.8
           },
           "best": true
         },
         {
-          "label": "Search the raw text including 'umm' and '??'",
+          "label": "Answer from the fake passage and skip retrieval",
           "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": 0,
-            "latencyMs": -100,
-            "costUsdPer1k": 0
+            "recallAtK": -0.05,
+            "faithfulness": -0.22,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.4
           },
           "best": false
         },
         {
-          "label": "Block users who type casually",
+          "label": "Repeat the two-word question and fetch more of the same misses",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.05,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
+            "recallAtK": -0.08,
+            "faithfulness": -0.06,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Stripping filler and stating intent turns chat-slop into something search can match.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Casual, chat-style, queries.",
-      "hint2": "Narrow it: stripping filler and stating intent turns chat-slop into something search can match.",
-      "reveal": "Stripping filler and stating intent turns chat-slop into something search can match.",
-      "xpBase": 36
+      "explanation": "A fake passage sits nearer real pages than a short question. Then retrieve the real pages.",
+      "hint1": "Why does the short question miss?",
+      "hint2": "Question words \u2260 page words.",
+      "reveal": "Embed a fake passage. Retrieve real neighbors.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d2.s2",
       "worldId": "query-rewrite",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Pronouns make follow-up questions unanswerable alone.",
-      "situation": "A user asks 'Who directed Inception?' then 'how old was he during filming?'. The second message alone names nobody, so retrieval fetches random actor pages.",
+      "prompt": "The fake passage invents clause 14-B. The writer almost cited it.",
+      "situation": "HyDE wrote a fluent policy with a fake clause number. That text is a search probe, not a source.",
       "options": [
         {
-          "label": "Rewrite follow-ups with context baked in: 'How old was Christopher Nolan during Inception filming?'",
+          "label": "Use the fake passage only to find real pages. Cite those pages, never the probe",
           "metrics": {
-            "recallAtK": 0.3,
-            "faithfulness": 0.15,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.4
+            "recallAtK": 0.16,
+            "faithfulness": 0.24,
+            "latencyMs": 180,
+            "costUsdPer1k": 0.7
           },
           "best": true
         },
         {
-          "label": "Treat every message as brand new and ignore the conversation",
+          "label": "Cite clause 14-B because the probe sounded sure",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": -0.1,
-            "latencyMs": -150,
-            "costUsdPer1k": -0.2
+            "recallAtK": -0.04,
+            "faithfulness": -0.24,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.3
           },
           "best": false
         },
         {
-          "label": "Paste both messages into search exactly as typed",
+          "label": "Disable lookup and let the probe become the answer",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.05,
-            "latencyMs": 400,
-            "costUsdPer1k": 0.6
+            "recallAtK": -0.1,
+            "faithfulness": -0.28,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         }
       ],
-      "explanation": "Follow-ups work only once pronouns become names the index knows.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Pronouns, make, follow-up.",
-      "hint2": "Narrow it: follow-ups work only once pronouns become names the index knows.",
-      "reveal": "Follow-ups work only once pronouns become names the index knows.",
-      "xpBase": 36
+      "explanation": "The probe can invent details. Grounding is the real neighbors you retrieve.",
+      "hint1": "May the writer cite the probe?",
+      "hint2": "No. Cite retrieved pages only.",
+      "reveal": "Fake passage finds pages. It is not a source.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d2.s3",
       "worldId": "query-rewrite",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "One tidy guess cannot cover a vague question's meanings.",
-      "situation": "'Best laptop for school stuff' might mean cheap, light, or powerful. A single rewrite picks one reading, and half the students get wrong suggestions.",
+      "prompt": "The user pasted part number P-9901. HyDE rewrote it into a product essay.",
+      "situation": "The part page title is P-9901. A long fake passage buries the code and meaning search drifts.",
       "options": [
         {
-          "label": "Generate a few rewrites, one per likely meaning, and combine their results",
+          "label": "Skip the fake passage. Search P-9901 as written",
           "metrics": {
-            "recallAtK": 0.28,
-            "faithfulness": 0.08,
-            "latencyMs": 450,
-            "costUsdPer1k": 1
+            "recallAtK": 0.26,
+            "faithfulness": 0.12,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Keep the single guess and ship it",
+          "label": "Always run HyDE; the essay will mention the part somewhere",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.1,
-            "latencyMs": 150,
-            "costUsdPer1k": 0.4
+            "recallAtK": -0.18,
+            "faithfulness": -0.08,
+            "latencyMs": 240,
+            "costUsdPer1k": 0.9
           },
           "best": false
         },
         {
-          "label": "Return raw results plus an apology banner",
+          "label": "Replace P-9901 with a guessed product name",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.05,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
+            "recallAtK": -0.22,
+            "faithfulness": -0.1,
+            "latencyMs": 160,
+            "costUsdPer1k": 0.6
           },
           "best": false
         }
       ],
-      "explanation": "Several tidy rewrites hedge rival meanings; combining their results covers the spread.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about One, tidy, guess.",
-      "hint2": "Narrow it: several tidy rewrites hedge rival meanings; combining their results covers the spread.",
-      "reveal": "Several tidy rewrites hedge rival meanings; combining their results covers the spread.",
-      "xpBase": 36
+      "explanation": "Exact codes already match. A fake passage is delay and drift.",
+      "hint1": "Is the ask already a unique key?",
+      "hint2": "Then skip the fake passage.",
+      "reveal": "HyDE is for vocabulary gap, not part numbers.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d2.q1",
@@ -498,19 +492,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "\"Messy question in, tidy question out\" describes…",
+      "prompt": "HyDE retrieves neighbors of\u2026",
+      "explanation": "You embed the hypothetical document, not the short question.",
+      "hint1": "What vector goes to the index?",
+      "hint2": "The fake passage vector.",
+      "reveal": "Neighbors of the hypothetical document.",
+      "xpBase": 12,
       "choices": [
-        "Voice dictation",
-        "Query rewriting before retrieval",
-        "Image compression",
-        "Password reset flows"
+        "The hypothetical document you just wrote",
+        "The raw two-word question only",
+        "A stored answer the user already accepted"
       ],
-      "answerIndex": 1,
-      "explanation": "Rewriting normalizes the ask so search receives something clean.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Messy, question, tidy.",
-      "hint2": "Narrow it: rewriting normalizes the ask so search receives something clean.",
-      "reveal": "Rewriting normalizes the ask so search receives something clean.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d2.q2",
@@ -518,19 +511,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why drop filler words like \"umm\" before a keyword search?",
+      "prompt": "Why embed a fake passage instead of the question?",
+      "explanation": "Questions and pages live in different wording. A passage-shaped probe sits nearer pages.",
+      "hint1": "What gap is HyDE closing?",
+      "hint2": "Question wording vs page wording.",
+      "reveal": "A passage vector lands nearer real pages.",
+      "xpBase": 12,
       "choices": [
-        "Filler words pollute keyword matches",
-        "Logs look nicer",
-        "Punctuation is expensive",
-        "Users prefer lowercase"
+        "A passage sits closer to real pages than a short question",
+        "The fake passage is always factually true",
+        "It lets you skip the index entirely"
       ],
-      "answerIndex": 0,
-      "explanation": "Every stray token competes with the words that matter.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about drop, filler, words.",
-      "hint2": "Narrow it: every stray token competes with the words that matter.",
-      "reveal": "Every stray token competes with the words that matter.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d2.q3",
@@ -538,19 +530,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The follow-up \"and how old was he?\" fails alone because…",
+      "prompt": "The fake passage invents a date. What do you do?",
+      "explanation": "Hallucinations are expected. Retrieve real pages and drop the probe.",
+      "hint1": "Is the probe a source?",
+      "hint2": "No. It is a search hint.",
+      "reveal": "Retrieve real pages. Do not cite the probe.",
+      "xpBase": 12,
       "choices": [
-        "It lacks a question mark",
-        "\"He\" names nothing a search can find",
-        "It is too polite",
-        "Indexes ban short questions"
+        "Retrieve real pages and ignore the invented date",
+        "Put the invented date in the user answer",
+        "Retrain the embedder on the fake date"
       ],
-      "answerIndex": 1,
-      "explanation": "Retrieval needs concrete entities, not dangling pronouns.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about follow-up, old, fails.",
-      "hint2": "Narrow it: retrieval needs concrete entities, not dangling pronouns.",
-      "reveal": "Retrieval needs concrete entities, not dangling pronouns.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d2.q4",
@@ -558,19 +549,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Golden rule for rewriting follow-up questions:",
+      "prompt": "HyDE is the wrong tool when\u2026",
+      "explanation": "Exact ids already match. The extra generate-and-embed step is waste.",
+      "hint1": "When is the question already a key?",
+      "hint2": "Ticket and part numbers.",
+      "reveal": "Skip HyDE on exact identifiers.",
+      "xpBase": 12,
       "choices": [
-        "Capitalize every noun",
-        "Ignore all previous turns",
-        "Resolve pronouns from chat history first",
-        "Translate everything to French"
+        "The ask is already an exact part or ticket id",
+        "Question words and page words differ",
+        "You have no labeled training pairs"
       ],
-      "answerIndex": 2,
-      "explanation": "Recent turns supply the names that make a follow-up searchable.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Golden, rule, rewriting.",
-      "hint2": "Narrow it: recent turns supply the names that make a follow-up searchable.",
-      "reveal": "Recent turns supply the names that make a follow-up searchable.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d2.q5",
@@ -578,22 +568,22 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO marks of a good rewrite.",
+      "prompt": "Pick TWO true statements about HyDE.",
+      "explanation": "Generate a probe, retrieve real neighbors. The probe is not the answer.",
+      "hint1": "What is generated, and what is cited?",
+      "hint2": "Probe generated. Pages cited.",
+      "reveal": "Fake passage in. Real pages out.",
+      "xpBase": 12,
       "choices": [
-        "Stands on its own without earlier messages",
-        "Preserves the user's actual intent",
-        "Adds as many synonyms as possible",
-        "Sounds fancier than the user"
+        "The generated text may contain false details",
+        "You still retrieve real corpus pages",
+        "You answer from the generated text alone",
+        "HyDE replaces the need to look anything up"
       ],
       "answerIndices": [
         0,
         1
-      ],
-      "explanation": "A good rewrite is self-contained and faithful — never embellished.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, marks.",
-      "hint2": "Narrow it: a good rewrite is self-contained and faithful — never embellished.",
-      "reveal": "A good rewrite is self-contained and faithful — never embellished.",
-      "xpBase": 20
+      ]
     },
     {
       "id": "query-rewrite.d2.q6",
@@ -601,24 +591,24 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the rewrite flow for a follow-up question.",
+      "prompt": "Put the HyDE lookup in order.",
+      "explanation": "Question, write a probe, embed the probe, retrieve real neighbors.",
+      "hint1": "What is embedded?",
+      "hint2": "The fake passage.",
+      "reveal": "Write probe \u2192 embed \u2192 retrieve real pages.",
+      "xpBase": 14,
       "steps": [
-        "Write one self-contained query",
-        "Pull in the last few chat turns",
-        "Search using the rewritten query",
-        "Find what \"it\" or \"he\" refers to"
+        "Retrieve real pages near that vector",
+        "Hear the short question",
+        "Embed the fake passage",
+        "Write a hypothetical document"
       ],
       "correctOrder": [
         1,
         3,
-        0,
-        2
-      ],
-      "explanation": "History → resolve references → compose → retrieve.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Order, rewrite, flow.",
-      "hint2": "Narrow it: history → resolve references → compose → retrieve.",
-      "reveal": "History → resolve references → compose → retrieve.",
-      "xpBase": 22
+        2,
+        0
+      ]
     },
     {
       "id": "query-rewrite.d2.q7",
@@ -626,26 +616,26 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the messy query to its tidy rewrite.",
+      "prompt": "Match each piece to its job.",
+      "explanation": "Question in, probe as a search vector, real pages as the source.",
+      "hint1": "Which text is a source?",
+      "hint2": "Only retrieved pages.",
+      "reveal": "Probe searches. Pages answer.",
+      "xpBase": 12,
       "pairs": [
         {
-          "left": "order late??? angry",
-          "right": "Why is my order delayed?"
+          "left": "Short question",
+          "right": "Often poor as a page vector"
         },
         {
-          "left": "boat movie sad guy",
-          "right": "Sad films about shipwrecks"
+          "left": "Fake passage",
+          "right": "Search probe, not a citation"
         },
         {
-          "left": "cheep flight plz",
-          "right": "Book cheap flights"
+          "left": "Retrieved neighbor",
+          "right": "The page you may cite"
         }
-      ],
-      "explanation": "Fix typos, drop filler, state the intent — then search.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, messy, query.",
-      "hint2": "Narrow it: fix typos, drop filler, state the intent — then search.",
-      "reveal": "Fix typos, drop filler, state the intent — then search.",
-      "xpBase": 20
+      ]
     },
     {
       "id": "query-rewrite.d2.q8",
@@ -653,19 +643,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A one-word query like \"jaguar\" (car or cat?) risks retrieving…",
+      "prompt": "HyDE means\u2026",
+      "explanation": "Hypothetical document embeddings: write a fake passage, embed it, find real neighbors.",
+      "hint1": "What does the name refer to?",
+      "hint2": "Embedding a hypothetical document.",
+      "reveal": "HyDE = embed a fake passage to find real ones.",
+      "xpBase": 10,
       "choices": [
-        "The wrong meaning entirely",
-        "Only images",
-        "Duplicate rows",
-        "Cached translations"
+        "Write a hypothetical document, embed it, retrieve real neighbors",
+        "Rewrite the question into slang and search that",
+        "Train a new embedder on invented policies"
       ],
-      "answerIndex": 0,
-      "explanation": "Ambiguous words split results across senses; disambiguate before searching.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about one-word, query, like.",
-      "hint2": "Narrow it: ambiguous words split results across senses; disambiguate before searching.",
-      "reveal": "Ambiguous words split results across senses; disambiguate before searching.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d2.q9",
@@ -673,19 +662,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When rewriting is optional, the cheapest sensible policy:",
+      "prompt": "The encoder's job after HyDE writes a probe is to\u2026",
+      "explanation": "A compact vector cannot keep every invented clause. Neighbors are real pages.",
+      "hint1": "What gets filtered?",
+      "hint2": "Invented details, as you leave text for a vector.",
+      "reveal": "Embed, then land on real pages.",
+      "xpBase": 12,
       "choices": [
-        "Rewrite every query ten times",
-        "Turn search off",
-        "Rewrite only ambiguous or context-dependent queries",
-        "Ban casual typing"
+        "Map the probe to a neighborhood of real pages",
+        "Guarantee every invented clause is true",
+        "Publish the probe as the user-facing answer"
       ],
-      "answerIndex": 2,
-      "explanation": "Spending the extra step only where messiness actually hurts.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about rewriting, optional, cheapest.",
-      "hint2": "Narrow it: spending the extra step only where messiness actually hurts.",
-      "reveal": "Spending the extra step only where messiness actually hurts.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d2.q10",
@@ -693,19 +681,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A rewrite that swaps the user's real question for a different one is…",
+      "prompt": "You already rewrote 'that fee thing' to 'refund fee cap'. When add HyDE?",
+      "explanation": "A clear rewrite may be enough. Use a fake passage when page wording still differs.",
+      "hint1": "Is wording still a gap?",
+      "hint2": "Then a passage-shaped probe can help.",
+      "reveal": "HyDE after rewrite, only if pages still mismatch.",
+      "xpBase": 12,
       "choices": [
-        "An upgrade",
-        "Intent corruption — worse than no rewrite",
-        "A free win",
-        "Required for citations"
+        "When the clear question still uses different words than the pages",
+        "On every ticket id, just in case",
+        "Instead of retrieving, so you can skip the index"
       ],
-      "answerIndex": 1,
-      "explanation": "Fidelity to the ask outranks tidiness. Changed meaning, broken system.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about rewrite, swaps, user's.",
-      "hint2": "Narrow it: fidelity to the ask outranks tidiness. Changed meaning, broken system.",
-      "reveal": "Fidelity to the ask outranks tidiness. Changed meaning, broken system.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d2.q11",
@@ -713,7 +700,12 @@
       "depth": 2,
       "kind": "quiz",
       "format": "querylab",
-      "prompt": "A user types: \"refund slow ??\". Rewrite it so retrieval finds the refund SLA policy. Hit at least 2 of the gold concepts.",
+      "prompt": "A user types: \"refund slow ??\". Rewrite it so lookup can find the refund SLA timeline. Hit at least 2 gold terms.",
+      "explanation": "Name the artifact and the attribute. Drop the venting tokens.",
+      "hint1": "Which nouns belong in the query?",
+      "hint2": "Refund, SLA, timeline.",
+      "reveal": "Name SLA and timeline. Drop ?? and slow.",
+      "xpBase": 25,
       "goldTerms": [
         "refund",
         "sla",
@@ -724,149 +716,144 @@
         "??",
         "slow"
       ],
-      "explanation": "Name the artifact (SLA) and the attribute (timeline). Drop the frustration tokens - they add noise, not signal.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Put the artifact and the attribute in the query. This one is about user, types, refund.",
-      "hint2": "Narrow it: name the artifact (SLA) and the attribute (timeline). Drop the frustration tokens - they add noise, not signal.",
-      "reveal": "Name the artifact (SLA) and the attribute (timeline). Drop the frustration tokens - they add noise, not signal.",
       "tags": [
         "query-rewrite"
-      ],
-      "xpBase": 25
+      ]
     },
     {
       "id": "query-rewrite.d3.s1",
       "worldId": "query-rewrite",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Single-query retrieval misses documents phrased differently.",
-      "situation": "Query 'how do heat pumps work' returns few hits, though your corpus explains vapor-compression and refrigeration cycles under completely different headings.",
+      "prompt": "One rewrite picks 'cheap laptop' and misses the 'light laptop' pages.",
+      "situation": "The ask is ambiguous. A single restatement commits to one reading. Half the useful pages never enter the pile.",
       "options": [
         {
-          "label": "Expand into several paraphrases and take the union of retrieved sets",
+          "label": "Issue a few rewritten asks, look each up, and merge the pages",
           "metrics": {
-            "recallAtK": 0.3,
-            "faithfulness": 0.05,
-            "latencyMs": 350,
-            "costUsdPer1k": 0.8
+            "recallAtK": 0.26,
+            "faithfulness": 0.12,
+            "latencyMs": 320,
+            "costUsdPer1k": 0.9
           },
           "best": true
         },
         {
-          "label": "Lower the similarity threshold to admit weaker matches",
+          "label": "Commit to the cheapest reading and ignore the others",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": -0.15,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
+            "recallAtK": -0.14,
+            "faithfulness": -0.06,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
           },
           "best": false
         },
         {
-          "label": "Duplicate the top result until k slots are filled",
+          "label": "Paste every catalog page so you cannot miss",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.1,
-            "latencyMs": -100,
-            "costUsdPer1k": 0
+            "recallAtK": 0.06,
+            "faithfulness": -0.2,
+            "latencyMs": 400,
+            "costUsdPer1k": 1.4
           },
           "best": false
         }
       ],
-      "explanation": "Paraphrase variants catch documents describing the same idea differently; the union lifts recall.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Single-query, retrieval, misses.",
-      "hint2": "Narrow it: paraphrase variants catch documents describing the same idea differently; the union lifts recall.",
-      "reveal": "Paraphrase variants catch documents describing the same idea differently; the union lifts recall.",
-      "xpBase": 40
+      "explanation": "Several asks cover rival readings. Merge what they find. One guess cannot.",
+      "hint1": "How many readings does one rewrite keep?",
+      "hint2": "One. The others die.",
+      "reveal": "Fan out a few asks, then merge.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d3.s2",
       "worldId": "query-rewrite",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "A compound research question swamps single-shot retrieval.",
-      "situation": "'Compare battery cost, charging speed, and lifespan across EV makers' retrieves generic EV overviews that answer none of the three sub-parts properly.",
+      "prompt": "Twenty paraphrases now run on every question.",
+      "situation": "Recall@k already flattened after three diverse asks. Extra paraphrases repeat the same pages and raise the bill.",
       "options": [
         {
-          "label": "Decompose into three sub-questions, retrieve per sub-question, then synthesize",
+          "label": "Keep a small diverse set. Stop once Recall@k stops moving",
           "metrics": {
-            "recallAtK": 0.32,
-            "faithfulness": 0.18,
-            "latencyMs": 600,
-            "costUsdPer1k": 1.2
+            "recallAtK": 0.08,
+            "faithfulness": 0.06,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.4
           },
           "best": true
         },
         {
-          "label": "Raise top-k to 50 and dump everything into context",
+          "label": "Scale to forty paraphrases so coverage feels safer",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.2,
-            "latencyMs": 900,
-            "costUsdPer1k": 2
+            "recallAtK": 0.02,
+            "faithfulness": -0.04,
+            "latencyMs": 500,
+            "costUsdPer1k": 1.6
           },
           "best": false
         },
         {
-          "label": "Skip retrieval and answer from model memory",
+          "label": "Drop lookup and answer from the paraphrases themselves",
           "metrics": {
-            "recallAtK": -0.3,
-            "faithfulness": -0.25,
-            "latencyMs": -800,
-            "costUsdPer1k": -1
+            "recallAtK": -0.1,
+            "faithfulness": -0.22,
+            "latencyMs": -40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         }
       ],
-      "explanation": "Each sub-question earns targeted retrieval, so synthesis rests on evidence for every part.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about compound, research, question.",
-      "hint2": "Narrow it: each sub-question earns targeted retrieval, so synthesis rests on evidence for every part.",
-      "reveal": "Each sub-question earns targeted retrieval, so synthesis rests on evidence for every part.",
-      "xpBase": 40
+      "explanation": "Recall@k is the coverage bar. More asks after a plateau are wait and cost, not quality.",
+      "hint1": "Did another paraphrase add a new page?",
+      "hint2": "If not, you are paying twice.",
+      "reveal": "Small diverse set. Stop at the plateau.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d3.s3",
       "worldId": "query-rewrite",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The union of expanded queries floods context with duplicates.",
-      "situation": "After expanding to six variants you concatenate all 60 chunks. Near-identical passages crowd out unique evidence, and the generator starts rambling.",
+      "prompt": "Heat-pump and vapor-compression pages both exist. One string never hits both.",
+      "situation": "Faithfulness later dies because the writer only saw one wording. The other half of the mechanism never arrived.",
       "options": [
         {
-          "label": "Merge the lists, drop near-duplicate chunks, keep top-k by fused rank",
+          "label": "Search both wordings as separate asks and hand the merged pile to the writer",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.25,
-            "latencyMs": -300,
-            "costUsdPer1k": -0.6
+            "recallAtK": 0.22,
+            "faithfulness": 0.18,
+            "latencyMs": 280,
+            "costUsdPer1k": 0.8
           },
           "best": true
         },
         {
-          "label": "Feed all 60 chunks — more context cannot hurt",
+          "label": "Pick the user's wording and tell the writer to improvise the rest",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.2,
-            "latencyMs": 500,
-            "costUsdPer1k": 1.4
+            "recallAtK": -0.12,
+            "faithfulness": -0.16,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.2
           },
           "best": false
         },
         {
-          "label": "Keep only chunk #1 from each variant, duplicates included",
+          "label": "Rewrite once into slang so neither heading matches",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": 0.05,
-            "latencyMs": -400,
-            "costUsdPer1k": -0.8
+            "recallAtK": -0.18,
+            "faithfulness": -0.1,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.3
           },
           "best": false
         }
       ],
-      "explanation": "Deduplication keeps diverse evidence inside a tight window instead of six copies of one chunk.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about union, expanded, queries.",
-      "hint2": "Narrow it: deduplication keeps diverse evidence inside a tight window instead of six copies of one chunk.",
-      "reveal": "Deduplication keeps diverse evidence inside a tight window instead of six copies of one chunk.",
-      "xpBase": 40
+      "explanation": "Multi-query is several lookups. Faithfulness needs the pages that actually state the mechanism.",
+      "hint1": "Why did the write invent a step?",
+      "hint2": "A wording never arrived.",
+      "reveal": "Search both headings. Merge for the writer.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d3.q1",
@@ -874,19 +861,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Multi-query expansion works by…",
+      "prompt": "Multi-query means\u2026",
+      "explanation": "Several rewritten asks, each retrieved, then merged. Not one prettier sentence.",
+      "hint1": "How many lookups?",
+      "hint2": "One per rewritten ask.",
+      "reveal": "Fan out asks, retrieve, merge.",
+      "xpBase": 10,
       "choices": [
-        "Generating several paraphrases and merging their retrievals",
-        "Tripling the index size",
-        "Re-embedding every document",
-        "Asking users to repeat themselves"
+        "Run several rewritten asks and merge what they find",
+        "Write one longer sentence and search it once",
+        "Ask the writer to invent missing pages"
       ],
-      "answerIndex": 0,
-      "explanation": "Variants of the query cast a wider net; merged results raise coverage.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Multi-query, expansion, works.",
-      "hint2": "Narrow it: variants of the query cast a wider net; merged results raise coverage.",
-      "reveal": "Variants of the query cast a wider net; merged results raise coverage.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d3.q2",
@@ -894,19 +880,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Taking the union of results across expansions chiefly lifts…",
+      "prompt": "Recall@k on a multi-query run asks\u2026",
+      "explanation": "Did the needed page make any of the cuts you will merge?",
+      "hint1": "What does the first bar measure?",
+      "hint2": "Did the page arrive at all?",
+      "reveal": "Recall@k = the needed page made a cut.",
+      "xpBase": 12,
       "choices": [
-        "Faithfulness directly",
-        "Recall over differently-worded evidence",
-        "Model parameter count",
-        "Citation formatting"
+        "Whether the needed page made any of the merged cuts",
+        "Whether the write stayed inside those pages",
+        "Whether each paraphrase sounded fluent"
       ],
-      "answerIndex": 1,
-      "explanation": "More phrasings surface more relevant passages — a recall play.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Taking, union, results.",
-      "hint2": "Narrow it: more phrasings surface more relevant passages — a recall play.",
-      "reveal": "More phrasings surface more relevant passages — a recall play.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d3.q3",
@@ -914,19 +899,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Query decomposition shines when a request…",
+      "prompt": "Faithfulness after several asks asks\u2026",
+      "explanation": "The write is judged against the merged pages, not against a paraphrase.",
+      "hint1": "What may the write use?",
+      "hint2": "The pages you retrieved.",
+      "reveal": "Faithfulness = the write stayed on those pages.",
+      "xpBase": 12,
       "choices": [
-        "Has one famous fact",
-        "Is a single keyword",
-        "Arrives offline",
-        "Contains several independently answerable parts"
+        "Whether the write stayed inside the merged pages",
+        "Whether every paraphrase was grammatically pretty",
+        "Whether you issued at least twenty asks"
       ],
-      "answerIndex": 3,
-      "explanation": "Compound questions need per-part evidence before synthesis.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Query, decomposition, shines.",
-      "hint2": "Narrow it: compound questions need per-part evidence before synthesis.",
-      "reveal": "Compound questions need per-part evidence before synthesis.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d3.q4",
@@ -934,19 +918,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The classic cost of aggressive expansion:",
+      "prompt": "A fourth near-duplicate paraphrase usually\u2026",
+      "explanation": "Duplicates do not raise Recall@k. They raise wait.",
+      "hint1": "New page or same page?",
+      "hint2": "Same page is waste.",
+      "reveal": "Diversity first. Then stop.",
+      "xpBase": 12,
       "choices": [
-        "Broken embeddings",
-        "Context dilution plus higher latency and spend",
-        "Smaller effective vocabulary",
-        "Fewer candidate chunks"
+        "Repeats pages you already have and adds wait",
+        "Guarantees a double-digit Recall@k lift",
+        "Lets you skip merging because order no longer matters"
       ],
-      "answerIndex": 1,
-      "explanation": "Each variant costs a retrieval pass, and merged noise taxes the generator.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about classic, cost, aggressive.",
-      "hint2": "Narrow it: each variant costs a retrieval pass, and merged noise taxes the generator.",
-      "reveal": "Each variant costs a retrieval pass, and merged noise taxes the generator.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d3.q5",
@@ -954,22 +937,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO legitimate query transformations.",
+      "prompt": "Pick TWO reasons to issue more than one ask.",
+      "explanation": "Rival meanings and rival wordings. Not decoration.",
+      "hint1": "What fails with one string?",
+      "hint2": "Ambiguity or vocabulary.",
+      "reveal": "Cover meanings and wordings, then merge.",
+      "xpBase": 12,
       "choices": [
-        "Paraphrasing to bridge wording gaps",
-        "Splitting compound asks into sub-questions",
-        "Padding queries to a fixed token length",
-        "Hashing queries for the cache key"
+        "The ask has two plausible readings",
+        "Page headings use different words than the user",
+        "You want the query to sound like a slogan",
+        "The ticket id already matches one page"
       ],
       "answerIndices": [
         0,
         1
-      ],
-      "explanation": "Paraphrase and decomposition change what retrieval sees; padding and hashing do not.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, legitimate.",
-      "hint2": "Narrow it: paraphrase and decomposition change what retrieval sees; padding and hashing do not.",
-      "reveal": "Paraphrase and decomposition change what retrieval sees; padding and hashing do not.",
-      "xpBase": 26
+      ]
     },
     {
       "id": "query-rewrite.d3.q6",
@@ -977,24 +960,24 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Arrange an expand-and-fuse pipeline in order.",
+      "prompt": "Put a multi-query lookup in order.",
+      "explanation": "Rewrite into a few asks, retrieve each, merge, then write.",
+      "hint1": "When does the writer run?",
+      "hint2": "After the merge.",
+      "reveal": "Asks \u2192 lookups \u2192 merge \u2192 write.",
+      "xpBase": 14,
       "steps": [
-        "Retrieve separately for each variant",
-        "Produce N query paraphrases",
-        "Rank the merged context set",
-        "Fuse lists and drop near-duplicates"
+        "Merge the retrieved piles",
+        "Write from the merged pages",
+        "Issue each rewritten ask to lookup",
+        "Split the messy ask into a few search strings"
       ],
       "correctOrder": [
-        1,
-        0,
         3,
-        2
-      ],
-      "explanation": "Expand → retrieve per variant → fuse and dedupe → rank.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Arrange, expand-and-fuse, pipeline.",
-      "hint2": "Narrow it: expand → retrieve per variant → fuse and dedupe → rank.",
-      "reveal": "Expand → retrieve per variant → fuse and dedupe → rank.",
-      "xpBase": 26
+        2,
+        0,
+        1
+      ]
     },
     {
       "id": "query-rewrite.d3.q7",
@@ -1002,26 +985,26 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each technique to its aim.",
+      "prompt": "Match the dial to the question.",
+      "explanation": "Coverage first, then whether the write stayed. Fluency is not a dial.",
+      "hint1": "Which bar is coverage?",
+      "hint2": "Recall@k.",
+      "reveal": "Recall@k = arrived. Faithfulness = stayed.",
+      "xpBase": 12,
       "pairs": [
         {
-          "left": "Expansion",
-          "right": "Cover alternate phrasings"
+          "left": "Recall@k",
+          "right": "Needed page made a cut"
         },
         {
-          "left": "Decomposition",
-          "right": "Isolate answerable sub-parts"
+          "left": "Faithfulness",
+          "right": "Write stayed on those pages"
         },
         {
-          "left": "Fusion",
-          "right": "Merge lists into one ranking"
+          "left": "A fluent paraphrase",
+          "right": "Not a quality dial"
         }
-      ],
-      "explanation": "Widen, split, then combine — the three moves of query transformation.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, technique, aim.",
-      "hint2": "Narrow it: widen, split, then combine — the three moves of query transformation.",
-      "reveal": "Widen, split, then combine — the three moves of query transformation.",
-      "xpBase": 24
+      ]
     },
     {
       "id": "query-rewrite.d3.q8",
@@ -1029,19 +1012,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Deduplicating fused results primarily defends…",
+      "prompt": "Merging twenty near-copies is a bad plan because\u2026",
+      "explanation": "Wait and bill scale with ask count. Coverage does not, once you plateau.",
+      "hint1": "What still grows after the plateau?",
+      "hint2": "Wait and cost.",
+      "reveal": "Few diverse asks beat a crowd of copies.",
+      "xpBase": 12,
       "choices": [
-        "The disk array",
-        "Embedding dimensions",
-        "The context window's chunk budget",
-        "The API key rotation"
+        "Ask count raises wait after coverage has flattened",
+        "The writer refuses any pile larger than three pages",
+        "Recall@k can only be measured on a single ask"
       ],
-      "answerIndex": 2,
-      "explanation": "Duplicates waste context slots that unique evidence needs.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Deduplicating, fused, results.",
-      "hint2": "Narrow it: duplicates waste context slots that unique evidence needs.",
-      "reveal": "Duplicates waste context slots that unique evidence needs.",
-      "xpBase": 26
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d3.q9",
@@ -1049,19 +1031,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which request most needs decomposition?",
+      "prompt": "HyDE wrote one probe. Multi-query is different because it\u2026",
+      "explanation": "HyDE is one passage-shaped vector. Multi-query is several searches you merge.",
+      "hint1": "One vector or several lookups?",
+      "hint2": "Several lookups.",
+      "reveal": "Multi-query fans out searches, then merges.",
+      "xpBase": 12,
       "choices": [
-        "Define entropy.",
-        "Who wrote Hamlet?",
-        "Show the current UTC time.",
-        "Compare pricing, SLAs, and onboarding across three vendors"
+        "Runs several searches and merges the hits",
+        "Replaces retrieval with a single fake passage",
+        "Scores a shortlist with a joint reader"
       ],
-      "answerIndex": 3,
-      "explanation": "Three vendors times three criteria is nine retrievals wearing one trench coat.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about request, most, needs.",
-      "hint2": "Narrow it: three vendors times three criteria is nine retrievals wearing one trench coat.",
-      "reveal": "Three vendors times three criteria is nine retrievals wearing one trench coat.",
-      "xpBase": 26
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d3.q10",
@@ -1069,19 +1050,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Union-based recall gains typically trade away…",
+      "prompt": "The writer invents a step that was on a page you never retrieved. The broken dial is\u2026",
+      "explanation": "If the page never arrived, Recall@k failed. Faithfulness cannot cite a miss.",
+      "hint1": "Did the page arrive?",
+      "hint2": "If not, coverage broke.",
+      "reveal": "A miss is Recall@k, not a prettier rewrite.",
+      "xpBase": 12,
       "choices": [
-        "Nothing at all",
-        "License compliance",
-        "Embedding resolution",
-        "Extra retrieval passes — latency and money"
+        "Recall@k \u2014 the needed page never arrived",
+        "Faithfulness \u2014 the page arrived and was ignored",
+        "Ask count \u2014 you needed forty paraphrases"
       ],
-      "answerIndex": 3,
-      "explanation": "Every added variant is another round trip; budget the fan-out.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Union-based, recall, gains.",
-      "hint2": "Narrow it: every added variant is another round trip; budget the fan-out.",
-      "reveal": "Every added variant is another round trip; budget the fan-out.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d3.q11",
@@ -1089,160 +1069,160 @@
       "depth": 3,
       "kind": "quiz",
       "format": "querylab",
-      "prompt": "Follow-up in a Team vs Pro thread: \"what about the other one??\". Rewrite so retrieval finds Team plan SSO.",
+      "prompt": "User: 'best laptop for school'. Write a search string that covers weight, not only price. Hit at least 2 gold terms.",
+      "explanation": "Fan out the reading you would otherwise drop. Name the attribute.",
+      "hint1": "Which reading is missing?",
+      "hint2": "Light / portable, not only cheap.",
+      "reveal": "Name laptop and weight or portable.",
+      "xpBase": 25,
       "goldTerms": [
-        "team",
-        "sso",
-        "plan"
+        "laptop",
+        "weight",
+        "portable"
       ],
       "minCoverage": 2,
       "antiTerms": [
-        "??",
-        "other"
+        "cheap",
+        "best"
       ],
-      "explanation": "Replace \"the other one\" with Team and the attribute SSO. Follow-ups are invisible to the index.",
       "tags": [
         "query-rewrite"
-      ],
-      "xpBase": 26,
-      "hint1": "Name the plan and the feature. Drop the pointing phrase.",
-      "hint2": "Retrieval cannot see \"the other one\". Put Team and SSO in the query.",
-      "reveal": "Write a standalone query with team and SSO. Skip ?? and other."
+      ]
     },
     {
       "id": "query-rewrite.d4.s1",
       "worldId": "query-rewrite",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Questions and passages live in different vocabularies.",
-      "situation": "Domain experts wrote terse internal notes; user questions arrive verbose. Question-to-passage similarity stays low even when a note holds the exact answer.",
+      "prompt": "Turn two is 'Does that apply to annual plans?' Lookup searches the word that.",
+      "situation": "The last turn named the refund SLA. The follow-up is not a standalone ask. The index has no idea what that is.",
       "options": [
         {
-          "label": "Apply HyDE: generate a hypothetical answer passage, embed it, retrieve its neighbors",
+          "label": "Rewrite the follow-up with last turn: refund SLA on annual plans",
           "metrics": {
-            "recallAtK": 0.35,
-            "faithfulness": 0.05,
-            "latencyMs": 700,
-            "costUsdPer1k": 1.5
+            "recallAtK": 0.24,
+            "faithfulness": 0.16,
+            "latencyMs": 160,
+            "costUsdPer1k": 0.5
           },
           "best": true
         },
         {
-          "label": "Fall back to exact keyword matching only",
+          "label": "Search the raw word that and hope chat memory leaks into the index",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0,
-            "latencyMs": -200,
-            "costUsdPer1k": -0.5
+            "recallAtK": -0.18,
+            "faithfulness": -0.12,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Double top-k to compensate for weak similarity",
+          "label": "Skip lookup and answer annual plans from model memory",
           "metrics": {
-            "recallAtK": 0.12,
-            "faithfulness": -0.18,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.9
+            "recallAtK": -0.08,
+            "faithfulness": -0.2,
+            "latencyMs": -30,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "HyDE closes the question–passage gap: embed a fictional answer, land next to real answers.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Questions, passages, live.",
-      "hint2": "Narrow it: hyDE closes the question–passage gap: embed a fictional answer, land next to real answers.",
-      "reveal": "HyDE closes the question–passage gap: embed a fictional answer, land next to real answers.",
-      "xpBase": 46
+      "explanation": "Follow-ups need a standalone rewrite that names the thing from last turn.",
+      "hint1": "Can the index see last turn?",
+      "hint2": "Only if you copy it into this ask.",
+      "reveal": "Resolve that to refund SLA, then search.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d4.s2",
       "worldId": "query-rewrite",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "HyDE hallucinations occasionally mislead retrieval.",
-      "situation": "On niche regulatory questions the hypothetical passages invent clause numbers, steering retrieval toward plausible-but-wrong sections of the handbook.",
+      "prompt": "The user said 'the second option'. The rewrite picked the first SKU.",
+      "situation": "History had two plans. A sloppy rewrite attached the wrong noun. Lookup then fetched the wrong page.",
       "options": [
         {
-          "label": "Blend hypothetical-document neighbors with the original query's own results",
+          "label": "Copy the second plan's actual name into the standalone ask",
           "metrics": {
-            "recallAtK": 0.15,
-            "faithfulness": 0.2,
-            "latencyMs": 250,
-            "costUsdPer1k": 0.5
+            "recallAtK": 0.2,
+            "faithfulness": 0.18,
+            "latencyMs": 140,
+            "costUsdPer1k": 0.4
           },
           "best": true
         },
         {
-          "label": "Trust HyDE exclusively — it usually works",
+          "label": "Guess the popular plan so the sentence is fluent",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.2,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.16,
+            "faithfulness": -0.14,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
           },
           "best": false
         },
         {
-          "label": "Regenerate hypotheticals repeatedly until they look right",
+          "label": "Search only the word second and fetch generic ranking pages",
           "metrics": {
-            "recallAtK": 0.03,
-            "faithfulness": 0.02,
-            "latencyMs": 1800,
-            "costUsdPer1k": 4
+            "recallAtK": -0.12,
+            "faithfulness": -0.1,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Hypotheticals can fabricate specifics; interleaving raw-query retrieval keeps errors from compounding.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about HyDE, hallucinations.",
-      "hint2": "Narrow it: hypotheticals can fabricate specifics; interleaving raw-query retrieval keeps errors from compounding.",
-      "reveal": "Hypotheticals can fabricate specifics; interleaving raw-query retrieval keeps errors from compounding.",
-      "xpBase": 46
+      "explanation": "A follow-up rewrite must attach the correct earlier noun. Fluency is not correctness.",
+      "hint1": "Which earlier noun did second point at?",
+      "hint2": "The second plan name.",
+      "reveal": "Resolve the pointer. Do not guess the popular SKU.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d4.s3",
       "worldId": "query-rewrite",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Step-back prompting blurs concrete factual questions.",
-      "situation": "Step-back abstraction lifts broad 'why' questions, but applied to 'What year did the X1 launch?', it retrieves survey chapters instead of the one fact-bearing page.",
+      "prompt": "Every chit-chat line now pays a full rewrite model.",
+      "situation": "Speed starts at 0.9s. Cost starts at $1.00. Thanks and ok do not need a standalone search string.",
       "options": [
         {
-          "label": "Route: apply step-back to conceptual questions, pass factual ones through untouched",
+          "label": "Rewrite only when the line is a real ask that depends on earlier turns",
           "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0.15,
-            "latencyMs": 120,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0.06,
+            "faithfulness": 0.04,
+            "latencyMs": -120,
+            "costUsdPer1k": -0.3
           },
           "best": true
         },
         {
-          "label": "Apply step-back prompting to every incoming query",
+          "label": "Run the rewrite model on every utterance including thanks",
           "metrics": {
-            "recallAtK": -0.18,
-            "faithfulness": -0.05,
-            "latencyMs": 400,
+            "recallAtK": 0.0,
+            "faithfulness": 0.0,
+            "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
           "best": false
         },
         {
-          "label": "Disable step-back everywhere after this one failure",
+          "label": "Disable rewrite on all follow-ups to save the bill",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.05,
-            "latencyMs": -150,
-            "costUsdPer1k": -0.3
+            "recallAtK": -0.2,
+            "faithfulness": -0.12,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.2
           },
           "best": false
         }
       ],
-      "explanation": "Abstraction helps conceptual asks and blurs factual ones; route instead of applying it blindly.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Step-back, prompting, blurs.",
-      "hint2": "Narrow it: abstraction helps conceptual asks and blurs factual ones; route instead of applying it blindly.",
-      "reveal": "Abstraction helps conceptual asks and blurs factual ones; route instead of applying it blindly.",
-      "xpBase": 46
+      "explanation": "Speed is wait before the first word. Cost is the rewrite-and-search bill. Spend both on real asks.",
+      "hint1": "Is thanks a search?",
+      "hint2": "No. Skip the rewrite.",
+      "reveal": "Rewrite real follow-up asks. Skip chit-chat.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d4.q1",
@@ -1250,19 +1230,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "HyDE retrieves neighbors of…",
+      "prompt": "A follow-up like 'what about annual?' fails lookup because\u2026",
+      "explanation": "The index does not receive the prior turn unless you copy it into this string.",
+      "hint1": "What is missing from the query?",
+      "hint2": "The thing annual modifies.",
+      "reveal": "Resolve the gap, then search.",
+      "xpBase": 12,
       "choices": [
-        "The bare user query",
-        "A cached cluster centroid",
-        "A generated hypothetical answer passage",
-        "A random projection"
+        "The string is not standalone \u2014 the index never saw last turn",
+        "Annual is a stopword every index deletes",
+        "Follow-ups are illegal in retrieval systems"
       ],
-      "answerIndex": 2,
-      "explanation": "Answers resemble answers: the fictional passage lands near real ones.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about HyDE, retrieves, neighbors.",
-      "hint2": "Narrow it: answers resemble answers: the fictional passage lands near real ones.",
-      "reveal": "Answers resemble answers: the fictional passage lands near real ones.",
-      "xpBase": 30
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d4.q2",
@@ -1270,19 +1249,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Step-back prompting first writes…",
+      "prompt": "The job of a conversational rewrite is to\u2026",
+      "explanation": "Build one standalone search string from this turn plus needed history.",
+      "hint1": "What does lookup receive?",
+      "hint2": "One complete string.",
+      "reveal": "Copy the missing nouns into this ask.",
+      "xpBase": 12,
       "choices": [
-        "An abstracted question answered alongside the original",
-        "A shorter URL slug",
-        "A refusal template",
-        "A glossary entry"
+        "Build a standalone ask that names the missing nouns",
+        "Summarize the whole chat for the writer and skip lookup",
+        "Translate the user into a different language"
       ],
-      "answerIndex": 0,
-      "explanation": "The abstract twin supplies principles; the original pins down specifics.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Step-back, prompting, first.",
-      "hint2": "Narrow it: the abstract twin supplies principles; the original pins down specifics.",
-      "reveal": "The abstract twin supplies principles; the original pins down specifics.",
-      "xpBase": 30
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d4.q3",
@@ -1290,19 +1268,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "HyDE's premise: similarity in answer space bridges…",
+      "prompt": "Speed on a follow-up path is\u2026",
+      "explanation": "Wait before the first word, including the rewrite call.",
+      "hint1": "Which way is good?",
+      "hint2": "Lower wait.",
+      "reveal": "Speed = wait. Lower is better.",
+      "xpBase": 12,
       "choices": [
-        "Index sharding limits",
-        "Question–document vocabulary gaps",
-        "Network jitter",
-        "Tokenizer drift"
+        "Wait before the first word, including the rewrite",
+        "How many prior turns you stored",
+        "A second name for Recall@k"
       ],
-      "answerIndex": 1,
-      "explanation": "Questions and answers rarely share words; hypothetical answers share more with real answers.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about HyDE's, premise, similarity.",
-      "hint2": "Narrow it: questions and answers rarely share words; hypothetical answers share more with real answers.",
-      "reveal": "Questions and answers rarely share words; hypothetical answers share more with real answers.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d4.q4",
@@ -1310,19 +1287,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The direct price of an LLM rewrite on every request:",
+      "prompt": "Cost on this path is\u2026",
+      "explanation": "What you paid to rewrite and then look up. Lower is better.",
+      "hint1": "What are you billed for?",
+      "hint2": "The rewrite and the search.",
+      "reveal": "Cost = rewrite plus lookup bill.",
+      "xpBase": 12,
       "choices": [
-        "Lower storage bills",
-        "Fewer parameters",
-        "Reduced recall ceiling",
-        "Higher tail latency and per-query cost"
+        "What you paid to rewrite and search",
+        "How polite the follow-up sounded",
+        "The count of green checkmarks on a dashboard"
       ],
-      "answerIndex": 3,
-      "explanation": "A serial generation step sits on the critical path before retrieval even starts.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about direct, price, LLM.",
-      "hint2": "Narrow it: a serial generation step sits on the critical path before retrieval even starts.",
-      "reveal": "A serial generation step sits on the critical path before retrieval even starts.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d4.q5",
@@ -1330,22 +1306,22 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO settings where HyDE pays off.",
+      "prompt": "Pick TWO cases that need a history-aware rewrite.",
+      "explanation": "Pointers and missing nouns. Not a yes.",
+      "hint1": "Does the string name the thing?",
+      "hint2": "If not, copy it in.",
+      "reveal": "that / the second one need history.",
+      "xpBase": 12,
       "choices": [
-        "Questions and passages use different vocabularies",
-        "No labeled queries exist for tuning a rewriter",
-        "Queries quote exact document phrases",
-        "Latency budget sits under 50 ms"
+        "Does that still apply?",
+        "What about the second option?",
+        "Thanks, that helped",
+        "ERR-2041 refund status"
       ],
       "answerIndices": [
         0,
         1
-      ],
-      "explanation": "HyDE is a zero-shot fix for vocabulary mismatch — not for exact-match queries or hard latency caps.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, settings.",
-      "hint2": "Narrow it: hyDE is a zero-shot fix for vocabulary mismatch — not for exact-match queries or hard latency caps.",
-      "reveal": "HyDE is a zero-shot fix for vocabulary mismatch — not for exact-match queries or hard latency caps.",
-      "xpBase": 34
+      ]
     },
     {
       "id": "query-rewrite.d4.q6",
@@ -1353,24 +1329,24 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Sequence the HyDE retrieval flow.",
+      "prompt": "Put a follow-up lookup in order.",
+      "explanation": "Read history, write a standalone ask, look up, then write.",
+      "hint1": "What is searched?",
+      "hint2": "The standalone rewrite.",
+      "reveal": "History \u2192 standalone ask \u2192 lookup \u2192 write.",
+      "xpBase": 14,
       "steps": [
-        "Embed that hypothetical passage",
-        "Have an LLM draft a hypothetical answer",
-        "Generate the grounded reply",
-        "Fetch nearest real passages"
+        "Look up pages with that string",
+        "Write from those pages",
+        "Copy needed nouns from earlier turns",
+        "Hear the short follow-up"
       ],
       "correctOrder": [
-        1,
-        0,
         3,
-        2
-      ],
-      "explanation": "Draft → embed → retrieve → answer grounded in the fetched passages.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Sequence, HyDE, retrieval.",
-      "hint2": "Narrow it: draft → embed → retrieve → answer grounded in the fetched passages.",
-      "reveal": "Draft → embed → retrieve → answer grounded in the fetched passages.",
-      "xpBase": 36
+        2,
+        0,
+        1
+      ]
     },
     {
       "id": "query-rewrite.d4.q7",
@@ -1378,26 +1354,26 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each method to its mechanism.",
+      "prompt": "Match the line to the rewrite.",
+      "explanation": "Pointers expand. Codes stay. Thanks skip.",
+      "hint1": "Which lines are searches?",
+      "hint2": "The first two.",
+      "reveal": "Resolve pointers. Keep codes. Skip thanks.",
+      "xpBase": 12,
       "pairs": [
         {
-          "left": "HyDE",
-          "right": "Embeds a fictional answer"
+          "left": "Does that apply yearly?",
+          "right": "Name the policy + yearly"
         },
         {
-          "left": "Step-back",
-          "right": "Adds an abstract guide question"
+          "left": "the second option",
+          "right": "Use the second plan's name"
         },
         {
-          "left": "Multi-query",
-          "right": "Unions paraphrase retrievals"
+          "left": "thanks",
+          "right": "Skip rewrite and lookup"
         }
-      ],
-      "explanation": "Three rewrites, three mechanisms: pretend-answer, zoom-out, fan-out.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, method, mechanism.",
-      "hint2": "Narrow it: three rewrites, three mechanisms: pretend-answer, zoom-out, fan-out.",
-      "reveal": "Three rewrites, three mechanisms: pretend-answer, zoom-out, fan-out.",
-      "xpBase": 32
+      ]
     },
     {
       "id": "query-rewrite.d4.q8",
@@ -1405,19 +1381,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "HyDE invents a fake clause number. Soundest mitigation:",
+      "prompt": "0.9s and $1.00 on the meters are\u2026",
+      "explanation": "The bot right now, not your grade. A good rewrite can raise wait a little if pages improve.",
+      "hint1": "Whose numbers are those?",
+      "hint2": "The bot's current wait and bill.",
+      "reveal": "Starting speed and cost \u2014 the bot now.",
+      "xpBase": 12,
       "choices": [
-        "Raise sampling temperature",
-        "Strip all citations",
-        "Fold original-query results back into the candidate pool",
-        "Shrink the index"
+        "The bot's current wait and bill, not your grade",
+        "A pass mark you must beat to continue",
+        "Proof the rewrite model is free"
       ],
-      "answerIndex": 2,
-      "explanation": "Grounding the blend in the unaugmented retrieval caps the damage of invented details.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about HyDE, invents, fake.",
-      "hint2": "Narrow it: grounding the blend in the unaugmented retrieval caps the damage of invented details.",
-      "reveal": "Grounding the blend in the unaugmented retrieval caps the damage of invented details.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d4.q9",
@@ -1425,19 +1400,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Least costly way to add rewrites without slowing everyone:",
+      "prompt": "Skipping history on 'the second option' usually breaks\u2026",
+      "explanation": "Lookup fetches the wrong noun, so the needed page never arrives.",
+      "hint1": "Did the right name enter the query?",
+      "hint2": "If not, Recall@k drops.",
+      "reveal": "Wrong noun \u2192 wrong page \u2192 coverage miss.",
+      "xpBase": 12,
       "choices": [
-        "Rewrite synchronously on every request",
-        "Route only ambiguous-looking queries to the rewriter",
-        "Queue queries nightly",
-        "Drop first-stage retrieval"
+        "Recall@k \u2014 the intended page never arrives",
+        "Only Cost \u2014 pages still arrive for free",
+        "Nothing, because chat memory is in the index"
       ],
-      "answerIndex": 1,
-      "explanation": "A cheap router spends rewrite latency only where ambiguity warrants it.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Least, costly, way.",
-      "hint2": "Narrow it: a cheap router spends rewrite latency only where ambiguity warrants it.",
-      "reveal": "A cheap router spends rewrite latency only where ambiguity warrants it.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d4.q10",
@@ -1445,19 +1419,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Ship a rewriter change only after it improves…",
+      "prompt": "A rewrite that attaches the wrong earlier noun is\u2026",
+      "explanation": "You searched a different object. Fluency does not fix that.",
+      "hint1": "Was the pointer resolved correctly?",
+      "hint2": "Wrong noun = wrong ask.",
+      "reveal": "Correct antecedent, or you hunt the wrong page.",
+      "xpBase": 12,
       "choices": [
-        "End-to-end retrieval quality on held-out queries",
-        "Prompt character count",
-        "Embedding norm distribution",
-        "Server uptime"
+        "A wrong ask \u2014 lookup will hunt the wrong page",
+        "Fine, as long as the sentence is grammatical",
+        "Required so wait stays under 0.9s"
       ],
-      "answerIndex": 0,
-      "explanation": "Rewrites are a means; judge them by downstream retrieval, not elegance.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Ship, rewriter, change.",
-      "hint2": "Narrow it: rewrites are a means; judge them by downstream retrieval, not elegance.",
-      "reveal": "Rewrites are a means; judge them by downstream retrieval, not elegance.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d4.q11",
@@ -1465,159 +1438,160 @@
       "depth": 4,
       "kind": "quiz",
       "format": "querylab",
-      "prompt": "User: \"it crashed again lol\". The ticket is error E-4471 on the checkout service. Rewrite for retrieval.",
+      "prompt": "Chat so far named the refund SLA. User now types: \"what about annual?\". Write a standalone query. Hit at least 2 gold terms.",
+      "explanation": "Copy refund and SLA into this turn. Annual is the new constraint.",
+      "hint1": "What noun is missing?",
+      "hint2": "Refund SLA.",
+      "reveal": "Refund SLA + annual. Do not leave what about.",
+      "xpBase": 25,
       "goldTerms": [
-        "e-4471",
-        "checkout",
-        "crash"
+        "refund",
+        "sla",
+        "annual"
       ],
       "minCoverage": 2,
       "antiTerms": [
-        "lol"
+        "what",
+        "about"
       ],
-      "explanation": "Put the error code and the service name in the query. Frustration tokens never match the runbook.",
       "tags": [
         "query-rewrite"
-      ],
-      "xpBase": 36,
-      "hint1": "Name the error code and the service. Drop the slang.",
-      "hint2": "Retrieval matches identifiers, not lol or it.",
-      "reveal": "Put E-4471 and checkout in the rewrite. Skip lol."
+      ]
     },
     {
       "id": "query-rewrite.d5.s1",
       "worldId": "query-rewrite",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Semantic search ignores hard constraints living in metadata.",
-      "situation": "'Wireless headphones under $50 released this year, in stock' retrieves popular $300 flagship models — price, recency, and availability sit in metadata fields, not prose.",
+      "prompt": "The new rewriter sounds clearer. Labeled asks lost their gold pages.",
+      "situation": "Reviewers like the prose. On the labeled set, raw lookup still finds the page. The rewrite drops identifiers and Recall@k falls.",
       "options": [
         {
-          "label": "Self-query: extract structured filters (price < 50, release_year, stock) plus a semantic string",
+          "label": "Keep the raw path. The rewrite failed the labeled asks",
           "metrics": {
-            "recallAtK": 0.3,
-            "faithfulness": 0.2,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.7
+            "recallAtK": 0.18,
+            "faithfulness": 0.1,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
           },
           "best": true
         },
         {
-          "label": "Concatenate prices into indexed text and hope embeddings notice",
+          "label": "Ship the fluent rewriter because the sentences look finished",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.16,
+            "faithfulness": -0.08,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.4
           },
           "best": false
         },
         {
-          "label": "Post-filter the semantic top-k after retrieval",
+          "label": "Raise ask count to twenty so the bad rewrite can hide",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": 0.1,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0.02,
+            "faithfulness": -0.06,
+            "latencyMs": 360,
+            "costUsdPer1k": 1.2
           },
           "best": false
         }
       ],
-      "explanation": "Filters enforce constraints exactly; semantics ranks within the eligible set. Post-filtering starves top-k.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Semantic, search, ignores.",
-      "hint2": "Narrow it: filters enforce constraints exactly; semantics ranks within the eligible set. Post-filtering starves top-k.",
-      "reveal": "Filters enforce constraints exactly; semantics ranks within the eligible set. Post-filtering starves top-k.",
-      "xpBase": 52
+      "explanation": "Judge a rewrite by pages found on labeled asks, not by how finished it sounds.",
+      "hint1": "What did labeled asks measure?",
+      "hint2": "Did the gold page still arrive?",
+      "reveal": "Raw beat fluent. Keep the path that finds pages.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d5.s2",
       "worldId": "query-rewrite",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Forty regex rewrite heuristics now conflict with each other.",
-      "situation": "Each new vertical adds edge cases; inter-rule conflicts regress precision monthly, and nobody can say which heuristic fired on a given query.",
+      "prompt": "ERR-2041 rewrites now say 'the late payment case' and miss the ticket page.",
+      "situation": "A class of id-shaped asks was fine on raw lookup. The rewriter paraphrases the code away.",
       "options": [
         {
-          "label": "Train a lightweight policy offline against end-to-end retrieval reward",
+          "label": "Bypass the rewriter for id-shaped asks. Keep the code verbatim",
           "metrics": {
-            "recallAtK": 0.18,
+            "recallAtK": 0.22,
             "faithfulness": 0.12,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.2
+            "latencyMs": -60,
+            "costUsdPer1k": -0.3
           },
           "best": true
         },
         {
-          "label": "Add the 41st heuristic and expand the test suite",
+          "label": "Lower temperature so the paraphrase is slightly shorter",
           "metrics": {
-            "recallAtK": 0.01,
-            "faithfulness": -0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.14,
+            "faithfulness": -0.06,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         },
         {
-          "label": "Funnel every query through a frontier LLM rewriter",
+          "label": "Add HyDE on top so a fake passage can mention the code",
           "metrics": {
-            "recallAtK": 0.15,
-            "faithfulness": 0.05,
-            "latencyMs": 800,
-            "costUsdPer1k": 3.5
+            "recallAtK": -0.08,
+            "faithfulness": -0.04,
+            "latencyMs": 240,
+            "costUsdPer1k": 0.9
           },
           "best": false
         }
       ],
-      "explanation": "A policy optimized end-to-end replaces conflicting rules and generalizes across verticals.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Forty, regex, rewrite.",
-      "hint2": "Narrow it: a policy optimized end-to-end replaces conflicting rules and generalizes across verticals.",
-      "reveal": "A policy optimized end-to-end replaces conflicting rules and generalizes across verticals.",
-      "xpBase": 52
+      "explanation": "Identifiers must survive. Gate the rewriter on that class and re-measure.",
+      "hint1": "What token must stay?",
+      "hint2": "ERR-2041.",
+      "reveal": "Bypass rewrite on id-shaped asks.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d5.s3",
       "worldId": "query-rewrite",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Traces show rewriting already-specific queries lowers accuracy.",
-      "situation": "Review finds that for ID-shaped queries ('ERR-2041 refund status'), rewrites paraphrase identifiers, corrupting exact-match retrieval and breaking citation fidelity.",
+      "prompt": "You want to know if a rewriter change is safe before everyone gets it.",
+      "situation": "Shipping on vibes already burned a week. You have labeled asks and a live shadow slot.",
       "options": [
         {
-          "label": "Gate the rewriter: bypass entirely for high-confidence exact-match query classes",
+          "label": "Compare rewrite-vs-raw retrieval on labeled asks, then shadow the winner",
           "metrics": {
-            "recallAtK": 0.22,
-            "faithfulness": 0.25,
-            "latencyMs": -200,
-            "costUsdPer1k": -0.5
+            "recallAtK": 0.14,
+            "faithfulness": 0.08,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Rewrite uniformly — consistency beats exceptions",
+          "label": "Ship to everyone if two teammates like the new sentences",
           "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.15,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.7
+            "recallAtK": -0.12,
+            "faithfulness": -0.08,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Lower the rewriter's temperature slightly",
+          "label": "Turn the rewriter off globally so you never have to measure",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.02,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.1
+            "recallAtK": -0.18,
+            "faithfulness": -0.1,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.4
           },
           "best": false
         }
       ],
-      "explanation": "Identifiers must survive verbatim; gating preserves precision and saves the rewrite call.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Traces, show, rewriting.",
-      "hint2": "Narrow it: identifiers must survive verbatim; gating preserves precision and saves the rewrite call.",
-      "reveal": "Identifiers must survive verbatim; gating preserves precision and saves the rewrite call.",
-      "xpBase": 52
+      "explanation": "Measure first. Shadow the winner. Do not ship a rewrite on taste.",
+      "hint1": "What is compared?",
+      "hint2": "Pages found, rewrite vs raw.",
+      "reveal": "Labeled compare, then shadow. Not vibes.",
+      "xpBase": 20
     },
     {
       "id": "query-rewrite.d5.q1",
@@ -1625,19 +1599,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Self-query retrieval converts a natural-language ask into…",
+      "prompt": "A rewriter change should ship only after it improves\u2026",
+      "explanation": "Retrieval on labeled asks. Prose quality is not the gate.",
+      "hint1": "What is the gate?",
+      "hint2": "Pages found vs the current path.",
+      "reveal": "Labeled retrieval lift, or do not ship.",
+      "xpBase": 12,
       "choices": [
-        "SQL join trees",
-        "A structured filter plus semantic query pair",
-        "Fresh document embeddings",
-        "A longer prompt suffix"
+        "Pages found on labeled asks versus the current path",
+        "How editorial the sentences sound",
+        "How many synonyms the model can list"
       ],
-      "answerIndex": 1,
-      "explanation": "Constraints become predicates; the remainder becomes the similarity query.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Self-query, retrieval, converts.",
-      "hint2": "Narrow it: constraints become predicates; the remainder becomes the similarity query.",
-      "reveal": "Constraints become predicates; the remainder becomes the similarity query.",
-      "xpBase": 38
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d5.q2",
@@ -1645,19 +1618,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A learned rewrite policy is trained to maximize…",
+      "prompt": "Raw lookup already has high Recall@k. A rewriter on that flow\u2026",
+      "explanation": "There is no coverage headroom. You are buying wait.",
+      "hint1": "Is there a miss to fix?",
+      "hint2": "If not, skip the rewrite.",
+      "reveal": "No headroom \u2192 skip. Measure if you keep it.",
+      "xpBase": 12,
       "choices": [
-        "Grammar scores alone",
-        "Query brevity",
-        "End-to-end retrieval reward",
-        "Embedding norms"
+        "Adds wait without coverage headroom",
+        "Is required so Faithfulness can exist",
+        "Always lifts Recall@k by a fixed amount"
       ],
-      "answerIndex": 2,
-      "explanation": "Optimize the objective the user feels: final retrieval quality, not proxy aesthetics.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about learned, rewrite, policy.",
-      "hint2": "Narrow it: optimize the objective the user feels: final retrieval quality, not proxy aesthetics.",
-      "reveal": "Optimize the objective the user feels: final retrieval quality, not proxy aesthetics.",
-      "xpBase": 38
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d5.q3",
@@ -1665,19 +1637,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Strongest signal that rewriting will hurt:",
+      "prompt": "The soundest guard against a rewrite regression is\u2026",
+      "explanation": "Compare what the two paths retrieve before you promote.",
+      "hint1": "What do you diff?",
+      "hint2": "Rewrite vs raw hits.",
+      "reveal": "Shadow or labeled diffs of retrieved pages.",
+      "xpBase": 12,
       "choices": [
-        "The query is already precise — IDs, titles, exact terms",
-        "The query reads conversationally",
-        "The corpus refreshes daily",
-        "Most users are on mobile"
+        "A rewrite-versus-raw diff of retrieved pages",
+        "A weekly vote on favorite phrasings",
+        "Turning every ask into twenty paraphrases"
       ],
-      "answerIndex": 0,
-      "explanation": "Exact tokens are retrieval gold; paraphrase destroys them.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Strongest, signal, rewriting.",
-      "hint2": "Narrow it: exact tokens are retrieval gold; paraphrase destroys them.",
-      "reveal": "Exact tokens are retrieval gold; paraphrase destroys them.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d5.q4",
@@ -1685,19 +1656,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A query router exists to…",
+      "prompt": "An id-shaped ask should usually\u2026",
+      "explanation": "The code is the key. Bypass the rewriter.",
+      "hint1": "What must not change?",
+      "hint2": "The identifier.",
+      "reveal": "Bypass rewrite. Keep the code.",
+      "xpBase": 12,
       "choices": [
-        "Balance HTTP load across replicas",
-        "Rank final chunks",
-        "Summarize retrieved sources",
-        "Classify each query and choose its retrieval path"
+        "Bypass the rewriter and keep the identifier",
+        "Always pass through HyDE first",
+        "Be expanded into a five-sentence essay"
       ],
-      "answerIndex": 3,
-      "explanation": "Routing sends each query down the cheapest sufficient pipeline branch.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about query, router, exists.",
-      "hint2": "Narrow it: routing sends each query down the cheapest sufficient pipeline branch.",
-      "reveal": "Routing sends each query down the cheapest sufficient pipeline branch.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d5.q5",
@@ -1705,22 +1675,22 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO outputs of a self-query extractor.",
+      "prompt": "Pick TWO signals that a rewriter is earning its keep.",
+      "explanation": "Coverage up or a class of misses fixed, without a Faithfulness crash.",
+      "hint1": "What moved the right way?",
+      "hint2": "Recall@k or a known miss class.",
+      "reveal": "Pages found up. Grounding not wrecked.",
+      "xpBase": 12,
       "choices": [
-        "A semantic search string",
-        "A metadata filter expression",
-        "A random-seed cache entry",
-        "A stopword inventory"
+        "Recall@k rises on the labeled set",
+        "A known miss class starts hitting",
+        "Sentences get longer and more polite",
+        "Wait doubles with no coverage change"
       ],
       "answerIndices": [
         0,
         1
-      ],
-      "explanation": "Self-query splits the ask into what to match semantically and what to filter structurally.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, outputs.",
-      "hint2": "Narrow it: self-query splits the ask into what to match semantically and what to filter structurally.",
-      "reveal": "Self-query splits the ask into what to match semantically and what to filter structurally.",
-      "xpBase": 42
+      ]
     },
     {
       "id": "query-rewrite.d5.q6",
@@ -1728,24 +1698,24 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a routing-aware serving path.",
+      "prompt": "Put a rewriter change in order.",
+      "explanation": "Measure labeled retrieval, gate id-shaped asks, shadow, then promote.",
+      "hint1": "What comes before promote?",
+      "hint2": "Measure and shadow.",
+      "reveal": "Measure \u2192 gate ids \u2192 shadow \u2192 ship.",
+      "xpBase": 14,
       "steps": [
-        "Extract metadata filters",
-        "Classify the query type",
-        "Run filtered hybrid retrieval",
-        "Bypass the rewriter for exact-match classes"
+        "Promote the winner",
+        "Compare rewrite vs raw on labeled asks",
+        "Shadow the winner on live traffic",
+        "Bypass the rewriter on id-shaped asks"
       ],
       "correctOrder": [
         1,
         3,
-        0,
-        2
-      ],
-      "explanation": "Classify → gate the rewrite → extract filters → retrieve.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Order, routing-aware, serving.",
-      "hint2": "Narrow it: classify → gate the rewrite → extract filters → retrieve.",
-      "reveal": "Classify → gate the rewrite → extract filters → retrieve.",
-      "xpBase": 44
+        2,
+        0
+      ]
     },
     {
       "id": "query-rewrite.d5.q7",
@@ -1753,26 +1723,26 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each failure mode to its countermeasure.",
+      "prompt": "Match the failure to the fix.",
+      "explanation": "Fluency is not a fix. Measure, keep codes, skip when coverage is already high.",
+      "hint1": "What failed in each row?",
+      "hint2": "Taste, deleted code, or extra wait.",
+      "reveal": "Measure. Keep ids. Skip when already found.",
+      "xpBase": 12,
       "pairs": [
         {
-          "left": "Identifier corrupted by rewrite",
-          "right": "Exact-match bypass"
+          "left": "Fluent but misses gold pages",
+          "right": "Keep the raw path"
         },
         {
-          "left": "Constraints ignored by embeddings",
-          "right": "Self-query structured filters"
+          "left": "Code paraphrased away",
+          "right": "Bypass rewriter on ids"
         },
         {
-          "left": "Heuristic pileup",
-          "right": "Learned rewrite policy"
+          "left": "Recall@k already high",
+          "right": "Skip the rewrite"
         }
-      ],
-      "explanation": "Each failure names its own fix — preserve, structure, learn.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, failure, mode.",
-      "hint2": "Narrow it: each failure names its own fix — preserve, structure, learn.",
-      "reveal": "Each failure names its own fix — preserve, structure, learn.",
-      "xpBase": 40
+      ]
     },
     {
       "id": "query-rewrite.d5.q8",
@@ -1780,19 +1750,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Best source of training signal for a rewrite policy:",
+      "prompt": "The training or prompt signal for a rewriter should maximize\u2026",
+      "explanation": "Downstream retrieval, not n-gram overlap with a pretty sentence.",
+      "hint1": "What outcome matters?",
+      "hint2": "The gold page arriving.",
+      "reveal": "Optimize for pages found, not prose.",
+      "xpBase": 12,
       "choices": [
-        "Logged sessions labeled by downstream success",
-        "Synthetic typos only",
-        "A competitor's public logs",
-        "Team intuition in a doc"
+        "Whether the gold page arrives after the rewrite",
+        "Whether the rewrite matches a style guide",
+        "Whether you used the longest possible prompt"
       ],
-      "answerIndex": 0,
-      "explanation": "Reward from real outcomes teaches the policy what actually retrieves well.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Best, source, training.",
-      "hint2": "Narrow it: reward from real outcomes teaches the policy what actually retrieves well.",
-      "reveal": "Reward from real outcomes teaches the policy what actually retrieves well.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d5.q9",
@@ -1800,19 +1769,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Rewriting is hardest to justify when…",
+      "prompt": "55% and 60% on this world's late meters are\u2026",
+      "explanation": "The bot right now. Use them to see if the rewrite helped coverage and grounding.",
+      "hint1": "Are 55% and 60% your grade?",
+      "hint2": "They are the bot\u2019s starting scores.",
+      "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
+      "xpBase": 12,
       "choices": [
-        "The reranker is slow",
-        "First-stage recall is already saturated",
-        "Chunks exceed 512 tokens",
-        "The corpus is tiny"
+        "Starting Recall@k and Faithfulness for the bot, not your grade",
+        "A hire-bar you must clear to finish the level",
+        "Proof the rewriter is already production-safe"
       ],
-      "answerIndex": 1,
-      "explanation": "If recall already captures the evidence, rewrites add cost without headroom.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Rewriting, hardest, justify.",
-      "hint2": "Narrow it: if recall already captures the evidence, rewrites add cost without headroom.",
-      "reveal": "If recall already captures the evidence, rewrites add cost without headroom.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "query-rewrite.d5.q10",
@@ -1820,19 +1788,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Prudent production guardrail against rewrite regressions:",
+      "prompt": "Rewrite eval means\u2026",
+      "explanation": "Compare paths by pages found. Keep identifiers. Do not ship on taste.",
+      "hint1": "What is evaluated?",
+      "hint2": "The rewrite as a retriever change.",
+      "reveal": "Measure retrieval. Gate codes. Then ship.",
+      "xpBase": 10,
       "choices": [
-        "Deleting evaluation dashboards",
-        "Disabling all caches",
-        "Shadow-mode diffs of rewrite-vs-raw retrieval",
-        "Freezing prompts indefinitely"
+        "Judge the rewrite by retrieval on labeled asks, then gate the rest",
+        "Pick the paragraph a teammate likes most",
+        "Replace labeled asks with a public leaderboard score"
       ],
-      "answerIndex": 2,
-      "explanation": "Silent comparison catches regressions before users do.",
-      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Prudent, production, guardrail.",
-      "hint2": "Narrow it: silent comparison catches regressions before users do.",
-      "reveal": "Silent comparison catches regressions before users do.",
-      "xpBase": 40
+      "answerIndex": 0
     }
   ]
 }

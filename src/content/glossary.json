@@ -145,80 +145,96 @@
   {
     "tag": "rerank",
     "term": "Rerank",
-    "shortDef": "Cross-encoder that re-scores top candidates precisely.",
-    "longDef": "Rerank reads query+doc together, judging relevance far better than cosine. Retrieve 50 cheaply, rerank to 5 the model actually sees.",
+    "shortDef": "A second pass that re-orders a shortlist for this question.",
+    "longDef": "Rerank re-scores pages the first grab already found. It cannot recover a miss outside that list. Keep the careful pass on the shortlist, not the whole library.",
     "firstIntroduced": { "worldId": "reranking", "depth": 1 },
     "related": ["cross-encoder"]
   },
   {
     "tag": "cross-encoder",
     "term": "Cross-encoder",
-    "shortDef": "Joint query-doc reader for precise scoring.",
-    "longDef": "A cross-encoder scores each candidate against the query as a pair, not as separate vectors. Highest leverage upgrade after hybrid.",
-    "firstIntroduced": { "worldId": "reranking", "depth": 1 },
+    "shortDef": "Reads question and page together and emits one score.",
+    "longDef": "A cross-encoder scores each shortlisted pair jointly. Accurate per pair, costly per pair, and not precomputable. Use it as the second pass, not the first grab.",
+    "firstIntroduced": { "worldId": "reranking", "depth": 2 },
     "related": ["rerank"]
   },
   {
     "tag": "faithfulness",
     "term": "Faithfulness",
     "shortDef": "Are claims supported by retrieved context?",
-    "longDef": "Faithfulness is the flagship anti-hallucination metric: fraction of answer claims inferable from the retrieved passages (RAGAS). High faith ≠ true if retriever was wrong.",
-    "firstIntroduced": { "worldId": "eval-metrics", "depth": 1 },
+    "longDef": "Faithfulness is the fraction of answer claims supported by the pages that arrived. High faith on the wrong pile is not a correct product answer.",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
     "related": ["hallucination", "context-recall"]
+  },
+  {
+    "tag": "ragas",
+    "term": "RAGAS",
+    "shortDef": "A published suite that scores claim support on retrieved pages.",
+    "longDef": "RAGAS faithfulness splits an answer into claims and checks each against the retrieved pages. It is one named way to run a judge. The idea is claim-level support, not the brand.",
+    "firstIntroduced": { "worldId": "faithfulness", "depth": 4 },
+    "related": ["faithfulness"]
   },
   {
     "tag": "context-recall",
     "term": "Context recall",
     "shortDef": "Did retrieval surface everything needed?",
     "longDef": "Context recall is what fraction of ground-truth claims can be attributed to retrieved context. Low recall means you left evidence on the table.",
-    "firstIntroduced": { "worldId": "eval-metrics", "depth": 1 },
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
     "related": ["faithfulness"]
   },
   {
     "tag": "context-precision",
     "term": "Context precision",
     "shortDef": "Are relevant chunks ranked on top?",
-    "longDef": "Context precision is mean precision@k weighted toward the top. Relevant buried at #8 is almost as bad as missing.",
-    "firstIntroduced": { "worldId": "eval-metrics", "depth": 2 },
+    "longDef": "Context precision asks how much of the returned pile was actually needed. Gold buried at #8 is almost as bad as missing.",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
     "related": ["rerank"]
   },
   {
     "tag": "hyde",
     "term": "HyDE",
-    "shortDef": "Hypothetical document — embed a guessed answer to retrieve real docs.",
-    "longDef": "HyDE generates a hypothetical answer, embeds that, and uses its vector to find real documents that live nearby. Helps when question and passages use different vocabularies.",
-    "firstIntroduced": { "worldId": "query-rewrite", "depth": 4 },
+    "shortDef": "Write a fake passage, embed it, retrieve real neighbors.",
+    "longDef": "HyDE writes a hypothetical document, embeds that probe, and retrieves real pages nearby. The probe may invent details. Cite retrieved pages, never the probe. Skip it on exact ids.",
+    "firstIntroduced": { "worldId": "query-rewrite", "depth": 2 },
     "related": ["query-rewrite"]
   },
   {
     "tag": "query-rewrite",
     "term": "Query rewriting",
-    "shortDef": "Rewrite follow-ups into standalone queries.",
-    "longDef": "Query rewriting turns what about annual? into a standalone question with context. Small fast model handles this hop cheaply; otherwise follow-ups are unretrievable.",
+    "shortDef": "Restate the ask so lookup can match the right pages.",
+    "longDef": "Query rewriting turns a messy or incomplete ask into a standalone search string. Keep identifiers. Do not invent filters the user never said. This is a search string, not the answer.",
     "firstIntroduced": { "worldId": "query-rewrite", "depth": 1 },
     "related": ["hyde"]
   },
   {
     "tag": "agentic-rag",
     "term": "Agentic RAG",
-    "shortDef": "Let the model decide when/how to retrieve.",
-    "longDef": "Agentic RAG adds routing, iterative retrieve-and-refine, and self-checks instead of fixed retrieve→generate. Good for multi-hop tasks.",
+    "shortDef": "Look up, write, check, and look again when a gap remains.",
+    "longDef": "Agentic RAG turns one-shot lookup into a loop: look, write, check, and look again only if a gap remains. Extra looks without a check add junk.",
     "firstIntroduced": { "worldId": "agentic-rag", "depth": 1 },
     "related": ["query-rewrite"]
   },
   {
     "tag": "context-eng",
     "term": "Context engineering",
-    "shortDef": "Assembling the best prompt from retrieved pieces.",
-    "longDef": "Context engineering orders, deduplicates, and compresses chunks so the generator sees the few most useful sentences, not the biggest dump.",
+    "shortDef": "Packing the few pages this ask needs, in a usable order.",
+    "longDef": "Context engineering chooses, seats, and trims retrieved pages so the writer sees the few that answer this ask. A bigger dump is not a safer pack.",
     "firstIntroduced": { "worldId": "context-eng", "depth": 1 },
     "related": ["citation", "context-window"]
   },
   {
+    "tag": "lost-middle",
+    "term": "Lost in the middle",
+    "shortDef": "A present page in the middle of a long pack often goes unused.",
+    "longDef": "Writers use the start and end of a long pack more reliably than the center. Move needed pages to an edge. Do not pad a short pack that already works.",
+    "firstIntroduced": { "worldId": "context-eng", "depth": 2 },
+    "related": ["context-eng"]
+  },
+  {
     "tag": "production",
     "term": "Production RAG",
-    "shortDef": "Caching, cost, permissions, freshness SLOs.",
-    "longDef": "Production means ACL-filtered retrieval, cache per-user, freshness SLOs, and eval gates that block regressions before users see them.",
+    "shortDef": "Ship only when the two jobs hold for live users.",
+    "longDef": "Replay the two jobs on labeled asks, then canary a slice with a rollback ready. A launch thread or a fluent demo is not a ship gate.",
     "firstIntroduced": { "worldId": "production", "depth": 1 },
     "related": ["faithfulness", "context-recall"]
   },

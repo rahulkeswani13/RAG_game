@@ -36,7 +36,7 @@
     "glossaryTerm": "hallucination",
     "worldId": "rag-basics",
     "definition": "A confident answer that invents facts not in context.",
-    "example": "The bot names a dragon that never visited the room.",
+    "example": "The bot invents a 14-day credit the policy page never named.",
     "antiPattern": "Treating fluency as evidence the fact is in the index."
   },
   {
@@ -147,17 +147,17 @@
     "id": "rerank",
     "glossaryTerm": "rerank",
     "worldId": "reranking",
-    "definition": "A cross-encoder that re-scores a wide candidate list precisely.",
-    "example": "Retrieve 50 cheaply, keep the best 5 for the generator.",
-    "antiPattern": "Reranking 5 of 5, or skipping rerank while k is huge."
+    "definition": "A second pass that re-orders a shortlist for this question.",
+    "example": "Grab 50 maybe-right pages, re-score them, keep the best 5.",
+    "antiPattern": "Scoring the whole library, or grabbing more pages instead of ordering."
   },
   {
     "id": "cross-encoder",
     "glossaryTerm": "cross-encoder",
-    "worldId": "embeddings",
-    "definition": "Joint query-doc reader for precise relevance scores.",
-    "example": "Each candidate is scored as a pair, not as two separate vectors.",
-    "antiPattern": "Calling a bi-encoder a reranker because it sounds similar."
+    "worldId": "reranking",
+    "definition": "Reads question and page together and emits one pair score.",
+    "example": "Each shortlisted page is scored as a pair, not as two stored lists.",
+    "antiPattern": "Calling a bi-encoder a reranker, or pair-scoring the whole library."
   },
   {
     "id": "faithfulness",
@@ -187,41 +187,41 @@
     "id": "hyde",
     "glossaryTerm": "hyde",
     "worldId": "query-rewrite",
-    "definition": "Embed a guessed answer to retrieve real documents nearby.",
-    "example": "Generate a hypothetical refund policy, then search with that vector.",
-    "antiPattern": "HyDE on exact part numbers that BM25 already nails."
+    "definition": "Embed a fake passage, then retrieve real neighbors.",
+    "example": "Write a short heat-pump passage, embed it, land on vapor-compression pages.",
+    "antiPattern": "Citing the fake passage, or running HyDE on a part number."
   },
   {
     "id": "query-rewrite",
     "glossaryTerm": "query-rewrite",
     "worldId": "query-rewrite",
-    "definition": "Turn follow-ups into standalone queries retrieval can match.",
-    "example": "What about annual? becomes What is the annual refund SLA?",
-    "antiPattern": "Sending the raw follow-up so the index sees a dangling pronoun."
+    "definition": "Restate the ask so lookup can match. Keep codes.",
+    "example": "that fee thing becomes refund fee cap for last week’s order.",
+    "antiPattern": "Dropping ERR-2041 so the sentence reads well and the page vanishes."
   },
   {
     "id": "agentic-rag",
     "glossaryTerm": "agentic-rag",
     "worldId": "agentic-rag",
-    "definition": "Let the model decide when and how to retrieve.",
-    "example": "Route codes to BM25, then retrieve again if citations are thin.",
-    "antiPattern": "A 12-tool agent for a one-hop lookup that a pipeline already solves."
+    "definition": "Look, write, check, and look again when a gap remains.",
+    "example": "First grab missed the exception, so the check sent a second look.",
+    "antiPattern": "Twelve extra looks after the check already passed."
   },
   {
     "id": "context-eng",
     "glossaryTerm": "context-eng",
     "worldId": "context-eng",
-    "definition": "Assemble the few most useful sentences, not the biggest dump.",
-    "example": "Dedup overlapping chunks and keep cited spans at the top.",
-    "antiPattern": "Stuffing the window until first-token latency explodes."
+    "definition": "Pack the few pages this ask needs, in a usable order.",
+    "example": "Keep the exception, drop duplicate neighbors, seat the exception on an edge.",
+    "antiPattern": "Dumping every neighbor page so the useful line sits unused in the middle."
   },
   {
     "id": "production",
     "glossaryTerm": "production",
     "worldId": "production",
-    "definition": "Caching, cost, permissions, and freshness SLOs in a live system.",
-    "example": "ACL filter at retrieve time; cache per-user; alert on stale sitemaps.",
-    "antiPattern": "Prompting the model not to leak docs it already retrieved."
+    "definition": "Ship when the two jobs hold, then canary a slice with a rollback.",
+    "example": "Hold the noon flip. Replay the frozen set, then send a small slice.",
+    "antiPattern": "Shipping because the launch thread is written."
   },
   {
     "id": "fine-tuning",

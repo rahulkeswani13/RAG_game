@@ -37,7 +37,7 @@ export const VARIANT_DECISIONS: VariantDecision[] = [
   { id: 'vector-search.d2.q11', format: 'scatter', decision: 'query-neighborhood' },
 
   { id: 'faithfulness.d2.q11', format: 'buckets', decision: 'retrieval-vs-generation' },
-  { id: 'eval-metrics.d2.q11', format: 'buckets', decision: 'offline-vs-online' },
+  { id: 'eval-metrics.d2.q11', format: 'buckets', decision: 'gold-vs-anecdote' },
   { id: 'production.d2.q11', format: 'buckets', decision: 'spend-vs-quality' },
 
   { id: 'faithfulness.d3.q12', format: 'hunt', decision: 'unsupported-absence' },
@@ -49,8 +49,8 @@ export const VARIANT_DECISIONS: VariantDecision[] = [
   { id: 'context-eng.d3.q12', format: 'judge', decision: 'refuse-plan-stitch' },
 
   { id: 'query-rewrite.d2.q11', format: 'querylab', decision: 'expand-artifact-attribute' },
-  { id: 'query-rewrite.d3.q11', format: 'querylab', decision: 'resolve-anaphora' },
-  { id: 'query-rewrite.d4.q11', format: 'querylab', decision: 'inject-identifiers' },
+  { id: 'query-rewrite.d3.q11', format: 'querylab', decision: 'fan-out-paraphrases' },
+  { id: 'query-rewrite.d4.q11', format: 'querylab', decision: 'resolve-anaphora' },
 
   { id: 'rag-basics.d1.q11', format: 'stages', decision: 'look-up-then-write' },
   { id: 'rag-basics.d2.q12', format: 'stages', decision: 'query-time-no-ingest' },

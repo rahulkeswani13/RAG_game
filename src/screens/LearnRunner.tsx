@@ -75,6 +75,90 @@ import {
   TwoListsVisual,
   WeightKnobsVisual,
 } from '../design/visuals/World5Visuals'
+import {
+  CascadeFunnelVisual,
+  NameCrossVisual,
+  NameRerankScoresVisual,
+  NameRerankVisual,
+  PairScoreVisual,
+  PairWaitVisual,
+  SecondPassVisual,
+  SkipBudgetVisual,
+  SpendFewVisual,
+  WhenSkipVisual,
+} from '../design/visuals/World6Visuals'
+import {
+  DanglingThatVisual,
+  FakePassageVisual,
+  FollowupBudgetVisual,
+  KeepIdsVisual,
+  NameHydeVisual,
+  NameMultiScoresVisual,
+  NameRewriteVisual,
+  RestatedAskVisual,
+  RewriteVsRawVisual,
+  SeveralAsksVisual,
+} from '../design/visuals/World7Visuals'
+import {
+  GateBarVisual,
+  GoldCardVisual,
+  LiveSignalsVisual,
+  NameGoldSetVisual,
+  NameOfflineScoresVisual,
+  NameScoreAnswersVisual,
+  OfflineRunVisual,
+  OnlineBudgetVisual,
+  ShipOrStopVisual,
+  TwoJobsScoreVisual,
+} from '../design/visuals/World8Visuals'
+import {
+  CiteOrStopGuardVisual,
+  CiteSpanVisual,
+  GuardStackVisual,
+  JudgeBudgetVisual,
+  JudgeRubricVisual,
+  NameCiteClaimVisual,
+  NameFaithScoresVisual,
+  NameGroundedVisual,
+  StayOnPagesVisual,
+  TwoHallucinationsVisual,
+} from '../design/visuals/World9Visuals'
+import {
+  LostMiddleVisual,
+  NameBudgetScoresVisual,
+  NamePackVisual,
+  NameUShapeVisual,
+  OrderBudgetVisual,
+  OrderEdgesVisual,
+  PackFewVisual,
+  PolicyCardVisual,
+  PolicyDropVisual,
+  TokenBudgetVisual,
+} from '../design/visuals/World10Visuals'
+import {
+  ChainOfLooksVisual,
+  LookThenCheckVisual,
+  NameAgentEvalVisual,
+  NameMultiHopVisual,
+  NamePlanActVisual,
+  NameToolLoopVisual,
+  NextLookFirstVisual,
+  PassCapRefuseVisual,
+  PathNotLastLineVisual,
+  StopBudgetVisual,
+} from '../design/visuals/World11Visuals'
+import {
+  AclAtRetrieveVisual,
+  CostBudgetMetersVisual,
+  CostCapVisual,
+  FreshClockVisual,
+  NameAclScoresVisual,
+  NameFreshSlaVisual,
+  NameShipSafelyVisual,
+  OpsCardVisual,
+  OpsNeverCutVisual,
+  ShipGateVisual,
+} from '../design/visuals/World12Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -101,7 +185,14 @@ function hideTeachChrome(worldId: string | undefined): boolean {
     worldId === 'chunking' ||
     worldId === 'embeddings' ||
     worldId === 'vector-search' ||
-    worldId === 'hybrid-rrf'
+    worldId === 'hybrid-rrf' ||
+    worldId === 'reranking' ||
+    worldId === 'query-rewrite' ||
+    worldId === 'eval-metrics' ||
+    worldId === 'faithfulness' ||
+    worldId === 'context-eng' ||
+    worldId === 'agentic-rag' ||
+    worldId === 'production'
   )
 }
 
@@ -198,6 +289,125 @@ function VisualFor({
     if (depth === 4) return <FuseFailVisual />
     return <MeasureMixVisual />
   }
+  if (worldId === 'reranking') {
+    if (visual === 'second-pass') return <SecondPassVisual />
+    if (visual === 'name-rerank') return <NameRerankVisual />
+    if (visual === 'pair-score') return <PairScoreVisual />
+    if (visual === 'name-cross') return <NameCrossVisual />
+    if (visual === 'pair-wait') return <PairWaitVisual />
+    if (visual === 'name-rerank-scores') return <NameRerankScoresVisual />
+    if (visual === 'when-skip') return <WhenSkipVisual />
+    if (visual === 'skip-budget') return <SkipBudgetVisual />
+    if (visual === 'cascade-funnel') return <CascadeFunnelVisual />
+    if (visual === 'spend-few') return <SpendFewVisual />
+    if (depth != null && depth === 1) return <SecondPassVisual />
+    if (depth === 2) return <PairScoreVisual />
+    if (depth === 3) return <PairWaitVisual />
+    if (depth === 4) return <WhenSkipVisual />
+    return <CascadeFunnelVisual />
+  }
+  if (worldId === 'query-rewrite') {
+    if (visual === 'restated-ask') return <RestatedAskVisual />
+    if (visual === 'name-rewrite') return <NameRewriteVisual />
+    if (visual === 'fake-passage') return <FakePassageVisual />
+    if (visual === 'name-hyde') return <NameHydeVisual />
+    if (visual === 'several-asks') return <SeveralAsksVisual />
+    if (visual === 'name-multi-scores') return <NameMultiScoresVisual />
+    if (visual === 'dangling-that') return <DanglingThatVisual />
+    if (visual === 'followup-budget') return <FollowupBudgetVisual />
+    if (visual === 'rewrite-vs-raw') return <RewriteVsRawVisual />
+    if (visual === 'keep-ids') return <KeepIdsVisual />
+    if (depth != null && depth === 1) return <RestatedAskVisual />
+    if (depth === 2) return <FakePassageVisual />
+    if (depth === 3) return <SeveralAsksVisual />
+    if (depth === 4) return <DanglingThatVisual />
+    return <RewriteVsRawVisual />
+  }
+  if (worldId === 'eval-metrics') {
+    if (visual === 'two-jobs-score') return <TwoJobsScoreVisual />
+    if (visual === 'name-score-answers') return <NameScoreAnswersVisual />
+    if (visual === 'gold-card') return <GoldCardVisual />
+    if (visual === 'name-gold-set') return <NameGoldSetVisual />
+    if (visual === 'offline-run') return <OfflineRunVisual />
+    if (visual === 'name-offline-scores') return <NameOfflineScoresVisual />
+    if (visual === 'live-signals') return <LiveSignalsVisual />
+    if (visual === 'online-budget') return <OnlineBudgetVisual />
+    if (visual === 'gate-bar') return <GateBarVisual />
+    if (visual === 'ship-or-stop') return <ShipOrStopVisual />
+    if (depth != null && depth === 1) return <TwoJobsScoreVisual />
+    if (depth === 2) return <GoldCardVisual />
+    if (depth === 3) return <OfflineRunVisual />
+    if (depth === 4) return <LiveSignalsVisual />
+    return <GateBarVisual />
+  }
+  if (worldId === 'faithfulness') {
+    if (visual === 'stay-on-pages') return <StayOnPagesVisual />
+    if (visual === 'name-grounded') return <NameGroundedVisual />
+    if (visual === 'cite-span') return <CiteSpanVisual />
+    if (visual === 'name-cite-claim') return <NameCiteClaimVisual />
+    if (visual === 'two-hallucinations') return <TwoHallucinationsVisual />
+    if (visual === 'name-faith-scores') return <NameFaithScoresVisual />
+    if (visual === 'judge-rubric') return <JudgeRubricVisual />
+    if (visual === 'judge-budget') return <JudgeBudgetVisual />
+    if (visual === 'cite-or-stop-guard') return <CiteOrStopGuardVisual />
+    if (visual === 'guard-stack') return <GuardStackVisual />
+    if (depth != null && depth === 1) return <StayOnPagesVisual />
+    if (depth === 2) return <CiteSpanVisual />
+    if (depth === 3) return <TwoHallucinationsVisual />
+    if (depth === 4) return <JudgeRubricVisual />
+    return <CiteOrStopGuardVisual />
+  }
+  if (worldId === 'context-eng') {
+    if (visual === 'pack-few') return <PackFewVisual />
+    if (visual === 'name-pack') return <NamePackVisual />
+    if (visual === 'lost-middle') return <LostMiddleVisual />
+    if (visual === 'name-u-shape') return <NameUShapeVisual />
+    if (visual === 'token-budget') return <TokenBudgetVisual />
+    if (visual === 'name-budget-scores') return <NameBudgetScoresVisual />
+    if (visual === 'order-edges') return <OrderEdgesVisual />
+    if (visual === 'order-budget') return <OrderBudgetVisual />
+    if (visual === 'policy-card') return <PolicyCardVisual />
+    if (visual === 'policy-drop') return <PolicyDropVisual />
+    if (depth != null && depth === 1) return <PackFewVisual />
+    if (depth === 2) return <LostMiddleVisual />
+    if (depth === 3) return <TokenBudgetVisual />
+    if (depth === 4) return <OrderEdgesVisual />
+    return <PolicyCardVisual />
+  }
+  if (worldId === 'agentic-rag') {
+    if (visual === 'look-then-check') return <LookThenCheckVisual />
+    if (visual === 'name-tool-loop') return <NameToolLoopVisual />
+    if (visual === 'next-look-first') return <NextLookFirstVisual />
+    if (visual === 'name-plan-act') return <NamePlanActVisual />
+    if (visual === 'chain-of-looks') return <ChainOfLooksVisual />
+    if (visual === 'name-multi-hop') return <NameMultiHopVisual />
+    if (visual === 'pass-cap-refuse') return <PassCapRefuseVisual />
+    if (visual === 'stop-budget') return <StopBudgetVisual />
+    if (visual === 'path-not-last-line') return <PathNotLastLineVisual />
+    if (visual === 'name-agent-eval') return <NameAgentEvalVisual />
+    if (depth != null && depth === 1) return <LookThenCheckVisual />
+    if (depth === 2) return <NextLookFirstVisual />
+    if (depth === 3) return <ChainOfLooksVisual />
+    if (depth === 4) return <PassCapRefuseVisual />
+    return <PathNotLastLineVisual />
+  }
+  if (worldId === 'production') {
+    if (visual === 'ship-gate') return <ShipGateVisual />
+    if (visual === 'name-ship-safely') return <NameShipSafelyVisual />
+    if (visual === 'fresh-clock') return <FreshClockVisual />
+    if (visual === 'name-fresh-sla') return <NameFreshSlaVisual />
+    if (visual === 'acl-at-retrieve') return <AclAtRetrieveVisual />
+    if (visual === 'name-acl-scores') return <NameAclScoresVisual />
+    if (visual === 'cost-cap') return <CostCapVisual />
+    if (visual === 'cost-budget-meters') return <CostBudgetMetersVisual />
+    if (visual === 'ops-card') return <OpsCardVisual />
+    if (visual === 'ops-never-cut') return <OpsNeverCutVisual />
+    if (depth != null && depth === 1) return <ShipGateVisual />
+    if (depth === 2) return <FreshClockVisual />
+    if (depth === 3) return <AclAtRetrieveVisual />
+    if (depth === 4) return <CostCapVisual />
+    return <OpsCardVisual />
+  }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />
   if (visual === 'few-pages') return <FewPagesVisual />
@@ -219,9 +429,10 @@ function VisualFor({
 function safeHighlight(worldId: string | undefined): string {
   if (worldId === 'chunking') return 'ingest'
   if (worldId === 'embeddings') return 'embed'
-  if (worldId === 'vector-search' || worldId === 'hybrid-rrf') return 'retrieve'
+  if (worldId === 'vector-search' || worldId === 'hybrid-rrf' || worldId === 'agentic-rag') return 'retrieve'
   if (worldId === 'reranking') return 'rerank'
-  if (worldId === 'rag-basics' || worldId === 'context-eng') return 'generate'
+  if (worldId === 'query-rewrite') return 'retrieve'
+  if (worldId === 'rag-basics' || worldId === 'context-eng' || worldId === 'production') return 'generate'
   if (worldId === 'eval-metrics' || worldId === 'faithfulness') return 'eval'
   return 'ingest'
 }
