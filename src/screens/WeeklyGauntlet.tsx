@@ -67,6 +67,7 @@ export default function WeeklyGauntlet() {
 
   useEffect(() => {
     releasePlayLocks(playLocks.current)
+    checkedRef.current = false
     setResponse(null)
     setChecked(false)
     setHintTier(0)
