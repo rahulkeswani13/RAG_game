@@ -68,11 +68,66 @@ const W1_NAMED_WITH_BUDGET: MeterLabel[] = [
   },
 ]
 
+const W2_PLAIN: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Found the right piece',
+    hint: 'Did lookup fetch a chunk that actually answers the question?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Stuck to the piece',
+    hint: 'Did the written answer stay on that chunk?',
+    better: 'higher',
+  },
+]
+
+const W2_NAMED: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Recall@k',
+    hint: 'Did the needed chunk make the cut?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Faithfulness',
+    hint: 'Did the write stay inside those chunks?',
+    better: 'higher',
+  },
+]
+
+const W2_NAMED_WITH_BUDGET: MeterLabel[] = [
+  ...W2_NAMED,
+  {
+    key: 'latency',
+    label: 'Speed',
+    hint: 'Wait before the first word. Huge overlap and giant chunks raise it. Lower is better.',
+    better: 'lower',
+  },
+  {
+    key: 'cost',
+    label: 'Cost',
+    hint: 'What you paid to store and read the extra copies. Lower is better.',
+    better: 'lower',
+  },
+]
+
+function teachFirstWorld(worldId: string): boolean {
+  return worldId === 'rag-basics' || worldId === 'chunking'
+}
+
 /**
  * Labels (and which dials exist) for scenario meters.
- * World 1 hides untaught dials; other worlds keep current jargon this PR.
+ * World 1 and World 2 hide untaught dials; other worlds keep current jargon.
  */
 export function meterCopy(worldId: string, depth: number): MeterLabel[] {
+  if (worldId === 'chunking') {
+    if (depth <= 2) return W2_PLAIN
+    if (depth === 3) return W2_NAMED
+    return W2_NAMED_WITH_BUDGET
+  }
   if (worldId !== 'rag-basics') return JARGON
   if (depth <= 2) return W1_PLAIN
   if (depth === 3) return W1_NAMED
@@ -93,6 +148,15 @@ export function scenarioCoach(worldId: string, depth: number): string {
   if (worldId === 'rag-basics' && depth >= 4) {
     return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
   }
+  if (worldId === 'chunking' && depth <= 2) {
+    return 'Choose a change. The two bars start at 55% and 60% — that is the bot right now, not your grade. Higher is better.'
+  }
+  if (worldId === 'chunking' && depth === 3) {
+    return 'Choose a change. Recall@k starts at 55% — did the needed chunk arrive? Faithfulness starts at 60% — did the write stay on it? These are the bot, not your grade. Higher is better.'
+  }
+  if (worldId === 'chunking' && depth >= 4) {
+    return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
+  }
   return 'Choose a change. Watch how the scores move.'
 }
 
@@ -106,6 +170,15 @@ export function meterStartNote(worldId: string, depth: number): string | undefin
   if (worldId === 'rag-basics' && depth >= 4) {
     return 'Speed is the wait before the first word. Cost is what you paid for the pages it read. They move when you pick.'
   }
+  if (worldId === 'chunking' && depth <= 2) {
+    return '55% is the starting score for finding a useful chunk. 60% is the starting score for staying on that chunk. They move when you pick.'
+  }
+  if (worldId === 'chunking' && depth === 3) {
+    return '55% is the starting score for the needed chunk making the cut. 60% is the starting score for the write staying on those chunks. They move when you pick.'
+  }
+  if (worldId === 'chunking' && depth >= 4) {
+    return 'Speed is the wait before the first word. Cost is what you paid to store and read the extra copies. They move when you pick.'
+  }
   return undefined
 }
 
@@ -117,6 +190,6 @@ export function formatMeterValue(
   if (key === 'recall') return { text: `${(m.recallAtK * 100).toFixed(0)}%`, fill: m.recallAtK, bar: 'retrieval' }
   if (key === 'faithfulness') return { text: `${(m.faithfulness * 100).toFixed(0)}%`, fill: m.faithfulness, bar: 'evalmint' }
   if (key === 'latency') return { text: `${(m.latencyMs / 1000).toFixed(1)}s`, bar: null }
-  if (worldId === 'rag-basics') return { text: `$${m.costUsdPer1k.toFixed(2)}`, bar: null }
+  if (teachFirstWorld(worldId)) return { text: `$${m.costUsdPer1k.toFixed(2)}`, bar: null }
   return { text: `$${m.costUsdPer1k.toFixed(2)}/1k`, bar: null }
 }

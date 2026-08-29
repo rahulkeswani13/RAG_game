@@ -13,7 +13,7 @@ const cards = [
     id: 'chunk',
     glossaryTerm: 'chunk',
     worldId: 'chunking',
-    definition: 'One idea-shaped slice of a document.',
+    definition: 'A stand-alone slice of a document used for retrieval.',
     example: 'A refund table row stays in one chunk with overlap.',
     antiPattern: 'Splitting a table across chunks with zero overlap.',
   },

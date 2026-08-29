@@ -43,9 +43,9 @@
     "id": "chunk",
     "glossaryTerm": "chunk",
     "worldId": "chunking",
-    "definition": "One idea-shaped slice of a document that can stand alone.",
-    "example": "A refund-table row stays whole with overlap on either side.",
-    "antiPattern": "Max-token cuts that split a table across zero-overlap chunks."
+    "definition": "A stand-alone slice of a document used for retrieval.",
+    "example": "A refund section stored so lookup can fetch it without the whole handbook.",
+    "antiPattern": "Cuts that split a table across cells or leave a claim mid-sentence."
   },
   {
     "id": "ingestion",

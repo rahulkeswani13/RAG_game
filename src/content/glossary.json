@@ -42,8 +42,8 @@
   {
     "tag": "chunk",
     "term": "Chunk",
-    "shortDef": "One idea-shaped slice of a document that makes sense alone.",
-    "longDef": "A chunk is a stored unit for retrieval. Idea-shaped, not max tokens — paragraph-ish, with heading metadata so it stands alone cold. Sets the ceiling for recall.",
+    "shortDef": "A stand-alone slice of a document used for retrieval.",
+    "longDef": "A chunk is a stored unit for retrieval. A paragraph or short section that still makes sense alone, later with heading path so it stands cold. Sets the ceiling for recall.",
     "firstIntroduced": { "worldId": "chunking", "depth": 1 },
     "related": ["ingestion", "context-window"]
   },

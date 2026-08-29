@@ -47,7 +47,7 @@ export default function Map() {
               <span className="block text-retrieval">by debugging it.</span>
             </h1>
             <p className="mt-3 max-w-xl font-ui text-sm leading-relaxed text-mid sm:text-[15px]">
-              Twelve labs from “why guess?” to production. Play opens on the lab when there is one. The strip above is the real system you’re building.{' '}
+              Twelve labs from “why guess?” to production. World 1 and World 2 teach first, then the challenge. The strip above is the system you are building.{' '}
               <span className="font-code text-xs text-mid">{totalCleared}/{totalDepth} depths</span>
             </p>
             {firstRun ? (
@@ -220,13 +220,12 @@ export default function Map() {
               <h3 className="font-display text-lg font-bold leading-none">How we teach</h3>
               <p className="mt-1 font-code text-[11px] uppercase tracking-widest text-mid">less text, more seeing</p>
               <ul className="mt-3 grid gap-2 font-code text-xs leading-relaxed text-mid">
-                <li><span className="font-bold text-hi">Explain</span> — 3 panels, 1 thesis each + diagram.</li>
-                <li><span className="font-bold text-hi">Demo</span> — drag the slicer / scatter live.</li>
-                <li><span className="font-bold text-hi">Do</span> — scenario with meters, not MCQ wall.</li>
-                <li><span className="font-bold text-hi">Check</span> — 2-3 targeted Qs + retry misses.</li>
+                <li><span className="font-bold text-hi">Explain</span> — two short panels, one picture each.</li>
+                <li><span className="font-bold text-hi">Do</span> — a scenario with starting scores, not a quiz wall.</li>
+                <li><span className="font-bold text-hi">Check</span> — a short quiz burst, then retry misses.</li>
               </ul>
               <p className="mt-3 rounded-sm border border-dashed border-line bg-raised px-2.5 py-2 font-code text-xs leading-relaxed text-mid">
-                Tip: In Chunking D3 you’ll feel 69% vs 54% — boring 512t keeps ideas intact.
+                Tip: World 2 is one job at five altitudes — cut a file so lookup can fetch a stand-alone piece.
               </p>
             </div>
             <div className="flex items-start gap-3 rounded-sm border border-line bg-raised p-3">

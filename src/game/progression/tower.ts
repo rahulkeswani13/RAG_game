@@ -12,7 +12,7 @@ const WORLD1_TITLES = ['Look first', 'Why look', 'Two scores', 'Two failures', '
 /** Short adult placeholders — not age grades. Five altitudes of the same topic. */
 const WORLD_TITLES: Record<string, readonly string[]> = {
   'rag-basics': WORLD1_TITLES,
-  chunking: ['Slice text', 'Size tradeoff', 'Overlap cuts', 'Header splits', 'Production cuts'],
+  chunking: ['Why cut', 'Clean cuts', 'Size tradeoff', 'Shared border', 'Structure first'],
   embeddings: ['Meaning vectors', 'Same model', 'Dims cost', 'Hybrid codes', 'Rerank cleanup'],
   'vector-search': ['Nearest neighbors', 'Index types', 'ANN tradeoff', 'Filter first', 'Scale search'],
   'hybrid-rrf': ['Mix rankings', 'RRF fuse', 'Weight knobs', 'Failure cases', 'Production mix'],

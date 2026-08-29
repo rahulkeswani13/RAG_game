@@ -34,8 +34,15 @@ describe('levelTitle', () => {
     expect(levelTitle('rag-basics', 5)).toBe('Level 5 Cite or stop')
   })
 
+  it('uses World 2 authored altitudes', () => {
+    expect(levelTitle('chunking', 1)).toBe('Level 1 Why cut')
+    expect(levelTitle('chunking', 2)).toBe('Level 2 Clean cuts')
+    expect(levelTitle('chunking', 3)).toBe('Level 3 Size tradeoff')
+    expect(levelTitle('chunking', 4)).toBe('Level 4 Shared border')
+    expect(levelTitle('chunking', 5)).toBe('Level 5 Structure first')
+  })
+
   it('uses short adult placeholders on later worlds, not age grades', () => {
-    expect(levelTitle('chunking', 1)).toMatch(/^Level 1 /)
     expect(levelTitle('chunking', 1)).not.toMatch(/like you.?re five/i)
     expect(levelTitle('production', 5)).toMatch(/^Level 5 /)
     expect(levelTitle('production', 5)).not.toMatch(/expert/i)

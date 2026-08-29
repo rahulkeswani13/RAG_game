@@ -44,6 +44,6 @@ export function recommendChunking(docType: 'prose' | 'structured' | 'transcript'
     case 'transcript':
       return { size: 400, overlap: 40, note: 'semantic boundaries on topic shifts' }
     default:
-      return { size: 512, overlap: 50, note: 'recursive 512t + ~10% overlap (69% benchmark)' }
+      return { size: 512, overlap: 50, note: 'recursive 512 tokens + about 10% overlap as a starting default' }
   }
 }

@@ -1,7 +1,7 @@
 export function PipelineDiagram({ active }: { active?: number }) {
   const steps = [
     { k: 'ingest', label: 'INGEST', sub: 'parse + clean' },
-    { k: 'chunk', label: 'CHUNK', sub: '512t · 50 overlap' },
+    { k: 'chunk', label: 'CHUNK', sub: 'split the file' },
     { k: 'embed', label: 'EMBED', sub: 'same model' },
     { k: 'retrieve', label: 'RETRIEVE', sub: 'hybrid + RRF' },
     { k: 'rerank', label: 'RERANK', sub: 'cross-encoder' },
@@ -75,9 +75,9 @@ export function ChunksVisual({ size = 512 }: { size?: number }) {
         {[0, 1, 2].map((i) => (
           <rect key={i} x={10 + i * 95} y={30} width={88} height={28} rx={2} fill={small ? 'var(--rq-danger)' : 'var(--rq-evalmint)'} opacity={0.85} />
         ))}
-        <text x={150} y={48} textAnchor="middle" fontSize={6} fill="var(--rq-on-accent)">{small ? 'FRAGMENTS 43t avg — too small' : big ? 'BIG — drowns signal' : 'idea-shaped — 512t/50 wins 69%'}</text>
+        <text x={150} y={48} textAnchor="middle" fontSize={6} fill="var(--rq-on-accent)">{small ? 'ONE-LINE SHARDS — too small' : big ? 'BIG — drowns signal' : 'A short section can stand alone'}</text>
       </svg>
-      <p className="mt-1 text-center font-code text-[10px] text-mid">Big drowns. Tiny loses plot. 512t keeps a complete thought.</p>
+      <p className="mt-1 text-center font-code text-[10px] text-mid">Big drowns. Tiny loses the plot. A complete thought can answer.</p>
     </div>
   )
 }

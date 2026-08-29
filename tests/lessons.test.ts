@@ -21,7 +21,8 @@ describe('lessons data', () => {
   it('getLesson finds existing and missing', () => {
     expect(getLesson('rag-basics', 1)?.worldId).toBe('rag-basics')
     expect(getLesson('rag-basics', 99)).toBeUndefined()
-    expect(hasLesson('chunking', 3)).toBe(true)
+    expect(hasLesson('chunking', 1)).toBe(true)
+    expect(hasLesson('chunking', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -55,6 +56,18 @@ describe('lessons data', () => {
       'speed-cost',
       'cite-or-stop',
       'three-levers',
+      'why-cut',
+      'name-chunk',
+      'clean-cut',
+      'cold-read',
+      'too-big-small',
+      'idea-size',
+      'overlap-border',
+      'overlap-waste',
+      'header-path',
+      'table-intact',
+      'start-default',
+      'when-to-deviate',
       'none',
       undefined,
     ])
@@ -71,6 +84,56 @@ describe('lessons data', () => {
       expect(lesson, `d${depth}`).toBeDefined()
       for (const p of lesson!.panels) {
         expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+    }
+  })
+
+  it('chunking d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('chunking', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring|picture-day|story robot|sandwich/i)
+    }
+  })
+
+  it('chunking L1–2 never mount pipeline / chunks / rerank jargon visuals', () => {
+    const beginner = new Set(['why-cut', 'name-chunk', 'clean-cut', 'cold-read', 'none'])
+    for (const depth of [1, 2] as const) {
+      const lesson = getLesson('chunking', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/512t|idea-shaped|hybrid|rrf|bi-encoder|ragas|overlap|512|token/i)
+    }
+  })
+
+  it('chunking L3 names the two scores before scenario meters', () => {
+    const lesson = getLesson('chunking', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).not.toMatch(/overlap|512/i)
+  })
+
+  it('chunking L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {
+    const allowed: Record<3 | 4 | 5, Set<string>> = {
+      3: new Set(['too-big-small', 'idea-size']),
+      4: new Set(['overlap-border', 'overlap-waste']),
+      5: new Set(['header-path', 'start-default']),
+    }
+    const banned = /pipeline|chunks|rerank-bars|metrics-radar|hybrid-venn/
+    for (const depth of [3, 4, 5] as const) {
+      const lesson = getLesson('chunking', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)
+        expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
       }
     }
   })
