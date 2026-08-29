@@ -1,10 +1,14 @@
 import type { ScenarioItem } from '../../content/schema'
 import { applyMetricsDelta } from '../../game/engine/simulation'
-import { meterCopy, type MeterLabel } from '../../game/engine/meter-labels'
+import {
+  meterCopy,
+  meterStartNote,
+  SCENARIO_BASE,
+  scenarioCoach,
+  type MeterLabel,
+} from '../../game/engine/meter-labels'
 import { Raggy } from '../visuals/Raggy'
 import { LinkifiedText } from '../GlossaryTip'
-
-const BASE = { recallAtK: 0.55, faithfulness: 0.6, latencyMs: 900, costUsdPer1k: 1 }
 
 function meterValue(
   key: MeterLabel['key'],
@@ -22,21 +26,38 @@ function Meters({
   latencyMs,
   costUsdPer1k,
   labels,
+  baseline,
+  showDelta,
 }: {
   recallAtK: number
   faithfulness: number
   latencyMs: number
   costUsdPer1k: number
   labels: MeterLabel[]
+  baseline: { recallAtK: number; faithfulness: number; latencyMs: number; costUsdPer1k: number }
+  showDelta: boolean
 }) {
   const metrics = { recallAtK, faithfulness, latencyMs, costUsdPer1k }
   return (
-    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 font-code text-xs text-mid">
+    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-live="polite">
       {labels.map((row) => {
         const v = meterValue(row.key, metrics)
+        const start = meterValue(row.key, baseline)
+        const moved = showDelta && v.text !== start.text
         return (
-          <span key={row.key}>
-            {row.label} <span className="text-hi">{v.text}</span>
+          <span key={row.key} className="block">
+            <span className="font-code text-xs text-mid">{row.label} </span>
+            <span className="font-code text-xs text-hi">
+              {moved ? (
+                <>
+                  <span className="text-mid">{start.text}</span>
+                  {' → '}
+                  {v.text}
+                </>
+              ) : (
+                v.text
+              )}
+            </span>
             {v.bar && v.fill != null && (
               <span className="mt-1 block h-1.5 overflow-hidden rounded bg-line">
                 <span
@@ -45,6 +66,7 @@ function Meters({
                 />
               </span>
             )}
+            {row.hint && <span className="mt-1 block font-code text-[11px] leading-snug text-mid">{row.hint}</span>}
           </span>
         )
       })}
@@ -68,22 +90,31 @@ export function ScenarioPrompt({
   moodLine?: string
 }) {
   const meters = (() => {
-    if (!locked || value === null) return BASE
+    if (value === null) return SCENARIO_BASE
     try {
       const opt = item.options[value]
-      return applyMetricsDelta(BASE, opt?.metrics ?? { recallAtK: 0, faithfulness: 0, latencyMs: 0, costUsdPer1k: 0 })
+      return applyMetricsDelta(SCENARIO_BASE, opt?.metrics ?? { recallAtK: 0, faithfulness: 0, latencyMs: 0, costUsdPer1k: 0 })
     } catch {
-      return BASE
+      return SCENARIO_BASE
     }
   })()
+  const startNote = meterStartNote(item.worldId, item.depth)
 
   return (
     <>
       <p className="mt-3 rounded-sm border border-line bg-base p-3 font-ui text-sm leading-relaxed text-mid">
         <LinkifiedText text={item.situation} />
       </p>
-      {!locked && <p className="mt-2 font-code text-xs text-mid">Pick a fix — watch the meters.</p>}
-      <Meters {...meters} labels={meterCopy(item.worldId, item.depth)} />
+      {!locked && <p className="mt-2 font-code text-xs leading-relaxed text-mid">{scenarioCoach(item.worldId, item.depth)}</p>}
+      {!locked && value === null && startNote && (
+        <p className="mt-1 font-code text-[11px] leading-relaxed text-mid">{startNote}</p>
+      )}
+      <Meters
+        {...meters}
+        labels={meterCopy(item.worldId, item.depth)}
+        baseline={SCENARIO_BASE}
+        showDelta={value !== null}
+      />
       <div className="mt-3 grid gap-2">
         {item.options.map((o, i) => {
           const selected = value === i

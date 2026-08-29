@@ -21,7 +21,18 @@ const scenarioOptionSchema = z.object({
 export const lessonPanelSchema = z.object({
   title: z.string().min(2).max(80),
   body: z.string().min(10).max(400),
-  visual: z.enum(['pipeline', 'chunks', 'embed-scatter', 'hybrid-venn', 'rerank-bars', 'metrics-radar', 'none']).optional(),
+  visual: z.enum([
+    'pipeline',
+    'chunks',
+    'embed-scatter',
+    'hybrid-venn',
+    'rerank-bars',
+    'metrics-radar',
+    'look-first',
+    'closed-open',
+    'few-pages',
+    'none',
+  ]).optional(),
   caption: z.string().max(120).optional(),
 })
 
@@ -333,7 +344,7 @@ export type ContentItem = ScenarioItem | QuizItem
 export interface LessonPanel {
   title: string
   body: string
-  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'none'
+  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'none'
   caption?: string
 }
 

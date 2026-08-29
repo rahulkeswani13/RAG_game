@@ -8,13 +8,13 @@ export const lessons: Lesson[] = [
       {
         title: 'Closed book invents',
         body: 'A model that answers from memory alone is taking a closed-book test. When the fact is missing, it invents a fluent one. RAG changes the job: look up real pages first, then write from what you found.',
-        visual: 'pipeline',
+        visual: 'look-first',
         caption: 'Question → look up pages → write from those pages',
       },
       {
         title: 'Look first, then write',
         body: 'Retrieval is the lookup. Generation is the write. Skip the lookup and the writer fills gaps from training weights. That is how confident wrong answers ship. Open-book work points at a page you can check.',
-        visual: 'chunks',
+        visual: 'closed-open',
         caption: 'Closed book guesses. Open book cites a page.',
       },
     ],
@@ -27,13 +27,13 @@ export const lessons: Lesson[] = [
       {
         title: 'Moving facts live in the index',
         body: 'Prices and policies change after the model is trained. Refreshing an index takes minutes. Retraining weights takes weeks. Put facts that move in the index, then look them up at answer time.',
-        visual: 'pipeline',
+        visual: 'look-first',
         caption: 'Index holds current facts. Weights hold writing skill.',
       },
       {
         title: 'Do not dump the whole corpus',
         body: 'Pasting every page into the prompt makes answers slow, muddy, and expensive. Lookup exists to pick the few pages that matter for this question, not to ship the whole library.',
-        visual: 'rerank-bars',
+        visual: 'few-pages',
         caption: 'A few relevant pages beat the whole pile',
       },
     ],

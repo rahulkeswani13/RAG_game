@@ -39,10 +39,33 @@ describe('lessons data', () => {
     for (const l of lessons) expect(valid.has(l.sandbox as string)).toBe(true)
   })
   it('visuals are among allowed set and captions <=120', () => {
-    const visuals = new Set(['pipeline', 'chunks', 'embed-scatter', 'hybrid-venn', 'rerank-bars', 'metrics-radar', 'none', undefined])
+    const visuals = new Set([
+      'pipeline',
+      'chunks',
+      'embed-scatter',
+      'hybrid-venn',
+      'rerank-bars',
+      'metrics-radar',
+      'look-first',
+      'closed-open',
+      'few-pages',
+      'none',
+      undefined,
+    ])
     for (const l of lessons) for (const p of l.panels) {
       expect(visuals.has(p.visual as string)).toBe(true)
       if (p.caption) expect(p.caption.length).toBeLessThanOrEqual(120)
+    }
+  })
+
+  it('rag-basics L1–2 never mount pipeline / chunks / rerank jargon visuals', () => {
+    const beginner = new Set(['look-first', 'closed-open', 'few-pages', 'none'])
+    for (const depth of [1, 2] as const) {
+      const lesson = getLesson('rag-basics', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
     }
   })
 })

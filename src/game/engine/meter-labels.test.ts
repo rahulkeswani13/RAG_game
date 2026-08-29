@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { meterCopy } from './meter-labels'
+import { meterCopy, meterHint, meterStartNote, scenarioCoach } from './meter-labels'
 
 describe('meterCopy', () => {
   it('rag-basics L1–2: two plain dials only, no named recall', () => {
@@ -10,6 +10,25 @@ describe('meterCopy', () => {
       expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
       expect(meters.some((m) => m.key === 'latency' || m.key === 'cost')).toBe(false)
     }
+  })
+
+  it('rag-basics L1–2 coach names the starting percents and says higher is better', () => {
+    for (const depth of [1, 2] as const) {
+      const coach = scenarioCoach('rag-basics', depth)
+      expect(coach).toMatch(/55%/)
+      expect(coach).toMatch(/60%/)
+      expect(coach).toMatch(/higher is better/i)
+      expect(coach).not.toMatch(/meter/i)
+      expect(meterStartNote('rag-basics', depth)).toMatch(/starting/i)
+      expect(meterHint('rag-basics', depth, 'recall')).toMatch(/page that actually answers/i)
+      expect(meterHint('rag-basics', depth, 'faithfulness')).toMatch(/stay on those pages/i)
+    }
+  })
+
+  it('later worlds keep a short choose-a-change coach', () => {
+    const coach = scenarioCoach('chunking', 1)
+    expect(coach.length).toBeGreaterThan(8)
+    expect(coach).not.toMatch(/watch the meters/i)
   })
 
   it('rag-basics L3: named Recall@k / Faithfulness only', () => {

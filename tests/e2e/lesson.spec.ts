@@ -13,9 +13,15 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
   await expect(playBtn).toBeVisible()
   await playBtn.click()
   await expect(page.getByText(/closed book invents/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText('Look up pages')).toBeVisible()
+  await expect(page.getByText(/512t/i)).toHaveCount(0)
+  await expect(page.getByText(/idea-shaped/i)).toHaveCount(0)
   await expect(page.getByText(/tune the pipeline/i)).toHaveCount(0)
   await advanceLearnToScenario(page, 'rag-basics', 1)
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/watch the meters/i)).toHaveCount(0)
+  await expect(page.getByText(/higher is better/i)).toBeVisible()
+  await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
 
   // scenario + 3 quiz (teach path)
   for (let step = 0; step < 6; step++) {
@@ -23,7 +29,11 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
     if (!(await ship.isVisible().catch(() => false))) break
     if (step === 0) {
       const opt = page.getByRole('button', { name: /look up the handbook/i })
-      if (await opt.isVisible().catch(() => false)) await opt.click()
+      if (await opt.isVisible().catch(() => false)) {
+        await opt.click()
+        await expect(page.getByText('55% → 80%')).toBeVisible()
+        await expect(page.getByText('60% → 90%')).toBeVisible()
+      }
       else {
         await page.locator('section button').first().click().catch(async () => await page.keyboard.press('1'))
       }
