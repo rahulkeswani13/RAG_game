@@ -3,8 +3,9 @@
     "id": "rag-basics",
     "order": 1,
     "title": "What is RAG?",
-    "blurb": "Why smart machines still need to look things up.",
-    "hue": "retrieval"
+    "blurb": "Look facts up, then answer only from what you found.",
+    "hue": "retrieval",
+    "objective": "Use lookup before you write. Inventing from memory is the failure this lab names."
   },
   "items": [
     {
@@ -12,11 +13,11 @@
       "worldId": "rag-basics",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Your toy-room robot keeps making things up. Fix it.",
-      "situation": "You ask the toy-room robot who broke the kite. It proudly says 'a dragon!' — but no dragon ever visited. It answered from imagination instead of looking around the room first.",
+      "prompt": "The assistant invented a policy that does not exist.",
+      "situation": "A customer asks about returns. The bot says “free returns for a year.” The handbook was never opened. The bot answered from memory.",
       "options": [
         {
-          "label": "Give it a louder voice so guesses sound surer",
+          "label": "Make the voice sound more confident",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.05,
@@ -26,7 +27,7 @@
           "best": false
         },
         {
-          "label": "Let it look around the room and find real clues before answering",
+          "label": "Look up the handbook, then answer from those pages",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.3,
@@ -36,7 +37,7 @@
           "best": true
         },
         {
-          "label": "Ask it to answer even faster without looking",
+          "label": "Answer even faster without looking",
           "metrics": {
             "recallAtK": -0.15,
             "faithfulness": -0.2,
@@ -46,7 +47,7 @@
           "best": false
         }
       ],
-      "explanation": "Checking real clues first beats confident guessing. That's retrieval before generation.",
+      "explanation": "Look up first, then write. Confident guessing is still guessing.",
       "xpBase": 20
     },
     {
@@ -54,11 +55,11 @@
       "worldId": "rag-basics",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The class album is out of date. Answers come out wrong.",
-      "situation": "The class album still says Mia loves dinosaurs, but now she loves space. Every answer about Mia comes out wrong because the robot trusts the old album page.",
+      "prompt": "The handbook is a month out of date. Answers come out wrong.",
+      "situation": "The published return window changed Monday. The assistant still quotes last month because it never opened the current page.",
       "options": [
         {
-          "label": "Add new space stickers so the album shows what she loves now",
+          "label": "Open the current handbook page and answer from it",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.25,
@@ -68,7 +69,7 @@
           "best": true
         },
         {
-          "label": "Tell the robot to stop talking about Mia",
+          "label": "Stop answering questions about returns",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": 0,
@@ -78,7 +79,7 @@
           "best": false
         },
         {
-          "label": "Teach the robot to guess harder about dinosaurs",
+          "label": "Guess harder from last month’s memory",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": -0.25,
@@ -88,7 +89,7 @@
           "best": false
         }
       ],
-      "explanation": "Update the source of truth. Fresh notes in, right answers out.",
+      "explanation": "Update the source you look at. Fresh pages, right answers.",
       "xpBase": 20
     },
     {
@@ -96,11 +97,11 @@
       "worldId": "rag-basics",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "You handed the helper the whole bookshelf for one question.",
-      "situation": "To answer 'when was the kite invented?', you dump every book you own in front of the helper. It gets tired, mixes up pages, and takes forever.",
+      "prompt": "You pasted the whole manual for one question.",
+      "situation": "To answer one returns question, you dump every policy PDF into the prompt. The answer is slow, muddy, and mixes unrelated pages.",
       "options": [
         {
-          "label": "Hand over just the 3 pages that talk about kites",
+          "label": "Hand over just the few pages that mention returns",
           "metrics": {
             "recallAtK": 0.15,
             "faithfulness": 0.2,
@@ -110,7 +111,7 @@
           "best": true
         },
         {
-          "label": "Hand over every book twice to be safe",
+          "label": "Paste every PDF twice to be safe",
           "metrics": {
             "recallAtK": 0.05,
             "faithfulness": -0.15,
@@ -120,7 +121,7 @@
           "best": false
         },
         {
-          "label": "Tear out random half-pages to make books thinner",
+          "label": "Delete random half-pages to make the pile smaller",
           "metrics": {
             "recallAtK": -0.25,
             "faithfulness": -0.1,
@@ -130,7 +131,7 @@
           "best": false
         }
       ],
-      "explanation": "A few well-chosen pages beat a mountain of paper. Small, relevant context wins.",
+      "explanation": "A few relevant pages beat a pile of paper. Look up, then trim.",
       "xpBase": 20
     },
     {
@@ -139,15 +140,15 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What does the R in RAG stand for?",
+      "prompt": "What is the first job in this loop?",
       "choices": [
-        "Retrieval",
-        "Resting",
-        "Roaring",
-        "Racing"
+        "Look up sources, then write",
+        "Write first, look up later",
+        "Speak with more confidence",
+        "Skip sources if you feel sure"
       ],
       "answerIndex": 0,
-      "explanation": "Retrieval means fetching helpful info before answering.",
+      "explanation": "Retrieval means fetching useful pages before you write.",
       "xpBase": 10
     },
     {
@@ -156,12 +157,12 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why shouldn't a helper trust only its memory?",
+      "prompt": "Why shouldn’t an assistant trust only its training memory?",
       "choices": [
-        "Memory can be old or made up",
-        "Memory is too colorful",
-        "Books are boring",
-        "Helpers hate questions"
+        "Memory can be old or invented",
+        "Memory uses too many colors",
+        "Documents are always boring",
+        "Assistants refuse questions"
       ],
       "answerIndex": 0,
       "explanation": "Trained memory can be stale or invented. Looking things up grounds the answer.",
@@ -173,12 +174,12 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which is the best first move before answering?",
+      "prompt": "Best first move before answering a factual question?",
       "choices": [
         "Shrug politely",
-        "Find real information",
+        "Find real pages",
         "Guess extra loudly",
-        "Close your eyes"
+        "Skip the sources"
       ],
       "answerIndex": 1,
       "explanation": "Retrieve first, generate second. That order is the whole trick.",
@@ -190,12 +191,12 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "In RAG land, a source is…",
+      "prompt": "In this lab, a source is…",
       "choices": [
         "A type of shoe",
         "Where a fact came from",
         "A computer game",
-        "A magic spell"
+        "A branding slogan"
       ],
       "answerIndex": 1,
       "explanation": "Sources are where facts live: documents, pages, notes.",
@@ -207,18 +208,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO good places to fetch real facts from.",
+      "prompt": "Pick TWO good places to fetch current facts from.",
       "choices": [
-        "Library books",
-        "Invented dragon stories",
-        "Today's news page",
-        "Last night's dream"
+        "The current handbook",
+        "An invented story",
+        "Today’s published policy page",
+        "A guess from last year"
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Facts come from trustworthy places — books and fresh news, not fiction or dreams.",
+      "explanation": "Facts come from current, checkable pages — not fiction or last year’s guess.",
       "xpBase": 12
     },
     {
@@ -227,7 +228,7 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the helper's steps in the right order.",
+      "prompt": "Put the helper’s steps in the right order.",
       "steps": [
         "Look for information",
         "Hear the question",
@@ -249,22 +250,22 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each helper to its job on the RAG team.",
+      "prompt": "Match each role to its job in this loop.",
       "pairs": [
         {
-          "left": "Librarian robot",
-          "right": "Fetches the right pages"
+          "left": "Fetcher",
+          "right": "Looks up the right pages"
         },
         {
-          "left": "Writer robot",
+          "left": "Writer",
           "right": "Answers using those pages"
         },
         {
-          "left": "Checker robot",
+          "left": "Checker",
           "right": "Confirms the answer matches the pages"
         }
       ],
-      "explanation": "RAG is a tiny team: fetch, write, verify.",
+      "explanation": "The loop is a small team: look up, write, verify.",
       "xpBase": 12
     },
     {
@@ -273,7 +274,7 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The helper read an OLD book with wrong facts. Its answer will be…",
+      "prompt": "The assistant read an outdated page. Its answer will be…",
       "choices": [
         "Perfect forever",
         "Wrong in the same way",
@@ -290,12 +291,12 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "RAG turns a closed-book test into…",
+      "prompt": "Looking pages up turns a closed-book guess into…",
       "choices": [
-        "A nap",
-        "An open-book test",
-        "A shouting match",
-        "A guessing game"
+        "A pause",
+        "An open-book check",
+        "A louder voice",
+        "A guessing contest"
       ],
       "answerIndex": 1,
       "explanation": "With sources allowed, answers get checkable instead of memorized.",
@@ -307,15 +308,15 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The book has no answer to the question. Best response?",
+      "prompt": "The pages have no answer. Best response?",
       "choices": [
-        "Invent something fun",
-        "Say \"I don't know yet\"",
-        "Blame the book loudly",
+        "Invent something fluent",
+        "Say you don’t know yet",
+        "Blame the pages",
         "Change the question"
       ],
       "answerIndex": 1,
-      "explanation": "Honest gaps beat confident inventions. 'I don't know' is a valid answer.",
+      "explanation": "Honest gaps beat confident inventions. “I don’t know” is a valid answer.",
       "xpBase": 10
     },
     {
@@ -324,23 +325,29 @@
       "depth": 1,
       "kind": "quiz",
       "format": "stages",
-      "prompt": "Drag the six stages of a RAG pipeline into the order a query actually flows.",
-      "explanation": "Ingest once at index time; then per query: embed, retrieve, optionally rerank, generate, eval. Rerank always sits between retrieve and generate.",
+      "prompt": "Put the four steps in the order a grounded answer actually uses.",
+      "explanation": "Hear the question, look up pages, write from those pages, then name the source.",
       "tags": [
         "retrieval"
       ],
-      "xpBase": 20
+      "xpBase": 20,
+      "steps": [
+        "Hear the question",
+        "Look up pages",
+        "Write from those pages",
+        "Name the source"
+      ]
     },
     {
       "id": "rag-basics.d2.s1",
       "worldId": "rag-basics",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "A support bot invents a return policy that doesn't exist.",
-      "situation": "Your company's chatbot tells customers 'returns are free for a year.' The real policy is 30 days. Customers are furious and screenshots are spreading. The bot was never given the policy document.",
+      "prompt": "A support bot invents a return policy that does not exist.",
+      "situation": "The chatbot tells customers returns are free for a year. The real policy is 30 days. The bot was never given the policy document.",
       "options": [
         {
-          "label": "Add the real policy doc to its knowledge base and cite it in answers",
+          "label": "Add the real policy doc to the index and answer from it",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.3,
@@ -350,7 +357,7 @@
           "best": true
         },
         {
-          "label": "Prompt it harder: 'NEVER make things up'",
+          "label": "Prompt it harder: never make things up",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": 0.08,
@@ -370,7 +377,7 @@
           "best": false
         }
       ],
-      "explanation": "Grounding beats pleading. Give it the source and require citations.",
+      "explanation": "Give it the source to look up. Pleading with a prompt does not add missing pages.",
       "xpBase": 36
     },
     {
@@ -378,11 +385,11 @@
       "worldId": "rag-basics",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Prices changed last week; the bot still quotes last month's prices.",
-      "situation": "Your pricing page updated Monday. The assistant confidently answers with old prices because its training data predates the change and nothing was re-indexed.",
+      "prompt": "Prices changed last week; the bot still quotes last month.",
+      "situation": "The pricing page updated Monday. The assistant still answers with old prices because nothing was re-indexed.",
       "options": [
         {
-          "label": "Re-run ingestion so the index holds current pages",
+          "label": "Refresh the index so it holds the current pages",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.18,
@@ -412,7 +419,7 @@
           "best": false
         }
       ],
-      "explanation": "RAG's superpower: update the index, not the model. Fresh data without retraining.",
+      "explanation": "Update the index, not the model. Fresh pages without a retraining cycle.",
       "xpBase": 36
     },
     {
@@ -420,11 +427,11 @@
       "worldId": "rag-basics",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "You paste the entire wiki into the prompt as 'context'.",
-      "situation": "To be safe, your teammate includes all 4,000 wiki pages' text with every question. Answers get slower, costlier, and somehow worse — key facts drown in noise.",
+      "prompt": "You paste the entire wiki into the prompt as context.",
+      "situation": "A teammate includes all 4,000 wiki pages with every question. Answers get slower and worse — key facts drown in noise.",
       "options": [
         {
-          "label": "Retrieve only the top few relevant passages per question",
+          "label": "Look up only the few relevant pages per question",
           "metrics": {
             "recallAtK": 0.05,
             "faithfulness": 0.2,
@@ -454,7 +461,7 @@
           "best": false
         }
       ],
-      "explanation": "Relevant beats exhaustive. Retrieval exists to pick the few passages that matter.",
+      "explanation": "Relevant beats exhaustive. Lookup exists to pick the few pages that matter.",
       "xpBase": 36
     },
     {
@@ -463,15 +470,15 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "In one sentence, what does RAG do?",
+      "prompt": "In one sentence, what does this loop do?",
       "choices": [
         "Compresses models to run faster",
-        "Fetches relevant knowledge, then generates an answer from it",
+        "Fetches relevant pages, then writes an answer from them",
         "Translates code between languages",
         "Remembers everything forever"
       ],
       "answerIndex": 1,
-      "explanation": "Retrieve relevant context, generate grounded output — that loop is RAG.",
+      "explanation": "Look up relevant pages, then write from them. That loop is RAG.",
       "xpBase": 18
     },
     {
@@ -480,15 +487,15 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What problem does grounding in retrieved text mainly fix?",
+      "prompt": "What problem does writing from looked-up pages mainly fix?",
       "choices": [
         "Slow typing speed",
-        "Confident hallucination",
+        "Confident invention",
         "Small hard drives",
         "Boring UI"
       ],
       "answerIndex": 1,
-      "explanation": "Answers anchored to sources stop the model inventing plausible nonsense.",
+      "explanation": "Answers anchored to pages stop the model inventing plausible nonsense.",
       "xpBase": 18
     },
     {
@@ -505,7 +512,7 @@
         "Models refuse updates"
       ],
       "answerIndex": 1,
-      "explanation": "Knowledge lives outside the model now: swap documents, not weights.",
+      "explanation": "Knowledge that moves lives outside the model: swap documents, not weights.",
       "xpBase": 18
     },
     {
@@ -514,15 +521,15 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "\"Context\" in a RAG prompt means…",
+      "prompt": "The pages placed next to the question are there to…",
       "choices": [
-        "The vibe of the app",
-        "The retrieved passages placed next to the question",
-        "The user's location",
-        "A coding contest"
+        "Set the vibe of the app",
+        "Give the writer the facts it should use",
+        "Record the user’s location",
+        "Run a coding contest"
       ],
       "answerIndex": 1,
-      "explanation": "Context = the fetched material the generator should base its answer on.",
+      "explanation": "Those pages are the material the writer should base the answer on.",
       "xpBase": 18
     },
     {
@@ -531,18 +538,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO things citations add to an answer.",
+      "prompt": "Pick TWO reasons to look facts up instead of retraining.",
       "choices": [
-        "Verifiability",
+        "The facts change after training",
         "Free pizza",
-        "Trust",
+        "You can refresh the index in minutes",
         "Longer load times by design"
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Citations let anyone check claims — the trust layer of RAG.",
+      "explanation": "Moving facts belong in an index you can refresh, not in frozen weights.",
       "xpBase": 20
     },
     {
@@ -551,12 +558,12 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the pipeline from raw docs to cited answer.",
+      "prompt": "Order the path from raw docs to a sourced answer.",
       "steps": [
-        "Search for the best passages",
-        "Store docs so they're findable",
-        "Write the answer from those passages",
-        "Attach sources to the answer"
+        "Search for the best pages",
+        "Store docs so they are findable",
+        "Write the answer from those pages",
+        "Name the pages you used"
       ],
       "correctOrder": [
         1,
@@ -564,7 +571,7 @@
         2,
         3
       ],
-      "explanation": "Index → retrieve → generate → cite. The canonical RAG flow.",
+      "explanation": "Store, look up, write, name the source. The basic RAG flow.",
       "xpBase": 22
     },
     {
@@ -576,7 +583,7 @@
       "prompt": "Match each failure to its symptom.",
       "pairs": [
         {
-          "left": "No retrieval",
+          "left": "No lookup",
           "right": "Model invents facts"
         },
         {
@@ -584,11 +591,11 @@
           "right": "Answers use outdated info"
         },
         {
-          "left": "Overstuffed context",
-          "right": "Slow, costly, muddled answers"
+          "left": "Whole corpus pasted",
+          "right": "Slow, muddy answers"
         }
       ],
-      "explanation": "Diagnosing RAG failures starts with asking which stage broke.",
+      "explanation": "Diagnosing failures starts with asking which step broke.",
       "xpBase": 20
     },
     {
@@ -597,15 +604,15 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A \"document\" becomes useful context after being…",
+      "prompt": "A document becomes useful after being…",
       "choices": [
         "Printed",
-        "Split into pieces and stored where search can reach it",
+        "Stored where search can reach it",
         "Emailed to the CEO",
         "Renamed twice"
       ],
       "answerIndex": 1,
-      "explanation": "Ingestion makes content retrievable: split, store, index.",
+      "explanation": "Pages have to live in the index before lookup can find them.",
       "xpBase": 18
     },
     {
@@ -614,15 +621,15 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which question does RAG answer that plain LLMs can't?",
+      "prompt": "Which question needs lookup that a frozen model cannot answer well?",
       "choices": [
-        "What's 2+2?",
-        "\"What did our policy say LAST Tuesday?\"",
+        "What is 2+2?",
+        "What did our policy say last Tuesday?",
         "Write me a haiku",
         "Name a primary color"
       ],
       "answerIndex": 1,
-      "explanation": "Private or changing facts need lookup; static skills don't.",
+      "explanation": "Private or changing facts need lookup. Static skills do not.",
       "xpBase": 18
     },
     {
@@ -631,15 +638,15 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Retrieval returns five passages; only #2 matters. Best system behavior?",
+      "prompt": "Lookup returns five pages; only the second matters. Best behavior?",
       "choices": [
         "Feed all five and hope",
-        "Rank #2 first and trim the rest",
-        "Delete passage #2 as noise",
+        "Keep the useful page and drop the rest",
+        "Delete the useful page as noise",
         "Ask another question"
       ],
       "answerIndex": 1,
-      "explanation": "Good retrieval puts the right passage on top — ranking quality is the game.",
+      "explanation": "Hand over the few pages that matter. Extra pages muddy the write.",
       "xpBase": 18
     },
     {
@@ -649,17 +656,17 @@
       "kind": "quiz",
       "format": "cloze",
       "prompt": "Complete the field rule of thumb.",
-      "template": "Gold fact missing from context? ___ broke. Fluent claim absent from context? ___ broke.",
+      "template": "Needed fact missing from the pages? ___ broke. Fluent claim absent from the pages? ___ broke.",
       "options": [
         "retrieval",
         "generation",
-        "chunking"
+        "memory"
       ],
       "answers": [
         0,
         1
       ],
-      "explanation": "The two failure families have different fixes: re-rank or widen k for retrieval; tighten prompts or switch models for generation.",
+      "explanation": "A miss is a lookup failure. A made-up claim is a writing failure.",
       "tags": [
         "retrieval"
       ],
@@ -672,14 +679,13 @@
       "kind": "quiz",
       "format": "stages",
       "steps": [
-        "embed",
-        "retrieve",
-        "rerank",
-        "generate",
-        "eval"
+        "Look up matching pages",
+        "Write from those pages",
+        "Name the sources",
+        "Check the answer"
       ],
       "prompt": "The index already exists. Order the steps a live question still has to take.",
-      "explanation": "Ingest already ran. A query embeds, retrieves, optionally reranks, generates, then evals. Do not ingest again per question.",
+      "explanation": "The index is ready. Look up, write, name the source, then check the answer.",
       "tags": [
         "ingestion"
       ],
@@ -690,11 +696,11 @@
       "worldId": "rag-basics",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The demo retrieves everything. Pick a sane top-k.",
-      "situation": "Your study-bot pulls 200 passages for every flashcard question. Answers crawl, and grading shows the right fact buried near position 150 of the stuffed context.",
+      "prompt": "The right page never reached the writer. Which job broke?",
+      "situation": "Users ask about financial aid and get fluent answers that never mention aid. The aid page exists, but lookup never returned it.",
       "options": [
         {
-          "label": "Cap context at the top 5 highest-ranked passages",
+          "label": "Fix lookup so the aid page makes the cut",
           "metrics": {
             "recallAtK": 0.05,
             "faithfulness": 0.15,
@@ -704,7 +710,7 @@
           "best": true
         },
         {
-          "label": "Keep retrieving all 200 so nothing is ever missed",
+          "label": "Tell the writer to sound more confident",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": -0.1,
@@ -714,7 +720,7 @@
           "best": false
         },
         {
-          "label": "Set k to zero and let the model freestyle from memory",
+          "label": "Delete the writer and answer from memory",
           "metrics": {
             "recallAtK": -0.25,
             "faithfulness": -0.2,
@@ -724,7 +730,7 @@
           "best": false
         }
       ],
-      "explanation": "top-k caps context to the k best-ranked hits: focused, fast, and cheap.",
+      "explanation": "If the needed page never arrived, recall@k failed. Fix lookup, not the prose.",
       "xpBase": 40
     },
     {
@@ -732,11 +738,11 @@
       "worldId": "rag-basics",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Citations point at pages that never mention the topic.",
-      "situation": "Users ask the campus FAQ bot about financial aid and get citations to parking pages. The parking text genuinely never discusses aid — something upstream failed.",
+      "prompt": "The right pages arrived; the answer still invents a clause.",
+      "situation": "The policy page is in the prompt. The bot still adds a “free for a year” line the page never said.",
       "options": [
         {
-          "label": "Re-run ingestion; the aid pages were never indexed",
+          "label": "Tighten the write: stay inside the pages or say you do not know",
           "metrics": {
             "recallAtK": 0.28,
             "faithfulness": 0.15,
@@ -746,7 +752,7 @@
           "best": true
         },
         {
-          "label": "Tell the generator to cite more persuasively",
+          "label": "Fetch twenty more unrelated pages",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": -0.1,
@@ -756,7 +762,7 @@
           "best": false
         },
         {
-          "label": "Remove the parking pages from the corpus",
+          "label": "Remove the policy page from the index",
           "metrics": {
             "recallAtK": -0.15,
             "faithfulness": 0,
@@ -766,7 +772,7 @@
           "best": false
         }
       ],
-      "explanation": "Wrong-source citations usually mean an indexing gap: the right page was never made findable.",
+      "explanation": "Pages present, invented claim: faithfulness failed. That is a writing job.",
       "xpBase": 40
     },
     {
@@ -774,11 +780,11 @@
       "worldId": "rag-basics",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Spring course times changed overnight. What gets updated?",
-      "situation": "The department swapped two seminar slots. Your catalog assistant pairs a frozen base model with a vector index built last month. Leadership demands a fix today.",
+      "prompt": "Course times changed overnight. What do you update?",
+      "situation": "Two seminar slots swapped. The catalog assistant uses a frozen model and an index built last month. Leadership wants a fix today.",
       "options": [
         {
-          "label": "Re-index the catalog pages; leave the weights alone",
+          "label": "Refresh the catalog pages in the index; leave the weights alone",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.18,
@@ -808,7 +814,7 @@
           "best": false
         }
       ],
-      "explanation": "Knowledge updates belong in the index, not the weights: minutes of work instead of weeks.",
+      "explanation": "Knowledge updates belong in the index, not the weights: minutes instead of weeks.",
       "xpBase": 40
     },
     {
@@ -817,15 +823,15 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What does top-k control in retrieval?",
+      "prompt": "Recall@k answers which question?",
       "choices": [
-        "How many users can chat at once",
-        "How fast the GPU spins",
-        "How many passages retrieval keeps",
-        "How long the final answer must be"
+        "Does the answer sound confident?",
+        "How long did the server stay up?",
+        "Did the needed page make the cut?",
+        "How long must the final answer be?"
       ],
       "answerIndex": 2,
-      "explanation": "Top-k is the cut-off rank: only the k best-scoring passages reach the prompt.",
+      "explanation": "Recall@k scores lookup coverage: did the needed page survive into the kept set.",
       "xpBase": 24
     },
     {
@@ -834,15 +840,15 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The context window defines…",
+      "prompt": "Faithfulness measures whether…",
       "choices": [
-        "A browser pop-up",
-        "How long the server stays online",
-        "A camera viewfinder",
-        "How much text the model can consider at once"
+        "The interface looks modern",
+        "The server stayed online",
+        "Users enjoyed the tone",
+        "Written claims hold up given the pages"
       ],
       "answerIndex": 3,
-      "explanation": "Question, retrieved passages, and draft answer must all fit inside the context window.",
+      "explanation": "Faithfulness audits the write against the pages. It can sink with perfect lookup.",
       "xpBase": 24
     },
     {
@@ -851,15 +857,15 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why does grounding beat pure memorization for factual Q&A?",
+      "prompt": "Why track the two scores separately?",
       "choices": [
-        "Memorized facts can be stale or invented",
-        "Grounding removes all latency",
-        "Models prefer reading to remembering",
+        "They fail independently and need different fixes",
+        "Separate scores remove all wait time",
+        "Models prefer two dashboards",
         "It makes answers shorter"
       ],
       "answerIndex": 0,
-      "explanation": "Retrieved evidence is current and checkable; parametric memory drifts and confabulates.",
+      "explanation": "A miss and a made-up claim need opposite repairs. A blend hides both.",
       "xpBase": 24
     },
     {
@@ -868,15 +874,15 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An index makes retrieval fast because it…",
+      "prompt": "Gold fact missing from the pages means which job broke?",
       "choices": [
-        "Compresses PDFs for storage",
-        "Precomputes where content lives before queries arrive",
-        "Translates documents automatically",
-        "Hides private files from users"
+        "The writer’s tone",
+        "Lookup — the page never arrived",
+        "The citation font",
+        "Answer-length tuning"
       ],
       "answerIndex": 1,
-      "explanation": "Index-time work front-loads structure so query-time search skips scanning every document.",
+      "explanation": "If the fact never entered the pages, lookup missed. No rewrite recovers a missing page.",
       "xpBase": 24
     },
     {
@@ -885,18 +891,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO jobs performed during ingestion.",
+      "prompt": "Pick TWO findings that point at a made-up write.",
       "choices": [
-        "Split raw documents into chunks",
+        "The needed page is in the prompt",
         "Grade answer quality against rubrics",
-        "Store chunks where search can reach them",
+        "A fluent extra clause the pages never said",
         "Write the user-facing response"
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Ingestion prepares knowledge: chunk it and store it. Retrieval finds it; generation writes later.",
+      "explanation": "Page present plus an invented clause is a faithfulness miss, not a lookup miss.",
       "xpBase": 26
     },
     {
@@ -905,22 +911,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Arrange all five pipeline stages in order.",
+      "prompt": "Arrange the diagnose-then-fix loop.",
       "steps": [
-        "Retrieve top-k passages",
-        "Ingest raw documents",
-        "Generate the grounded answer",
-        "Cite the sources used",
-        "Index the chunks"
+        "Name which score moved",
+        "Read the failure",
+        "Fix that job only",
+        "Recheck both scores",
+        "Ship the change"
       ],
       "correctOrder": [
         1,
-        4,
         0,
         2,
-        3
+        3,
+        4
       ],
-      "explanation": "Ingest, index, retrieve, generate, cite — the full RAG pipeline from raw files to sourced answers.",
+      "explanation": "Read the failure, name the score, fix that job, recheck both, then ship.",
       "xpBase": 28
     },
     {
@@ -929,26 +935,26 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each pipeline stage to the job it owns.",
+      "prompt": "Match each symptom to the job that owns it.",
       "pairs": [
         {
-          "left": "Ingest",
-          "right": "Clean and chunk raw documents"
+          "left": "Needed page never arrived",
+          "right": "Lookup / recall@k"
         },
         {
-          "left": "Retrieve",
-          "right": "Fetch the top-k relevant chunks"
+          "left": "Fluent claim absent from pages",
+          "right": "Write / faithfulness"
         },
         {
-          "left": "Generate",
-          "right": "Write the answer from context"
+          "left": "Answer uses last month’s price",
+          "right": "Stale index"
         },
         {
-          "left": "Cite",
-          "right": "Attach sources to claims"
+          "left": "Claim plus a checkable page",
+          "right": "Grounded write"
         }
       ],
-      "explanation": "Each stage owns one job; debugging starts by asking which job broke.",
+      "explanation": "Pair the symptom with the single job responsible for it.",
       "xpBase": 26
     },
     {
@@ -957,15 +963,15 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Documents get split into chunks because…",
+      "prompt": "A fluent extra sentence the pages never said is…",
       "choices": [
-        "Whole books rarely fit or rank cleanly as context",
-        "Screenshots of chunks look tidy",
-        "Databases legally require small rows",
-        "Models cannot read titles"
+        "A faithfulness failure",
+        "Proof lookup is healthy",
+        "A reason to delete the index",
+        "A speed win"
       ],
       "answerIndex": 0,
-      "explanation": "Small coherent chunks rank better and leave room in the window for question and answer.",
+      "explanation": "Invention from pages you already have is a write failure, not a lookup win.",
       "xpBase": 24
     },
     {
@@ -974,15 +980,15 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The real job of a citation is to…",
+      "prompt": "The real job of naming the two scores is to…",
       "choices": [
-        "Make answers look longer",
-        "Let readers verify claims against their source",
+        "Make dashboards longer",
+        "Tell you which job to fix",
         "Decorate the chat interface",
         "Speed up token generation"
       ],
       "answerIndex": 1,
-      "explanation": "Citations make claims checkable — trust comes from verifiability, not confidence.",
+      "explanation": "Names exist so you repair the broken job instead of twisting the other knob.",
       "xpBase": 24
     },
     {
@@ -991,15 +997,15 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Half your documents never show up in results. Fix which stage?",
+      "prompt": "Half your documents never show up in results. Fix which job?",
       "choices": [
         "Generation",
         "Citation formatting",
-        "Ingestion",
+        "Lookup / the index",
         "Answer-length tuning"
       ],
       "answerIndex": 2,
-      "explanation": "Unindexed text is unreachable — no prompt engineering recovers what ingestion skipped.",
+      "explanation": "Unfindable text is a lookup gap. No prompt recovers what the index never held.",
       "xpBase": 24
     },
     {
@@ -1008,10 +1014,10 @@
       "depth": 4,
       "kind": "scenario",
       "prompt": "First token takes 2.5 seconds. Budget allows 800ms.",
-      "situation": "Profiling your naive pipeline: query embedding 20ms, index search 70ms, then prefill chews through 12k tokens of retrieved context before generation begins.",
+      "situation": "The prompt holds twenty retrieved pages. Prefill chews through them before generation begins. The useful line sits near the top.",
       "options": [
         {
-          "label": "Cut top-k from 20 to 5 and tighten chunks, then re-measure prefill",
+          "label": "Cut from 20 pages to 5, then re-measure the wait",
           "metrics": {
             "recallAtK": -0.03,
             "faithfulness": 0.05,
@@ -1041,10 +1047,10 @@
           "best": false
         }
       ],
-      "explanation": "Prefill over oversized context dominates first-token latency. Retrieve less, retrieve better.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about First, token, takes.",
-      "hint2": "Narrow it: prefill over oversized context dominates first-token latency. Retrieve less, retrieve better.",
-      "reveal": "Prefill over oversized context dominates first-token latency. Retrieve less, retrieve better.",
+      "explanation": "Prefill over stuffed pages dominates first-token wait. Retrieve less, retrieve better.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that trims pages, not the louder model.",
+      "hint2": "Narrow it: prefill over stuffed pages dominates first-token wait. Retrieve less, retrieve better.",
+      "reveal": "Cut the pile. Twenty pages in the prompt make the first token late and the bill larger.",
       "xpBase": 46
     },
     {
@@ -1053,10 +1059,10 @@
       "depth": 4,
       "kind": "scenario",
       "prompt": "Eval says recall@k is 0.92 but faithfulness is only 0.55.",
-      "situation": "The golden set confirms the right passages usually reach the prompt, yet the generator keeps adding fluent claims the context never supports. Which stage do you invest in?",
+      "situation": "The right pages usually reach the prompt, yet the writer keeps adding fluent claims the pages never support. Which job do you invest in?",
       "options": [
         {
-          "label": "Tighten generation: stricter grounding instructions, lower temperature",
+          "label": "Tighten the write: stay inside the pages, require citations",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": 0.25,
@@ -1066,7 +1072,7 @@
           "best": true
         },
         {
-          "label": "Double k to 40 so even more evidence arrives",
+          "label": "Double the page pile so even more evidence arrives",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": -0.1,
@@ -1086,10 +1092,10 @@
           "best": false
         }
       ],
-      "explanation": "High recall with low faithfulness attributes the failure to generation, not retrieval.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about Eval, says, recall@k.",
-      "hint2": "Narrow it: high recall with low faithfulness attributes the failure to generation, not retrieval.",
-      "reveal": "High recall with low faithfulness attributes the failure to generation, not retrieval.",
+      "explanation": "High recall with low faithfulness attributes the failure to the write, not lookup.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes grounding, not a bigger pile.",
+      "hint2": "Narrow it: high recall with low faithfulness attributes the failure to the write, not lookup.",
+      "reveal": "High recall with low faithfulness is a write job. Cite or stop; do not stuff more pages.",
       "xpBase": 46
     },
     {
@@ -1097,11 +1103,11 @@
       "worldId": "rag-basics",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Semantic search whiffs on the exact code E-4471.",
-      "situation": "Agents querying your support retriever get near-miss tickets for literal error codes, while pure keyword search nails codes but collapses on paraphrased natural-language questions.",
+      "prompt": "The useful line is buried under nineteen extra pages.",
+      "situation": "Lookup found the right page in the first few hits, then padded the prompt with the rest. Answers got slower, costlier, and less faithful.",
       "options": [
         {
-          "label": "Run lexical and vector search together, merging both rankings",
+          "label": "Keep the top ranked pages and drop the rest",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.1,
@@ -1111,7 +1117,7 @@
           "best": true
         },
         {
-          "label": "Purge error-code tickets from the index as noise",
+          "label": "Purge the useful page from the index as noise",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": 0,
@@ -1121,7 +1127,7 @@
           "best": false
         },
         {
-          "label": "Require users to describe codes in flowing prose",
+          "label": "Require users to describe the topic in flowing prose",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": -0.05,
@@ -1131,10 +1137,10 @@
           "best": false
         }
       ],
-      "explanation": "Hybrid search pairs exact-match strength with meaning-matching strength; each covers the other's blind spot.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about Semantic, search, whiffs.",
-      "hint2": "Narrow it: hybrid search pairs exact-match strength with meaning-matching strength; each covers the other's blind spot.",
-      "reveal": "Hybrid search pairs exact-match strength with meaning-matching strength; each covers the other's blind spot.",
+      "explanation": "Rank, then trim. Extra pages cost wait and tokens and invite invented extras.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that ranks and trims, not the louder pile.",
+      "hint2": "Narrow it: rank, then trim. Extra pages cost wait and tokens and invite invented extras.",
+      "reveal": "Keep the top ranked pages. Stuffing the rest hurts speed, cost, and faithfulness.",
       "xpBase": 46
     },
     {
@@ -1143,7 +1149,7 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Typical retrieval time in a modest RAG stack is roughly…",
+      "prompt": "Typical lookup time in a modest stack is roughly…",
       "choices": [
         "50–150ms per query",
         "5–10 minutes per query",
@@ -1151,10 +1157,10 @@
         "One training epoch"
       ],
       "answerIndex": 0,
-      "explanation": "Embedding the query plus an index lookup lands in the tens-to-low-hundreds of milliseconds.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Typical, retrieval, time.",
-      "hint2": "Narrow it: embedding the query plus an index lookup lands in the tens-to-low-hundreds of milliseconds.",
-      "reveal": "Embedding the query plus an index lookup lands in the tens-to-low-hundreds of milliseconds.",
+      "explanation": "Embedding the question plus an index lookup lands in tens-to-low-hundreds of milliseconds.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: embedding the question plus an index lookup lands in tens-to-low-hundreds of milliseconds.",
+      "reveal": "Embedding the question plus an index lookup lands in tens-to-low-hundreds of milliseconds.",
       "xpBase": 30
     },
     {
@@ -1163,18 +1169,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "First-token latency in naive pipelines is dominated by…",
+      "prompt": "First-token wait in a stuffed pipeline is dominated by…",
       "choices": [
         "The citation-rendering step",
-        "Prefill across long retrieved context",
+        "Reading a long pile of retrieved pages",
         "Database connection setup",
         "User typing speed"
       ],
       "answerIndex": 1,
-      "explanation": "Of the ~300–800ms before the first token, most goes to processing thousands of context tokens.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about First-token, latency, naive.",
-      "hint2": "Narrow it: of the ~300–800ms before the first token, most goes to processing thousands of context tokens.",
-      "reveal": "Of the ~300–800ms before the first token, most goes to processing thousands of context tokens.",
+      "explanation": "Of the wait before the first token, most goes to reading thousands of stuffed tokens.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: most of the wait before the first token is reading a long retrieved pile.",
+      "reveal": "Most of the wait before the first token is reading a long retrieved pile. Trim it.",
       "xpBase": 30
     },
     {
@@ -1186,15 +1192,15 @@
       "prompt": "Recall@k answers which question?",
       "choices": [
         "Does the answer sound confident?",
-        "Did the needed passage make the top-k cut?",
+        "Did the needed page make the kept-set cut?",
         "Is server uptime above 99%?",
         "What does a token cost?"
       ],
       "answerIndex": 1,
-      "explanation": "Recall@k scores retrieval coverage: how often the gold passage survives into the kept set.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Recall@k, answers, question.",
-      "hint2": "Narrow it: recall@k scores retrieval coverage: how often the gold passage survives into the kept set.",
-      "reveal": "Recall@k scores retrieval coverage: how often the gold passage survives into the kept set.",
+      "explanation": "Recall@k scores lookup coverage: how often the needed page survives into the kept set.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: recall@k scores how often the needed page survives into the kept set.",
+      "reveal": "Recall@k scores lookup coverage: how often the needed page survives into the kept set.",
       "xpBase": 30
     },
     {
@@ -1205,16 +1211,16 @@
       "format": "mcq",
       "prompt": "Faithfulness measures whether…",
       "choices": [
-        "Latency stayed under the SLA",
-        "Chunks share a uniform size",
-        "Generated claims hold up given the context",
+        "Wait time stayed under the SLA",
+        "Pages share a uniform size",
+        "Written claims hold up given the pages",
         "Users enjoy the interface"
       ],
       "answerIndex": 2,
-      "explanation": "Faithfulness audits generation against evidence; it can sink even with perfect retrieval.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Faithfulness, measures, whether.",
-      "hint2": "Narrow it: faithfulness audits generation against evidence; it can sink even with perfect retrieval.",
-      "reveal": "Faithfulness audits generation against evidence; it can sink even with perfect retrieval.",
+      "explanation": "Faithfulness audits the write against the pages; it can sink even with perfect lookup.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: faithfulness audits the write against the pages, even when lookup is perfect.",
+      "reveal": "Faithfulness audits the write against the pages; it can sink even with perfect lookup.",
       "xpBase": 30
     },
     {
@@ -1223,21 +1229,21 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO findings that implicate retrieval quality.",
+      "prompt": "Pick TWO findings that implicate lookup quality.",
       "choices": [
-        "Gold facts missing from fetched passages",
+        "Needed facts missing from fetched pages",
         "Answers routinely exceed 100 words",
-        "Swapping LLMs leaves failures unchanged",
+        "Swapping writers leaves failures unchanged",
         "The UI theme clashes with branding"
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Evidence never arriving — and model swaps not helping — points the blame upstream at retrieval.",
-      "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play. This one is about Pick, TWO, findings.",
-      "hint2": "Narrow it: evidence never arriving — and model swaps not helping — points the blame upstream at retrieval.",
-      "reveal": "Evidence never arriving — and model swaps not helping — points the blame upstream at retrieval.",
+      "explanation": "Evidence never arriving — and writer swaps not helping — points the blame at lookup.",
+      "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play.",
+      "hint2": "Narrow it: evidence never arriving, and writer swaps not helping, points the blame at lookup.",
+      "reveal": "Evidence never arriving — and writer swaps not helping — points the blame at lookup.",
       "xpBase": 32
     },
     {
@@ -1246,12 +1252,12 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Sequence one query's journey through the stack.",
+      "prompt": "Sequence one query’s journey through the stack.",
       "steps": [
-        "Assemble passages into the prompt",
+        "Assemble pages into the prompt",
         "Embed the question",
         "Stream the first generated token",
-        "Search the index for nearest chunks"
+        "Search the index for nearest pages"
       ],
       "correctOrder": [
         1,
@@ -1259,10 +1265,10 @@
         0,
         2
       ],
-      "explanation": "Embed, search, assemble, generate: every hop contributes its slice of the latency budget.",
-      "hint1": "Ask whether the system looked something up before it spoke. Dependencies first, later stages after. This one is about Sequence, one, query's.",
-      "hint2": "Narrow it: embed, search, assemble, generate: every hop contributes its slice of the latency budget.",
-      "reveal": "Embed, search, assemble, generate: every hop contributes its slice of the latency budget.",
+      "explanation": "Embed, search, assemble, write: every hop spends part of the wait and the bill.",
+      "hint1": "Ask whether the system looked something up before it spoke. Dependencies first, later stages after.",
+      "hint2": "Narrow it: embed, search, assemble, write. Every hop spends wait and tokens.",
+      "reveal": "Embed, search, assemble, write: every hop spends part of the wait and the bill.",
       "xpBase": 36
     },
     {
@@ -1274,25 +1280,25 @@
       "prompt": "Match each symptom to the stage that owns it.",
       "pairs": [
         {
-          "left": "Query returns zero chunks",
-          "right": "Ingestion or index gap"
+          "left": "Query returns zero pages",
+          "right": "Index gap"
         },
         {
-          "left": "Fluent claims absent from context",
-          "right": "Generator grounding"
+          "left": "Fluent claims absent from pages",
+          "right": "Writer grounding"
         },
         {
-          "left": "Gold fact sits just past the cut",
-          "right": "Retrieval ranking"
+          "left": "Needed fact sits just past the cut",
+          "right": "Lookup ranking"
         },
         {
           "left": "First token arrives late",
-          "right": "Oversized-context prefill"
+          "right": "Stuffed-page prefill"
         }
       ],
       "explanation": "Attribution means pairing the observed symptom with the single stage responsible for it.",
-      "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job. This one is about Match, symptom, stage.",
-      "hint2": "Narrow it: attribution means pairing the observed symptom with the single stage responsible for it.",
+      "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job.",
+      "hint2": "Narrow it: pair the observed symptom with the single stage responsible for it.",
       "reveal": "Attribution means pairing the observed symptom with the single stage responsible for it.",
       "xpBase": 32
     },
@@ -1302,18 +1308,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Raising k from 5 to 50 without reranking tends to…",
+      "prompt": "Raising the kept-page count from 5 to 50 without ranking tends to…",
       "choices": [
-        "Halve end-to-end latency",
+        "Halve end-to-end wait",
         "Improve faithfulness automatically",
-        "Add cost and noise as recall gains flatten",
+        "Add cost and noise as coverage gains flatten",
         "Compact the index"
       ],
       "answerIndex": 2,
-      "explanation": "Diminishing recall meets linear token cost, and filler dilutes the generator's attention.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Raising, reranking, tends.",
-      "hint2": "Narrow it: diminishing recall meets linear token cost, and filler dilutes the generator's attention.",
-      "reveal": "Diminishing recall meets linear token cost, and filler dilutes the generator's attention.",
+      "explanation": "Diminishing coverage meets linear token cost, and filler dilutes the writer’s attention.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: diminishing coverage meets linear token cost, and filler dilutes the write.",
+      "reveal": "Diminishing coverage meets linear token cost, and filler dilutes the writer’s attention.",
       "xpBase": 30
     },
     {
@@ -1322,7 +1328,7 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why track retrieval and generation metrics separately?",
+      "prompt": "Why track lookup and write scores separately?",
       "choices": [
         "They fail independently and demand different fixes",
         "Dashboards benefit from extra charts",
@@ -1330,10 +1336,10 @@
         "It doubles reported benchmark scores"
       ],
       "answerIndex": 0,
-      "explanation": "A fluent hallucination and a faithful miss require opposite repairs; blended scores hide both.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about track, retrieval, generation.",
-      "hint2": "Narrow it: a fluent hallucination and a faithful miss require opposite repairs; blended scores hide both.",
-      "reveal": "A fluent hallucination and a faithful miss require opposite repairs; blended scores hide both.",
+      "explanation": "A fluent invention and a faithful miss require opposite repairs; blended scores hide both.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: a fluent invention and a faithful miss require opposite repairs.",
+      "reveal": "A fluent invention and a faithful miss require opposite repairs; blended scores hide both.",
       "xpBase": 30
     },
     {
@@ -1342,18 +1348,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Hybrid (lexical + vector) retrieval earns its complexity because…",
+      "prompt": "Stuffing the prompt with every hit earns its cost because…",
       "choices": [
-        "Two stores halve infrastructure bills",
-        "Vectors cannot represent text",
-        "Keyword search is unfashionable",
-        "Lexical and semantic modes fail on opposite cases"
+        "More pages always raise faithfulness",
+        "The writer cannot read short prompts",
+        "The index refuses small prompts",
+        "Wait and tokens grow while attention dilutes"
       ],
       "answerIndex": 3,
-      "explanation": "Exact identifiers defeat embeddings; paraphrase defeats keywords — together they raise worst-case recall.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Hybrid, lexical, vector.",
-      "hint2": "Narrow it: exact identifiers defeat embeddings; paraphrase defeats keywords — together they raise worst-case recall.",
-      "reveal": "Exact identifiers defeat embeddings; paraphrase defeats keywords — together they raise worst-case recall.",
+      "explanation": "Extra pages are not free: wait, tokens, and invented extras all rise with the pile.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: extra pages raise wait and tokens and invite invented extras.",
+      "reveal": "Extra pages are not free: wait, tokens, and invented extras all rise with the pile.",
       "xpBase": 30
     },
     {
@@ -1361,11 +1367,11 @@
       "worldId": "rag-basics",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Vendor demo says long-context replaces retrieval. Agree?",
-      "situation": "Pitch: load the whole corpus into a million-token window, delete the vector store. Reality check: 2M documents, growing daily, serving roughly 40k queries per day.",
+      "prompt": "Vendor demo says a long window replaces lookup. Agree?",
+      "situation": "Pitch: load the whole corpus into a million-token window, delete the index. Reality: 2M documents, growing daily, about 40k queries per day.",
       "options": [
         {
-          "label": "Keep RAG; pay per-query retrieval instead of full-corpus context per call",
+          "label": "Keep lookup; pay per-query retrieval instead of full-corpus context",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": 0.15,
@@ -1395,10 +1401,10 @@
           "best": false
         }
       ],
-      "explanation": "At query volume, amortized indexing beats re-shipping the entire corpus in every request.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about Vendor, demo, says.",
-      "hint2": "Narrow it: at query volume, amortized indexing beats re-shipping the entire corpus in every request.",
-      "reveal": "At query volume, amortized indexing beats re-shipping the entire corpus in every request.",
+      "explanation": "At query volume, an amortized index beats re-shipping the whole corpus in every request.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that keeps lookup.",
+      "hint2": "Narrow it: at query volume, an amortized index beats re-shipping the whole corpus every time.",
+      "reveal": "At query volume, an amortized index beats re-shipping the whole corpus in every request.",
       "xpBase": 52
     },
     {
@@ -1407,10 +1413,10 @@
       "depth": 5,
       "kind": "scenario",
       "prompt": "An intern just saw executive compensation data. How?",
-      "situation": "Your assistant retrieves across all Confluence spaces regardless of reader permissions. A routine intern question surfaced a restricted comp document. ACLs exist in Confluence, not in your index.",
+      "situation": "The assistant looks across all spaces regardless of reader permissions. A routine intern question surfaced a restricted document. Access rules exist in the source, not in your index.",
       "options": [
         {
-          "label": "Filter candidates by per-user permissions inside retrieval, before ranking",
+          "label": "Filter candidates by per-user permissions during lookup, before ranking",
           "metrics": {
             "recallAtK": 0.05,
             "faithfulness": 0.1,
@@ -1440,10 +1446,10 @@
           "best": false
         }
       ],
-      "explanation": "Permissions-aware retrieval enforces ACLs at query time; prompts are not access control.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about intern, just, saw.",
-      "hint2": "Narrow it: permissions-aware retrieval enforces ACLs at query time; prompts are not access control.",
-      "reveal": "Permissions-aware retrieval enforces ACLs at query time; prompts are not access control.",
+      "explanation": "Permissions-aware lookup enforces access at query time; prompts are not access control.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that filters during lookup.",
+      "hint2": "Narrow it: permissions-aware lookup enforces access at query time; prompts are not access control.",
+      "reveal": "Permissions-aware lookup enforces access at query time; prompts are not access control.",
       "xpBase": 52
     },
     {
@@ -1451,8 +1457,8 @@
       "worldId": "rag-basics",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Teammate wants to swap the embedder before Friday's demo.",
-      "situation": "The candidate model tops a public leaderboard. You froze no evaluation set; your last intuition-driven change silently regressed two product-doc families for six weeks.",
+      "prompt": "A teammate wants to swap the lookup model before Friday’s demo.",
+      "situation": "The candidate tops a public leaderboard. You froze no evaluation set; the last intuition-driven change silently regressed two product-doc families for six weeks.",
       "options": [
         {
           "label": "Freeze a golden Q&A set, score baseline versus candidate, ship only on a win",
@@ -1475,7 +1481,7 @@
           "best": false
         },
         {
-          "label": "Freeze all future retrieval changes indefinitely",
+          "label": "Freeze all future lookup changes indefinitely",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": 0,
@@ -1485,10 +1491,10 @@
           "best": false
         }
       ],
-      "explanation": "Eval-gated iteration turns retriever swaps into measured decisions instead of gambles.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about Teammate, wants, swap.",
-      "hint2": "Narrow it: eval-gated iteration turns retriever swaps into measured decisions instead of gambles.",
-      "reveal": "Eval-gated iteration turns retriever swaps into measured decisions instead of gambles.",
+      "explanation": "Eval-gated iteration turns lookup swaps into measured decisions instead of gambles.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that measures before shipping.",
+      "hint2": "Narrow it: eval-gated iteration turns lookup swaps into measured decisions instead of gambles.",
+      "reveal": "Eval-gated iteration turns lookup swaps into measured decisions instead of gambles.",
       "xpBase": 52
     },
     {
@@ -1499,15 +1505,15 @@
       "format": "mcq",
       "prompt": "Fine-tuning outperforms RAG chiefly when adapting…",
       "choices": [
-        "Yesterday's stock prices",
+        "Yesterday’s stock prices",
         "Style and output format rather than fresh facts",
         "Which users may read a file",
-        "This week's chunk sizes"
+        "This week’s page sizes"
       ],
       "answerIndex": 1,
       "explanation": "Weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Fine-tuning, outperforms, RAG.",
-      "hint2": "Narrow it: weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: weights encode behavior; indexes carry knowledge. Match the lever to what changes.",
       "reveal": "Weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
       "xpBase": 38
     },
@@ -1517,7 +1523,7 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Long-context's structural cost disadvantage versus RAG:",
+      "prompt": "Long-context’s structural cost disadvantage versus RAG:",
       "choices": [
         "Every query re-pays tokens for the whole context",
         "Windows require on-premises GPUs",
@@ -1526,8 +1532,8 @@
       ],
       "answerIndex": 0,
       "explanation": "Corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Long-context's, structural, cost.",
-      "hint2": "Narrow it: corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: corpus-in-window pricing scales with traffic; indexing amortizes cost across queries.",
       "reveal": "Corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
       "xpBase": 38
     },
@@ -1537,7 +1543,7 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Enterprise permissions-aware retrieval applies filters…",
+      "prompt": "Enterprise permissions-aware lookup applies filters…",
       "choices": [
         "After answers reach end users",
         "During annual access reviews",
@@ -1545,10 +1551,10 @@
         "To candidates per user before ranking"
       ],
       "answerIndex": 3,
-      "explanation": "Query-time ACL filtering guarantees forbidden chunks never become retrievable context.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Enterprise, permissions-aware, retrieval.",
-      "hint2": "Narrow it: query-time ACL filtering guarantees forbidden chunks never become retrievable context.",
-      "reveal": "Query-time ACL filtering guarantees forbidden chunks never become retrievable context.",
+      "explanation": "Query-time access filtering guarantees forbidden pages never become writable context.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: query-time access filtering keeps forbidden pages out of the prompt.",
+      "reveal": "Query-time access filtering guarantees forbidden pages never become writable context.",
       "xpBase": 38
     },
     {
@@ -1559,16 +1565,16 @@
       "format": "mcq",
       "prompt": "A freshness SLA for a RAG system specifies…",
       "choices": [
-        "The model's parameter count",
+        "The model’s parameter count",
         "Font rendering speed",
-        "Worst-case delay from content publish to retrievable",
+        "Worst-case delay from publish to findable",
         "The number of citations per answer"
       ],
       "answerIndex": 2,
       "explanation": "SLAs convert vague staleness complaints into measurable pipeline contracts with owners.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about freshness, SLA, RAG.",
-      "hint2": "Narrow it: sLAs convert vague staleness complaints into measurable pipeline contracts with owners.",
-      "reveal": "SLAs convert vague staleness complaints into measurable pipeline contracts with owners.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: a freshness SLA is the worst-case delay from publish to findable.",
+      "reveal": "A freshness SLA is the worst-case delay from content publish to retrievable.",
       "xpBase": 38
     },
     {
@@ -1581,17 +1587,17 @@
       "choices": [
         "Knowledge changes frequently",
         "Output must always rhyme",
-        "Every claim needs traceable provenance",
+        "Every claim needs a checkable source",
         "Cold-start speed outweighs correctness"
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Frequently updated, auditable knowledge is precisely what retrieval delivers and weights cannot.",
-      "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play. This one is about Pick, TWO, requirements.",
-      "hint2": "Narrow it: frequently updated, auditable knowledge is precisely what retrieval delivers and weights cannot.",
-      "reveal": "Frequently updated, auditable knowledge is precisely what retrieval delivers and weights cannot.",
+      "explanation": "Frequently updated, auditable knowledge is what lookup delivers and weights cannot.",
+      "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play.",
+      "hint2": "Narrow it: frequently updated, auditable knowledge is what lookup delivers and weights cannot.",
+      "reveal": "Frequently updated, auditable knowledge is what lookup delivers and weights cannot.",
       "xpBase": 40
     },
     {
@@ -1600,12 +1606,12 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a disciplined retrieval-change rollout.",
+      "prompt": "Order a disciplined lookup-change rollout.",
       "steps": [
         "Compare the candidate against that baseline",
         "Freeze a golden evaluation set",
         "Promote only after measured wins",
-        "Score the incumbent system's baseline",
+        "Score the incumbent system’s baseline",
         "Ship behind a feature flag and monitor"
       ],
       "correctOrder": [
@@ -1616,8 +1622,8 @@
         2
       ],
       "explanation": "Freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
-      "hint1": "Ask whether the system looked something up before it spoke. Dependencies first, later stages after. This one is about Order, disciplined, retrieval-change.",
-      "hint2": "Narrow it: freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
+      "hint1": "Ask whether the system looked something up before it spoke. Dependencies first, later stages after.",
+      "hint2": "Narrow it: freeze the yardstick, measure both systems, gate the rollout, promote on evidence.",
       "reveal": "Freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
       "xpBase": 44
     },
@@ -1627,7 +1633,7 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each enterprise constraint to the fitting strategy.",
+      "prompt": "Match each constraint to the fitting strategy.",
       "pairs": [
         {
           "left": "Compliance pages update hourly",
@@ -1643,12 +1649,12 @@
         },
         {
           "left": "HR files must stay confidential",
-          "right": "ACL-filtered retrieval"
+          "right": "Permission-filtered lookup"
         }
       ],
       "explanation": "Constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
-      "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job. This one is about Match, enterprise, constraint.",
-      "hint2": "Narrow it: constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
+      "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job.",
+      "hint2": "Narrow it: constraints pick the architecture: freshness, behavior, one-off scale, or secrecy.",
       "reveal": "Constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
       "xpBase": 40
     },
@@ -1660,15 +1666,15 @@
       "format": "mcq",
       "prompt": "A frozen golden evaluation set exists to provide…",
       "choices": [
-        "Stable comparisons across retriever changes",
+        "Stable comparisons across lookup changes",
         "Executive-impressive dataset size",
         "A substitute for production monitoring",
         "Extra supervised training signal"
       ],
       "answerIndex": 0,
       "explanation": "Without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about frozen, golden, evaluation.",
-      "hint2": "Narrow it: without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: without a fixed yardstick, improvement claims are vibes and users find regressions.",
       "reveal": "Without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
       "xpBase": 38
     },
@@ -1683,12 +1689,12 @@
         "Base model weights",
         "A quarterly fine-tuning cadence",
         "The continuously refreshed index",
-        "Senior engineers' memory"
+        "Senior engineers’ memory"
       ],
       "answerIndex": 2,
       "explanation": "Update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Proprietary, knowledge, shifts.",
-      "hint2": "Narrow it: update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
+      "hint2": "Narrow it: indexes absorb edits in minutes; weights need weeks.",
       "reveal": "Update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
       "xpBase": 38
     },
@@ -1703,11 +1709,11 @@
         "Slightly slower deployment pipelines",
         "Silent quality regressions found by users",
         "Additional dashboards to maintain",
-        "More meetings about embedding models"
+        "More meetings about lookup models"
       ],
       "answerIndex": 1,
       "explanation": "Ungated changes trade guaranteed friction now for unbounded breakage later.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about sneakiest, cost, skipping.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: ungated changes trade guaranteed friction now for unbounded breakage later.",
       "reveal": "Ungated changes trade guaranteed friction now for unbounded breakage later.",
       "xpBase": 38

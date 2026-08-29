@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { meetParamLab } from './param-helpers'
+import { meetParamLab, skipLearnPreamble } from './param-helpers'
 
 test('param lab Ship is gated until goals are met, then advances', async ({ page }) => {
   await page.goto('/world/chunking/play/1')
@@ -30,11 +30,12 @@ test('hybrid-rrf lab stays gated until hybrid mix-in, then Ships', async ({ page
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 })
 
-test('W1-3 d3 lab is reachable with the new knobs', async ({ page }) => {
-  await page.goto('/world/rag-basics/play/3')
+test('chunking d3 lab is reachable with the new knobs', async ({ page }) => {
+  await page.goto('/world/chunking/play/3')
+  await skipLearnPreamble(page)
   await expect(page.getByText(/lab · tune the pipeline/i)).toBeVisible({ timeout: 10_000 })
   const shipBtn = page.getByRole('button', { name: /^Ship$/ })
   await expect(shipBtn).toBeDisabled()
-  await meetParamLab(page, 'rag-basics', 3)
+  await meetParamLab(page, 'chunking', 3)
   await expect(shipBtn).toBeEnabled()
 })

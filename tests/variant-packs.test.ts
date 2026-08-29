@@ -70,18 +70,21 @@ describe('Epic 10 variant packs', () => {
 
 describe('stages optional steps', () => {
   it('omitted steps still grade the canonical six', () => {
+    expect(pipelineOrder({})).toEqual(['ingest', 'embed', 'retrieve', 'rerank', 'generate', 'eval'])
     const item = findItem('rag-basics.d1.q11') as QuizItem
     expect(item.format).toBe('stages')
-    expect(pipelineOrder(item)).toEqual(['ingest', 'embed', 'retrieve', 'rerank', 'generate', 'eval'])
-    expect(isCorrect(item, ['ingest', 'embed', 'retrieve', 'rerank', 'generate', 'eval'])).toBe(true)
+    const want = ['Hear the question', 'Look up pages', 'Write from those pages', 'Name the source']
+    expect(pipelineOrder(item)).toEqual(want)
+    expect(isCorrect(item, want)).toBe(true)
   })
 
-  it('query-time clone rejects ingest-first and accepts embed-first', () => {
+  it('query-time clone rejects the wrong order and accepts look-up-then-write', () => {
     const item = findItem('rag-basics.d2.q12') as QuizItem
     expect(item.format).toBe('stages')
-    expect(pipelineOrder(item)).toEqual(['embed', 'retrieve', 'rerank', 'generate', 'eval'])
+    const want = ['Look up matching pages', 'Write from those pages', 'Name the sources', 'Check the answer']
+    expect(pipelineOrder(item)).toEqual(want)
     expect(isCorrect(item, ['ingest', 'embed', 'retrieve', 'rerank', 'generate', 'eval'])).toBe(false)
-    expect(isCorrect(item, ['embed', 'retrieve', 'rerank', 'generate', 'eval'])).toBe(true)
+    expect(isCorrect(item, want)).toBe(true)
   })
 
   it('agentic clone grades a retrieve-check-retrieve loop', () => {

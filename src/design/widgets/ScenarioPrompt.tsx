@@ -1,47 +1,53 @@
 import type { ScenarioItem } from '../../content/schema'
 import { applyMetricsDelta } from '../../game/engine/simulation'
+import { meterCopy, type MeterLabel } from '../../game/engine/meter-labels'
 import { Raggy } from '../visuals/Raggy'
 import { LinkifiedText } from '../GlossaryTip'
 
 const BASE = { recallAtK: 0.55, faithfulness: 0.6, latencyMs: 900, costUsdPer1k: 1 }
 
-const LABELS_JARGON = { recall: 'recall@k', faithfulness: 'faithfulness', latency: 'latency', cost: 'cost' }
-const LABELS_PLAIN = { recall: 'found the right clues', faithfulness: 'stuck to the clues', latency: 'speed', cost: 'cost' }
+function meterValue(
+  key: MeterLabel['key'],
+  m: { recallAtK: number; faithfulness: number; latencyMs: number; costUsdPer1k: number },
+): { text: string; fill?: number; bar: 'retrieval' | 'evalmint' | null } {
+  if (key === 'recall') return { text: `${(m.recallAtK * 100).toFixed(0)}%`, fill: m.recallAtK, bar: 'retrieval' }
+  if (key === 'faithfulness') return { text: `${(m.faithfulness * 100).toFixed(0)}%`, fill: m.faithfulness, bar: 'evalmint' }
+  if (key === 'latency') return { text: `${(m.latencyMs / 1000).toFixed(1)}s`, bar: null }
+  return { text: `$${m.costUsdPer1k.toFixed(2)}/1k`, bar: null }
+}
 
 function Meters({
   recallAtK,
   faithfulness,
   latencyMs,
   costUsdPer1k,
-  plain = false,
+  labels,
 }: {
   recallAtK: number
   faithfulness: number
   latencyMs: number
   costUsdPer1k: number
-  plain?: boolean
+  labels: MeterLabel[]
 }) {
-  const L = plain ? LABELS_PLAIN : LABELS_JARGON
+  const metrics = { recallAtK, faithfulness, latencyMs, costUsdPer1k }
   return (
     <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 font-code text-xs text-mid">
-      <span>
-        {L.recall} <span className="text-hi">{(recallAtK * 100).toFixed(0)}%</span>
-        <span className="mt-1 block h-1.5 overflow-hidden rounded bg-line">
-          <span className="rq-meter-fill rounded bg-retrieval" style={{ transform: `scaleX(${recallAtK})` }} />
-        </span>
-      </span>
-      <span>
-        {L.faithfulness} <span className="text-hi">{(faithfulness * 100).toFixed(0)}%</span>
-        <span className="mt-1 block h-1.5 overflow-hidden rounded bg-line">
-          <span className="rq-meter-fill rounded bg-evalmint" style={{ transform: `scaleX(${faithfulness})` }} />
-        </span>
-      </span>
-      <span>
-        {L.latency} <span className="text-hi">{(latencyMs / 1000).toFixed(1)}s</span>
-      </span>
-      <span>
-        {L.cost} <span className="text-hi">${costUsdPer1k.toFixed(2)}/1k</span>
-      </span>
+      {labels.map((row) => {
+        const v = meterValue(row.key, metrics)
+        return (
+          <span key={row.key}>
+            {row.label} <span className="text-hi">{v.text}</span>
+            {v.bar && v.fill != null && (
+              <span className="mt-1 block h-1.5 overflow-hidden rounded bg-line">
+                <span
+                  className={`rq-meter-fill rounded ${v.bar === 'retrieval' ? 'bg-retrieval' : 'bg-evalmint'}`}
+                  style={{ transform: `scaleX(${v.fill})` }}
+                />
+              </span>
+            )}
+          </span>
+        )
+      })}
     </div>
   )
 }
@@ -53,7 +59,6 @@ export function ScenarioPrompt({
   onChange,
   lastCorrect,
   moodLine,
-  plainMeters = false,
 }: {
   item: ScenarioItem
   locked: boolean
@@ -61,7 +66,6 @@ export function ScenarioPrompt({
   onChange: (i: number) => void
   lastCorrect?: boolean
   moodLine?: string
-  plainMeters?: boolean
 }) {
   const meters = (() => {
     if (!locked || value === null) return BASE
@@ -79,7 +83,7 @@ export function ScenarioPrompt({
         <LinkifiedText text={item.situation} />
       </p>
       {!locked && <p className="mt-2 font-code text-xs text-mid">Pick a fix — watch the meters.</p>}
-      <Meters {...meters} plain={plainMeters} />
+      <Meters {...meters} labels={meterCopy(item.worldId, item.depth)} />
       <div className="mt-3 grid gap-2">
         {item.options.map((o, i) => {
           const selected = value === i

@@ -12,7 +12,8 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
   const playBtn = page.getByRole('button', { name: /^Play$/ }).first()
   await expect(playBtn).toBeVisible()
   await playBtn.click()
-  await expect(page.getByText(/tune the pipeline/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/closed book invents/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/tune the pipeline/i)).toHaveCount(0)
   await advanceLearnToScenario(page, 'rag-basics', 1)
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 
@@ -21,7 +22,7 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
     const ship = page.getByRole('button', { name: /^Ship$/ })
     if (!(await ship.isVisible().catch(() => false))) break
     if (step === 0) {
-      const opt = page.getByRole('button', { name: /look around the room/i })
+      const opt = page.getByRole('button', { name: /look up the handbook/i })
       if (await opt.isVisible().catch(() => false)) await opt.click()
       else {
         await page.locator('section button').first().click().catch(async () => await page.keyboard.press('1'))
@@ -61,18 +62,20 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
 test('/learn redirects to /play and no-lesson depth still clears', async ({ page }) => {
   await page.goto('/world/rag-basics/learn/1')
   await expect(page).toHaveURL(/\/world\/rag-basics\/play\/1/)
-  await expect(page.getByText(/tune the pipeline/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/closed book invents/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/tune the pipeline/i)).toHaveCount(0)
 
   await page.goto('/world/rag-basics/play/4')
-  await expect(page.getByText(/explain · depth/i)).toHaveCount(0)
+  await expect(page.getByText(/explain · depth/i).first()).toBeVisible({ timeout: 5000 })
+  await advanceLearnToScenario(page, 'rag-basics', 4)
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 
-  await page.getByRole('button', { name: /Cut top-k from 20 to 5/i }).click()
+  await page.getByRole('button', { name: /Cut from 20 pages to 5/i }).click()
   await page.getByRole('button', { name: /^Ship$/ }).click()
   await page.getByRole('button', { name: /Next/ }).click()
 
-  // attempt 0: first four d4 quizzes are mcq answers 0, 1, 1, 2
-  for (const choice of [0, 1, 1, 2]) {
+  // teach path: first three d4 quizzes are mcq answers 0, 1, 1
+  for (const choice of [0, 1, 1]) {
     await expect(page.getByText(/check · quiz/i).first()).toBeVisible({ timeout: 5000 })
     await page.locator('section button.w-full').nth(choice).click()
     const ship = page.getByRole('button', { name: /^Ship$/ })

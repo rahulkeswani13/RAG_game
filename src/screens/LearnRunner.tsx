@@ -442,7 +442,7 @@ export default function LearnRunner() {
     <main className="vignette relative mx-auto flex min-h-dvh max-w-6xl flex-col px-3 py-4 sm:px-4 sm:py-6">
       <div className="app-atmosphere" aria-hidden />
       <header className="flex flex-wrap items-center gap-2 font-code text-xs text-mid">
-        <Link to={`/world/${world.world.id}`} className="hover:text-hi">← tower</Link>
+        <Link to={`/world/${world.world.id}`} className="hover:text-hi">← Tower</Link>
         <span className="mx-2 hidden h-3 w-px bg-line sm:inline" aria-hidden />
         <PipelineMini highlight={safeHighlight(world.world.id)} />
         <span className="ml-auto tabular-nums">

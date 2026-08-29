@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { advanceLearnToScenario } from './param-helpers'
 
 test('play shows a sequential hint ladder with XP haircut labels', async ({ page }) => {
   await page.goto('/world/rag-basics/play/4')
+  await advanceLearnToScenario(page, 'rag-basics', 4)
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
   const ladder = page.getByTestId('hint-ladder')
   await expect(ladder).toBeVisible()

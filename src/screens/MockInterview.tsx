@@ -49,7 +49,7 @@ function Chooser() {
           </Link>
         </div>
         <Link to="/" className="mt-4 inline-flex min-h-11 items-center font-code text-xs text-mid hover:text-hi">
-          ← map
+          ← Map
         </Link>
       </div>
     </main>
@@ -265,7 +265,7 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
     <main className="vignette relative mx-auto flex min-h-dvh max-w-3xl flex-col px-3 py-4 sm:px-4 sm:py-6">
       <div className="app-atmosphere" aria-hidden />
       <header className="flex items-center gap-2 font-code text-xs text-mid">
-        <Link to="/" className="hover:text-hi">← map</Link>
+        <Link to="/" className="hover:text-hi">← Map</Link>
         <span className="hidden font-code text-[11px] uppercase tracking-widest sm:inline">
           {isScreen ? 'screen' : 'practice'} · depth {current.step.depth}
         </span>

@@ -2,11 +2,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getWorld } from '../content'
 import { hasLesson } from '../content/lessons'
 import { useProgress } from '../game/state/progress'
+import { depthUnlocked, levelTitle } from '../game/progression/tower'
 import { Button } from '../design/primitives'
 import { PipelineMini } from '../components/PipelineStrip'
-
-const DEPTH_NAMES = ['Like you\'re five', 'Teen', 'Undergrad', 'Grad student', 'Expert']
-const DEPTH_LAB = ['on-ramp', 'idea-shaped', '512t wins', 'structure-aware', 'frontier']
 
 function safeHighlight(worldId: string): string {
   if (worldId === 'chunking') return 'ingest'
@@ -36,14 +34,14 @@ export default function NodeDetail() {
   if (!world) {
     return (
       <main className="grid min-h-dvh place-items-center">
-        <p className="text-mid">World not found. <Link to="/" className="text-retrieval underline">Back to map</Link></p>
+        <p className="text-mid">World not found. <Link to="/" className="text-retrieval underline">Back to Map</Link></p>
       </main>
     )
   }
 
   return (
     <main className="mx-auto max-w-6xl px-3 py-6 sm:px-4 sm:py-8">
-      <Link to="/" className="font-code text-xs tracking-widest text-mid hover:text-hi">← VECTOR FIELD</Link>
+      <Link to="/" className="font-code text-xs tracking-widest text-mid hover:text-hi">← Map</Link>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
         <div className="rounded-sm border border-line bg-raised p-5 sm:p-6">
@@ -67,27 +65,26 @@ export default function NodeDetail() {
 
       <h2 className="mt-8 mb-3 font-code text-[11px] uppercase tracking-widest text-mid">Depth tower</h2>
       <ol className="grid gap-2">
-        {DEPTH_NAMES.map((name, i) => {
-          const depth = i + 1
+        {([1, 2, 3, 4, 5] as const).map((depth) => {
           const cleared = depthsCleared.includes(depth)
           const seen = (lessonsSeen ?? []).includes(depth)
-          const unlocked = depth === 1 || depthsCleared.includes(depth - 1)
+          const unlocked = depthUnlocked(world.world.id, depth, depthsCleared)
           const hasL = hasLesson(world.world.id, depth)
           return (
             <li key={depth} className={`flex flex-wrap items-center gap-3 rounded-sm border p-3 sm:flex-nowrap ${cleared ? 'border-evalmint/30 bg-evalmint/5' : unlocked ? 'border-line bg-raised' : 'border-line bg-base opacity-60'}`}>
               <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-sm border font-code text-sm font-bold ${cleared ? 'border-evalmint bg-evalmint text-on-accent' : 'border-line bg-base text-mid'}`}>{depth}</span>
               <div className="min-w-0 flex-1">
-                <p className="font-code text-sm font-bold tracking-wide text-hi">L{depth} · {name} <span className="font-normal text-mid">· {DEPTH_LAB[i]}</span></p>
+                <p className="font-code text-sm font-bold tracking-wide text-hi">{levelTitle(world.world.id, depth)}</p>
                 <p className="font-code text-xs text-mid">
                   {cleared
-                    ? 'cleared'
+                    ? 'Cleared'
                     : seen
-                      ? 'seen — ready to clear'
+                      ? 'Seen — ready to clear'
                       : unlocked
                         ? hasL
-                          ? 'Scenario + quiz. Includes a short teach.'
+                          ? 'Teach, then scenario + quiz.'
                           : 'Scenario + quiz.'
-                        : 'clear level below first'}
+                        : 'Locked'}
                 </p>
               </div>
               <div className="flex w-full gap-2 sm:w-auto">

@@ -114,19 +114,8 @@ export function checkSliderGoals(goals: SliderGoal[], m: Metrics): boolean {
 
 export type LabDepth = 'depth1' | 'depth2' | 'depth3'
 
-/** Worlds 1–3 at d1–d3, plus one later-world lab each. Goals are reachable inside the slider ranges. */
+/** Chunking+ labs. World 1 has no ParamLab — teach-first, no sliders. */
 export const PARAM_LABS: Record<string, Partial<Record<LabDepth, SliderGoal[]>>> = {
-  'rag-basics': {
-    depth1: [{ metric: 'recallAtK', min: 0.65, label: 'Recall@k of at least 65%' }],
-    depth2: [
-      { metric: 'recallAtK', min: 0.7, label: 'Recall@k of at least 70%' },
-      { metric: 'costUsdPer1k', max: 4, label: 'Keep cost under $4 per 1k queries' },
-    ],
-    depth3: [
-      { metric: 'recallAtK', min: 0.8, label: 'Recall@k of at least 80% — overlap or hybrid' },
-      { metric: 'costUsdPer1k', max: 4, label: 'Keep cost under $4 per 1k queries' },
-    ],
-  },
   chunking: {
     depth1: [
       { metric: 'recallAtK', min: 0.72, label: 'Recall@k of at least 72%' },

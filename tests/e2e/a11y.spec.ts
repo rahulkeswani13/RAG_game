@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test'
-import { meetParamLab } from './param-helpers'
 
 test('keyboard-only playthrough', async ({ page }) => {
   await page.goto('/')
@@ -22,8 +21,7 @@ test('keyboard-only playthrough', async ({ page }) => {
     const label = (await primary.innerText()).trim()
     if (label === 'Ship' && !(await primary.isEnabled())) {
       if (await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)) {
-        await meetParamLab(page, 'rag-basics', 1)
-        await expect(primary).toBeEnabled()
+        throw new Error('World 1 must not open on ParamLab')
       } else {
         await page.keyboard.press('1')
         await expect(primary).toBeEnabled({ timeout: 3000 })

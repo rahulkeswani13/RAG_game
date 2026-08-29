@@ -24,6 +24,16 @@ describe('lessons data', () => {
     expect(hasLesson('chunking', 3)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
+  it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('rag-basics', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring/i)
+    }
+  })
   it('sandboxes are valid enum', () => {
     const valid = new Set(['chunkSlicer', 'embedScatter', 'hybridRrf', 'rerank', 'none', undefined])
     for (const l of lessons) expect(valid.has(l.sandbox as string)).toBe(true)

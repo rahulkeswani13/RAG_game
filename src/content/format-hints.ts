@@ -94,16 +94,6 @@ export const INCIDENT_FALLBACK: HintSet = {
 }
 
 export const PARAM_LAB_HINTS: Record<string, HintSet> = {
-  'rag-basics:1': {
-    hint1: 'Recall rises when more good chunks make the cut.',
-    hint2: 'Raise top-k and park chunk size near the middle, not the extremes.',
-    reveal: 'Slide chunk toward ~400 and increase k until the recall chip turns green.',
-  },
-  'rag-basics:2': {
-    hint1: 'You need coverage without paying for a junk drawer.',
-    hint2: 'k and chunk size drive spend; rerank is the expensive faithfulness lever.',
-    reveal: 'Hit ~400 chars and a moderate k. Leave rerank off if the cost chip is the blocker.',
-  },
   'chunking:1': {
     hint1: 'Tiny slices lose the idea; giant slices bury it.',
     hint2: 'Faithfulness wants coherent chunks, not max tokens.',
@@ -123,11 +113,6 @@ export const PARAM_LAB_HINTS: Record<string, HintSet> = {
     hint1: 'Faithfulness at 72% almost always needs the reranker.',
     hint2: 'Turn rerank on, then back k off so you do not blow the other chip.',
     reveal: 'Enable rerank and keep chunk size near 400 with a moderate k.',
-  },
-  'rag-basics:3': {
-    hint1: 'Eighty percent recall needs more than max k. Overlap or hybrid has to move.',
-    hint2: 'Rerank is a cost bomb. Lift coverage with overlap or a lexical mix instead.',
-    reveal: 'Park near 400 chars, add overlap or hybrid, and keep rerank off to stay under $4.',
   },
   'chunking:3': {
     hint1: 'The latency cap forbids the reranker. Overlap has to save the cut sentences.',

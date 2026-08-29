@@ -52,7 +52,7 @@ export const VARIANT_DECISIONS: VariantDecision[] = [
   { id: 'query-rewrite.d3.q11', format: 'querylab', decision: 'resolve-anaphora' },
   { id: 'query-rewrite.d4.q11', format: 'querylab', decision: 'inject-identifiers' },
 
-  { id: 'rag-basics.d1.q11', format: 'stages', decision: 'canonical-six' },
+  { id: 'rag-basics.d1.q11', format: 'stages', decision: 'look-up-then-write' },
   { id: 'rag-basics.d2.q12', format: 'stages', decision: 'query-time-no-ingest' },
   { id: 'agentic-rag.d2.q11', format: 'stages', decision: 'agentic-loop' },
 
