@@ -39,6 +39,8 @@ describe('lessons data', () => {
     expect(hasLesson('faithfulness', 5)).toBe(true)
     expect(hasLesson('context-eng', 1)).toBe(true)
     expect(hasLesson('context-eng', 5)).toBe(true)
+    expect(hasLesson('agentic-rag', 1)).toBe(true)
+    expect(hasLesson('agentic-rag', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -164,6 +166,16 @@ describe('lessons data', () => {
       'order-budget',
       'policy-card',
       'policy-drop',
+      'look-then-check',
+      'name-tool-loop',
+      'next-look-first',
+      'name-plan-act',
+      'chain-of-looks',
+      'name-multi-hop',
+      'pass-cap-refuse',
+      'stop-budget',
+      'path-not-last-line',
+      'name-agent-eval',
       'none',
       undefined,
     ])
@@ -620,6 +632,34 @@ describe('lessons data', () => {
     expect(lesson).toBeDefined()
     const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
     expect(blob).toMatch(/token budget/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+  })
+
+  it('agentic-rag d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('agentic-rag', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|parrot|penguin|stamp/i)
+    }
+  })
+
+  it('agentic-rag L1 never names multi-hop or Recall@k', () => {
+    const lesson = getLesson('agentic-rag', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/plan then act|multi-hop|Recall@k/i)
+    expect(blob).toMatch(/loop|check/i)
+  })
+
+  it('agentic-rag L3 names multi-hop and the two scores', () => {
+    const lesson = getLesson('agentic-rag', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/multi-hop/i)
     expect(blob).toMatch(/Recall@k/)
     expect(blob).toMatch(/Faithfulness/)
   })

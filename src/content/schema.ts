@@ -129,6 +129,16 @@ export const lessonPanelSchema = z.object({
     'order-budget',
     'policy-card',
     'policy-drop',
+    'look-then-check',
+    'name-tool-loop',
+    'next-look-first',
+    'name-plan-act',
+    'chain-of-looks',
+    'name-multi-hop',
+    'pass-cap-refuse',
+    'stop-budget',
+    'path-not-last-line',
+    'name-agent-eval',
     'none',
   ]).optional(),
   caption: z.string().max(120).optional(),
@@ -442,7 +452,7 @@ export type ContentItem = ScenarioItem | QuizItem
 export interface LessonPanel {
   title: string
   body: string
-  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'two-jobs' | 'two-scores' | 'trim-cite' | 'speed-cost' | 'cite-or-stop' | 'three-levers' | 'why-cut' | 'name-chunk' | 'clean-cut' | 'cold-read' | 'too-big-small' | 'idea-size' | 'overlap-border' | 'overlap-waste' | 'header-path' | 'table-intact' | 'start-default' | 'when-to-deviate' | 'meaning-nearby' | 'name-embedding' | 'same-embedder' | 'mixed-spaces' | 'angle-not-length' | 'name-cosine' | 'dims-cost' | 'dims-waste' | 'one-space' | 'your-evals' | 'look-nearby' | 'name-neighbors' | 'full-scan' | 'two-indexes' | 'skip-can-miss' | 'name-ann' | 'filter-first' | 'postfilter-starve' | 'hnsw-vs-ivf' | 'scale-choice' | 'two-lists' | 'name-hybrid' | 'rank-not-score' | 'name-rrf' | 'weight-knobs' | 'named-scores-hybrid' | 'fuse-fail' | 'dual-retrieve' | 'measure-mix' | 'lean-mix' | 'second-pass' | 'name-rerank' | 'pair-score' | 'name-cross' | 'pair-wait' | 'name-rerank-scores' | 'when-skip' | 'skip-budget' | 'cascade-funnel' | 'spend-few' | 'restated-ask' | 'name-rewrite' | 'fake-passage' | 'name-hyde' | 'several-asks' | 'name-multi-scores' | 'dangling-that' | 'followup-budget' | 'rewrite-vs-raw' | 'keep-ids' | 'two-jobs-score' | 'name-score-answers' | 'gold-card' | 'name-gold-set' | 'offline-run' | 'name-offline-scores' | 'live-signals' | 'online-budget' | 'gate-bar' | 'ship-or-stop' | 'stay-on-pages' | 'name-grounded' | 'cite-span' | 'name-cite-claim' | 'two-hallucinations' | 'name-faith-scores' | 'judge-rubric' | 'judge-budget' | 'cite-or-stop-guard' | 'guard-stack' | 'pack-few' | 'name-pack' | 'lost-middle' | 'name-u-shape' | 'token-budget' | 'name-budget-scores' | 'order-edges' | 'order-budget' | 'policy-card' | 'policy-drop' | 'none'
+  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'two-jobs' | 'two-scores' | 'trim-cite' | 'speed-cost' | 'cite-or-stop' | 'three-levers' | 'why-cut' | 'name-chunk' | 'clean-cut' | 'cold-read' | 'too-big-small' | 'idea-size' | 'overlap-border' | 'overlap-waste' | 'header-path' | 'table-intact' | 'start-default' | 'when-to-deviate' | 'meaning-nearby' | 'name-embedding' | 'same-embedder' | 'mixed-spaces' | 'angle-not-length' | 'name-cosine' | 'dims-cost' | 'dims-waste' | 'one-space' | 'your-evals' | 'look-nearby' | 'name-neighbors' | 'full-scan' | 'two-indexes' | 'skip-can-miss' | 'name-ann' | 'filter-first' | 'postfilter-starve' | 'hnsw-vs-ivf' | 'scale-choice' | 'two-lists' | 'name-hybrid' | 'rank-not-score' | 'name-rrf' | 'weight-knobs' | 'named-scores-hybrid' | 'fuse-fail' | 'dual-retrieve' | 'measure-mix' | 'lean-mix' | 'second-pass' | 'name-rerank' | 'pair-score' | 'name-cross' | 'pair-wait' | 'name-rerank-scores' | 'when-skip' | 'skip-budget' | 'cascade-funnel' | 'spend-few' | 'restated-ask' | 'name-rewrite' | 'fake-passage' | 'name-hyde' | 'several-asks' | 'name-multi-scores' | 'dangling-that' | 'followup-budget' | 'rewrite-vs-raw' | 'keep-ids' | 'two-jobs-score' | 'name-score-answers' | 'gold-card' | 'name-gold-set' | 'offline-run' | 'name-offline-scores' | 'live-signals' | 'online-budget' | 'gate-bar' | 'ship-or-stop' | 'stay-on-pages' | 'name-grounded' | 'cite-span' | 'name-cite-claim' | 'two-hallucinations' | 'name-faith-scores' | 'judge-rubric' | 'judge-budget' | 'cite-or-stop-guard' | 'guard-stack' | 'pack-few' | 'name-pack' | 'lost-middle' | 'name-u-shape' | 'token-budget' | 'name-budget-scores' | 'order-edges' | 'order-budget' | 'policy-card' | 'policy-drop' | 'look-then-check' | 'name-tool-loop' | 'next-look-first' | 'name-plan-act' | 'chain-of-looks' | 'name-multi-hop' | 'pass-cap-refuse' | 'stop-budget' | 'path-not-last-line' | 'name-agent-eval' | 'none'
   caption?: string
 }
 

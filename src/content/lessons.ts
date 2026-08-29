@@ -951,6 +951,101 @@ export const lessons: Lesson[] = [
     ],
     sandbox: 'none',
   },
+  {
+    worldId: 'agentic-rag',
+    depth: 1,
+    panels: [
+      {
+        title: 'Look, write, check',
+        body: 'One-shot RAG looks once and writes. A tool loop can check the draft and look again if a needed page is missing. If the check already passed, stop looking. Do not write from memory first.',
+        visual: 'look-then-check',
+        caption: 'Look, write, check. Look again only on a gap.',
+      },
+      {
+        title: 'Name the tool loop',
+        body: 'That return trip is a tool loop. Extra looks without a check add junk. A decorated memory draft is still ungrounded. The loop starts with a look.',
+        visual: 'name-tool-loop',
+        caption: 'A second look after a check. Not a wander.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'agentic-rag',
+    depth: 2,
+    panels: [
+      {
+        title: 'Name the next look',
+        body: 'Before you call a tool, write the next lookup string. Hop 2 should use what hop 1 must find. Repeating a vague string is not a plan. A plan that never calls a tool is theater.',
+        visual: 'next-look-first',
+        caption: 'Write the next string, then run it.',
+      },
+      {
+        title: 'Name plan then act',
+        body: 'Plan then act means name the next look and run that look. Do not wander to an unrelated search mid-loop. The plan steers the same loop. It does not replace it.',
+        visual: 'name-plan-act',
+        caption: 'Name it. Then call it. Do not wander.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'agentic-rag',
+    depth: 3,
+    panels: [
+      {
+        title: 'Hop 2 needs hop 1',
+        body: 'A multi-hop ask hides a second entity. Hop 2 cannot be written until hop 1 returns a name. Reusing the original ask is still one hop. One grab cannot replace the chain.',
+        visual: 'chain-of-looks',
+        caption: 'Find the name, then look it up.',
+      },
+      {
+        title: 'Name multi hop',
+        body: 'Recall@k asks whether each needed page arrived. Faithfulness asks whether the write stayed on those hops. Stitching two true hops into one false bundle is a stick miss. Do not blend.',
+        visual: 'name-multi-hop',
+        caption: 'Recall@k = arrived. Faithfulness = stayed.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'agentic-rag',
+    depth: 4,
+    panels: [
+      {
+        title: 'End the loop on purpose',
+        body: 'A stop rule ends the loop: the check passed, the hop cap hit, or the pages still cannot help. Do not invent a missing hop to exit. Do not run a coverage hop after a pass.',
+        visual: 'pass-cap-refuse',
+        caption: 'Pass, cap, or refuse. No invented exit.',
+      },
+      {
+        title: 'Wait, bill, and stops',
+        body: 'Speed is wait before the first word. Cost is what you paid for those looks. Lower is better. 0.9s and $1.00 are the bot right now. An unbounded loop is a stop-rule miss.',
+        visual: 'stop-budget',
+        caption: 'Each extra look is wait and bill.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'agentic-rag',
+    depth: 5,
+    panels: [
+      {
+        title: 'Score the path',
+        body: 'A grounded last sentence can still hide dummy hops. Agent eval scores useful looks and a lawful stop, not hop count and not the last line alone.',
+        visual: 'path-not-last-line',
+        caption: 'Path first. Last line second.',
+      },
+      {
+        title: 'Name agent eval',
+        body: 'Prefer the planned trace when two writes match. Reward reasons, not length. Dummy hops already cost wait and bill. Score the path when the loop runs.',
+        visual: 'name-agent-eval',
+        caption: 'Needed hops. On-time stop. Grounded write.',
+      },
+    ],
+    sandbox: 'none',
+  },
 ]
 
 export function getLesson(worldId: string, depth: number): Lesson | undefined {

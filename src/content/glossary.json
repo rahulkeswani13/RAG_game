@@ -209,8 +209,8 @@
   {
     "tag": "agentic-rag",
     "term": "Agentic RAG",
-    "shortDef": "Let the model decide when/how to retrieve.",
-    "longDef": "Agentic RAG adds routing, iterative retrieve-and-refine, and self-checks instead of fixed retrieve→generate. Good for multi-hop tasks.",
+    "shortDef": "Look up, write, check, and look again when a gap remains.",
+    "longDef": "Agentic RAG turns one-shot lookup into a loop: look, write, check, and look again only if a gap remains. Extra looks without a check add junk.",
     "firstIntroduced": { "worldId": "agentic-rag", "depth": 1 },
     "related": ["query-rewrite"]
   },

@@ -203,9 +203,9 @@
     "id": "agentic-rag",
     "glossaryTerm": "agentic-rag",
     "worldId": "agentic-rag",
-    "definition": "Let the model decide when and how to retrieve.",
-    "example": "Route codes to BM25, then retrieve again if citations are thin.",
-    "antiPattern": "A 12-tool agent for a one-hop lookup that a pipeline already solves."
+    "definition": "Look, write, check, and look again when a gap remains.",
+    "example": "First grab missed the exception, so the check sent a second look.",
+    "antiPattern": "Twelve extra looks after the check already passed."
   },
   {
     "id": "context-eng",

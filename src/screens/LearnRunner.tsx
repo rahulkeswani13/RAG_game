@@ -135,6 +135,18 @@ import {
   PolicyDropVisual,
   TokenBudgetVisual,
 } from '../design/visuals/World10Visuals'
+import {
+  ChainOfLooksVisual,
+  LookThenCheckVisual,
+  NameAgentEvalVisual,
+  NameMultiHopVisual,
+  NamePlanActVisual,
+  NameToolLoopVisual,
+  NextLookFirstVisual,
+  PassCapRefuseVisual,
+  PathNotLastLineVisual,
+  StopBudgetVisual,
+} from '../design/visuals/World11Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -166,7 +178,8 @@ function hideTeachChrome(worldId: string | undefined): boolean {
     worldId === 'query-rewrite' ||
     worldId === 'eval-metrics' ||
     worldId === 'faithfulness' ||
-    worldId === 'context-eng'
+    worldId === 'context-eng' ||
+    worldId === 'agentic-rag'
   )
 }
 
@@ -348,6 +361,23 @@ function VisualFor({
     if (depth === 4) return <OrderEdgesVisual />
     return <PolicyCardVisual />
   }
+  if (worldId === 'agentic-rag') {
+    if (visual === 'look-then-check') return <LookThenCheckVisual />
+    if (visual === 'name-tool-loop') return <NameToolLoopVisual />
+    if (visual === 'next-look-first') return <NextLookFirstVisual />
+    if (visual === 'name-plan-act') return <NamePlanActVisual />
+    if (visual === 'chain-of-looks') return <ChainOfLooksVisual />
+    if (visual === 'name-multi-hop') return <NameMultiHopVisual />
+    if (visual === 'pass-cap-refuse') return <PassCapRefuseVisual />
+    if (visual === 'stop-budget') return <StopBudgetVisual />
+    if (visual === 'path-not-last-line') return <PathNotLastLineVisual />
+    if (visual === 'name-agent-eval') return <NameAgentEvalVisual />
+    if (depth != null && depth === 1) return <LookThenCheckVisual />
+    if (depth === 2) return <NextLookFirstVisual />
+    if (depth === 3) return <ChainOfLooksVisual />
+    if (depth === 4) return <PassCapRefuseVisual />
+    return <PathNotLastLineVisual />
+  }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />
   if (visual === 'few-pages') return <FewPagesVisual />
@@ -369,7 +399,7 @@ function VisualFor({
 function safeHighlight(worldId: string | undefined): string {
   if (worldId === 'chunking') return 'ingest'
   if (worldId === 'embeddings') return 'embed'
-  if (worldId === 'vector-search' || worldId === 'hybrid-rrf') return 'retrieve'
+  if (worldId === 'vector-search' || worldId === 'hybrid-rrf' || worldId === 'agentic-rag') return 'retrieve'
   if (worldId === 'reranking') return 'rerank'
   if (worldId === 'query-rewrite') return 'retrieve'
   if (worldId === 'rag-basics' || worldId === 'context-eng') return 'generate'
