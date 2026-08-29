@@ -35,3 +35,9 @@ test('faithfulness play path is teach-first, not a ParamLab', async ({ page }) =
   await expect(page.getByText('Stay on the pages', { exact: true })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
 })
+
+test('context-eng play path is teach-first, not a ParamLab', async ({ page }) => {
+  await page.goto('/world/context-eng/play/1')
+  await expect(page.getByText('Pack the few pages', { exact: true })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
+})

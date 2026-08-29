@@ -211,9 +211,9 @@
     "id": "context-eng",
     "glossaryTerm": "context-eng",
     "worldId": "context-eng",
-    "definition": "Assemble the few most useful sentences, not the biggest dump.",
-    "example": "Dedup overlapping chunks and keep cited spans at the top.",
-    "antiPattern": "Stuffing the window until first-token latency explodes."
+    "definition": "Pack the few pages this ask needs, in a usable order.",
+    "example": "Keep the exception, drop duplicate neighbors, seat the exception on an edge.",
+    "antiPattern": "Dumping every neighbor page so the useful line sits unused in the middle."
   },
   {
     "id": "production",

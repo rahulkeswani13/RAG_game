@@ -8,9 +8,9 @@ describe('glossary.json', () => {
     expect(parsed.success, JSON.stringify((parsed as { error?: unknown }).error)).toBe(true)
   })
 
-  it('has 31 terms with caps', () => {
+  it('has 32 terms with caps', () => {
     const arr = Array.isArray(data) ? data : (data as { terms: unknown[] }).terms
-    expect(arr.length).toBe(31)
+    expect(arr.length).toBe(32)
     for (const e of arr as Array<Record<string, unknown>>) {
       expect(typeof e.tag).toBe('string')
       expect((e.tag as string).length).toBeGreaterThanOrEqual(2)
@@ -50,6 +50,7 @@ describe('glossary.json', () => {
     expect(byTag['query-rewrite'].firstIntroduced).toEqual({ worldId: 'query-rewrite', depth: 1 })
     expect(byTag.hyde.firstIntroduced).toEqual({ worldId: 'query-rewrite', depth: 2 })
     expect(byTag.ragas.firstIntroduced).toEqual({ worldId: 'faithfulness', depth: 4 })
+    expect(byTag['lost-middle'].firstIntroduced).toEqual({ worldId: 'context-eng', depth: 2 })
   })
 
   it('the early index definition does not name ANN, HNSW, or IVF', () => {

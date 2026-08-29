@@ -37,6 +37,8 @@ describe('lessons data', () => {
     expect(hasLesson('eval-metrics', 5)).toBe(true)
     expect(hasLesson('faithfulness', 1)).toBe(true)
     expect(hasLesson('faithfulness', 5)).toBe(true)
+    expect(hasLesson('context-eng', 1)).toBe(true)
+    expect(hasLesson('context-eng', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -152,6 +154,16 @@ describe('lessons data', () => {
       'judge-budget',
       'cite-or-stop-guard',
       'guard-stack',
+      'pack-few',
+      'name-pack',
+      'lost-middle',
+      'name-u-shape',
+      'token-budget',
+      'name-budget-scores',
+      'order-edges',
+      'order-budget',
+      'policy-card',
+      'policy-drop',
       'none',
       undefined,
     ])
@@ -572,6 +584,44 @@ describe('lessons data', () => {
     const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
     expect(blob).toMatch(/judge/i)
     expect(blob).toMatch(/RAGAS/)
+  })
+
+  it('context-eng d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('context-eng', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|crayon|show-and-tell|drawing robot/i)
+    }
+  })
+
+  it('context-eng L1 never names lost-in-the-middle or Recall@k', () => {
+    const lesson = getLesson('context-eng', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/lost in the middle|token|Recall@k/i)
+    expect(blob).toMatch(/pack/i)
+    for (const p of lesson!.panels) {
+      expect(['pack-few', 'name-pack'].includes(p.visual as string)).toBe(true)
+    }
+  })
+
+  it('context-eng L2 names lost in the middle', () => {
+    const lesson = getLesson('context-eng', 2)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/lost in the middle/i)
+  })
+
+  it('context-eng L3 names the token budget and the two scores', () => {
+    const lesson = getLesson('context-eng', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/token budget/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
   })
 
   it('rag-basics L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {

@@ -217,10 +217,18 @@
   {
     "tag": "context-eng",
     "term": "Context engineering",
-    "shortDef": "Assembling the best prompt from retrieved pieces.",
-    "longDef": "Context engineering orders, deduplicates, and compresses chunks so the generator sees the few most useful sentences, not the biggest dump.",
+    "shortDef": "Packing the few pages this ask needs, in a usable order.",
+    "longDef": "Context engineering chooses, seats, and trims retrieved pages so the writer sees the few that answer this ask. A bigger dump is not a safer pack.",
     "firstIntroduced": { "worldId": "context-eng", "depth": 1 },
     "related": ["citation", "context-window"]
+  },
+  {
+    "tag": "lost-middle",
+    "term": "Lost in the middle",
+    "shortDef": "A present page in the middle of a long pack often goes unused.",
+    "longDef": "Writers use the start and end of a long pack more reliably than the center. Move needed pages to an edge. Do not pad a short pack that already works.",
+    "firstIntroduced": { "worldId": "context-eng", "depth": 2 },
+    "related": ["context-eng"]
   },
   {
     "tag": "production",

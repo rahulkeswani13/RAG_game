@@ -49,12 +49,13 @@ function isTeachFirstWorld(worldId: string): boolean {
     worldId === 'reranking' ||
     worldId === 'query-rewrite' ||
     worldId === 'eval-metrics' ||
-    worldId === 'faithfulness'
+    worldId === 'faithfulness' ||
+    worldId === 'context-eng'
   )
 }
 
 /**
- * Worlds 1–9 are teach-first: two explain panels → scenario → 3 quizzes.
+ * Worlds 1–10 are teach-first: two explain panels → scenario → 3 quizzes.
  * No ParamLab or sandbox until those knobs have been taught in that world.
  * Other worlds keep Epic 3 action-first (sandbox / lab, then optional explain).
  */

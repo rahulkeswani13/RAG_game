@@ -856,6 +856,101 @@ export const lessons: Lesson[] = [
     ],
     sandbox: 'none',
   },
+  {
+    worldId: 'context-eng',
+    depth: 1,
+    panels: [
+      {
+        title: 'Pack the few pages',
+        body: 'The writer only sees what you hand it. Pack the few retrieved pages that answer this ask. Dumping the whole neighbor pile buries the exception. Copies steal slots.',
+        visual: 'pack-few',
+        caption: 'Select the pages this ask needs.',
+      },
+      {
+        title: 'Name pack context',
+        body: 'That choice is packing context. A clean recitation of the wrong page still fails the user. Memory is not a page you packed. Hand a short tray, then write.',
+        visual: 'name-pack',
+        caption: 'The tray is a choice, not a dump.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'context-eng',
+    depth: 2,
+    panels: [
+      {
+        title: 'A present page can be unused',
+        body: 'The exception can sit in the pack and still be skipped if it sits in the middle of a long tray. The writer leans on the start and the end. Presence is not use.',
+        visual: 'lost-middle',
+        caption: 'Start and end are used. The middle is not.',
+      },
+      {
+        title: 'Name lost in the middle',
+        body: 'That skip is lost in the middle. Move the needed page to an edge. Do not pad a short pack that already works — padding creates the dead middle you then have to rescue.',
+        visual: 'name-u-shape',
+        caption: 'Present is not used. Seat it on an edge.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'context-eng',
+    depth: 3,
+    panels: [
+      {
+        title: 'Fit inside the budget',
+        body: 'Packed text has a hard token budget. Overflow is cut, not magically read. A large window is not a reason to fill it. Cut copies and off-ask pages first so the exception still fits.',
+        visual: 'token-budget',
+        caption: 'If it does not fit, it is not seen.',
+      },
+      {
+        title: 'Name the budget scores',
+        body: 'Recall@k asks whether the needed page arrived. Faithfulness asks whether the write stayed on the pile the writer actually saw. A budget cut or a stitched add-on is a stick miss. Do not blend.',
+        visual: 'name-budget-scores',
+        caption: 'Recall@k = arrived. Faithfulness = stayed.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'context-eng',
+    depth: 4,
+    panels: [
+      {
+        title: 'Seat what must be used',
+        body: 'The same pages in a different seat change whether the writer uses them. Put needed pages on the edges. Put the ask at the end. File order is not use order. Do not shuffle seats.',
+        visual: 'order-edges',
+        caption: 'Same pages. Different seat. Use changes.',
+      },
+      {
+        title: 'Wait, bill, and order',
+        body: 'Speed is wait before the first word. Cost is what you paid to pack. Lower is better. Re-seating a page is cheaper than adding twenty more. 0.9s and $1.00 are the bot right now.',
+        visual: 'order-budget',
+        caption: 'Re-seat. Do not grow the pile.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'context-eng',
+    depth: 5,
+    panels: [
+      {
+        title: 'Write the pack rule',
+        body: 'A context policy is a written keep / seat / cut rule. Habits are not a policy. Keep the pages that answer, seat them on the edges, and cut junk first when the budget is tight.',
+        visual: 'policy-card',
+        caption: 'Keep. Seat. Cut. Same every time.',
+      },
+      {
+        title: 'Never-cut and no filler',
+        body: 'Name what is never cut: the answering page and the citation rule. A demo does not waive that. Do not invent a summary page to fill the tray. Apply the rule at pack time.',
+        visual: 'policy-drop',
+        caption: 'No demo waiver. No invented filler.',
+      },
+    ],
+    sandbox: 'none',
+  },
 ]
 
 export function getLesson(worldId: string, depth: number): Lesson | undefined {
