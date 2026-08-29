@@ -305,7 +305,7 @@ test('world 4 L3–5 explain and scenario stay teach-first', async ({ page }) =>
   await expect(page.getByText(banned)).toHaveCount(0)
 
   await page.goto('/world/vector-search/play/4')
-  await expect(page.getByText(/hard rules belong in the search/i)).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText('Hard rules belong in the search', { exact: true })).toBeVisible({ timeout: 5000 })
   await expect(page.getByText('Filter first', { exact: true }).first()).toBeVisible()
   await expect(page.getByText(banned)).toHaveCount(0)
   await page.getByRole('button', { name: /Continue →/ }).click()
