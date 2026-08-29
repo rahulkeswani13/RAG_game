@@ -1440,7 +1440,7 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "HNSW is\u2026",
+      "prompt": "HNSW in this world is\u2026",
       "explanation": "The neighbor-graph index. Hops, extra RAM, high recall.",
       "xpBase": 38,
       "choices": [
@@ -1459,7 +1459,7 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "IVF is\u2026",
+      "prompt": "IVF in this world is\u2026",
       "explanation": "Cluster buckets. Search a few groups. Cheaper memory.",
       "xpBase": 38,
       "choices": [
