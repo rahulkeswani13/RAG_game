@@ -182,6 +182,25 @@ describe('buildPlaySteps (World 1 teach-first)', () => {
     }
   })
 
+  it('eval-metrics d1–d5 is always explain×2, scenario, quiz×3 — no ParamLab', () => {
+    const world = getWorld('eval-metrics')
+    expect(world).toBeDefined()
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      for (const unlocked of [false, true] as const) {
+        const kinds = buildPlaySteps(world!, depth, 0, { explainUnlocked: unlocked }).map((s) => s.kind)
+        expect(kinds, `d${depth} unlocked=${unlocked}`).toEqual([
+          'explain',
+          'explain',
+          'scenario',
+          'quiz',
+          'quiz',
+          'quiz',
+        ])
+        expect(kinds).not.toContain('paramlab')
+      }
+    }
+  })
+
   it('no-lesson depths with no paramlab get scenario + 4 quiz', () => {
     const world = getWorld('faithfulness')
     expect(world).toBeDefined()

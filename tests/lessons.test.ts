@@ -33,6 +33,8 @@ describe('lessons data', () => {
     expect(hasLesson('reranking', 5)).toBe(true)
     expect(hasLesson('query-rewrite', 1)).toBe(true)
     expect(hasLesson('query-rewrite', 5)).toBe(true)
+    expect(hasLesson('eval-metrics', 1)).toBe(true)
+    expect(hasLesson('eval-metrics', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -128,6 +130,16 @@ describe('lessons data', () => {
       'followup-budget',
       'rewrite-vs-raw',
       'keep-ids',
+      'two-jobs-score',
+      'name-score-answers',
+      'gold-card',
+      'name-gold-set',
+      'offline-run',
+      'name-offline-scores',
+      'live-signals',
+      'online-budget',
+      'gate-bar',
+      'ship-or-stop',
       'none',
       undefined,
     ])
@@ -478,6 +490,37 @@ describe('lessons data', () => {
         expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
       }
     }
+  })
+
+  it('eval-metrics d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('eval-metrics', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|ragas|colbert|llm-as-judge/i)
+    }
+  })
+
+  it('eval-metrics L1 never names gold set or Recall@k', () => {
+    const lesson = getLesson('eval-metrics', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/gold set|offline|online|Recall@k|ragas/i)
+    expect(blob).toMatch(/score/i)
+    for (const p of lesson!.panels) {
+      expect(['two-jobs-score', 'name-score-answers'].includes(p.visual as string)).toBe(true)
+    }
+  })
+
+  it('eval-metrics L3 names the two scores', () => {
+    const lesson = getLesson('eval-metrics', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).toMatch(/offline/i)
   })
 
   it('rag-basics L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {

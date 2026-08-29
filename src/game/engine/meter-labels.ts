@@ -312,6 +312,52 @@ const W7_NAMED: MeterLabel[] = [
   },
 ]
 
+const W8_PLAIN: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Found the right pages',
+    hint: 'Did the needed page arrive for this official ask?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Stuck to the pages',
+    hint: 'Did the written answer stay on those pages?',
+    better: 'higher',
+  },
+]
+
+const W8_NAMED: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Recall@k',
+    hint: 'Did the needed gold page make the cut?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Faithfulness',
+    hint: 'Did the write stay inside the pages that arrived?',
+    better: 'higher',
+  },
+]
+
+const W8_NAMED_WITH_BUDGET: MeterLabel[] = [
+  ...W8_NAMED,
+  {
+    key: 'latency',
+    label: 'Speed',
+    hint: 'Wait before the first word on live traffic. Lower is better.',
+    better: 'lower',
+  },
+  {
+    key: 'cost',
+    label: 'Cost',
+    hint: 'What you paid to answer live traffic. Lower is better.',
+    better: 'lower',
+  },
+]
+
 const W7_NAMED_WITH_BUDGET: MeterLabel[] = [
   ...W7_NAMED,
   {
@@ -352,15 +398,21 @@ function teachFirstWorld(worldId: string): boolean {
     worldId === 'vector-search' ||
     worldId === 'hybrid-rrf' ||
     worldId === 'reranking' ||
-    worldId === 'query-rewrite'
+    worldId === 'query-rewrite' ||
+    worldId === 'eval-metrics'
   )
 }
 
 /**
  * Labels (and which dials exist) for scenario meters.
- * Worlds 1–7 hide untaught dials; other worlds keep current jargon.
+ * Worlds 1–8 hide untaught dials; other worlds keep current jargon.
  */
 export function meterCopy(worldId: string, depth: number): MeterLabel[] {
+  if (worldId === 'eval-metrics') {
+    if (depth <= 2) return W8_PLAIN
+    if (depth === 3) return W8_NAMED
+    return W8_NAMED_WITH_BUDGET
+  }
   if (worldId === 'query-rewrite') {
     if (depth <= 2) return W7_PLAIN
     if (depth === 3) return W7_NAMED
@@ -465,6 +517,15 @@ export function scenarioCoach(worldId: string, depth: number): string {
   if (worldId === 'query-rewrite' && depth >= 4) {
     return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
   }
+  if (worldId === 'eval-metrics' && depth <= 2) {
+    return 'Choose a change. The two bars start at 55% and 60% — that is the bot right now, not your grade. Higher is better.'
+  }
+  if (worldId === 'eval-metrics' && depth === 3) {
+    return 'Choose a change. Recall@k starts at 55% — did the needed page arrive? Faithfulness starts at 60% — did the write stay on it? These are the bot, not your grade. Higher is better.'
+  }
+  if (worldId === 'eval-metrics' && depth >= 4) {
+    return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
+  }
   return 'Choose a change. Watch how the scores move.'
 }
 
@@ -531,6 +592,15 @@ export function meterStartNote(worldId: string, depth: number): string | undefin
   }
   if (worldId === 'query-rewrite' && depth >= 4) {
     return 'Speed is the wait before the first word, including the rewrite. Cost is what you paid to rewrite and search. They move when you pick.'
+  }
+  if (worldId === 'eval-metrics' && depth <= 2) {
+    return '55% is the starting score for the needed page arriving on this official ask. 60% is the starting score for staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'eval-metrics' && depth === 3) {
+    return '55% is the starting score for the needed gold page making the cut. 60% is the starting score for the write staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'eval-metrics' && depth >= 4) {
+    return 'Speed is the wait before the first word. Cost is what you paid to answer live traffic. They move when you pick.'
   }
   return undefined
 }

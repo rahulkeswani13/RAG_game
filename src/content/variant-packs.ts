@@ -37,7 +37,7 @@ export const VARIANT_DECISIONS: VariantDecision[] = [
   { id: 'vector-search.d2.q11', format: 'scatter', decision: 'query-neighborhood' },
 
   { id: 'faithfulness.d2.q11', format: 'buckets', decision: 'retrieval-vs-generation' },
-  { id: 'eval-metrics.d2.q11', format: 'buckets', decision: 'offline-vs-online' },
+  { id: 'eval-metrics.d2.q11', format: 'buckets', decision: 'gold-vs-anecdote' },
   { id: 'production.d2.q11', format: 'buckets', decision: 'spend-vs-quality' },
 
   { id: 'faithfulness.d3.q12', format: 'hunt', decision: 'unsupported-absence' },

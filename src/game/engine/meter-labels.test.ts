@@ -33,11 +33,12 @@ describe('meterCopy', () => {
     expect(formatMeterValue('cost', SCENARIO_BASE, 'hybrid-rrf').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'reranking').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'query-rewrite').text).toBe('$1.00')
-    expect(formatMeterValue('cost', SCENARIO_BASE, 'eval-metrics').text).toBe('$1.00/1k')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'eval-metrics').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'faithfulness').text).toBe('$1.00/1k')
   })
 
   it('later worlds keep a short choose-a-change coach', () => {
-    const coach = scenarioCoach('eval-metrics', 1)
+    const coach = scenarioCoach('faithfulness', 1)
     expect(coach.length).toBeGreaterThan(8)
     expect(coach).not.toMatch(/watch the meters/i)
   })
@@ -227,6 +228,32 @@ describe('meterCopy', () => {
     expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
     expect(scenarioCoach('query-rewrite', 3)).toMatch(/needed page/i)
     expect(meterStartNote('query-rewrite', 3)).toMatch(/starting/i)
+  })
+
+  it('eval-metrics L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('eval-metrics', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(scenarioCoach('eval-metrics', depth)).toMatch(/55%/)
+      expect(meterStartNote('eval-metrics', depth)).toMatch(/official ask|page/i)
+    }
+  })
+
+  it('eval-metrics L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('eval-metrics', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(meterStartNote('eval-metrics', 3)).toMatch(/gold page/i)
+  })
+
+  it('eval-metrics L4–5: Speed / Cost after live-signal teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('eval-metrics', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(scenarioCoach('eval-metrics', depth)).toMatch(/0\.9s/)
+      expect(meterStartNote('eval-metrics', depth)).toMatch(/wait|live/i)
+    }
   })
 
   it('query-rewrite L4–5: Speed / Cost after follow-up teaching', () => {

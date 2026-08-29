@@ -99,6 +99,18 @@ import {
   RewriteVsRawVisual,
   SeveralAsksVisual,
 } from '../design/visuals/World7Visuals'
+import {
+  GateBarVisual,
+  GoldCardVisual,
+  LiveSignalsVisual,
+  NameGoldSetVisual,
+  NameOfflineScoresVisual,
+  NameScoreAnswersVisual,
+  OfflineRunVisual,
+  OnlineBudgetVisual,
+  ShipOrStopVisual,
+  TwoJobsScoreVisual,
+} from '../design/visuals/World8Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -127,7 +139,8 @@ function hideTeachChrome(worldId: string | undefined): boolean {
     worldId === 'vector-search' ||
     worldId === 'hybrid-rrf' ||
     worldId === 'reranking' ||
-    worldId === 'query-rewrite'
+    worldId === 'query-rewrite' ||
+    worldId === 'eval-metrics'
   )
 }
 
@@ -257,6 +270,23 @@ function VisualFor({
     if (depth === 3) return <SeveralAsksVisual />
     if (depth === 4) return <DanglingThatVisual />
     return <RewriteVsRawVisual />
+  }
+  if (worldId === 'eval-metrics') {
+    if (visual === 'two-jobs-score') return <TwoJobsScoreVisual />
+    if (visual === 'name-score-answers') return <NameScoreAnswersVisual />
+    if (visual === 'gold-card') return <GoldCardVisual />
+    if (visual === 'name-gold-set') return <NameGoldSetVisual />
+    if (visual === 'offline-run') return <OfflineRunVisual />
+    if (visual === 'name-offline-scores') return <NameOfflineScoresVisual />
+    if (visual === 'live-signals') return <LiveSignalsVisual />
+    if (visual === 'online-budget') return <OnlineBudgetVisual />
+    if (visual === 'gate-bar') return <GateBarVisual />
+    if (visual === 'ship-or-stop') return <ShipOrStopVisual />
+    if (depth != null && depth === 1) return <TwoJobsScoreVisual />
+    if (depth === 2) return <GoldCardVisual />
+    if (depth === 3) return <OfflineRunVisual />
+    if (depth === 4) return <LiveSignalsVisual />
+    return <GateBarVisual />
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />

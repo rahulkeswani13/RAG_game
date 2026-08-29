@@ -666,6 +666,101 @@ export const lessons: Lesson[] = [
     ],
     sandbox: 'none',
   },
+  {
+    worldId: 'eval-metrics',
+    depth: 1,
+    panels: [
+      {
+        title: 'Score the two jobs',
+        body: 'Lookup can miss a page. The write can invent a claim. A single 72% quality tile hides which job broke. Count them separately against official answers. Taste is not a score.',
+        visual: 'two-jobs-score',
+        caption: 'Find job. Stick job. No blended tile.',
+      },
+      {
+        title: 'Name score answers',
+        body: 'That count is how you score answers. Check the official list: did the needed page arrive, and did the write stay on the pile? A clean write on the wrong pile is still a find failure.',
+        visual: 'name-score-answers',
+        caption: 'Official list in. Two counts out.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'eval-metrics',
+    depth: 2,
+    panels: [
+      {
+        title: 'Write the labels down',
+        body: 'A remembered chat is not a set. Store real asks, the pages that must arrive, and the claims that must hold. Include ticket ids and known misses. Happy-path-only rows lie.',
+        visual: 'gold-card',
+        caption: 'Ask, required page, required claim.',
+      },
+      {
+        title: 'Name the gold set',
+        body: 'That frozen sample is a gold set. Generated asks can fill gaps only after a person checks a sample against real pages. Do not score the bot against its own last draft.',
+        visual: 'name-gold-set',
+        caption: 'Gold set = frozen labeled asks. Anecdotes are not rows.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'eval-metrics',
+    depth: 3,
+    panels: [
+      {
+        title: 'Replay before you promote',
+        body: 'Run the current bot on the frozen set before a change reaches everyone. That replay is offline eval. It only sees what you labeled. A month of green on twelve asks is not “done.”',
+        visual: 'offline-run',
+        caption: 'Frozen set → bot → two scores.',
+      },
+      {
+        title: 'Name the two scores again',
+        body: 'Recall@k asks whether the needed gold page made the cut. Faithfulness asks whether the write stayed on the pages that arrived. An 8% blended slide can hide a falling job. Do not blend.',
+        visual: 'name-offline-scores',
+        caption: 'Recall@k = arrived. Faithfulness = stayed.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'eval-metrics',
+    depth: 4,
+    panels: [
+      {
+        title: 'Live traffic leaves the set',
+        body: 'A green suite can sit next to rising tickets. Live users hit asks you never labeled. Retries, tickets, and abandon are online signals. Thumbs alone are weak and easy to game.',
+        visual: 'live-signals',
+        caption: 'Live is a net. Gold is the replay.',
+      },
+      {
+        title: 'Wait and bill are live too',
+        body: 'Speed is wait before the first word. Cost is what you paid to answer live traffic. Lower is better on both. Sample failures, label them, and grow the gold set. Do not replace gold with thumbs.',
+        visual: 'online-budget',
+        caption: 'Speed = wait. Cost = live bill. Lower is better.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'eval-metrics',
+    depth: 5,
+    panels: [
+      {
+        title: 'A drop blocks the ship',
+        body: 'If gold Recall@k or Faithfulness got worse, the change does not reach everyone. A launch thread does not override that. Gate the two scores separately. A blend is how misses ship.',
+        visual: 'gate-bar',
+        caption: 'Gold drop → block. Flat → canary. Live sour → rollback.',
+      },
+      {
+        title: 'Canary what is flat',
+        body: 'Flat gold is necessary, not sufficient. Canary a slice, watch live signals, keep a rollback. Live traffic can still break after a green suite.',
+        visual: 'ship-or-stop',
+        caption: 'Per-job lines. Rollback stays on the gate.',
+      },
+    ],
+    sandbox: 'none',
+  },
 ]
 
 export function getLesson(worldId: string, depth: number): Lesson | undefined {

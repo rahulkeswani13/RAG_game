@@ -43,6 +43,7 @@ describe('World 4/5 map and lesson chrome stay quiet', () => {
     expect(fn).toMatch(/hybrid-rrf/)
     expect(fn).toMatch(/reranking/)
     expect(fn).toMatch(/query-rewrite/)
+    expect(fn).toMatch(/eval-metrics/)
   })
 
   it('none/missing visuals cannot fall through to the pipeline widget on Worlds 4–5', () => {
@@ -52,13 +53,15 @@ describe('World 4/5 map and lesson chrome stay quiet', () => {
     const w5At = src.indexOf("if (worldId === 'hybrid-rrf')")
     const w6At = src.indexOf("if (worldId === 'reranking')")
     const w7At = src.indexOf("if (worldId === 'query-rewrite')")
+    const w8At = src.indexOf("if (worldId === 'eval-metrics')")
     const pipelineAt = src.indexOf("if (visual === 'pipeline')")
     expect(noneAt).toBeGreaterThan(-1)
     expect(w4At).toBeGreaterThan(noneAt)
     expect(w5At).toBeGreaterThan(w4At)
     expect(w6At).toBeGreaterThan(w5At)
     expect(w7At).toBeGreaterThan(w6At)
-    expect(pipelineAt).toBeGreaterThan(w7At)
+    expect(w8At).toBeGreaterThan(w7At)
+    expect(pipelineAt).toBeGreaterThan(w8At)
   })
 
   it('World 4/5 play prompts stay ≤280 and explanations ≤200', () => {

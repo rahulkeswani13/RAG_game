@@ -162,8 +162,8 @@
     "tag": "faithfulness",
     "term": "Faithfulness",
     "shortDef": "Are claims supported by retrieved context?",
-    "longDef": "Faithfulness is the flagship anti-hallucination metric: fraction of answer claims inferable from the retrieved passages (RAGAS). High faith ≠ true if retriever was wrong.",
-    "firstIntroduced": { "worldId": "eval-metrics", "depth": 1 },
+    "longDef": "Faithfulness is the fraction of answer claims supported by the pages that arrived. High faith on the wrong pile is not a correct product answer.",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
     "related": ["hallucination", "context-recall"]
   },
   {
@@ -171,15 +171,15 @@
     "term": "Context recall",
     "shortDef": "Did retrieval surface everything needed?",
     "longDef": "Context recall is what fraction of ground-truth claims can be attributed to retrieved context. Low recall means you left evidence on the table.",
-    "firstIntroduced": { "worldId": "eval-metrics", "depth": 1 },
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
     "related": ["faithfulness"]
   },
   {
     "tag": "context-precision",
     "term": "Context precision",
     "shortDef": "Are relevant chunks ranked on top?",
-    "longDef": "Context precision is mean precision@k weighted toward the top. Relevant buried at #8 is almost as bad as missing.",
-    "firstIntroduced": { "worldId": "eval-metrics", "depth": 2 },
+    "longDef": "Context precision asks how much of the returned pile was actually needed. Gold buried at #8 is almost as bad as missing.",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
     "related": ["rerank"]
   },
   {
