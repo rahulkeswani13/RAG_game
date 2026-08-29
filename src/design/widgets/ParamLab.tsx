@@ -6,12 +6,16 @@ import {
   CHUNK_MAX,
   TOPK_MIN,
   TOPK_MAX,
+  OVERLAP_MIN,
+  OVERLAP_MAX,
+  HYBRID_MIN,
+  HYBRID_MAX,
   type SliderGoal,
 } from '../../game/engine/params'
 
 /**
- * Brilliant-style parameter lab: drag chunk-size / top-k / rerank, watch the
- * four meters respond live, and try to satisfy the stated constraints.
+ * Brilliant-style parameter lab: drag chunk-size / top-k / overlap / hybrid / rerank,
+ * watch the four meters respond live, and try to satisfy the stated constraints.
  * Pure client-side model (engine/params). Tokens only; ≥44px targets;
  * keyboard operable via native range inputs + checkbox.
  */
@@ -40,10 +44,12 @@ export default function ParamLab({
   const [chunkSize, setChunkSize] = useState(600)
   const [topK, setTopK] = useState(4)
   const [rerank, setRerank] = useState(false)
+  const [overlap, setOverlap] = useState(0)
+  const [hybrid, setHybrid] = useState(0)
 
   const metrics = useMemo(
-    () => simulateRetrieval({ chunkSize, topK, rerank }),
-    [chunkSize, topK, rerank],
+    () => simulateRetrieval({ chunkSize, topK, rerank, overlap, hybrid }),
+    [chunkSize, topK, rerank, overlap, hybrid],
   )
 
   const met = checkSliderGoals(goals, metrics)
@@ -92,6 +98,32 @@ export default function ParamLab({
             step={1}
             value={topK}
             onChange={(e) => setTopK(Number(e.target.value))}
+            className="min-h-11 accent-[var(--rq-retrieval)]"
+          />
+        </label>
+        <label className="grid gap-1 rounded-sm border border-line bg-base p-3">
+          <span className="flex justify-between font-code text-xs text-mid">overlap <b className="text-hi">{overlap}%</b></span>
+          <input
+            type="range"
+            aria-label="chunk overlap percent"
+            min={OVERLAP_MIN}
+            max={OVERLAP_MAX}
+            step={5}
+            value={overlap}
+            onChange={(e) => setOverlap(Number(e.target.value))}
+            className="min-h-11 accent-[var(--rq-retrieval)]"
+          />
+        </label>
+        <label className="grid gap-1 rounded-sm border border-line bg-base p-3">
+          <span className="flex justify-between font-code text-xs text-mid">hybrid <b className="text-hi">{hybrid.toFixed(1)}</b></span>
+          <input
+            type="range"
+            aria-label="hybrid lexical mix"
+            min={HYBRID_MIN}
+            max={HYBRID_MAX}
+            step={0.1}
+            value={hybrid}
+            onChange={(e) => setHybrid(Math.round(Number(e.target.value) * 10) / 10)}
             className="min-h-11 accent-[var(--rq-retrieval)]"
           />
         </label>

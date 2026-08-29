@@ -51,18 +51,39 @@ describe('buildPlaySteps (action-first)', () => {
     expect(kinds).toEqual(['sandbox', 'paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
-  it('rag-basics d3 locked: scenario, quiz×4', () => {
+  it('rag-basics d3 locked: paramlab, scenario, quiz×3', () => {
     const world = getWorld('rag-basics')
     expect(world).toBeDefined()
     const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: false }).map((s) => s.kind)
-    expect(kinds).toEqual(['scenario', 'quiz', 'quiz', 'quiz', 'quiz'])
+    expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
-  it('rag-basics d3 unlocked: explain×3, scenario, quiz×3', () => {
+  it('rag-basics d3 unlocked: paramlab, explain×3, scenario, quiz×3', () => {
     const world = getWorld('rag-basics')
     expect(world).toBeDefined()
     const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: true }).map((s) => s.kind)
-    expect(kinds).toEqual(['explain', 'explain', 'explain', 'scenario', 'quiz', 'quiz', 'quiz'])
+    expect(kinds).toEqual(['paramlab', 'explain', 'explain', 'explain', 'scenario', 'quiz', 'quiz', 'quiz'])
+  })
+
+  it('chunking d3 locked: sandbox, paramlab, scenario, quiz×3', () => {
+    const world = getWorld('chunking')
+    expect(world).toBeDefined()
+    const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: false }).map((s) => s.kind)
+    expect(kinds).toEqual(['sandbox', 'paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
+  })
+
+  it('embeddings d3 is paramlab + scenario + 3 quiz (no lesson)', () => {
+    const world = getWorld('embeddings')
+    expect(world).toBeDefined()
+    const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: true }).map((s) => s.kind)
+    expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
+  })
+
+  it('hybrid-rrf d1 is paramlab-first (action-first, no world gate)', () => {
+    const world = getWorld('hybrid-rrf')
+    expect(world).toBeDefined()
+    const kinds = buildPlaySteps(world!, 1, 0, { explainUnlocked: false }).map((s) => s.kind)
+    expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
   it('embeddings d1 is paramlab + scenario + 3 quiz (no lesson)', () => {

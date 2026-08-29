@@ -438,7 +438,7 @@ export default function LearnRunner() {
             <p className="font-code text-[11px] uppercase tracking-widest text-mid">lab · tune the pipeline</p>
             <h2 className="mt-2 font-display text-lg font-bold leading-snug">Hit the targets. Feel the tradeoffs.</h2>
             <p className="mt-1 font-code text-xs leading-relaxed text-mid">
-              Drag the controls and watch the meters. Run is free — Ship when every chip is green.
+              Drag chunk, k, overlap, hybrid, and rerank. Run is free — Ship when every chip is green.
             </p>
             {showLabNotice && (
               <div className="mt-3 flex items-start gap-2 rounded-sm border border-dashed border-line bg-base p-3">
