@@ -51,6 +51,30 @@ import {
   SameEmbedderVisual,
   YourEvalsVisual,
 } from '../design/visuals/World3Visuals'
+import {
+  FilterFirstVisual,
+  FullScanVisual,
+  HnswVsIvfVisual,
+  LookNearbyVisual,
+  NameAnnVisual,
+  NameNeighborsVisual,
+  PostfilterStarveVisual,
+  ScaleChoiceVisual,
+  SkipCanMissVisual,
+  TwoIndexesVisual,
+} from '../design/visuals/World4Visuals'
+import {
+  DualRetrieveVisual,
+  FuseFailVisual,
+  LeanMixVisual,
+  MeasureMixVisual,
+  NameHybridVisual,
+  NameRrfVisual,
+  NamedScoresHybridVisual,
+  RankNotScoreVisual,
+  TwoListsVisual,
+  WeightKnobsVisual,
+} from '../design/visuals/World5Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -72,7 +96,13 @@ import {
 type Step = PlayStep
 
 function hideTeachChrome(worldId: string | undefined): boolean {
-  return worldId === 'rag-basics' || worldId === 'chunking' || worldId === 'embeddings'
+  return (
+    worldId === 'rag-basics' ||
+    worldId === 'chunking' ||
+    worldId === 'embeddings' ||
+    worldId === 'vector-search' ||
+    worldId === 'hybrid-rrf'
+  )
 }
 
 function VisualFor({
@@ -135,6 +165,38 @@ function VisualFor({
     if (depth === 3) return <AngleNotLengthVisual />
     if (depth === 4) return <DimsCostVisual />
     return <OneSpaceVisual />
+  }
+  if (worldId === 'vector-search') {
+    if (visual === 'look-nearby') return <LookNearbyVisual />
+    if (visual === 'name-neighbors') return <NameNeighborsVisual />
+    if (visual === 'full-scan') return <FullScanVisual />
+    if (visual === 'two-indexes') return <TwoIndexesVisual />
+    if (visual === 'skip-can-miss') return <SkipCanMissVisual />
+    if (visual === 'name-ann') return <NameAnnVisual />
+    if (visual === 'filter-first') return <FilterFirstVisual />
+    if (visual === 'postfilter-starve') return <PostfilterStarveVisual />
+    if (visual === 'hnsw-vs-ivf') return <HnswVsIvfVisual />
+    if (visual === 'scale-choice') return <ScaleChoiceVisual />
+    if (depth != null && depth <= 2) return <LookNearbyVisual />
+    if (depth === 3) return <SkipCanMissVisual />
+    if (depth === 4) return <FilterFirstVisual />
+    return <ScaleChoiceVisual />
+  }
+  if (worldId === 'hybrid-rrf') {
+    if (visual === 'two-lists') return <TwoListsVisual />
+    if (visual === 'name-hybrid') return <NameHybridVisual />
+    if (visual === 'rank-not-score') return <RankNotScoreVisual />
+    if (visual === 'name-rrf') return <NameRrfVisual />
+    if (visual === 'weight-knobs') return <WeightKnobsVisual />
+    if (visual === 'named-scores-hybrid') return <NamedScoresHybridVisual />
+    if (visual === 'fuse-fail') return <FuseFailVisual />
+    if (visual === 'dual-retrieve') return <DualRetrieveVisual />
+    if (visual === 'measure-mix') return <MeasureMixVisual />
+    if (visual === 'lean-mix') return <LeanMixVisual />
+    if (depth != null && depth <= 2) return <TwoListsVisual />
+    if (depth === 3) return <WeightKnobsVisual />
+    if (depth === 4) return <FuseFailVisual />
+    return <MeasureMixVisual />
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />

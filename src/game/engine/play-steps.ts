@@ -40,11 +40,17 @@ function enqueueChallenge(out: PlayStep[], world: WorldFile, depth: number, atte
 }
 
 function isTeachFirstWorld(worldId: string): boolean {
-  return worldId === 'rag-basics' || worldId === 'chunking' || worldId === 'embeddings'
+  return (
+    worldId === 'rag-basics' ||
+    worldId === 'chunking' ||
+    worldId === 'embeddings' ||
+    worldId === 'vector-search' ||
+    worldId === 'hybrid-rrf'
+  )
 }
 
 /**
- * Worlds 1–3 are teach-first: two explain panels → scenario → 3 quizzes.
+ * Worlds 1–5 are teach-first: two explain panels → scenario → 3 quizzes.
  * No ParamLab or sandbox until those knobs have been taught in that world.
  * Other worlds keep Epic 3 action-first (sandbox / lab, then optional explain).
  */

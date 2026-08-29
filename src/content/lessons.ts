@@ -286,6 +286,196 @@ export const lessons: Lesson[] = [
     ],
     sandbox: 'none',
   },
+  {
+    worldId: 'vector-search',
+    depth: 1,
+    panels: [
+      {
+        title: 'Check nearby, not everyone',
+        body: 'A question already has a meaning point. The pages that answer it sit near that point. You do not need to walk the whole pile. Start at the question and take the closest pages.',
+        visual: 'look-nearby',
+        caption: 'Closest pages beat a full walk.',
+      },
+      {
+        title: 'Name the nearest neighbors',
+        body: 'Those closest pages are the nearest neighbors. How many you keep is k. Comparing every page is exact and slow. Taking the nearest k is the same idea, cheaper.',
+        visual: 'name-neighbors',
+        caption: 'Nearest neighbors = the closest k pages.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'vector-search',
+    depth: 2,
+    panels: [
+      {
+        title: 'A full scan does not scale',
+        body: 'Twice the pages, twice the compares. When the pile is huge, checking everyone is the wait. You need a map of the points so search can skip most pages.',
+        visual: 'full-scan',
+        caption: 'More pages, more compares. That is the bill.',
+      },
+      {
+        title: 'Two ways to organize',
+        body: 'Build an index. A neighbor graph lets the query hop to closer points. Cluster buckets group similar pages so search only opens promising groups. A flat store still means check everyone.',
+        visual: 'two-indexes',
+        caption: 'Graph hops, cluster buckets, or a flat scan.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'vector-search',
+    depth: 3,
+    panels: [
+      {
+        title: 'Skipping pages can miss',
+        body: 'An index that skips pages can miss a true neighbor. That miss is the cost of not checking everyone. Exact search is the ground truth you measure against.',
+        visual: 'skip-can-miss',
+        caption: 'Faster search can drop a real neighbor.',
+      },
+      {
+        title: 'Name approximate search',
+        body: 'Approximate nearest neighbors — ANN — trades a little Recall@k for much less wait. Widen how far the index looks until your questions clear, then pin it. Faithfulness still asks whether the write stayed on those pages.',
+        visual: 'name-ann',
+        caption: 'ANN = fast, not exact. Measure both jobs.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'vector-search',
+    depth: 4,
+    panels: [
+      {
+        title: 'Hard rules belong in the search',
+        body: 'Tenant, region, date, and who may see a page are not hints for the writer. Apply them when you search so illegal pages never make the shortlist. Speed and cost move when the allowed set changes.',
+        visual: 'filter-first',
+        caption: 'Filter first. Do not hope the write hides a leak.',
+      },
+      {
+        title: 'Search then drop can starve',
+        body: 'Take the nearest ten, then drop the ones that fail the rule, and you can return two — or none — even when legal neighbors exist. Filter first, or scan just the allowed set. Over-fetch then drop is a workaround, not a guarantee.',
+        visual: 'postfilter-starve',
+        caption: 'Postfilter can empty a shortlist that should be full.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'vector-search',
+    depth: 5,
+    panels: [
+      {
+        title: 'Two indexes at scale',
+        body: 'The neighbor-graph index is HNSW: hop search, high recall, extra memory for links. The bucket index is IVF: group by cluster, search a few groups. Widen the hop search or visit more groups to buy Recall@k at the cost of wait.',
+        visual: 'hnsw-vs-ivf',
+        caption: 'HNSW spends RAM. IVF spends cluster training.',
+      },
+      {
+        title: 'Pick the scan that fits',
+        body: 'Millions of pages: use ANN. Hundreds: exact scan is simpler and correct. A tiny allowed set after a hard filter: scan that set. Split extreme tenants into their own indexes. Measure Recall@k on your questions when you change the width.',
+        visual: 'scale-choice',
+        caption: 'Size and filters pick the index, not fashion.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 1,
+    panels: [
+      {
+        title: 'One list always misses',
+        body: 'Keyword lookup needs the same words. Meaning lookup needs the same idea. A part number and a paraphrase fail on opposite lists. Run both, then merge into one ranking.',
+        visual: 'two-lists',
+        caption: 'Keyword list and meaning list. Each misses what the other finds.',
+      },
+      {
+        title: 'Name the pair hybrid',
+        body: 'Running both lookups and merging into one ranking is hybrid search. Neither list is the whole system. How you merge is a later lesson. First, keep both doors open.',
+        visual: 'name-hybrid',
+        caption: 'Hybrid = both lists, then one ranking.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 2,
+    panels: [
+      {
+        title: 'Do not add the two scores',
+        body: 'Keyword scores and meaning scores live on different scales. Adding them is noise. Use each page’s place on each list, then add those place-votes.',
+        visual: 'rank-not-score',
+        caption: 'Place on the list counts. Raw scores do not mix.',
+      },
+      {
+        title: 'Name the fuse RRF',
+        body: 'Reciprocal rank fusion scores a page as 1 over (60 plus its rank), once per list, then sums. A page missing a list adds nothing. Agreement from both lists rises.',
+        visual: 'name-rrf',
+        caption: 'RRF = sum of 1 / (60 + rank) from each list.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 3,
+    panels: [
+      {
+        title: 'Lean on the list that fits',
+        body: 'Equal votes treat a noisy list like a sharp one. Give more weight to the list that usually finds the page. Keyword weight helps codes. Meaning weight helps reworded asks.',
+        visual: 'weight-knobs',
+        caption: 'Weight the useful list. Do not mute the other.',
+      },
+      {
+        title: 'Name BM25 and the two scores',
+        body: 'The keyword scorer is BM25. Then track two jobs: Recall@k — did the needed page make the cut? Faithfulness — did the write stay on those pages?',
+        visual: 'named-scores-hybrid',
+        caption: 'BM25 = keyword ranker. Recall@k = found it. Faithfulness = stuck to it.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 4,
+    panels: [
+      {
+        title: 'A bad fuse hides the page',
+        body: 'Adding raw scores, inventing a rank for an empty list, or using no smoother can bury the hit. A missing list must add zero. A smoother near 60 stops one lucky first place from dominating.',
+        visual: 'fuse-fail',
+        caption: 'Bad mix: raw scores, empty list, or no smoother.',
+      },
+      {
+        title: 'Two lookups wait and bill',
+        body: 'You run two lookups before the write. Wait is time to the first word. Cost is what you paid to query both indexes and read the merged pages. Parallel helps; the slower list still sets the floor.',
+        visual: 'dual-retrieve',
+        caption: 'Speed = wait. Cost = both lookups plus the pages you read.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 5,
+    panels: [
+      {
+        title: 'Ship the mix you measured',
+        body: 'Copying someone else’s weights is a guess. Label real queries. Score keyword-only, meaning-only, and the fused mix. Keep the mix that moves your bars.',
+        visual: 'measure-mix',
+        caption: 'Your labeled asks pick the weights.',
+      },
+      {
+        title: 'Lean lexical or meaning on purpose',
+        body: 'Catalog codes want more keyword weight. Support paraphrases want more meaning weight. Freeze the mix until the next measured change. Do not retune from one complaint.',
+        visual: 'lean-mix',
+        caption: 'Codes lean keyword. Rewords lean meaning. Then freeze.',
+      },
+    ],
+    sandbox: 'none',
+  },
 ]
 
 export function getLesson(worldId: string, depth: number): Lesson | undefined {

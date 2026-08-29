@@ -99,49 +99,49 @@
     "id": "vector-search",
     "glossaryTerm": "vector-search",
     "worldId": "vector-search",
-    "definition": "Nearest-neighbor search over embeddings, usually approximate.",
-    "example": "HNSW returns the 20 nearest chunks in a few milliseconds.",
-    "antiPattern": "Expecting exact SKU codes from dense search alone."
+    "definition": "Nearest-neighbor search: keep the closest stored pages to the question.",
+    "example": "Take the 8 nearest policy pages to a refund question.",
+    "antiPattern": "Walking every page, or treating a random popular page as nearby."
   },
   {
     "id": "hnsw",
     "glossaryTerm": "hnsw",
     "worldId": "vector-search",
-    "definition": "Hierarchical graph index that turns a scan into a hop search.",
-    "example": "Raise efSearch when recall is short, not when the embedder is wrong.",
-    "antiPattern": "Tuning M for hours in the wrong vector space."
+    "definition": "Layered neighbor-graph index. Search hops; extra RAM buys recall.",
+    "example": "Widen hop search when recall slips; do not blame the embedder first.",
+    "antiPattern": "Tuning graph links for hours in the wrong vector space."
   },
   {
     "id": "ann",
     "glossaryTerm": "ann",
     "worldId": "vector-search",
     "definition": "Approximate nearest neighbors — fast, not exact.",
-    "example": "HNSW/IVF trade a little recall for sub-second search at 1M+ vectors.",
-    "antiPattern": "Treating a green ANN dashboard as proof the embedder matches."
+    "example": "Ship ANN after labeled questions still clear Recall@k.",
+    "antiPattern": "Treating a green speed dashboard as proof no neighbor was missed."
   },
   {
     "id": "bm25",
     "glossaryTerm": "bm25",
-    "worldId": "embeddings",
+    "worldId": "hybrid-rrf",
     "definition": "Keyword scorer that loves exact codes and rare terms.",
-    "example": "E-4471 hits the sparse index even when the vector blurs it.",
-    "antiPattern": "Dense-only search on SKUs, error codes, and legal tokens."
+    "example": "E-4471 hits the keyword index even when meaning lookup blurs it.",
+    "antiPattern": "Meaning-only search on SKUs, error codes, and legal tokens."
   },
   {
     "id": "hybrid",
     "glossaryTerm": "hybrid",
     "worldId": "hybrid-rrf",
-    "definition": "Vector plus BM25 in parallel, fused into one ranking.",
-    "example": "Paraphrase from dense, part numbers from sparse, merged.",
-    "antiPattern": "Picking only one retriever because the demo looked clean."
+    "definition": "Keyword lookup and meaning lookup, merged into one ranking.",
+    "example": "Paraphrase from meaning, part numbers from keywords, then one list.",
+    "antiPattern": "Picking only one lookup because the demo looked clean."
   },
   {
     "id": "rrf",
     "glossaryTerm": "rrf",
     "worldId": "hybrid-rrf",
     "definition": "Reciprocal rank fusion — merge lists without comparing raw scores.",
-    "example": "1/(k+rank) from dense and sparse, then cut top-k.",
-    "antiPattern": "Adding BM25 scores to cosine as if they share units."
+    "example": "1/(60+rank) from each list, then cut top-k.",
+    "antiPattern": "Adding keyword scores to meaning scores as if they share units."
   },
   {
     "id": "rerank",

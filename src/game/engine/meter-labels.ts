@@ -160,15 +160,123 @@ const W3_NAMED_WITH_BUDGET: MeterLabel[] = [
   },
 ]
 
+const W4_PLAIN: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Found the right pages',
+    hint: 'Did lookup fetch a nearby page that actually answers the question?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Stuck to the pages',
+    hint: 'Did the written answer stay on those pages?',
+    better: 'higher',
+  },
+]
+
+const W4_NAMED: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Recall@k',
+    hint: 'Did the needed page make the cut after nearest-neighbor search?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Faithfulness',
+    hint: 'Did the write stay inside those pages?',
+    better: 'higher',
+  },
+]
+
+const W4_NAMED_WITH_BUDGET: MeterLabel[] = [
+  ...W4_NAMED,
+  {
+    key: 'latency',
+    label: 'Speed',
+    hint: 'Wait before the first word. A full scan or a starved filter raises it. Lower is better.',
+    better: 'lower',
+  },
+  {
+    key: 'cost',
+    label: 'Cost',
+    hint: 'What you paid to compare pages and store the index. Lower is better.',
+    better: 'lower',
+  },
+]
+
+const W5_PLAIN: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Found the right pages',
+    hint: 'Did either list fetch a page that actually answers the question?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Stuck to the pages',
+    hint: 'Did the written answer stay on those pages?',
+    better: 'higher',
+  },
+]
+
+const W5_NAMED: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Recall@k',
+    hint: 'Did the needed page make the cut after the fused ranking?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Faithfulness',
+    hint: 'Did the write stay inside those pages?',
+    better: 'higher',
+  },
+]
+
+const W5_NAMED_WITH_BUDGET: MeterLabel[] = [
+  ...W5_NAMED,
+  {
+    key: 'latency',
+    label: 'Speed',
+    hint: 'Wait before the first word. Two lookups raise it. Lower is better.',
+    better: 'lower',
+  },
+  {
+    key: 'cost',
+    label: 'Cost',
+    hint: 'What you paid to query both lists and read the merged pages. Lower is better.',
+    better: 'lower',
+  },
+]
+
 function teachFirstWorld(worldId: string): boolean {
-  return worldId === 'rag-basics' || worldId === 'chunking' || worldId === 'embeddings'
+  return (
+    worldId === 'rag-basics' ||
+    worldId === 'chunking' ||
+    worldId === 'embeddings' ||
+    worldId === 'vector-search' ||
+    worldId === 'hybrid-rrf'
+  )
 }
 
 /**
  * Labels (and which dials exist) for scenario meters.
- * Worlds 1–3 hide untaught dials; other worlds keep current jargon.
+ * Worlds 1–5 hide untaught dials; other worlds keep current jargon.
  */
 export function meterCopy(worldId: string, depth: number): MeterLabel[] {
+  if (worldId === 'hybrid-rrf') {
+    if (depth <= 2) return W5_PLAIN
+    if (depth === 3) return W5_NAMED
+    return W5_NAMED_WITH_BUDGET
+  }
+  if (worldId === 'vector-search') {
+    if (depth <= 2) return W4_PLAIN
+    if (depth === 3) return W4_NAMED
+    return W4_NAMED_WITH_BUDGET
+  }
   if (worldId === 'embeddings') {
     if (depth <= 2) return W3_PLAIN
     if (depth === 3) return W3_NAMED
@@ -217,6 +325,24 @@ export function scenarioCoach(worldId: string, depth: number): string {
   if (worldId === 'embeddings' && depth >= 4) {
     return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
   }
+  if (worldId === 'vector-search' && depth <= 2) {
+    return 'Choose a change. The two bars start at 55% and 60% — that is the bot right now, not your grade. Higher is better.'
+  }
+  if (worldId === 'vector-search' && depth === 3) {
+    return 'Choose a change. Recall@k starts at 55% — did the needed page arrive? Faithfulness starts at 60% — did the write stay on it? These are the bot, not your grade. Higher is better.'
+  }
+  if (worldId === 'vector-search' && depth >= 4) {
+    return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
+  }
+  if (worldId === 'hybrid-rrf' && depth <= 2) {
+    return 'Choose a change. The two bars start at 55% and 60% — that is the bot right now, not your grade. Higher is better.'
+  }
+  if (worldId === 'hybrid-rrf' && depth === 3) {
+    return 'Choose a change. Recall@k starts at 55% — did the needed page arrive? Faithfulness starts at 60% — did the write stay on it? These are the bot, not your grade. Higher is better.'
+  }
+  if (worldId === 'hybrid-rrf' && depth >= 4) {
+    return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
+  }
   return 'Choose a change. Watch how the scores move.'
 }
 
@@ -247,6 +373,24 @@ export function meterStartNote(worldId: string, depth: number): string | undefin
   }
   if (worldId === 'embeddings' && depth >= 4) {
     return 'Speed is the wait before the first word. Cost is what you paid to store and scan the number lists. They move when you pick.'
+  }
+  if (worldId === 'vector-search' && depth <= 2) {
+    return '55% is the starting score for finding a useful nearby page. 60% is the starting score for staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'vector-search' && depth === 3) {
+    return '55% is the starting score for the needed page making the cut. 60% is the starting score for the write staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'vector-search' && depth >= 4) {
+    return 'Speed is the wait before the first word. Cost is what you paid to compare pages and store the index. They move when you pick.'
+  }
+  if (worldId === 'hybrid-rrf' && depth <= 2) {
+    return '55% is the starting score for finding a useful page on either list. 60% is the starting score for staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'hybrid-rrf' && depth === 3) {
+    return '55% is the starting score for the needed page making the cut. 60% is the starting score for the write staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'hybrid-rrf' && depth >= 4) {
+    return 'Speed is the wait before the first word. Cost is what you paid to query both lookups and read the merged pages. They move when you pick.'
   }
   return undefined
 }

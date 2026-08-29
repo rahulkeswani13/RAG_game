@@ -25,6 +25,10 @@ describe('lessons data', () => {
     expect(hasLesson('chunking', 5)).toBe(true)
     expect(hasLesson('embeddings', 1)).toBe(true)
     expect(hasLesson('embeddings', 5)).toBe(true)
+    expect(hasLesson('vector-search', 1)).toBe(true)
+    expect(hasLesson('vector-search', 5)).toBe(true)
+    expect(hasLesson('hybrid-rrf', 1)).toBe(true)
+    expect(hasLesson('hybrid-rrf', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -80,6 +84,26 @@ describe('lessons data', () => {
       'dims-waste',
       'one-space',
       'your-evals',
+      'look-nearby',
+      'name-neighbors',
+      'full-scan',
+      'two-indexes',
+      'skip-can-miss',
+      'name-ann',
+      'filter-first',
+      'postfilter-starve',
+      'hnsw-vs-ivf',
+      'scale-choice',
+      'two-lists',
+      'name-hybrid',
+      'rank-not-score',
+      'name-rrf',
+      'weight-knobs',
+      'named-scores-hybrid',
+      'fuse-fail',
+      'dual-retrieve',
+      'measure-mix',
+      'lean-mix',
       'none',
       undefined,
     ])
@@ -194,6 +218,115 @@ describe('lessons data', () => {
     const banned = /pipeline|chunks|embed-scatter|rerank-bars|metrics-radar|hybrid-venn/
     for (const depth of [3, 4, 5] as const) {
       const lesson = getLesson('embeddings', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)
+        expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+    }
+  })
+
+  it('vector-search d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('vector-search', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring|nomic|bm25|cross-encoder|hybrid|rerank/i)
+    }
+  })
+
+  it('vector-search L1–2 never mount pipeline / scatter / rerank jargon visuals', () => {
+    const beginner = new Set(['look-nearby', 'name-neighbors', 'full-scan', 'two-indexes', 'none'])
+    for (const depth of [1, 2] as const) {
+      const lesson = getLesson('vector-search', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/\bann\b|hnsw|\bivf\b|recall@k|hybrid|rrf|bi-encoder|ragas|512/i)
+    }
+  })
+
+  it('vector-search L3 names ANN and the two scores', () => {
+    const lesson = getLesson('vector-search', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/\bANN\b/)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).not.toMatch(/hnsw|\bivf\b|hybrid/i)
+  })
+
+  it('vector-search L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {
+    const allowed: Record<3 | 4 | 5, Set<string>> = {
+      3: new Set(['skip-can-miss', 'name-ann']),
+      4: new Set(['filter-first', 'postfilter-starve']),
+      5: new Set(['hnsw-vs-ivf', 'scale-choice']),
+    }
+    const banned = /pipeline|chunks|embed-scatter|rerank-bars|metrics-radar|hybrid-venn/
+    for (const depth of [3, 4, 5] as const) {
+      const lesson = getLesson('vector-search', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)
+        expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+    }
+  })
+
+  it('hybrid-rrf d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('hybrid-rrf', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring|nomic|cross-encoder|colbert|hnsw|\bann\b|splade/i)
+    }
+  })
+
+  it('hybrid-rrf L1–2 never mount pipeline / scatter / rerank jargon visuals', () => {
+    const beginner = new Set(['two-lists', 'name-hybrid', 'rank-not-score', 'name-rrf', 'none'])
+    for (const depth of [1, 2] as const) {
+      const lesson = getLesson('hybrid-rrf', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+    }
+    const l1 = getLesson('hybrid-rrf', 1)!
+    const l1blob = l1.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(l1blob).not.toMatch(/\brrf\b|bm25|recall@k|vector|cosine|dimension/i)
+    expect(l1blob).toMatch(/hybrid/i)
+    const l2 = getLesson('hybrid-rrf', 2)!
+    const l2blob = l2.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(l2blob).toMatch(/rrf|reciprocal rank/i)
+    expect(l2blob).not.toMatch(/bm25|weight|recall@k/i)
+  })
+
+  it('hybrid-rrf L3 names BM25, weights, and the two scores', () => {
+    const lesson = getLesson('hybrid-rrf', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/BM25/)
+    expect(blob).toMatch(/weight/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).not.toMatch(/hnsw|\bann\b|colbert|splade/i)
+  })
+
+  it('hybrid-rrf L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {
+    const allowed: Record<3 | 4 | 5, Set<string>> = {
+      3: new Set(['weight-knobs', 'named-scores-hybrid']),
+      4: new Set(['fuse-fail', 'dual-retrieve']),
+      5: new Set(['measure-mix', 'lean-mix']),
+    }
+    const banned = /pipeline|chunks|embed-scatter|rerank-bars|metrics-radar|hybrid-venn/
+    for (const depth of [3, 4, 5] as const) {
+      const lesson = getLesson('hybrid-rrf', depth)
       expect(lesson, `d${depth}`).toBeDefined()
       for (const p of lesson!.panels) {
         expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)
