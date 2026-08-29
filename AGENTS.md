@@ -47,27 +47,58 @@ Primary job is **learning RAG**, from a first-time adult to an engineer
 upskilling. Interview prep and L7 theater come later; do not design new
 content around a hire-bar score.
 
+These locks apply to **every world**, not only World 1. World 2+ must follow
+the same progression and “no untaught junk” rules. World 1 L1–L5 is the
+worked example.
+
 - **Adult language only.** No kid register: no kites, dragons, toy-rooms,
   lemonade stands, or acronym jokes (“R is for Roaring”). Same adult voice
   in worlds and on the depth tower.
 - **One topic per world, five altitudes.** Depths get more precise; they are
   not five unrelated chapters and not age grades (child / teen / expert).
+  Each level adds **one** new idea (or names an idea already felt). Do not
+  smuggle the next world’s mechanics into this world’s pictures or chrome.
 - **Tower labels:** `Level {n}` plus 2–3 words for that altitude
   (World 1: Look first, Why look, Two scores, Two failures, Cite or stop).
-- **Teach, then use.** Never show a term (recall, faithfulness, latency, cost,
-  chunk, top-k, overlap, hybrid, rerank, …) or a slider until a teach panel
-  (or an earlier level in that world) has already explained it.
+- **Teach, then use — terms, sliders, and pictures.** Never show a term
+  (recall, faithfulness, latency, cost, chunk, 512t, overlap, top-k, hybrid,
+  RRF, rerank, bi-encoder, RAGAS, prefill, …) **or a slider or a diagram**
+  until a teach panel (or an earlier level **in that world**) has already
+  explained it. A caption does not excuse a jargon visual. Reusing
+  `PipelineDiagram`, `ChunksVisual`, `RerankBars`, or `MetricsRadar` as
+  decoration on an early level is a bug.
+- **Visuals match the altitude.** Build a picture that only uses ideas
+  already taught. World 1 pattern to copy: L1 look-up loop / closed vs open
+  book; L2 few pages vs whole pile; L3 missed page vs invented claim, then
+  name Recall@k / Faithfulness only; L4 trim-and-cite, then wait vs bill;
+  L5 cite-or-stop, then index / weights / long window. Do **not** show
+  `512t`, “idea-shaped”, hybrid+RRF, cross-encoder, or a six-box ingest
+  pipeline until that world has taught those pieces.
+- **No silent fallback to junk.** `visual: 'none'` or a missing visual must
+  render nothing (or a taught diagram for that world+depth). Never fall
+  through to the full pipeline / chunk / rerank widget.
 - **Teach before the challenge.** For a new topic, explain panels come first,
   then scenario, then quiz. Do not open on ParamLab or a sandbox if those
   knobs have not been taught.
 - **Meters match what was taught.** Early altitudes may show only the two
   page-dials in plain English (found the right pages / stuck to the pages).
   Named metrics appear only after the naming lesson. Hide untaught dials
-  until they are taught.
-- **Glossary is a dictionary**, not the course. Hover defines a word already
+  until they are taught. Speed / cost appear only after a panel has said
+  wait vs bill. Say which way is good: higher for the two % bars; lower
+  for wait and cost.
+- **Starting numbers need a legend.** Do not say “watch the meters.” Name
+  what 55% / 60% (or 0.9s / $1.00) are: the **bot right now**, not the
+  player’s grade. A good change moves the bars; a bad one moves them the
+  wrong way. Update the bars when the player picks, not only after Ship.
+- **Chrome stays quiet until taught.** Do not put INGEST / EMBED / RERANK /
+  hybrid strips, “New: term · term · term” glossary dumps, or footer
+  slogans (`512t/50 default`) on a level that has not taught those stages.
+  Glossary is a **dictionary**, not the course: hover defines a word already
   used in a panel. Spellbook is a pocket card after the idea is met.
-- **Wrong answers are real mistakes**, not comedy. Process of elimination
-  is not teaching.
+- **Quizzes, hints, and reveals follow the same lock.** Do not ask about
+  prefill, first-token, bi-encoder, or RAGAS on a level that only taught
+  “wait before the first word.” Wrong answers are real mistakes, not
+  comedy. Process of elimination is not teaching.
 
 ## Conventions
 - **NEVER run `git commit`, `git push`, or any remote/git-mutating command.
