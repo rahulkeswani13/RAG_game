@@ -1046,6 +1046,101 @@ export const lessons: Lesson[] = [
     ],
     sandbox: 'none',
   },
+  {
+    worldId: 'production',
+    depth: 1,
+    panels: [
+      {
+        title: 'Hold the ship',
+        body: 'A launch thread or a fluent demo is not a gate. Replay the two jobs on labeled asks first. Then send a small live slice and keep a rollback. Live users hit asks you never labeled.',
+        visual: 'ship-gate',
+        caption: 'Replay. Then a slice. Then grow.',
+      },
+      {
+        title: 'Name ship safely',
+        body: 'Ship safely means the two jobs held, then a canary with a rollback ready. Do not flip everyone at noon because the suite was green. Thumbs on a demo miss the ugly asks.',
+        visual: 'name-ship-safely',
+        caption: 'Evidence first. Then a small slice.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'production',
+    depth: 2,
+    panels: [
+      {
+        title: 'Grounded can still be old',
+        body: 'A write can stay on last month’s price list. Buyers still get the wrong number. Freshness is a clock for how old a page or grant may be. Nightly cannot meet an hour line.',
+        visual: 'fresh-clock',
+        caption: 'Stuck to a stale pile is still wrong.',
+      },
+      {
+        title: 'Name the freshness line',
+        body: 'A freshness SLA is that clock plus a refresh that can hit it. Refresh on change for hour lines. Refresh grants even when the words did not move. A hedge is not a refresh.',
+        visual: 'name-fresh-sla',
+        caption: 'Time line. Then a refresh that meets it.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'production',
+    depth: 3,
+    panels: [
+      {
+        title: 'Filter before the writer',
+        body: 'An ACL filter runs at retrieve. Only pages this user may see enter the grab. A prompt that says do not leak is too late: the writer already read the page. Tenant scope is the same rule.',
+        visual: 'acl-at-retrieve',
+        caption: 'Allow list first. Then write.',
+      },
+      {
+        title: 'Name ACL filters',
+        body: 'Recall@k is find on the authorized set. Post-filter starves that set. Faithfulness to a forbidden page is a leak, not a quality win. Stale grants are a freshness miss; a missing filter never ran.',
+        visual: 'name-acl-scores',
+        caption: 'Recall@k = legal find. Faithfulness ≠ leak.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'production',
+    depth: 4,
+    panels: [
+      {
+        title: 'Cap wait and bill',
+        body: 'A cost budget caps wait and bill. It does not waive the ACL filter, freshness, or replay. Cut extra hops and 100% judging. A cache near-miss that saves bill is still a wrong answer.',
+        visual: 'cost-cap',
+        caption: 'Cap spend. Keep the gates.',
+      },
+      {
+        title: 'Wait, bill, and gates',
+        body: 'Speed is wait before the first word. Cost is what you paid. Lower is better. 0.9s and $1.00 are the bot right now. A cheaper model still has to pass the two jobs, then a canary.',
+        visual: 'cost-budget-meters',
+        caption: 'Lower wait and bill. Gates stay.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'production',
+    depth: 5,
+    panels: [
+      {
+        title: 'Write who does what',
+        body: 'An ops playbook names who pages, who rolls back, and what users hear. Slack guesses are not a playbook. A launch thread does not keep a leaking ranker. Roll back, then patch.',
+        visual: 'ops-card',
+        caption: 'Owner, rollback, user line.',
+      },
+      {
+        title: 'Name the playbook',
+        body: 'Write the never-cut list: ACL and freshness stay. Cut extras first when the bill cap trips. Run the page during the break. Users should not wait for a nightly write-up.',
+        visual: 'ops-never-cut',
+        caption: 'Who, rollback, users, untouchables.',
+      },
+    ],
+    sandbox: 'none',
+  },
 ]
 
 export function getLesson(worldId: string, depth: number): Lesson | undefined {

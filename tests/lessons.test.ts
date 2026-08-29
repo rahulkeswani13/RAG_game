@@ -41,6 +41,8 @@ describe('lessons data', () => {
     expect(hasLesson('context-eng', 5)).toBe(true)
     expect(hasLesson('agentic-rag', 1)).toBe(true)
     expect(hasLesson('agentic-rag', 5)).toBe(true)
+    expect(hasLesson('production', 1)).toBe(true)
+    expect(hasLesson('production', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -176,6 +178,16 @@ describe('lessons data', () => {
       'stop-budget',
       'path-not-last-line',
       'name-agent-eval',
+      'ship-gate',
+      'name-ship-safely',
+      'fresh-clock',
+      'name-fresh-sla',
+      'acl-at-retrieve',
+      'name-acl-scores',
+      'cost-cap',
+      'cost-budget-meters',
+      'ops-card',
+      'ops-never-cut',
       'none',
       undefined,
     ])
@@ -660,6 +672,34 @@ describe('lessons data', () => {
     expect(lesson).toBeDefined()
     const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
     expect(blob).toMatch(/multi-hop/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+  })
+
+  it('production d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('production', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|parrot|penguin|stamp|lemonade/i)
+    }
+  })
+
+  it('production L1 never names freshness SLA, ACL, or Recall@k', () => {
+    const lesson = getLesson('production', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/freshness sla|acl filter|Recall@k|cost budget|ops playbook/i)
+    expect(blob).toMatch(/ship|replay|slice/i)
+  })
+
+  it('production L3 names ACL filters and the two scores', () => {
+    const lesson = getLesson('production', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/ACL filter/i)
     expect(blob).toMatch(/Recall@k/)
     expect(blob).toMatch(/Faithfulness/)
   })

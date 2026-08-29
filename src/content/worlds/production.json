@@ -3,8 +3,9 @@
     "id": "production",
     "order": 12,
     "title": "Production RAG",
-    "blurb": "Caching, cost and security when it counts.",
-    "hue": "generation"
+    "blurb": "Ship only when the two jobs hold for live users.",
+    "hue": "generation",
+    "objective": "Ship safely first. Freshness, permissions, bills, and the playbook come later."
   },
   "items": [
     {
@@ -12,41 +13,44 @@
       "worldId": "production",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Same question, every single day.",
-      "situation": "Kids ask your lemonade helper \"how much is lemonade?\" fifty times a day. Each time it walks to the kitchen, checks the big book, and walks back. The line gets long.",
+      "prompt": "The launch thread is ready. Last night\u2019s twelve-ask sample looks fine.",
+      "situation": "Live users will hit asks you never labeled. The two jobs were not replayed on the frozen set. Someone wants to flip everyone over at noon.",
       "options": [
         {
-          "label": "Write the price on a big sign so repeat questions get instant answers",
+          "label": "Hold the ship. Replay the two jobs on the frozen set first",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.05,
-            "latencyMs": -900,
-            "costUsdPer1k": -0.6
+            "recallAtK": 0.22,
+            "faithfulness": 0.2,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Run faster between the stand and the kitchen",
+          "label": "Flip everyone now; the thread is already written",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.05,
-            "latencyMs": -150,
-            "costUsdPer1k": 0.2
+            "recallAtK": -0.08,
+            "faithfulness": -0.16,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Tell kids to stop asking about prices",
+          "label": "Ship to everyone, then sample three chats after lunch",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": 0,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.1
+            "recallAtK": -0.04,
+            "faithfulness": -0.12,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         }
       ],
-      "explanation": "Keeping a ready answer for repeated questions saves time every time.",
+      "explanation": "Ship safely means the two jobs hold before everyone gets the change. A thread is not a gate.",
+      "hint1": "Is a launch thread a gate?",
+      "hint2": "No. Replay the two jobs first.",
+      "reveal": "Hold. Evidence first. Then a small slice.",
       "xpBase": 20
     },
     {
@@ -54,41 +58,44 @@
       "worldId": "production",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Easy questions eat the whole afternoon.",
-      "situation": "Your helper spends big effort answering \"Are you open?\" just like tricky recipe questions. By August you have paid out more than the stand earned.",
+      "prompt": "A teammate wants to ship because the demo write sounded confident.",
+      "situation": "No official asks were replayed. The demo used one happy-path question. Tickets from last week are still open.",
       "options": [
         {
-          "label": "Use the big helper for every single question",
+          "label": "Refuse. Confidence is not a ship check",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.9
-          },
-          "best": false
-        },
-        {
-          "label": "Answer easy ones from a small card yourself; save the big helper for tricky ones",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.05,
-            "latencyMs": -500,
-            "costUsdPer1k": -0.8
+            "recallAtK": 0.12,
+            "faithfulness": 0.16,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Close the stand two days a week to save money",
+          "label": "Ship; fluency is what users notice",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": 0,
-            "latencyMs": 0,
-            "costUsdPer1k": -0.4
+            "recallAtK": -0.1,
+            "faithfulness": -0.18,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
+          },
+          "best": false
+        },
+        {
+          "label": "Ship and watch thumbs for an hour",
+          "metrics": {
+            "recallAtK": -0.06,
+            "faithfulness": -0.12,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Cheap quick answers for easy questions keep money for the hard ones.",
+      "explanation": "A confident demo is not evidence. Replay, then ship a slice.",
+      "hint1": "Does fluency replace replay?",
+      "hint2": "No. Replay the two jobs.",
+      "reveal": "Confidence is not a gate.",
       "xpBase": 20
     },
     {
@@ -96,41 +103,44 @@
       "worldId": "production",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "A stranger asks for your friend's secret recipe.",
-      "situation": "Mia keeps her secret family recipe card behind your counter for the stand. A grown-up you have never met offers two dollars if you read it out loud.",
+      "prompt": "The frozen set is flat. Someone still wants 100% of traffic at once.",
+      "situation": "The two jobs held on the labeled asks. Live traffic includes asks you never labeled.",
       "options": [
         {
-          "label": "Read it but whisper so only they hear",
+          "label": "Canary a slice, keep a rollback, then grow",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.15,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
-          "best": false
-        },
-        {
-          "label": "Say sorry, that card stays behind the counter",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": 0.1,
+            "faithfulness": 0.14,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Sell copies to anyone who pays",
+          "label": "Flip 100% because the suite was green",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.3,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.2
+            "recallAtK": -0.04,
+            "faithfulness": -0.1,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
+        },
+        {
+          "label": "Skip the canary; rollback is enough later",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": -0.08,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Some things stay private no matter who asks or how much they pay.",
+      "explanation": "Flat gold is necessary, not sufficient. A slice plus a rollback is how you ship.",
+      "hint1": "Green suite, 100%?",
+      "hint2": "No. Canary a slice.",
+      "reveal": "Flat, then a slice, then grow.",
       "xpBase": 20
     },
     {
@@ -139,16 +149,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What do you get by saving an answer for next time?",
+      "prompt": "Ship safely means\u2026",
+      "explanation": "The two jobs hold on labeled asks, then a small live slice, with a rollback ready.",
+      "hint1": "Thread or evidence?",
+      "hint2": "Evidence, then a slice.",
+      "reveal": "Replay. Slice. Rollback stays ready.",
+      "xpBase": 10,
       "choices": [
-        "Slower replies",
-        "Faster replies to repeats",
-        "More work each time",
-        "Lost lemons"
+        "Replay the two jobs, then canary a slice",
+        "Ship when the launch thread is written",
+        "Ship on a confident demo"
       ],
-      "answerIndex": 1,
-      "explanation": "Saved answers reply instantly because the work was already done once.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "production.d1.q2",
@@ -156,16 +168,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When does a saved answer go bad?",
+      "prompt": "A twelve-ask happy-path sample is not enough to ship because\u2026",
+      "explanation": "Live users hit asks you never labeled, including last week\u2019s tickets.",
+      "hint1": "What did the sample miss?",
+      "hint2": "The ugly asks.",
+      "reveal": "Include tickets. Then replay.",
+      "xpBase": 12,
       "choices": [
-        "Never, notes last forever",
-        "When someone reads it twice",
-        "When the real answer changes",
-        "When it rains outside"
+        "Live traffic includes asks you never labeled",
+        "Twelve is always a complete set",
+        "Happy-path asks are the only real asks"
       ],
-      "answerIndex": 2,
-      "explanation": "Old saved facts mislead people. Refresh them when things change.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "production.d1.q3",
@@ -173,16 +187,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which job fits the big fancy helper best?",
+      "prompt": "A launch thread does not override a failed replay because\u2026",
+      "explanation": "Users get the change, not the thread. The gate is the two jobs.",
+      "hint1": "Thread or gate?",
+      "hint2": "The gate.",
+      "reveal": "Failed replay blocks the ship.",
+      "xpBase": 12,
       "choices": [
-        "How much is plain lemonade today?",
-        "Where are the cups?",
-        "Why did sales drop after the heat wave?",
-        "Are you open right now?"
+        "Users get the change, not the thread",
+        "Threads are scored instead of asks",
+        "Replays are optional after a thread"
       ],
-      "answerIndex": 2,
-      "explanation": "Deep questions deserve deep thinking. Easy ones deserve quick answers.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "production.d1.q4",
@@ -190,251 +206,285 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A stranger wants names of everyone who buys lemonade. What do you say?",
+      "prompt": "After a flat replay, the next ship step is\u2026",
+      "explanation": "A live slice with a rollback. Not 100% of traffic.",
+      "hint1": "Slice or everyone?",
+      "hint2": "A slice.",
+      "reveal": "Canary, keep rollback, then grow.",
+      "xpBase": 12,
       "choices": [
-        "Share the list to be friendly",
-        "Keep customer info private",
-        "Read half the names quietly",
-        "Post it on your sign"
+        "Canary a slice and keep a rollback",
+        "Flip 100% because gold was flat",
+        "Skip live watch; gold is enough"
       ],
-      "answerIndex": 1,
-      "explanation": "Who buys what is private info. Some answers must never be shared out.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "production.d1.q5",
       "worldId": "production",
       "depth": 1,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Your helper costs the same for every question. What saves money?",
+      "format": "multi",
+      "prompt": "Pick TWO ship checks before everyone gets the change.",
+      "explanation": "The two jobs held on labeled asks, and a rollback exists. Fluency is not a check.",
+      "hint1": "What two?",
+      "hint2": "Replay and rollback.",
+      "reveal": "Jobs held. Rollback ready.",
+      "xpBase": 12,
       "choices": [
-        "Charge kids double",
-        "Close early every day",
-        "Give easy jobs quick simple answers",
-        "Ask harder questions"
+        "The two jobs held on the frozen set",
+        "A rollback is ready",
+        "The demo write sounded sure",
+        "The thread has enough emoji"
       ],
-      "answerIndex": 2,
-      "explanation": "Spending less on easy jobs leaves supplies for tricky ones.",
-      "xpBase": 14
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "production.d1.q6",
       "worldId": "production",
       "depth": 1,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "You saved an answer last week but the fact changed today. What happens if you forget the saved copy?",
-      "choices": [
-        "Kids hear yesterday's answer",
-        "Nothing changes at all",
-        "The note updates itself magically",
-        "Lemons taste different"
+      "format": "ordering",
+      "prompt": "Ship a change safely.",
+      "explanation": "Replay the two jobs, canary a slice, watch live, then grow or roll back.",
+      "hint1": "What is first?",
+      "hint2": "The replay.",
+      "reveal": "Replay \u2192 slice \u2192 watch \u2192 grow or roll back.",
+      "xpBase": 14,
+      "steps": [
+        "Grow the slice or roll back",
+        "Replay the two jobs on labeled asks",
+        "Watch the live slice",
+        "Canary a small slice"
       ],
-      "answerIndex": 0,
-      "explanation": "Old saved copies keep serving old facts until you refresh them.",
-      "xpBase": 14
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "production.d1.q7",
       "worldId": "production",
       "depth": 1,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "How do you know your summer setup works well?",
-      "choices": [
-        "The kitchen looks busy",
-        "Kids get quick, correct answers",
-        "You bought more lemons than ever",
-        "The sign looks fancy"
-      ],
-      "answerIndex": 1,
-      "explanation": "Good outcomes matter, not just staying open. Happy kids mean it works.",
-      "xpBase": 12
+      "format": "matching",
+      "prompt": "Match the miss to the ship failure.",
+      "explanation": "Thread, demo, 100% flip.",
+      "hint1": "What replaced evidence?",
+      "hint2": "A thread, a vibe, or a full flip.",
+      "reveal": "Replay. Slice. Rollback.",
+      "xpBase": 12,
+      "pairs": [
+        {
+          "left": "Launch thread ready, replay failed",
+          "right": "Blocked ship"
+        },
+        {
+          "left": "Confident demo, no labeled asks",
+          "right": "No evidence"
+        },
+        {
+          "left": "Green suite, 100% at noon",
+          "right": "Skipped the canary"
+        }
+      ]
     },
     {
       "id": "production.d1.q8",
       "worldId": "production",
       "depth": 1,
       "kind": "quiz",
-      "format": "multi",
-      "prompt": "Pick TWO things worth keeping ready-made for next time.",
+      "format": "mcq",
+      "prompt": "Thumbs on the demo are a weak ship check because\u2026",
+      "explanation": "They miss a failed replay and they are easy to game.",
+      "hint1": "Do thumbs see the replay?",
+      "hint2": "No. Replay does.",
+      "reveal": "Labeled asks beat thumbs.",
+      "xpBase": 12,
       "choices": [
-        "Answers kids ask over and over",
-        "Facts that rarely change",
-        "A one-time trick question from yesterday",
-        "Someone's private family recipe"
+        "They miss a failed replay and are easy to game",
+        "Thumbs replace labeled asks",
+        "Thumbs measure both jobs"
       ],
-      "answerIndices": [0, 1],
-      "explanation": "Popular, steady facts make great saved answers. Private stuff stays out.",
-      "xpBase": 14
+      "answerIndex": 0
     },
     {
       "id": "production.d1.q9",
       "worldId": "production",
       "depth": 1,
       "kind": "quiz",
-      "format": "ordering",
-      "prompt": "Put the money-saving summer routine in order.",
-      "steps": [
-        "Check whether a quick card already has the answer",
-        "Hear the customer's question",
-        "If not, ask the big helper and save its answer",
-        "If yes, hand over the quick answer"
+      "format": "mcq",
+      "prompt": "55% and 60% on the bars are\u2026",
+      "explanation": "The bot right now. A safer ship moves them. They are not your grade.",
+      "hint1": "Grade or bot?",
+      "hint2": "The bot\u2019s starting scores.",
+      "reveal": "Starting find and stick \u2014 the bot now.",
+      "xpBase": 12,
+      "choices": [
+        "Starting scores for the bot, not your grade",
+        "A hire-bar you must clear to finish",
+        "Proof the ship is already safe"
       ],
-      "correctOrder": [1, 0, 3, 2],
-      "explanation": "Listen first, check saved cards, reply fast, escalate only new work.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "production.d1.q10",
       "worldId": "production",
       "depth": 1,
       "kind": "quiz",
-      "format": "matching",
-      "prompt": "Match each problem with its fix.",
-      "pairs": [
-        {
-          "left": "Same question fifty times",
-          "right": "Keep a saved answer"
-        },
-        {
-          "left": "Helper bills too high",
-          "right": "Use cheap help for easy jobs"
-        },
-        {
-          "left": "Price changed overnight",
-          "right": "Refresh the old card"
-        }
+      "format": "mcq",
+      "prompt": "The first production move is\u2026",
+      "explanation": "Treat ship as a gate on the two jobs, not a calendar event.",
+      "hint1": "Calendar or gate?",
+      "hint2": "A ship gate.",
+      "reveal": "Jobs first. Then a slice.",
+      "xpBase": 10,
+      "choices": [
+        "Gate the two jobs, then canary",
+        "Ship on the calendar no matter the replay",
+        "Replace replay with a longer model"
       ],
-      "explanation": "Reuse beats redoing, cheap beats pricey for easy jobs, fresh beats old.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "production.d2.s1",
       "worldId": "production",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Everyone asks the bot the same five questions.",
-      "situation": "Your club help bot runs its full lookup flow hundreds of times a week for \"when is the dance?\" Every repeat costs real server money.",
+      "prompt": "The write is on the pages. The pages are last month\u2019s price list.",
+      "situation": "Every citation resolves. The live catalog changed yesterday. Buyers get a grounded wrong price.",
       "options": [
         {
-          "label": "Cache replies for hot questions and refresh them nightly",
+          "label": "Block the ship until the index matches the live catalog",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.05,
-            "latencyMs": -800,
-            "costUsdPer1k": -1.2
+            "recallAtK": 0.1,
+            "faithfulness": 0.18,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Make the model type faster with a shorter system message",
+          "label": "Ship; grounded writes are always safe",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": -150,
-            "costUsdPer1k": -0.05
+            "recallAtK": -0.04,
+            "faithfulness": -0.16,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Limit each student to three questions per day",
+          "label": "Tell the writer to ignore dates in the pages",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": 0,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.3
+            "recallAtK": -0.02,
+            "faithfulness": -0.12,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Remembering hot questions cuts cost and wait time without hurting accuracy.",
-      "xpBase": 36
+      "explanation": "Freshness is a ship check. A grounded write on a stale pile is still wrong for the user.",
+      "hint1": "Did the pages match live?",
+      "hint2": "No. They are a month old.",
+      "reveal": "Refresh the index, then ship.",
+      "xpBase": 20
     },
     {
       "id": "production.d2.s2",
       "worldId": "production",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "A classmate keeps rewording questions to grab another student's grades.",
-      "situation": "They ask about \"the student whose locker is next to mine\" instead of using names. The bot almost leaks report details because retrieval trusts whatever text arrives.",
+      "prompt": "Nightly crawl is the only refresh. A policy changed at 9:00. Users ask at 10:00.",
+      "situation": "The SLA says policy pages must be current within an hour. The next crawl is at 02:00.",
       "options": [
         {
-          "label": "Teach the bot to refuse politely and hope nobody rewords again",
+          "label": "Add an on-change refresh so policy pages meet the hour line",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
-          "best": false
-        },
-        {
-          "label": "Lock records to their owners so only the right person can pull them",
-          "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": 0.15,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0.12,
+            "faithfulness": 0.16,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
           },
           "best": true
         },
         {
-          "label": "Shut down the whole bot until further notice",
+          "label": "Keep nightly; most pages barely move",
           "metrics": {
-            "recallAtK": -0.3,
-            "faithfulness": 0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": -0.5
+            "recallAtK": -0.06,
+            "faithfulness": -0.14,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
+          },
+          "best": false
+        },
+        {
+          "label": "Leave the old page and add \u201cprices may vary\u201d to the write",
+          "metrics": {
+            "recallAtK": -0.04,
+            "faithfulness": -0.12,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Reworded fishing needs the same rule: private records belong to their owner.",
-      "xpBase": 36
+      "explanation": "A freshness SLA is a time line for how old a page may be. Nightly cannot meet an hour line.",
+      "hint1": "Does nightly meet an hour line?",
+      "hint2": "No. Refresh on change.",
+      "reveal": "The SLA is a clock, not a vibe.",
+      "xpBase": 20
     },
     {
       "id": "production.d2.s3",
       "worldId": "production",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The cached dance date says Saturday. The dance moved to Friday.",
-      "situation": "You stored that answer weeks ago. Half the school shows up a day late because the bot keeps repeating the outdated date with total confidence.",
+      "prompt": "Permissions changed this morning. Content did not. The old grant is still on the chunk.",
+      "situation": "A leftover grant still retrieves a page the user lost. The write is grounded on that page.",
       "options": [
         {
-          "label": "Give stored replies expiry times and rebuild them from the calendar feed",
+          "label": "Refresh permission metadata on the same chunks, then retrieve",
           "metrics": {
-            "recallAtK": 0.15,
-            "faithfulness": 0.25,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0.08,
+            "faithfulness": 0.14,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Delete the cache and let the model answer from memory alone",
+          "label": "Wait for the next content crawl; the words did not change",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.25,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.3
+            "recallAtK": -0.04,
+            "faithfulness": -0.16,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Add a disclaimer telling students to double-check dates elsewhere",
+          "label": "Prompt the writer not to mention hidden pages",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.02,
+            "faithfulness": -0.18,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Stored answers need expiry dates, or they serve outdated facts forever.",
-      "xpBase": 36
+      "explanation": "Stale permissions are a freshness miss. Content unchanged does not mean access is current.",
+      "hint1": "Did the words change?",
+      "hint2": "No. Access did.",
+      "reveal": "Refresh grants, not only words.",
+      "xpBase": 20
     },
     {
       "id": "production.d2.q1",
@@ -442,16 +492,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What is the biggest win from remembering repeat questions?",
+      "prompt": "A freshness SLA is\u2026",
+      "explanation": "A time line for how old a retrieved page may be before you must refresh it.",
+      "hint1": "Vibe or clock?",
+      "hint2": "A clock.",
+      "reveal": "How old may this page be?",
+      "xpBase": 10,
       "choices": [
-        "Lower cost and faster replies",
-        "Smarter long-term memory",
-        "Fewer total questions asked",
-        "Better handwriting"
+        "A time line for how old a page may be",
+        "A style guide with no clock",
+        "A hire-bar score for the player"
       ],
-      "answerIndex": 0,
-      "explanation": "Hot questions skip the expensive path, so speed rises while spend falls.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "production.d2.q2",
@@ -459,16 +511,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When can a remembered reply hurt you?",
+      "prompt": "A grounded write on last month\u2019s price list is\u2026",
+      "explanation": "A freshness miss. Stuck to a stale pile is still wrong for the buyer.",
+      "hint1": "Grounded and live?",
+      "hint2": "Grounded, not live.",
+      "reveal": "Refresh, then ship.",
+      "xpBase": 12,
       "choices": [
-        "When users say thank you",
-        "When storage gets cheaper",
-        "When the fact underneath changes",
-        "When questions grow shorter"
+        "A freshness miss",
+        "A pass, because citations resolved",
+        "Proof the two jobs replace clocks"
       ],
-      "answerIndex": 2,
-      "explanation": "Outdated entries serve confident wrong answers until they expire.",
-      "xpBase": 19
+      "answerIndex": 0
     },
     {
       "id": "production.d2.q3",
@@ -476,16 +530,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which request should the bot refuse every single time?",
+      "prompt": "Nightly crawl cannot meet an hour policy line because\u2026",
+      "explanation": "The next run is hours away. On-change refresh is how you hit the line.",
+      "hint1": "When is the next crawl?",
+      "hint2": "Tonight. Too late.",
+      "reveal": "Refresh when the source changes.",
+      "xpBase": 12,
       "choices": [
-        "Show me another student's grades",
-        "What time does school start?",
-        "When is the spring concert?",
-        "Where is lost and found?"
+        "The next run is hours away",
+        "Nightly crawls are illegal",
+        "Hour lines only apply to ads"
       ],
-      "answerIndex": 0,
-      "explanation": "Personal records belong to their owner alone, whatever wording arrives.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "production.d2.q4",
@@ -493,125 +549,150 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Two questions use different words but mean the same thing. What helps most?",
+      "prompt": "Access changed and content did not. You still refresh because\u2026",
+      "explanation": "The grant on the chunk is now wrong. Stale permissions retrieve a hidden page.",
+      "hint1": "Words or grants?",
+      "hint2": "The grants.",
+      "reveal": "Refresh access metadata too.",
+      "xpBase": 12,
       "choices": [
-        "Answering both twice for fairness",
-        "Matching meaning so one saved reply serves both",
-        "Blocking one of the two questions",
-        "Making both replies longer"
+        "The grant on the chunk is now wrong",
+        "Unchanged words cannot leak",
+        "Permissions never sit on chunks"
       ],
-      "answerIndex": 1,
-      "explanation": "Recognizing intent lets a single stored answer cover many phrasings.",
-      "xpBase": 20
+      "answerIndex": 0
     },
     {
       "id": "production.d2.q5",
       "worldId": "production",
       "depth": 2,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Your cached menu says pizza but today is burger day. First move?",
+      "format": "multi",
+      "prompt": "Pick TWO freshness checks before you ship.",
+      "explanation": "The page is inside the time line, and grants match live access. Citations alone are not enough.",
+      "hint1": "Clock and grants?",
+      "hint2": "Yes. Both.",
+      "reveal": "New enough. Right access.",
+      "xpBase": 12,
       "choices": [
-        "Restart the whole system",
-        "Blame the cafeteria staff",
-        "Hide the menu page for a week",
-        "Refresh the entry from its source"
+        "The page is inside the time line",
+        "Grants match live access",
+        "The write used a long sentence",
+        "The crawl ran sometime this year"
       ],
-      "answerIndex": 3,
-      "explanation": "Fix data at the source, then let the cache pick up the corrected value.",
-      "xpBase": 19
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "production.d2.q6",
       "worldId": "production",
       "depth": 2,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Why give stored replies expiry times?",
-      "choices": [
-        "So outdated facts cannot linger silently",
-        "To make storage look organized",
-        "Because timers impress visitors",
-        "To slow down heavy users"
+      "format": "ordering",
+      "prompt": "Fix a stale price page.",
+      "explanation": "Notice the live catalog moved, refresh the page, replay the two jobs, then ship a slice.",
+      "hint1": "What is first?",
+      "hint2": "Notice it is stale.",
+      "reveal": "Notice \u2192 refresh \u2192 replay \u2192 slice.",
+      "xpBase": 14,
+      "steps": [
+        "Canary a slice",
+        "Notice the live catalog moved",
+        "Replay the two jobs",
+        "Refresh the price page"
       ],
-      "answerIndex": 0,
-      "explanation": "Expiry bounds how long a wrong answer can keep circulating.",
-      "xpBase": 21
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "production.d2.q7",
       "worldId": "production",
       "depth": 2,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Which pair describes the caching trade-off correctly?",
-      "choices": [
-        "More colors, less contrast",
-        "Slower replies, fresher facts",
-        "More speed, more staleness risk",
-        "Higher spend, fewer hits"
-      ],
-      "answerIndex": 2,
-      "explanation": "Reusing answers buys speed and savings at the cost of going outdated.",
-      "xpBase": 22
+      "format": "matching",
+      "prompt": "Match the stale miss to the fix.",
+      "explanation": "Old price, nightly vs hour, old grant.",
+      "hint1": "What restores each?",
+      "hint2": "Refresh content, on-change, refresh grants.",
+      "reveal": "Clock, event, access.",
+      "xpBase": 12,
+      "pairs": [
+        {
+          "left": "Last month\u2019s price, live catalog moved",
+          "right": "Refresh the page"
+        },
+        {
+          "left": "Hour SLA, nightly crawl only",
+          "right": "Refresh on change"
+        },
+        {
+          "left": "Grant revoked, words unchanged",
+          "right": "Refresh permission metadata"
+        }
+      ]
     },
     {
       "id": "production.d2.q8",
       "worldId": "production",
       "depth": 2,
       "kind": "quiz",
-      "format": "multi",
-      "prompt": "Pick TWO habits that keep the school bot safe.",
+      "format": "mcq",
+      "prompt": "\u201cPrices may vary\u201d on a stale page fails because\u2026",
+      "explanation": "Users still treat the number as policy. Refresh the page.",
+      "hint1": "Does a disclaimer refresh the index?",
+      "hint2": "No. Refresh the page.",
+      "reveal": "A hedge is not a freshness fix.",
+      "xpBase": 12,
       "choices": [
-        "Show records only to their owners",
-        "Share teacher notes publicly for transparency",
-        "Refuse personal data no matter how it's phrased",
-        "Store everyone's grades in one open folder"
+        "Users still treat the number as policy",
+        "Disclaimers update the index",
+        "Hedges raise freshness"
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Owner-only access plus firm refusals beat clever rewording attempts.",
-      "xpBase": 22
+      "answerIndex": 0
     },
     {
       "id": "production.d2.q9",
       "worldId": "production",
       "depth": 2,
       "kind": "quiz",
-      "format": "ordering",
-      "prompt": "A user reports a wrong remembered answer. Order your response.",
-      "steps": [
-        "Reply with the corrected information",
-        "Confirm the true value at the source",
-        "Fix or drop the bad stored entry",
-        "Log who saw the wrong answer"
+      "format": "mcq",
+      "prompt": "Freshness is a different job from sticking to the pages because\u2026",
+      "explanation": "The write can stay on a pile that is no longer live.",
+      "hint1": "On-page or on-time?",
+      "hint2": "On-time is separate.",
+      "reveal": "Stuck to stale is still wrong.",
+      "xpBase": 12,
+      "choices": [
+        "The pile can be faithful and old",
+        "Freshness replaces citations",
+        "Old pages cannot be retrieved"
       ],
-      "correctOrder": [1, 0, 2, 3],
-      "explanation": "Verify first, make the user right, repair storage, then measure impact.",
-      "xpBase": 20
+      "answerIndex": 0
     },
     {
       "id": "production.d2.q10",
       "worldId": "production",
       "depth": 2,
       "kind": "quiz",
-      "format": "matching",
-      "prompt": "Match each goal with its move.",
-      "pairs": [
-        {
-          "left": "Cut repeat costs",
-          "right": "Cache popular questions"
-        },
-        {
-          "left": "Protect privacy",
-          "right": "Refuse requests for others' records"
-        },
-        {
-          "left": "Stay accurate",
-          "right": "Set expiry times and refresh often"
-        }
+      "format": "mcq",
+      "prompt": "Freshness SLA means\u2026",
+      "explanation": "A clock for how old a page or grant may be, and a refresh that can hit that clock.",
+      "hint1": "What is the line?",
+      "hint2": "A clock plus a refresh that can hit it.",
+      "reveal": "Time line. Then a refresh that meets it.",
+      "xpBase": 10,
+      "choices": [
+        "A clock plus a refresh that can hit it",
+        "A nightly crawl no matter the line",
+        "A disclaimer on every stale number"
       ],
-      "explanation": "Speed, safety and accuracy each map to one boring, reliable habit.",
-      "xpBase": 20
+      "answerIndex": 0
     },
     {
       "id": "production.d2.q11",
@@ -620,6 +701,11 @@
       "kind": "quiz",
       "format": "buckets",
       "prompt": "Sort each symptom: spend problem or answer-quality problem.",
+      "explanation": "A doubled bill is spend. A contradiction or empty citation is quality. Do not mix the piles.",
+      "hint1": "Bill or wrong answer?",
+      "hint2": "Bill is spend. Wrong answer is quality.",
+      "reveal": "Spend vs quality. Sort, then fix.",
+      "xpBase": 18,
       "buckets": [
         {
           "label": "Spend"
@@ -644,143 +730,143 @@
         {
           "label": "Citations point at empty chunks",
           "to": 1
-        },
-        {
-          "label": "The GPU queue waits twenty seconds",
-          "to": 0
         }
-      ],
-      "explanation": "Bills, cache misses, and GPU waits are spend. Contradictions and empty citations are quality. Fix the class you actually have.",
-      "tags": [
-        "production"
-      ],
-      "xpBase": 18
+      ]
     },
     {
       "id": "production.d3.s1",
       "worldId": "production",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "FAQ traffic dominates, yet cache hit rate sits at 12%.",
-      "situation": "Product docs update weekly, but cached responses expire after five minutes. Support tickets about pricing pile up while origin load stays flat.",
+      "prompt": "The bot retrieved a finance page the user cannot open, then wrote from it.",
+      "situation": "Recall@k looks fine on a global grab. Faithfulness to a forbidden page is still a leak. The prompt said \u201cdo not mention hidden pages.\u201d",
       "options": [
         {
-          "label": "Raise TTLs toward the weekly update cadence and purge on publish events",
+          "label": "Filter allowed pages at retrieve, before the writer sees them",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.15,
-            "latencyMs": -400,
-            "costUsdPer1k": -0.55
+            "recallAtK": 0.08,
+            "faithfulness": 0.2,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Extend every TTL to thirty days regardless of source",
+          "label": "Keep the prompt rule; the writer will obey it",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.2,
-            "latencyMs": -450,
-            "costUsdPer1k": -0.7
+            "recallAtK": -0.04,
+            "faithfulness": -0.18,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Disable response caching until traffic patterns stabilize",
+          "label": "Retrieve globally, then drop forbidden pages after the write",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.05,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.6
+            "recallAtK": -0.02,
+            "faithfulness": -0.14,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
           },
           "best": false
         }
       ],
-      "explanation": "TTL should track how often the underlying source actually changes.",
-      "xpBase": 40
+      "explanation": "ACL filters belong at retrieve. A prompt cannot unsay a page the writer already read.",
+      "hint1": "When do you filter?",
+      "hint2": "At retrieve, before the write.",
+      "reveal": "Allowed pages only. Not a prompt.",
+      "xpBase": 20
     },
     {
       "id": "production.d3.s2",
       "worldId": "production",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Latency and spend doubled since launch. What changed?",
-      "situation": "Every query now flows through the largest model with full reranking. Logs show 70% are single-clause lookups the small model answers correctly offline.",
+      "prompt": "Retrieve 50, then drop 45 the user cannot see. Five weak pages remain.",
+      "situation": "Recall@k on the authorized set collapses. The write now sits on leftovers. Someone wants to over-fetch to 500.",
       "options": [
         {
-          "label": "Batch all queries into hourly jobs to cut costs",
+          "label": "Filter first so the grab is only authorized pages",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": -0.05,
-            "latencyMs": 20000,
-            "costUsdPer1k": -0.5
-          },
-          "best": false
-        },
-        {
-          "label": "Route short factual queries to the small model; escalate low-confidence cases",
-          "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.01,
-            "latencyMs": -900,
-            "costUsdPer1k": -0.8
+            "recallAtK": 0.16,
+            "faithfulness": 0.14,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Send everything through the frontier model to protect quality",
+          "label": "Over-fetch 500, then drop the forbidden ones",
           "metrics": {
-            "recallAtK": 0.03,
-            "faithfulness": 0.02,
-            "latencyMs": 600,
-            "costUsdPer1k": 1.1
+            "recallAtK": 0.04,
+            "faithfulness": -0.08,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.8
+          },
+          "best": false
+        },
+        {
+          "label": "Leave the five leftovers; at least something arrived",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.12,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Match model size to query difficulty; escalate rather than over-provisioning.",
-      "xpBase": 40
+      "explanation": "Post-filter starves the authorized set. Filter first so Recall@k is measured on pages the user may see.",
+      "hint1": "Filter first or after?",
+      "hint2": "First. Then grab.",
+      "reveal": "Authorized set in. Then rank.",
+      "xpBase": 20
     },
     {
       "id": "production.d3.s3",
       "worldId": "production",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Uptime dashboards show green but thumbs-down tripled this week.",
-      "situation": "Error rates sit near zero and p95 latency holds steady, yet sampled answers increasingly miss citations and paraphrase stale sections.",
+      "prompt": "Two tenants share an index. Tenant A\u2019s exception appears in Tenant B\u2019s pack.",
+      "situation": "The write for B cites A\u2019s page. Faithfulness to A is a leak, not a quality win.",
       "options": [
         {
-          "label": "Trust uptime alerts; infrastructure graphs catch regressions eventually",
+          "label": "Scope retrieve to Tenant B before ranking",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.15,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": 0.12,
+            "faithfulness": 0.18,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": true
         },
         {
-          "label": "Roll back yesterday's deploy immediately without investigating",
+          "label": "Ask the writer to ignore other tenants",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": 0.05,
-            "latencyMs": 0,
+            "recallAtK": -0.04,
+            "faithfulness": -0.16,
+            "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Add sampled answer-quality scoring and alert on faithfulness regression",
+          "label": "Average Recall@k across both tenants so the leak disappears",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.25,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.15
+            "recallAtK": -0.06,
+            "faithfulness": -0.1,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
-          "best": true
+          "best": false
         }
       ],
-      "explanation": "Uptime measures servers, not answers. Score outputs continuously to catch silent rot.",
-      "xpBase": 40
+      "explanation": "Tenant scope is an ACL filter. The writer must never see the other tenant\u2019s pages.",
+      "hint1": "Can B\u2019s writer see A\u2019s page?",
+      "hint2": "No. Scope retrieve to B.",
+      "reveal": "Filter tenants at retrieve.",
+      "xpBase": 20
     },
     {
       "id": "production.d3.q1",
@@ -788,16 +874,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A response cache stores what, exactly?",
+      "prompt": "An ACL filter in this world is\u2026",
+      "explanation": "A retrieve-time rule that only returns pages this user may see.",
+      "hint1": "When does it run?",
+      "hint2": "At retrieve.",
+      "reveal": "Allowed pages only, before the write.",
+      "xpBase": 10,
       "choices": [
-        "Raw vector embeddings",
-        "Model weight checkpoints",
-        "Finished answers keyed by query intent",
-        "User session cookies"
+        "A retrieve-time allow list for this user",
+        "A prompt that says do not leak",
+        "A nightly audit with no filter"
       ],
-      "answerIndex": 2,
-      "explanation": "Response caches hold generated answers so repeated intents skip generation.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "production.d3.q2",
@@ -805,16 +893,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What does a TTL control?",
+      "prompt": "A prompt that says \u201cdo not mention hidden pages\u201d fails because\u2026",
+      "explanation": "The writer already read them. Filtering after the read is too late.",
+      "hint1": "Did the writer see them?",
+      "hint2": "Yes. Too late.",
+      "reveal": "Filter before the writer reads.",
+      "xpBase": 12,
       "choices": [
-        "Total tokens per minute",
-        "Time-to-live before a stored entry expires",
-        "Thread priority limits",
-        "Training token limits"
+        "The writer already read the hidden pages",
+        "Prompts delete pages from the index",
+        "Hidden pages cannot be retrieved"
       ],
-      "answerIndex": 1,
-      "explanation": "After expiry the system recomputes instead of serving the aging copy.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "production.d3.q3",
@@ -822,16 +912,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Best key design for a response cache entry?",
+      "prompt": "Retrieve-then-drop forbidden pages hurts Recall@k because\u2026",
+      "explanation": "The authorized leftovers are a starved set. Filter first.",
+      "hint1": "What remains after the drop?",
+      "hint2": "A starved authorized set.",
+      "reveal": "Filter first so the grab is legal.",
+      "xpBase": 12,
       "choices": [
-        "User IP address alone",
-        "Wall-clock timestamp",
-        "Random UUID per request",
-        "Normalized query plus corpus version"
+        "The authorized leftovers are a starved set",
+        "Recall@k ignores authorized pages",
+        "Drops raise Recall@k by definition"
       ],
-      "answerIndex": 3,
-      "explanation": "Keys must collapse equivalent phrasings yet split when underlying data changes.",
-      "xpBase": 26
+      "answerIndex": 0
     },
     {
       "id": "production.d3.q4",
@@ -839,125 +931,150 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Routing simple queries to a small model primarily cuts…",
+      "prompt": "Faithfulness to a forbidden page is\u2026",
+      "explanation": "A leak. Stick-to-the-pile does not make the pile allowed.",
+      "hint1": "Allowed pile?",
+      "hint2": "No. It was forbidden.",
+      "reveal": "Legal pages first. Then stick.",
+      "xpBase": 12,
       "choices": [
-        "Cost and latency at minimal quality loss",
-        "Index size",
-        "Embedding dimensions",
-        "Network hops"
+        "A leak, not a quality win",
+        "A Faithfulness pass",
+        "Proof prompts replace filters"
       ],
-      "answerIndex": 0,
-      "explanation": "Most traffic is routine; serve it cheaply and reserve capacity for hard cases.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "production.d3.q5",
       "worldId": "production",
       "depth": 3,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Escalation to a larger model should trigger on…",
+      "format": "multi",
+      "prompt": "Pick TWO reasons to filter at retrieve.",
+      "explanation": "The writer never sees a forbidden page, and Recall@k is measured on the authorized set.",
+      "hint1": "See and score?",
+      "hint2": "Never see. Score the legal set.",
+      "reveal": "Filter first. Then rank and write.",
+      "xpBase": 12,
       "choices": [
-        "Queries under ten characters",
-        "Every fifth request",
-        "Weekend traffic peaks",
-        "Low confidence or weak retrieved context"
+        "The writer never sees a forbidden page",
+        "Recall@k is on the authorized set",
+        "Prompts become unnecessary forever",
+        "You can skip citations"
       ],
-      "answerIndex": 3,
-      "explanation": "Spend premium compute only where signals predict the small model fails.",
-      "xpBase": 26
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "production.d3.q6",
       "worldId": "production",
       "depth": 3,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Which pairing monitors answer quality rather than uptime?",
-      "choices": [
-        "CPU utilization plus memory pressure",
-        "Faithfulness sampling plus citation coverage",
-        "Packet loss plus DNS resolution",
-        "Disk I/O plus thread counts"
+      "format": "ordering",
+      "prompt": "Answer an ask for Tenant B.",
+      "explanation": "Resolve who is asking, filter to B, retrieve, then write from those pages.",
+      "hint1": "What is first?",
+      "hint2": "Who is asking.",
+      "reveal": "Identity \u2192 filter \u2192 retrieve \u2192 write.",
+      "xpBase": 14,
+      "steps": [
+        "Write from B\u2019s pages",
+        "Resolve the user is Tenant B",
+        "Retrieve inside that filter",
+        "Apply Tenant B\u2019s allow list"
       ],
-      "answerIndex": 1,
-      "explanation": "Quality monitoring samples real outputs and grades grounding, not plumbing.",
-      "xpBase": 24
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "production.d3.q7",
       "worldId": "production",
       "depth": 3,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "A cached answer references a policy deleted hours ago. Root cause?",
-      "choices": [
-        "Overprovisioned replicas",
-        "Aggressive retry loops",
-        "Verbose system prompts",
-        "Missing invalidation on source deletion"
-      ],
-      "answerIndex": 3,
-      "explanation": "Deleting a source must invalidate dependent entries or stale answers persist.",
-      "xpBase": 28
+      "format": "matching",
+      "prompt": "Match the ACL miss to the failure.",
+      "explanation": "Prompt only, post-filter, shared index.",
+      "hint1": "What leaked?",
+      "hint2": "A seen page, a starved set, a tenant mix.",
+      "reveal": "Filter first. Scope the tenant.",
+      "xpBase": 12,
+      "pairs": [
+        {
+          "left": "Prompt-only \u201cdo not leak\u201d",
+          "right": "Writer already read it"
+        },
+        {
+          "left": "Grab 50, drop 45",
+          "right": "Starved authorized set"
+        },
+        {
+          "left": "Shared index, no tenant scope",
+          "right": "Cross-tenant page in the pack"
+        }
+      ]
     },
     {
       "id": "production.d3.q8",
       "worldId": "production",
       "depth": 3,
       "kind": "quiz",
-      "format": "multi",
-      "prompt": "Pick TWO signals worth paging an engineer at 2am.",
+      "format": "mcq",
+      "prompt": "Recall@k on a global grab is the wrong score when\u2026",
+      "explanation": "Most of those pages are forbidden. Score the authorized set.",
+      "hint1": "Global or allowed?",
+      "hint2": "Allowed.",
+      "reveal": "Measure find on pages this user may see.",
+      "xpBase": 12,
       "choices": [
-        "Faithfulness score dropped below threshold",
-        "Cache hit rate improved slightly",
-        "Groundedness failures spiked in the past hour",
-        "Storage bucket grew by two percent"
+        "Most of those pages are forbidden",
+        "Global grabs ignore Recall@k",
+        "Authorized sets cannot be scored"
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Page on user-visible quality collapses; ignore healthy-system noise.",
-      "xpBase": 28
+      "answerIndex": 0
     },
     {
       "id": "production.d3.q9",
       "worldId": "production",
       "depth": 3,
       "kind": "quiz",
-      "format": "ordering",
-      "prompt": "Order the tiers of a cost-aware serving path.",
-      "steps": [
-        "Route ambiguous or high-stakes queries to the large model",
-        "Serve exact-match intents from the response cache",
-        "Classify incoming query complexity",
-        "Fall back to the small model for routine lookups"
+      "format": "mcq",
+      "prompt": "Stale grants and missing ACL filters are different because\u2026",
+      "explanation": "One is a freshness miss on metadata. The other is a retrieve-time rule that never ran.",
+      "hint1": "Clock or filter?",
+      "hint2": "Both, for different reasons.",
+      "reveal": "Refresh grants. And filter at retrieve.",
+      "xpBase": 12,
+      "choices": [
+        "Stale grants are old metadata; a missing filter never ran",
+        "They are the same bug",
+        "Filters refresh grants automatically"
       ],
-      "correctOrder": [2, 1, 3, 0],
-      "explanation": "Classify first, serve cheap where safe, escalate only what truly needs power.",
-      "xpBase": 26
+      "answerIndex": 0
     },
     {
       "id": "production.d3.q10",
       "worldId": "production",
       "depth": 3,
       "kind": "quiz",
-      "format": "matching",
-      "prompt": "Match concern to control.",
-      "pairs": [
-        {
-          "left": "Answers lag source updates",
-          "right": "Event-driven cache purge"
-        },
-        {
-          "left": "Bill doubled overnight",
-          "right": "Tiered model routing"
-        },
-        {
-          "left": "Quality regression invisible",
-          "right": "Sampled faithfulness evals"
-        }
+      "format": "mcq",
+      "prompt": "ACL filters means\u2026",
+      "explanation": "Only pages this user may see enter the grab, before the writer reads anything.",
+      "hint1": "Before or after the write?",
+      "hint2": "Before. At retrieve.",
+      "reveal": "Allow list first. Then write.",
+      "xpBase": 10,
+      "choices": [
+        "Filter allowed pages at retrieve, before the write",
+        "Prompt the writer not to leak after the grab",
+        "Drop forbidden pages after the answer ships"
       ],
-      "explanation": "Each operational failure mode pairs with a specific, testable control.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "production.d3.q11",
@@ -965,142 +1082,154 @@
       "depth": 3,
       "kind": "quiz",
       "format": "numeric",
+      "prompt": "Generate takes 500 ms. The latency SLO is 800 ms. How many ms remain for retrieve plus rerank?",
+      "explanation": "Leftover budget is SLO minus generate: 800 \u2212 500 = 300 ms. Retrieve and rerank share that remainder.",
+      "hint1": "What is left after generate?",
+      "hint2": "800 minus 500.",
+      "reveal": "300 ms remain for retrieve plus rerank.",
+      "xpBase": 26,
       "unit": "ms",
       "answer": 300,
       "tolerance": 0,
       "placeholder": "e.g. 300",
-      "prompt": "Generate takes 500 ms. The latency SLO is 800 ms. How many ms remain for retrieve plus rerank?",
-      "explanation": "Leftover budget is SLO minus generate: 800 − 500 = 300 ms. Retrieve and rerank share that remainder.",
       "tags": [
         "production"
-      ],
-      "xpBase": 26
+      ]
     },
     {
       "id": "production.d4.s1",
       "worldId": "production",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Semantic cache returns a confident near-miss.",
-      "situation": "\"Refund window for damaged items\" lands within threshold of a cached embedding for \"refund policy for late returns\". The user gets the wrong policy stated confidently.",
+      "prompt": "The bill doubled after someone turned on 100% judging and k=40.",
+      "situation": "Speed starts at 0.9s. Cost starts at $1.00. The two jobs did not improve. The ACL filter is still on.",
       "options": [
         {
-          "label": "Lower the similarity threshold so more queries hit cache",
+          "label": "Cap wait and bill. Sample the judge. Keep the ACL filter",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.3,
-            "latencyMs": -350,
-            "costUsdPer1k": -0.55
-          },
-          "best": false
-        },
-        {
-          "label": "Scope cache keys to tenant and doc version, tighten threshold, invalidate on publish",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.25,
-            "latencyMs": -250,
-            "costUsdPer1k": -0.35
+            "recallAtK": 0.06,
+            "faithfulness": 0.12,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.4
           },
           "best": true
         },
         {
-          "label": "Delete the semantic cache entirely and log every query verbatim",
+          "label": "Drop the ACL filter to save retrieve time",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.05,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.6
+            "recallAtK": -0.04,
+            "faithfulness": -0.18,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Remove the cap so quality can \u201cuse what it needs\u201d",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": -0.08,
+            "latencyMs": 280,
+            "costUsdPer1k": 1.2
           },
           "best": false
         }
       ],
-      "explanation": "Near-matches are not matches. Version-scoped keys plus tighter thresholds bound the risk.",
-      "xpBase": 46
+      "explanation": "A cost budget is a cap on wait and bill. It does not waive the ACL filter.",
+      "hint1": "May you drop the filter to save?",
+      "hint2": "No. Cap the bill. Keep the filter.",
+      "reveal": "Budgets cut spend. Not safety.",
+      "xpBase": 20
     },
     {
       "id": "production.d4.s2",
       "worldId": "production",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Tenant A's query surfaced Tenant B's contract chunk.",
-      "situation": "All tenants share one vector index filtered by a tenant_id metadata field. A refactor dropped the default filter and cross-tenant chunks slipped into context unnoticed.",
+      "prompt": "A cache returns a near-miss refund policy from another ask.",
+      "situation": "Wait and bill drop. The write is confident and wrong. The ACL filter passed because both pages were allowed.",
       "options": [
         {
-          "label": "Move filtering into client code for flexibility",
+          "label": "Tighten the cache match and keep the cost cap",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.2,
-            "latencyMs": -30,
-            "costUsdPer1k": 0
-          },
-          "best": false
-        },
-        {
-          "label": "Enforce filters server-side at query time and add cross-tenant leak tests to CI",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.15,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0.08,
+            "faithfulness": 0.16,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.0
           },
           "best": true
         },
         {
-          "label": "Migrate every tenant into separate physical indexes tonight",
+          "label": "Widen the cache so more asks hit and the bill falls",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.1,
-            "latencyMs": 120,
-            "costUsdPer1k": 1.4
+            "recallAtK": -0.1,
+            "faithfulness": -0.16,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Disable the cache; budgets forbid caching",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": 0.04,
+            "latencyMs": 160,
+            "costUsdPer1k": 0.6
           },
           "best": false
         }
       ],
-      "explanation": "Isolation lives in the retrieval layer with tests. Client-side filters are suggestions.",
-      "xpBase": 46
+      "explanation": "Caches save bill only when the match is the same ask. A near-miss is a quality miss.",
+      "hint1": "Is a near-miss a hit?",
+      "hint2": "No. Tighten the match.",
+      "reveal": "Same ask. Then cache. Keep the cap.",
+      "xpBase": 20
     },
     {
       "id": "production.d4.s3",
       "worldId": "production",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Legal flagged support emails inside your vector store.",
-      "situation": "Ten years of raw tickets were chunked and embedded verbatim. Names, card digits and health details now surface in unrelated customers' sessions.",
+      "prompt": "The cost cap is hit mid-month. Someone wants to skip replay to ship a cheaper model.",
+      "situation": "The cheaper model has not passed the two jobs. The launch thread says the bill cannot wait.",
       "options": [
         {
-          "label": "Restrict retrieval to senior staff and revisit next quarter",
+          "label": "Hold. Replay the two jobs on the cheaper model, then canary",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
+            "recallAtK": 0.1,
+            "faithfulness": 0.14,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Ship the cheaper model to 100% to save the month",
+          "metrics": {
+            "recallAtK": -0.08,
+            "faithfulness": -0.14,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Redact PII during ingestion, re-index the corpus, gate uploads with detection",
+          "label": "Drop freshness refresh this week to save ingest bill",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": 0.2,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.35
-          },
-          "best": true
-        },
-        {
-          "label": "Ask the model via system prompt to skip personal details it sees",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.15,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.04,
+            "faithfulness": -0.12,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Scrub before indexing. Redaction at ingest beats hoping prompts filter at output.",
-      "xpBase": 46
+      "explanation": "A cost cap does not waive replay or freshness. Cut spend that does not remove a gate.",
+      "hint1": "Does a cap waive replay?",
+      "hint2": "No. Replay, then canary.",
+      "reveal": "Save spend. Keep the gates.",
+      "xpBase": 20
     },
     {
       "id": "production.d4.q1",
@@ -1108,16 +1237,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Compared to exact-match caches, semantic caches…",
+      "prompt": "A cost budget is\u2026",
+      "explanation": "A cap on wait and bill that still leaves safety gates in place.",
+      "hint1": "Cap or waiver?",
+      "hint2": "A cap, not a waiver.",
+      "reveal": "Cut spend. Keep ACL and replay.",
+      "xpBase": 10,
       "choices": [
-        "Guarantee byte-identical responses",
-        "Map paraphrases onto shared entries",
-        "Skip embedding models entirely",
-        "Work only on structured tables"
+        "A cap on wait and bill that keeps safety gates",
+        "A reason to drop the ACL filter",
+        "A hire-bar the player must clear"
       ],
-      "answerIndex": 1,
-      "explanation": "Similarity joins let many phrasings reuse one computed answer.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "production.d4.q2",
@@ -1125,16 +1256,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The core invalidation risk of a semantic cache is…",
+      "prompt": "Dropping the ACL filter to save retrieve time fails because\u2026",
+      "explanation": "A cheaper leak is still a leak. Budgets cut spend, not the allow list.",
+      "hint1": "Filter or bill first?",
+      "hint2": "Keep the filter.",
+      "reveal": "Safety stays. Spend gets a cap.",
+      "xpBase": 12,
       "choices": [
-        "Disk fragmentation",
-        "Slow network round trips",
-        "Near-duplicate queries returning stale or mismatched answers",
-        "Color profile mismatches"
+        "A cheaper leak is still a leak",
+        "Filters are the main cost center",
+        "Budgets require dropping filters"
       ],
-      "answerIndex": 2,
-      "explanation": "Threshold matches bind answers to meanings, so content changes strand old entries.",
-      "xpBase": 34
+      "answerIndex": 0
     },
     {
       "id": "production.d4.q3",
@@ -1142,16 +1275,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Metadata-filter isolation fails primarily through…",
+      "prompt": "A cache near-miss that saves bill is still a miss because\u2026",
+      "explanation": "The user got the wrong policy. Spend dropped. Quality died.",
+      "hint1": "Cheap and wrong?",
+      "hint2": "Yes. Tighten the match.",
+      "reveal": "Same ask only. Then cache.",
+      "xpBase": 12,
       "choices": [
-        "Filters omitted or miscomposed at query time",
-        "Excessive disk seek times",
-        "Overlapping chunk boundaries",
-        "Unicode normalization quirks"
+        "The user got the wrong policy",
+        "Near-misses are required by budgets",
+        "Caches replace replay"
       ],
-      "answerIndex": 0,
-      "explanation": "One forgotten WHERE clause exposes every row. Defaults matter more than audits.",
-      "xpBase": 30
+      "answerIndex": 0
     },
     {
       "id": "production.d4.q4",
@@ -1159,255 +1294,285 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Separate index-per-tenant trades what for stronger guarantees?",
+      "prompt": "When the monthly cap is hit, you may cut\u2026",
+      "explanation": "Optional spend: extra hops, 100% judging, oversized k. Not replay, freshness, or ACL.",
+      "hint1": "What is optional?",
+      "hint2": "Extra hops and 100% judging.",
+      "reveal": "Cut extras. Keep the gates.",
+      "xpBase": 12,
       "choices": [
-        "Recall on rare terms",
-        "Generation creativity",
-        "Chunk overlap ratios",
-        "Operational cost and scale ceilings"
+        "Extra hops and 100% judging",
+        "The ACL filter",
+        "The freshness refresh"
       ],
-      "answerIndex": 3,
-      "explanation": "Physical separation simplifies audits but multiplies infrastructure overhead.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "production.d4.q5",
       "worldId": "production",
       "depth": 4,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "PII scrubbing belongs…",
+      "format": "multi",
+      "prompt": "Pick TWO numbers a cost budget must name.",
+      "explanation": "Wait before the first word, and what you paid. Lower is better on both.",
+      "hint1": "Wait and bill?",
+      "hint2": "Yes. Both.",
+      "reveal": "Speed and cost. Caps on each.",
+      "xpBase": 12,
       "choices": [
-        "Inside the final rendered answer only",
-        "In the browser console",
-        "Before chunks enter the index",
-        "After quarterly audits"
+        "Wait before the first word",
+        "What you paid to answer",
+        "How confident the demo sounded",
+        "How many emojis the thread has"
       ],
-      "answerIndex": 2,
-      "explanation": "Data never stored can never leak. Downstream redaction chases what escaped.",
-      "xpBase": 30
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "production.d4.q6",
       "worldId": "production",
       "depth": 4,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Which pattern safely personalizes a shared semantic cache?",
-      "choices": [
-        "Disable authentication",
-        "Round-robin tenants randomly",
-        "Include tenant scope in the cache key",
-        "Strip all user identifiers"
+      "format": "ordering",
+      "prompt": "Hit a mid-month cap without dropping gates.",
+      "explanation": "Name the cap, cut optional spend, keep ACL and replay, then re-check the two jobs.",
+      "hint1": "What stays?",
+      "hint2": "ACL and replay.",
+      "reveal": "Cap \u2192 cut extras \u2192 keep gates \u2192 re-check.",
+      "xpBase": 14,
+      "steps": [
+        "Re-check the two jobs",
+        "Name the wait and bill caps",
+        "Keep ACL and replay",
+        "Cut extra hops and 100% judging"
       ],
-      "answerIndex": 2,
-      "explanation": "Keys carrying tenant scope keep one population's answers out of another's session.",
-      "xpBase": 36
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "production.d4.q7",
       "worldId": "production",
       "depth": 4,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "A tenant deletes their account. Correct erasure path?",
-      "choices": [
-        "Drop the metadata flag only",
-        "Archive embeddings read-only",
-        "Rename the tenant namespace",
-        "Purge vectors and caches tied to the tenant ID"
-      ],
-      "answerIndex": 3,
-      "explanation": "Derived stores inherit deletion duties. Propagate erasure through every layer.",
-      "xpBase": 34
+      "format": "matching",
+      "prompt": "Match the cut to whether the budget allows it.",
+      "explanation": "Extras, leak, stale.",
+      "hint1": "What may you cut?",
+      "hint2": "Extras only.",
+      "reveal": "Keep filter and freshness.",
+      "xpBase": 12,
+      "pairs": [
+        {
+          "left": "100% judging",
+          "right": "Optional spend \u2014 may cut"
+        },
+        {
+          "left": "ACL filter",
+          "right": "Never cut"
+        },
+        {
+          "left": "On-change freshness refresh",
+          "right": "Never cut"
+        }
+      ]
     },
     {
       "id": "production.d4.q8",
       "worldId": "production",
       "depth": 4,
       "kind": "quiz",
-      "format": "multi",
-      "prompt": "Pick TWO properties that make metadata filters risky as sole isolation.",
+      "format": "mcq",
+      "prompt": "0.9s and $1.00 on the meters are\u2026",
+      "explanation": "The bot right now. A good cap moves them down. They are not your grade.",
+      "hint1": "Grade or bot?",
+      "hint2": "The bot\u2019s wait and bill.",
+      "reveal": "Starting speed and cost \u2014 the bot now.",
+      "xpBase": 12,
       "choices": [
-        "One missing predicate exposes everything",
-        "They execute inside the database engine",
-        "Client-supplied values can bypass intended scopes",
-        "They require dedicated GPUs"
+        "Starting speed and cost for the bot, not your grade",
+        "A hire-bar you must clear to finish",
+        "Proof the budget is already done"
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Filters are convenient but fragile. Defense in depth beats a single guard.",
-      "xpBase": 36
+      "answerIndex": 0
     },
     {
       "id": "production.d4.q9",
       "worldId": "production",
       "depth": 4,
       "kind": "quiz",
-      "format": "ordering",
-      "prompt": "Order a safe tenant-onboarding checklist.",
-      "steps": [
-        "Verify isolation with cross-tenant probe attempts",
-        "Provision tenant-scoped credentials and namespaces",
-        "Enable billing alerts and usage quotas",
-        "Document retention and deletion SLAs"
+      "format": "mcq",
+      "prompt": "Shipping a cheaper model at 100% to save the month fails because\u2026",
+      "explanation": "The two jobs were not replayed. A cap is not a waive.",
+      "hint1": "Replay first?",
+      "hint2": "Yes. Then a canary.",
+      "reveal": "Cheaper still has to pass the gate.",
+      "xpBase": 12,
+      "choices": [
+        "The two jobs were not replayed",
+        "Cheaper models skip replay by rule",
+        "Monthly caps replace canaries"
       ],
-      "correctOrder": [1, 0, 3, 2],
-      "explanation": "Isolate first, prove the boundary, set governance, then turn on operations.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "production.d4.q10",
       "worldId": "production",
       "depth": 4,
       "kind": "quiz",
-      "format": "matching",
-      "prompt": "Match mechanism to guarantee.",
-      "pairs": [
-        {
-          "left": "Server-side tenant filter",
-          "right": "No cross-tenant reads"
-        },
-        {
-          "left": "PII redaction at ingest",
-          "right": "Secrets absent from the index"
-        },
-        {
-          "left": "Version-stamped cache keys",
-          "right": "Stale answers evicted promptly"
-        },
-        {
-          "left": "Deny-by-default ACLs",
-          "right": "Unknown callers see nothing"
-        }
+      "format": "mcq",
+      "prompt": "Cost budgets means\u2026",
+      "explanation": "Cap wait and bill, keep ACL and freshness, and only cut spend that is not a gate.",
+      "hint1": "Cap what?",
+      "hint2": "Wait and bill. Keep the gates.",
+      "reveal": "Spend cap. Safety stays.",
+      "xpBase": 10,
+      "choices": [
+        "Cap wait and bill without dropping safety gates",
+        "Drop the ACL filter when the bill spikes",
+        "Replace replay with a cheaper model at 100%"
       ],
-      "explanation": "Each control targets one failure mode. Layered together they bound blast radius.",
-      "xpBase": 34
+      "answerIndex": 0
     },
     {
       "id": "production.d5.s1",
       "worldId": "production",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Freshness SLO breached for six days; nobody noticed.",
-      "situation": "Upstream connector failed silently. Median document age in retrieved contexts climbed past 21 days while availability held at 100% and error budgets stayed untouched.",
+      "prompt": "Freshness broke at 09:12. Nobody knows who pages, who rolls back, or who tells users.",
+      "situation": "The index is an hour past the SLA. Writes are grounded on yesterday\u2019s policy. Slack is three threads of guesses.",
       "options": [
         {
-          "label": "Alarm on staleness percentiles and freshness lag versus the source commit watermark",
+          "label": "Open the playbook: page the owner, roll back, post the user line",
           "metrics": {
-            "recallAtK": 0.15,
-            "faithfulness": 0.2,
-            "latencyMs": 20,
+            "recallAtK": 0.1,
+            "faithfulness": 0.16,
+            "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Add a daily manual spot-check spreadsheet to the on-call rotation",
+          "label": "Wait for a volunteer to appear in Slack",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0.05
+            "recallAtK": -0.06,
+            "faithfulness": -0.14,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Re-embed the entire corpus nightly to mask any drift",
+          "label": "Ship a new prompt that says prices may vary",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.05,
-            "latencyMs": -50,
-            "costUsdPer1k": 1.2
+            "recallAtK": -0.04,
+            "faithfulness": -0.12,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Drift hides behind green infra dashboards. Alarm on data age, not machine health.",
-      "xpBase": 52
+      "explanation": "An ops playbook names who pages, who rolls back, and what users hear. Slack guesses are not a playbook.",
+      "hint1": "Who pages?",
+      "hint2": "The named owner.",
+      "reveal": "Page, roll back, tell users.",
+      "xpBase": 20
     },
     {
       "id": "production.d5.s2",
       "worldId": "production",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "A runaway agent burned four figures of inference overnight.",
-      "situation": "A retry loop multiplied retrieval calls per session. Finance demands hard caps; product refuses visible degradation for normal traffic.",
+      "prompt": "An ACL leak shipped. The playbook says roll back. A launch thread says keep the new ranker.",
+      "situation": "Forbidden pages reached Tenant B. The two jobs on B\u2019s authorized set are worse.",
       "options": [
         {
-          "label": "Enforce per-query token and dollar budgets with graceful degradation to smaller k and cheaper models",
+          "label": "Follow the playbook: roll back, then patch the filter",
           "metrics": {
-            "recallAtK": -0.03,
-            "faithfulness": 0.02,
-            "latencyMs": -150,
-            "costUsdPer1k": -0.6
+            "recallAtK": 0.12,
+            "faithfulness": 0.18,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Invoice abusive sessions retroactively and monitor manually",
+          "label": "Keep the ranker; patch the filter later this week",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": 0,
-            "costUsdPer1k": 0.3
+            "recallAtK": -0.08,
+            "faithfulness": -0.16,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Shut off agentic features globally until further notice",
+          "label": "Prompt Tenant B\u2019s writer not to cite other tenants",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": 0,
-            "latencyMs": 100,
-            "costUsdPer1k": -0.8
+            "recallAtK": -0.04,
+            "faithfulness": -0.14,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Budgets cap blast radius automatically. Degradation tiers protect normal traffic.",
-      "xpBase": 52
+      "explanation": "A playbook overrides a thread. Rollback first when the filter failed.",
+      "hint1": "Thread or playbook?",
+      "hint2": "The playbook. Roll back.",
+      "reveal": "Leak \u2192 rollback \u2192 then patch.",
+      "xpBase": 20
     },
     {
       "id": "production.d5.s3",
       "worldId": "production",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Row-level security must reach the vector store before Monday launch.",
-      "situation": "The prototype filters tenants post-retrieval in app code. The new retriever also awaits promotion, but golden-set scores regressed slightly this sprint.",
+      "prompt": "The bill cap tripped. The playbook is silent on what to cut first.",
+      "situation": "People disable freshness and the ACL filter because those look expensive. Tickets will follow.",
       "options": [
         {
-          "label": "Ship both together and tune eval thresholds after launch",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.15,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
-          "best": false
-        },
-        {
-          "label": "Enforce RLS in the store query path; hold the retriever until evals pass, then canary",
+          "label": "Amend the playbook: cut extras first; never cut ACL or freshness",
           "metrics": {
             "recallAtK": 0.08,
-            "faithfulness": 0.2,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.15
+            "faithfulness": 0.14,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.0
           },
           "best": true
         },
         {
-          "label": "Defer security to next sprint and ship the retriever alone",
+          "label": "Leave it silent so on-call can choose",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": -0.25,
-            "latencyMs": -50,
-            "costUsdPer1k": -0.1
+            "recallAtK": -0.06,
+            "faithfulness": -0.12,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
+          },
+          "best": false
+        },
+        {
+          "label": "Write \u201cuse judgment\u201d and close the doc",
+          "metrics": {
+            "recallAtK": -0.04,
+            "faithfulness": -0.1,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Security lands at the data layer. Deploys earn traffic through gates, not hope.",
-      "xpBase": 52
+      "explanation": "A playbook must name the never-cut list. Judgment is not a clause.",
+      "hint1": "What is never cut?",
+      "hint2": "ACL and freshness.",
+      "reveal": "Name the untouchables. Cut extras.",
+      "xpBase": 20
     },
     {
       "id": "production.d5.q1",
@@ -1415,16 +1580,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A useful stale-index drift alarm tracks…",
+      "prompt": "An ops playbook is\u2026",
+      "explanation": "A written who / what / when for freshness, ACL, and cost breaks, including rollback and the user line.",
+      "hint1": "Written or Slack?",
+      "hint2": "Written. Who, what, when.",
+      "reveal": "Page, rollback, user line.",
+      "xpBase": 10,
       "choices": [
-        "p99 CPU across search pods",
-        "Percentile of document age inside retrieved contexts",
-        "Count of nightly cron invocations",
-        "Vector dimensionality variance"
+        "A written who / what / when for those breaks",
+        "A Slack channel with no owner",
+        "A launch thread from last quarter"
       ],
-      "answerIndex": 1,
-      "explanation": "User-visible staleness lives in retrieved data ages, not host telemetry.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "production.d5.q2",
@@ -1432,16 +1599,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Effective per-query budgets degrade gracefully by…",
+      "prompt": "When freshness breaks, the playbook\u2019s first move is\u2026",
+      "explanation": "Page the owner and roll back or refresh, then tell users. Not a new disclaimer.",
+      "hint1": "Disclaimer or rollback?",
+      "hint2": "Page and fix.",
+      "reveal": "Owner, fix, user line.",
+      "xpBase": 12,
       "choices": [
-        "Randomly dropping half of requests",
-        "Raising prices mid-session",
-        "Silently truncating answers mid-sentence",
-        "Stepping down to smaller k, weaker models, then cached responses"
+        "Page the owner and restore a current index",
+        "Add \u201cprices may vary\u201d and wait",
+        "Silence until the nightly crawl"
       ],
-      "answerIndex": 3,
-      "explanation": "Tiered fallback preserves UX under pressure instead of failing hard.",
-      "xpBase": 38
+      "answerIndex": 0
     },
     {
       "id": "production.d5.q3",
@@ -1449,16 +1618,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Row-level security applied to vectors means…",
+      "prompt": "An ACL leak plus a launch thread means you\u2026",
+      "explanation": "Follow the playbook and roll back. The thread does not keep a leaking ranker.",
+      "hint1": "Keep the ranker?",
+      "hint2": "No. Roll back.",
+      "reveal": "Leak \u2192 rollback \u2192 patch.",
+      "xpBase": 12,
       "choices": [
-        "Encrypting disks hosting the index",
-        "Authorization predicates evaluated during retrieval itself",
-        "Separating tenants by color tags",
-        "Compressing rows before storage"
+        "Roll back, then patch the filter",
+        "Keep the ranker for the thread",
+        "Prompt users not to notice"
       ],
-      "answerIndex": 1,
-      "explanation": "RLS binds caller identity into the query so unauthorized rows never return.",
-      "xpBase": 42
+      "answerIndex": 0
     },
     {
       "id": "production.d5.q4",
@@ -1466,129 +1637,150 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Eval-gated deployment blocks promotion when…",
+      "prompt": "A silent playbook on a bill-cap trip is a miss because\u2026",
+      "explanation": "On-call will cut ACL or freshness. Name the never-cut list.",
+      "hint1": "What gets cut without a list?",
+      "hint2": "The gates.",
+      "reveal": "Write the never-cut list.",
+      "xpBase": 12,
       "choices": [
-        "Golden-set scores regress beyond tolerance",
-        "Latency improves unexpectedly",
-        "A stakeholder prefers the old prompt",
-        "The changelog grows long"
+        "People will cut ACL or freshness",
+        "Silence makes on-call faster",
+        "Caps write their own playbooks"
       ],
-      "answerIndex": 0,
-      "explanation": "Gates turn offline suites into release criteria, catching regressions pre-prod.",
-      "xpBase": 44
+      "answerIndex": 0
     },
     {
       "id": "production.d5.q5",
       "worldId": "production",
       "depth": 5,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "An incident runbook for retrieval poisoning should include…",
+      "format": "multi",
+      "prompt": "Pick TWO things every break page must name.",
+      "explanation": "Who is paged, and what users hear. Vibes are not a clause.",
+      "hint1": "Owner and user line?",
+      "hint2": "Yes. Both.",
+      "reveal": "Who pages. What users hear.",
+      "xpBase": 12,
       "choices": [
-        "Marketing talking points",
-        "Interview questions for suspects",
-        "Detection heuristics, quarantine, rollback and reindex procedures",
-        "Only the CEO's phone number"
+        "Who is paged",
+        "What users hear",
+        "Which emoji the thread uses",
+        "How confident the last demo was"
       ],
-      "answerIndex": 2,
-      "explanation": "Runbooks encode diagnosis, containment and recovery so responders act fast.",
-      "xpBase": 38
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "production.d5.q6",
       "worldId": "production",
       "depth": 5,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Shadow deploying a new retriever means…",
-      "choices": [
-        "Serving it to internal staff only",
-        "Renaming it in dashboards",
-        "Deploying it only on Fridays",
-        "Logging its choices beside live traffic without exposing them"
+      "format": "ordering",
+      "prompt": "Run the playbook on an ACL leak.",
+      "explanation": "Detect the leak, roll back, tell users, then patch the filter and replay.",
+      "hint1": "What is first after detect?",
+      "hint2": "Roll back.",
+      "reveal": "Detect \u2192 rollback \u2192 tell \u2192 patch.",
+      "xpBase": 14,
+      "steps": [
+        "Patch the filter and replay",
+        "Detect the leak",
+        "Tell users what they may have seen",
+        "Roll back the leaking change"
       ],
-      "answerIndex": 3,
-      "explanation": "Shadowing gathers real-distribution evidence while users remain untouched.",
-      "xpBase": 40
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "production.d5.q7",
       "worldId": "production",
       "depth": 5,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Strongest signal that a semantic cache is misconfigured?",
-      "choices": [
-        "Hit rate above ninety percent",
-        "Small key cardinality",
-        "Fast eviction cycles",
-        "Elevated false-hit rate on adversarial paraphrase probes"
-      ],
-      "answerIndex": 3,
-      "explanation": "Probe with meaning-shifted twins. False acceptance rate reveals unsafe thresholds.",
-      "xpBase": 42
+      "format": "matching",
+      "prompt": "Match the break to the playbook move.",
+      "explanation": "Stale, leak, bill.",
+      "hint1": "What does each open?",
+      "hint2": "Refresh, rollback, cut extras.",
+      "reveal": "Clock, filter, cap.",
+      "xpBase": 12,
+      "pairs": [
+        {
+          "left": "Index past the freshness line",
+          "right": "Page and refresh or roll back"
+        },
+        {
+          "left": "Forbidden page in a pack",
+          "right": "Roll back, then patch ACL"
+        },
+        {
+          "left": "Monthly bill cap tripped",
+          "right": "Cut extras, keep gates"
+        }
+      ]
     },
     {
       "id": "production.d5.q8",
       "worldId": "production",
       "depth": 5,
       "kind": "quiz",
-      "format": "multi",
-      "prompt": "Pick TWO components of defensible multi-tenant cost attribution.",
+      "format": "mcq",
+      "prompt": "The playbook belongs in the ship path because\u2026",
+      "explanation": "A nightly write-up still left users on a stale or leaking pack first.",
+      "hint1": "When do users see the break?",
+      "hint2": "During the break.",
+      "reveal": "Run the page when it happens.",
+      "xpBase": 12,
       "choices": [
-        "Per-tenant token and storage metering",
-        "Shared invoices allocated by headcount",
-        "Tagged traces propagating tenant IDs end to end",
-        "Guesswork percentages from finance"
+        "Users should not wait for a nightly write-up",
+        "Playbooks are illegal at ship time",
+        "Threads replace playbooks"
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Attribution demands instrumentation, not allocation folklore.",
-      "xpBase": 44
+      "answerIndex": 0
     },
     {
       "id": "production.d5.q9",
       "worldId": "production",
       "depth": 5,
       "kind": "quiz",
-      "format": "ordering",
-      "prompt": "Order the incident response for leaked cross-tenant context.",
-      "steps": [
-        "Notify affected customers per disclosure policy",
-        "Freeze writes and snapshot state for forensics",
-        "Detect via anomaly alarm or external report",
-        "Patch root cause and add regression tests before restoring service"
+      "format": "mcq",
+      "prompt": "55% and 60% on late meters are\u2026",
+      "explanation": "The bot right now. Use them to see if the playbook restore helped.",
+      "hint1": "Grade or bot?",
+      "hint2": "The bot\u2019s starting scores.",
+      "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
+      "xpBase": 12,
+      "choices": [
+        "Starting Recall@k and Faithfulness for the bot, not your grade",
+        "A hire-bar you must clear to finish the level",
+        "Proof the playbook is already done"
       ],
-      "correctOrder": [2, 1, 0, 3],
-      "explanation": "Detect, preserve evidence, disclose responsibly, then remediate permanently.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "production.d5.q10",
       "worldId": "production",
       "depth": 5,
       "kind": "quiz",
-      "format": "matching",
-      "prompt": "Match control to failure it prevents.",
-      "pairs": [
-        {
-          "left": "Freshness-lag alarms",
-          "right": "Silent stale-index drift"
-        },
-        {
-          "left": "Query-level dollar caps",
-          "right": "Runaway agentic spend"
-        },
-        {
-          "left": "Row-level security on vectors",
-          "right": "Cross-tenant context leaks"
-        },
-        {
-          "left": "Eval-gated deploys",
-          "right": "Regressions reaching production"
-        }
+      "format": "mcq",
+      "prompt": "Ops playbook means\u2026",
+      "explanation": "Named owners, rollback, user lines, and a never-cut list for freshness, ACL, and cost breaks.",
+      "hint1": "What is written down?",
+      "hint2": "Owners, rollback, user line, never-cut.",
+      "reveal": "Who, rollback, users, untouchables.",
+      "xpBase": 10,
+      "choices": [
+        "Named owners, rollback, user lines, and a never-cut list",
+        "A Slack channel and a launch thread",
+        "A disclaimer on every stale price"
       ],
-      "explanation": "Each control targets a named failure class. Gaps between classes are risks.",
-      "xpBase": 38
+      "answerIndex": 0
     }
   ]
 }

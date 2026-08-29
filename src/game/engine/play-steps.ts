@@ -51,14 +51,15 @@ function isTeachFirstWorld(worldId: string): boolean {
     worldId === 'eval-metrics' ||
     worldId === 'faithfulness' ||
     worldId === 'context-eng' ||
-    worldId === 'agentic-rag'
+    worldId === 'agentic-rag' ||
+    worldId === 'production'
   )
 }
 
 /**
- * Worlds 1–11 are teach-first: two explain panels → scenario → 3 quizzes.
+ * Worlds 1–12 are teach-first: two explain panels → scenario → 3 quizzes.
  * No ParamLab or sandbox until those knobs have been taught in that world.
- * Other worlds keep Epic 3 action-first (sandbox / lab, then optional explain).
+ * Unconverted lab worlds keep Epic 3 action-first (sandbox / lab, then optional explain).
  */
 export function buildPlaySteps(
   world: WorldFile,

@@ -147,6 +147,18 @@ import {
   PathNotLastLineVisual,
   StopBudgetVisual,
 } from '../design/visuals/World11Visuals'
+import {
+  AclAtRetrieveVisual,
+  CostBudgetMetersVisual,
+  CostCapVisual,
+  FreshClockVisual,
+  NameAclScoresVisual,
+  NameFreshSlaVisual,
+  NameShipSafelyVisual,
+  OpsCardVisual,
+  OpsNeverCutVisual,
+  ShipGateVisual,
+} from '../design/visuals/World12Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -179,7 +191,8 @@ function hideTeachChrome(worldId: string | undefined): boolean {
     worldId === 'eval-metrics' ||
     worldId === 'faithfulness' ||
     worldId === 'context-eng' ||
-    worldId === 'agentic-rag'
+    worldId === 'agentic-rag' ||
+    worldId === 'production'
   )
 }
 
@@ -378,6 +391,23 @@ function VisualFor({
     if (depth === 4) return <PassCapRefuseVisual />
     return <PathNotLastLineVisual />
   }
+  if (worldId === 'production') {
+    if (visual === 'ship-gate') return <ShipGateVisual />
+    if (visual === 'name-ship-safely') return <NameShipSafelyVisual />
+    if (visual === 'fresh-clock') return <FreshClockVisual />
+    if (visual === 'name-fresh-sla') return <NameFreshSlaVisual />
+    if (visual === 'acl-at-retrieve') return <AclAtRetrieveVisual />
+    if (visual === 'name-acl-scores') return <NameAclScoresVisual />
+    if (visual === 'cost-cap') return <CostCapVisual />
+    if (visual === 'cost-budget-meters') return <CostBudgetMetersVisual />
+    if (visual === 'ops-card') return <OpsCardVisual />
+    if (visual === 'ops-never-cut') return <OpsNeverCutVisual />
+    if (depth != null && depth === 1) return <ShipGateVisual />
+    if (depth === 2) return <FreshClockVisual />
+    if (depth === 3) return <AclAtRetrieveVisual />
+    if (depth === 4) return <CostCapVisual />
+    return <OpsCardVisual />
+  }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />
   if (visual === 'few-pages') return <FewPagesVisual />
@@ -402,7 +432,7 @@ function safeHighlight(worldId: string | undefined): string {
   if (worldId === 'vector-search' || worldId === 'hybrid-rrf' || worldId === 'agentic-rag') return 'retrieve'
   if (worldId === 'reranking') return 'rerank'
   if (worldId === 'query-rewrite') return 'retrieve'
-  if (worldId === 'rag-basics' || worldId === 'context-eng') return 'generate'
+  if (worldId === 'rag-basics' || worldId === 'context-eng' || worldId === 'production') return 'generate'
   if (worldId === 'eval-metrics' || worldId === 'faithfulness') return 'eval'
   return 'ingest'
 }

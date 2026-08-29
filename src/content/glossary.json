@@ -233,8 +233,8 @@
   {
     "tag": "production",
     "term": "Production RAG",
-    "shortDef": "Caching, cost, permissions, freshness SLOs.",
-    "longDef": "Production means ACL-filtered retrieval, cache per-user, freshness SLOs, and eval gates that block regressions before users see them.",
+    "shortDef": "Ship only when the two jobs hold for live users.",
+    "longDef": "Replay the two jobs on labeled asks, then canary a slice with a rollback ready. A launch thread or a fluent demo is not a ship gate.",
     "firstIntroduced": { "worldId": "production", "depth": 1 },
     "related": ["faithfulness", "context-recall"]
   },

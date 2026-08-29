@@ -47,6 +47,7 @@ describe('World 4/5 map and lesson chrome stay quiet', () => {
     expect(fn).toMatch(/faithfulness/)
     expect(fn).toMatch(/context-eng/)
     expect(fn).toMatch(/agentic-rag/)
+    expect(fn).toMatch(/production/)
   })
 
   it('none/missing visuals cannot fall through to the pipeline widget on Worlds 4–5', () => {
@@ -60,6 +61,7 @@ describe('World 4/5 map and lesson chrome stay quiet', () => {
     const w9At = src.indexOf("if (worldId === 'faithfulness')")
     const w10At = src.indexOf("if (worldId === 'context-eng')")
     const w11At = src.indexOf("if (worldId === 'agentic-rag')")
+    const w12At = src.indexOf("if (worldId === 'production')")
     const pipelineAt = src.indexOf("if (visual === 'pipeline')")
     expect(noneAt).toBeGreaterThan(-1)
     expect(w4At).toBeGreaterThan(noneAt)
@@ -70,7 +72,8 @@ describe('World 4/5 map and lesson chrome stay quiet', () => {
     expect(w9At).toBeGreaterThan(w8At)
     expect(w10At).toBeGreaterThan(w9At)
     expect(w11At).toBeGreaterThan(w10At)
-    expect(pipelineAt).toBeGreaterThan(w11At)
+    expect(w12At).toBeGreaterThan(w11At)
+    expect(pipelineAt).toBeGreaterThan(w12At)
   })
 
   it('World 4/5 play prompts stay ≤280 and explanations ≤200', () => {

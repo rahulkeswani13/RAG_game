@@ -47,3 +47,9 @@ test('agentic-rag play path is teach-first, not a ParamLab', async ({ page }) =>
   await expect(page.getByText('Look, write, check', { exact: true })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
 })
+
+test('production play path is teach-first, not a ParamLab', async ({ page }) => {
+  await page.goto('/world/production/play/1')
+  await expect(page.getByText('Hold the ship', { exact: true })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
+})

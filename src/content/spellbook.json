@@ -219,9 +219,9 @@
     "id": "production",
     "glossaryTerm": "production",
     "worldId": "production",
-    "definition": "Caching, cost, permissions, and freshness SLOs in a live system.",
-    "example": "ACL filter at retrieve time; cache per-user; alert on stale sitemaps.",
-    "antiPattern": "Prompting the model not to leak docs it already retrieved."
+    "definition": "Ship when the two jobs hold, then canary a slice with a rollback.",
+    "example": "Hold the noon flip. Replay the frozen set, then send a small slice.",
+    "antiPattern": "Shipping because the launch thread is written."
   },
   {
     "id": "fine-tuning",

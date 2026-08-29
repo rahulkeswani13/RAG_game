@@ -448,15 +448,21 @@ function teachFirstWorld(worldId: string): boolean {
     worldId === 'eval-metrics' ||
     worldId === 'faithfulness' ||
     worldId === 'context-eng' ||
-    worldId === 'agentic-rag'
+    worldId === 'agentic-rag' ||
+    worldId === 'production'
   )
 }
 
 /**
  * Labels (and which dials exist) for scenario meters.
- * Worlds 1–11 hide untaught dials; other worlds keep current jargon.
+ * Worlds 1–12 hide untaught dials; other worlds keep current jargon.
  */
 export function meterCopy(worldId: string, depth: number): MeterLabel[] {
+  if (worldId === 'production') {
+    if (depth <= 2) return W9_PLAIN
+    if (depth === 3) return W9_NAMED
+    return W9_NAMED_WITH_BUDGET
+  }
   if (worldId === 'agentic-rag') {
     if (depth <= 2) return W9_PLAIN
     if (depth === 3) return W9_NAMED
@@ -617,6 +623,15 @@ export function scenarioCoach(worldId: string, depth: number): string {
   if (worldId === 'agentic-rag' && depth >= 4) {
     return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
   }
+  if (worldId === 'production' && depth <= 2) {
+    return 'Choose a change. The two bars start at 55% and 60% — that is the bot right now, not your grade. Higher is better.'
+  }
+  if (worldId === 'production' && depth === 3) {
+    return 'Choose a change. Recall@k starts at 55% — did the needed page arrive? Faithfulness starts at 60% — did the write stay on it? These are the bot, not your grade. Higher is better.'
+  }
+  if (worldId === 'production' && depth >= 4) {
+    return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
+  }
   return 'Choose a change. Watch how the scores move.'
 }
 
@@ -719,6 +734,15 @@ export function meterStartNote(worldId: string, depth: number): string | undefin
   }
   if (worldId === 'agentic-rag' && depth >= 4) {
     return 'Speed is the wait before the first word. Cost is what you paid for those looks. They move when you pick.'
+  }
+  if (worldId === 'production' && depth <= 2) {
+    return '55% is the starting score for the needed page arriving. 60% is the starting score for staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'production' && depth === 3) {
+    return '55% is the starting score for the needed authorized page making the cut. 60% is the starting score for the write staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'production' && depth >= 4) {
+    return 'Speed is the wait before the first word. Cost is what you paid to answer and watch the live slice. They move when you pick.'
   }
   return undefined
 }
