@@ -164,9 +164,6 @@ describe('simulateRetrieval', () => {
 
 describe('PARAM_LABS catalog', () => {
   const expected = [
-    ['rag-basics', 1],
-    ['rag-basics', 2],
-    ['rag-basics', 3],
     ['chunking', 1],
     ['chunking', 2],
     ['chunking', 3],
@@ -178,11 +175,11 @@ describe('PARAM_LABS catalog', () => {
     ['eval-metrics', 1],
   ] as const
 
-  it('covers W1–3 d1–d3 plus one lab each for hybrid-rrf, reranking, and eval', () => {
+  it('covers Chunking+ labs and has no rag-basics slots', () => {
     const slots = paramLabSlots().map((s) => `${s.worldId}:${s.depth}`).sort()
     expect(slots).toEqual([...expected].map(([w, d]) => `${w}:${d}`).sort())
     expect(Object.keys(PARAM_LABS).sort()).toEqual(
-      ['chunking', 'embeddings', 'eval-metrics', 'hybrid-rrf', 'rag-basics', 'reranking'],
+      ['chunking', 'embeddings', 'eval-metrics', 'hybrid-rrf', 'reranking'],
     )
     for (const [world, depth] of expected) {
       const goals = paramLabFor(world, depth)
@@ -192,17 +189,14 @@ describe('PARAM_LABS catalog', () => {
       expect(hit, `${world} d${depth} has a passing config`).not.toBeNull()
       expect(findPassingParams(goals!)).toEqual(hit)
     }
+    expect(paramLabFor('rag-basics', 1)).toBeNull()
+    expect(paramLabFor('rag-basics', 2)).toBeNull()
+    expect(paramLabFor('rag-basics', 3)).toBeNull()
     expect(paramLabFor('rag-basics', 4)).toBeNull()
     expect(paramLabFor('vector-search', 1)).toBeNull()
   })
 
-  it('keeps W1–3 d1–d2 first-hits at overlap 0 / hybrid 0', () => {
-    expect(findPassingParams(paramLabFor('rag-basics', 1)!)).toEqual({
-      chunkSize: 400, topK: 8, rerank: false, overlap: 0, hybrid: 0,
-    })
-    expect(findPassingParams(paramLabFor('rag-basics', 2)!)).toEqual({
-      chunkSize: 400, topK: 12, rerank: false, overlap: 0, hybrid: 0,
-    })
+  it('keeps W2–3 d1–d2 first-hits at overlap 0 / hybrid 0', () => {
     expect(findPassingParams(paramLabFor('chunking', 1)!)).toEqual({
       chunkSize: 400, topK: 13, rerank: false, overlap: 0, hybrid: 0,
     })
@@ -217,8 +211,8 @@ describe('PARAM_LABS catalog', () => {
     })
   })
 
-  it('W1–3 d3 cannot pass with overlap and hybrid frozen at 0', () => {
-    for (const world of ['rag-basics', 'chunking', 'embeddings']) {
+  it('W2–3 d3 cannot pass with overlap and hybrid frozen at 0', () => {
+    for (const world of ['chunking', 'embeddings']) {
       const goals = paramLabFor(world, 3)!
       expect(freezeScan(goals, { overlap: 0, hybrid: 0 }), `${world} d3 at 0/0`).toBeNull()
       expect(findPassingParams(goals), `${world} d3 reachable`).not.toBeNull()

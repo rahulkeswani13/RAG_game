@@ -23,9 +23,25 @@ export function explainUnlockedForVisit(shippedBeforeVisit: boolean, shippedThis
   return shippedBeforeVisit || shippedThisVisit
 }
 
+function enqueueExplain(out: PlayStep[], lesson: Lesson | undefined, panelCap: number): void {
+  if (!lesson) return
+  const n = Math.min(panelCap, lesson.panels.length)
+  for (let panel = 0; panel < n; panel++) {
+    out.push({ kind: 'explain', lesson, panel })
+  }
+}
+
+function enqueueChallenge(out: PlayStep[], world: WorldFile, depth: number, attempt: number, scenario: ScenarioItem, hasTeach: boolean): void {
+  const quizN = quizBurstCount(hasTeach)
+  out.push({ kind: 'scenario', item: scenario })
+  for (const q of quizForAttempt(world, depth, attempt, quizN)) {
+    out.push({ kind: 'quiz', item: q })
+  }
+}
+
 /**
- * Action-first play path: sandbox → paramlab → optional one-panel explain →
- * scenario → quizzes. Explain is included only when unlocked for this depth.
+ * World 1 is teach-first: two explain panels → scenario → 3 quizzes. No ParamLab.
+ * Other worlds keep Epic 3 action-first (sandbox / lab, then optional explain).
  */
 export function buildPlaySteps(
   world: WorldFile,
@@ -38,28 +54,27 @@ export function buildPlaySteps(
   if (scenarios.length === 0) return []
   const scenario = scenarios[((attempt % scenarios.length) + scenarios.length) % scenarios.length]
   const lesson = getLesson(world.world.id, depth)
-  const labGoals = paramLabFor(world.world.id, depth)
   const out: PlayStep[] = []
 
+  if (world.world.id === 'rag-basics') {
+    enqueueExplain(out, lesson, 2)
+    enqueueChallenge(out, world, depth, attempt, scenario, true)
+    return out
+  }
+
+  const labGoals = paramLabFor(world.world.id, depth)
   if (lesson?.sandbox && lesson.sandbox !== 'none') {
     out.push({ kind: 'sandbox', lesson })
   }
   if (labGoals) out.push({ kind: 'paramlab', goals: labGoals })
 
   if (opts.explainUnlocked && lesson) {
-    const n = Math.min(3, lesson.panels.length)
-    for (let panel = 0; panel < n; panel++) {
-      out.push({ kind: 'explain', lesson, panel })
-    }
+    enqueueExplain(out, lesson, 3)
   }
 
   const hasTeach = out.some(
     (s) => s.kind === 'explain' || s.kind === 'sandbox' || s.kind === 'paramlab',
   )
-  const quizN = quizBurstCount(hasTeach)
-  out.push({ kind: 'scenario', item: scenario })
-  for (const q of quizForAttempt(world, depth, attempt, quizN)) {
-    out.push({ kind: 'quiz', item: q })
-  }
+  enqueueChallenge(out, world, depth, attempt, scenario, hasTeach)
   return out
 }
