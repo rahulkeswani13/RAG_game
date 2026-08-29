@@ -617,6 +617,29 @@
       "xpBase": 20
     },
     {
+      "id": "chunking.d2.q11",
+      "worldId": "chunking",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "cloze",
+      "prompt": "Complete the chunk-size rule of thumb.",
+      "template": "Chunks too ___ lose the idea. Chunks too ___ bury it in noise.",
+      "options": [
+        "small",
+        "big",
+        "fast"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Tiny slices drop neighboring sentences. Giant slices hide the answer. Aim for idea-shaped chunks.",
+      "tags": [
+        "chunk"
+      ],
+      "xpBase": 18
+    },
+    {
       "id": "chunking.d3.s1",
       "worldId": "chunking",
       "depth": 3,

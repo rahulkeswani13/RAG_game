@@ -241,6 +241,7 @@ function QuizPromptFields({
   if (item.format === 'stages') {
     return (
       <StagesEditor
+        item={item}
         locked={locked}
         value={Array.isArray(value) ? (value as unknown as string[]) : null}
         onChange={(v) => onChange(v as unknown as Response)}

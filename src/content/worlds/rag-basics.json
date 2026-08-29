@@ -666,6 +666,26 @@
       "xpBase": 18
     },
     {
+      "id": "rag-basics.d2.q12",
+      "worldId": "rag-basics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "stages",
+      "steps": [
+        "embed",
+        "retrieve",
+        "rerank",
+        "generate",
+        "eval"
+      ],
+      "prompt": "The index already exists. Order the steps a live question still has to take.",
+      "explanation": "Ingest already ran. A query embeds, retrieves, optionally reranks, generates, then evals. Do not ingest again per question.",
+      "tags": [
+        "ingestion"
+      ],
+      "xpBase": 18
+    },
+    {
       "id": "rag-basics.d3.s1",
       "worldId": "rag-basics",
       "depth": 3,

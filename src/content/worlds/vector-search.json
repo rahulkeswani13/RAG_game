@@ -617,6 +617,42 @@
       "xpBase": 18
     },
     {
+      "id": "vector-search.d2.q11",
+      "worldId": "vector-search",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "scatter",
+      "prompt": "Pin the query next to docs that mean the same thing. The odd one out sits far away (within 1 cell).",
+      "chips": [
+        {
+          "label": "query: reset password",
+          "gx": 3,
+          "gy": 2
+        },
+        {
+          "label": "Forgot password email",
+          "gx": 3,
+          "gy": 3
+        },
+        {
+          "label": "Change login credentials",
+          "gx": 4,
+          "gy": 2
+        },
+        {
+          "label": "Cafeteria lunch menu",
+          "gx": 0,
+          "gy": 5
+        }
+      ],
+      "tolerance": 1,
+      "explanation": "Search places the query beside same-meaning docs. A cafeteria menu is an outlier, not a neighbor.",
+      "tags": [
+        "vector-search"
+      ],
+      "xpBase": 18
+    },
+    {
       "id": "vector-search.d3.s1",
       "worldId": "vector-search",
       "depth": 3,

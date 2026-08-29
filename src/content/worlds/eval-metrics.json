@@ -708,6 +708,48 @@
       "xpBase": 18
     },
     {
+      "id": "eval-metrics.d2.q11",
+      "worldId": "eval-metrics",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "buckets",
+      "prompt": "Sort each signal by where you observed it.",
+      "buckets": [
+        {
+          "label": "Labeled fixture"
+        },
+        {
+          "label": "Live traffic"
+        }
+      ],
+      "chips": [
+        {
+          "label": "Ranking score fell on the gold set",
+          "to": 0
+        },
+        {
+          "label": "Users wait four seconds after deploy",
+          "to": 1
+        },
+        {
+          "label": "Three fixture questions miss the gold passage",
+          "to": 0
+        },
+        {
+          "label": "Support tickets rose while the nightly suite stayed green",
+          "to": 1
+        }
+      ],
+      "explanation": "Gold-set ranking is offline. Wait time and tickets are live. A green suite can still hide a production fire.",
+      "tags": [
+        "context-precision"
+      ],
+      "xpBase": 18,
+      "hint1": "Split by where you saw it: a labeled set, or real users.",
+      "hint2": "Fixture scores are offline. Wait time and tickets are live traffic.",
+      "reveal": "Gold-set misses go in labeled fixture. Latency and tickets go in live traffic."
+    },
+    {
       "id": "eval-metrics.d3.s1",
       "worldId": "eval-metrics",
       "depth": 3,
@@ -1475,6 +1517,25 @@
       "hint2": "Narrow it: reference-free eval splits into groundedness, helpfulness, ranking quality, judge trust.",
       "reveal": "Reference-free eval splits into groundedness, helpfulness, ranking quality, judge trust.",
       "xpBase": 34
+    },
+    {
+      "id": "eval-metrics.d4.q11",
+      "worldId": "eval-metrics",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "numeric",
+      "prompt": "The first relevant hit sits at rank 4. What is MRR for this single query?",
+      "answer": 0.25,
+      "tolerance": 0.01,
+      "placeholder": "e.g. 0.25",
+      "explanation": "MRR is 1 / rank of the first relevant hit. Rank 4 → 0.25. Later hits never change it.",
+      "tags": [
+        "context-precision"
+      ],
+      "xpBase": 36,
+      "hint1": "This metric only cares where the first relevant hit landed.",
+      "hint2": "Take one over that rank. Later relevant rows do not add.",
+      "reveal": "Rank 4 → 1/4 = 0.25. Type the decimal, not a percent."
     },
     {
       "id": "eval-metrics.d5.s1",

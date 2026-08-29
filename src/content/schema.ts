@@ -103,8 +103,10 @@ const quizUnion = z.discriminatedUnion('format', [
     /** correct option index per blank, in order */
     answers: z.array(z.number().int().min(0)),
   }),
-  // no payload: always grades against the canonical 6-stage pipeline order
-  quizBranch('stages', {}),
+  quizBranch('stages', {
+    /** Custom ordered labels. Omit for the canonical ingest→eval pipeline. */
+    steps: z.array(z.string().min(1).max(40)).min(3).max(6).optional(),
+  }),
   quizBranch('hunt', {
     /** retrieved-context lines shown above the answer */
     context: z.array(z.string().min(1).max(200)).min(1).max(4),
@@ -274,10 +276,17 @@ export interface ClozeItem extends BaseItem {
   answers: number[]
   xpBase: number
 }
-/** Arrange the canonical RAG pipeline stages in order. No payload needed. */
+export const CANONICAL_PIPELINE_STAGES = ['ingest', 'embed', 'retrieve', 'rerank', 'generate', 'eval'] as const
+
+export function pipelineOrder(item: { steps?: string[] } | undefined): string[] {
+  return item?.steps && item.steps.length >= 3 ? [...item.steps] : [...CANONICAL_PIPELINE_STAGES]
+}
+
+/** Arrange pipeline stages. Optional `steps` clone the widget with a new order. */
 export interface StagesItem extends BaseItem {
   kind: 'quiz'
   format: 'stages'
+  steps?: string[]
   xpBase: number
 }
 /** Click the one claim NOT supported by the shown context. */

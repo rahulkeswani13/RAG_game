@@ -614,6 +614,49 @@
       "xpBase": 20
     },
     {
+      "id": "production.d2.q11",
+      "worldId": "production",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "buckets",
+      "prompt": "Sort each symptom: spend problem or answer-quality problem.",
+      "buckets": [
+        {
+          "label": "Spend"
+        },
+        {
+          "label": "Answer quality"
+        }
+      ],
+      "chips": [
+        {
+          "label": "Token bill doubled this week",
+          "to": 0
+        },
+        {
+          "label": "Answers contradict the cited policy",
+          "to": 1
+        },
+        {
+          "label": "Cache miss rate exploded",
+          "to": 0
+        },
+        {
+          "label": "Citations point at empty chunks",
+          "to": 1
+        },
+        {
+          "label": "The GPU queue waits twenty seconds",
+          "to": 0
+        }
+      ],
+      "explanation": "Bills, cache misses, and GPU waits are spend. Contradictions and empty citations are quality. Fix the class you actually have.",
+      "tags": [
+        "production"
+      ],
+      "xpBase": 18
+    },
+    {
       "id": "production.d3.s1",
       "worldId": "production",
       "depth": 3,
@@ -915,6 +958,23 @@
       ],
       "explanation": "Each operational failure mode pairs with a specific, testable control.",
       "xpBase": 24
+    },
+    {
+      "id": "production.d3.q11",
+      "worldId": "production",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "numeric",
+      "unit": "ms",
+      "answer": 300,
+      "tolerance": 0,
+      "placeholder": "e.g. 300",
+      "prompt": "Generate takes 500 ms. The latency SLO is 800 ms. How many ms remain for retrieve plus rerank?",
+      "explanation": "Leftover budget is SLO minus generate: 800 − 500 = 300 ms. Retrieve and rerank share that remainder.",
+      "tags": [
+        "production"
+      ],
+      "xpBase": 26
     },
     {
       "id": "production.d4.s1",

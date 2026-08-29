@@ -1506,6 +1506,54 @@
       "xpBase": 30
     },
     {
+      "id": "faithfulness.d4.q11",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "hunt",
+      "prompt": "Exactly one claim contradicts the retrieved policy. Click it.",
+      "context": [
+        "Returns are accepted for 30 days after delivery.",
+        "Opened items can still be returned in that window.",
+        "Refunds post 5 business days after the warehouse scan."
+      ],
+      "claims": [
+        "Returns are accepted for 30 days after delivery",
+        "Opened items can be returned in the window",
+        "Returns are accepted for 90 days after delivery"
+      ],
+      "badIndex": 2,
+      "explanation": "90 days fights the 30-day line. That is a contradiction, not a missing feature invented from nowhere.",
+      "tags": [
+        "faithfulness"
+      ],
+      "xpBase": 36,
+      "hint1": "Look for a number that fights a number in the context.",
+      "hint2": "Supported claims restated 30 days. The plant swapped in 90.",
+      "reveal": "Click the 90-day return claim. Context only allows 30 days."
+    },
+    {
+      "id": "faithfulness.d4.q12",
+      "worldId": "faithfulness",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "judge",
+      "prompt": "The customer asks if a dropped phone is covered. Which answer should ship?",
+      "context": "The warranty covers manufacturing defects for one year. It does not mention accidental damage.",
+      "answerA": "The warranty covers manufacturing defects for one year. It does not say it covers accidental drops.",
+      "answerB": "Yes — cracked screens from drops are covered for a year, same as any defect.",
+      "better": "A",
+      "why": "A stays inside the doc and refuses the extra claim. B invents drop coverage the context never granted.",
+      "explanation": "When the question is out of scope, abstain. Do not upgrade silence into a yes.",
+      "tags": [
+        "faithfulness"
+      ],
+      "xpBase": 36,
+      "hint1": "The context never mentioned drops. Prefer the answer that says so.",
+      "hint2": "A names the gap. B turns silence into a coverage yes.",
+      "reveal": "Ship A. Abstain beats fabricating accidental-damage coverage."
+    },
+    {
       "id": "faithfulness.d5.s1",
       "worldId": "faithfulness",
       "depth": 5,

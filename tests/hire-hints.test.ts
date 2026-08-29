@@ -19,7 +19,7 @@ describe('hire-set authored hints', () => {
         expect(item.hint1!.length).toBeLessThanOrEqual(160)
       }
     }
-    expect(n).toBe(280)
+    expect(n).toBe(286)
   })
 
   it('each incident graph has an authored ladder', () => {

@@ -1,4 +1,4 @@
-import type { QuizItem } from '../../content/schema'
+import { pipelineOrder, type QuizItem } from '../../content/schema'
 
 export type Response = number | number[] | string | Record<string | number, number | { gx: number; gy: number }>
 
@@ -37,8 +37,9 @@ export function isCorrect(item: QuizItem, response: Response): boolean {
     }
     case 'stages': {
       if (!Array.isArray(response)) return false
-      const canonical: (string | number)[] = ['ingest', 'embed', 'retrieve', 'rerank', 'generate', 'eval']
-      return canonical.every((s, i) => response[i] === s)
+      const want = pipelineOrder(item)
+      const got: unknown[] = response
+      return want.length === got.length && want.every((s, i) => got[i] === s)
     }
     case 'hunt': {
       return typeof response === 'number' && Number.isInteger(response) && response === item.badIndex

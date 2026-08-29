@@ -508,6 +508,26 @@
     },
 
     {
+      "id": "agentic-rag.d2.q11",
+      "worldId": "agentic-rag",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "stages",
+      "steps": [
+        "retrieve",
+        "generate",
+        "check grounding",
+        "retrieve again",
+        "generate final"
+      ],
+      "prompt": "A checking agent can retrieve twice. Order this loop.",
+      "explanation": "Agentic RAG is retrieve, draft, check, retrieve the gap, rewrite. It is a loop, not a single pass.",
+      "tags": [
+        "agentic-rag"
+      ],
+      "xpBase": 18
+    },
+    {
       "id": "agentic-rag.d3.s1",
       "worldId": "agentic-rag",
       "depth": 3,

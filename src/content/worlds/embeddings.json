@@ -972,6 +972,42 @@
       "xpBase": 24
     },
     {
+      "id": "embeddings.d3.q11",
+      "worldId": "embeddings",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "scatter",
+      "prompt": "Pin paraphrases together. Same idea, different wording should cluster (within 1 cell).",
+      "chips": [
+        {
+          "label": "Returns within 30 days",
+          "gx": 1,
+          "gy": 1
+        },
+        {
+          "label": "Send goods back in a month",
+          "gx": 2,
+          "gy": 1
+        },
+        {
+          "label": "Rotate SSH keys quarterly",
+          "gx": 6,
+          "gy": 1
+        },
+        {
+          "label": "Replace login keys every season",
+          "gx": 6,
+          "gy": 2
+        }
+      ],
+      "tolerance": 1,
+      "explanation": "Two refund phrasings sit together; two key-rotation phrasings sit together. Embeddings track meaning, not the surface string.",
+      "tags": [
+        "embedding"
+      ],
+      "xpBase": 26
+    },
+    {
       "id": "embeddings.d4.s1",
       "worldId": "embeddings",
       "depth": 4,
