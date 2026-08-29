@@ -34,11 +34,12 @@ describe('meterCopy', () => {
     expect(formatMeterValue('cost', SCENARIO_BASE, 'reranking').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'query-rewrite').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'eval-metrics').text).toBe('$1.00')
-    expect(formatMeterValue('cost', SCENARIO_BASE, 'faithfulness').text).toBe('$1.00/1k')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'faithfulness').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'context-eng').text).toBe('$1.00/1k')
   })
 
   it('later worlds keep a short choose-a-change coach', () => {
-    const coach = scenarioCoach('faithfulness', 1)
+    const coach = scenarioCoach('context-eng', 1)
     expect(coach.length).toBeGreaterThan(8)
     expect(coach).not.toMatch(/watch the meters/i)
   })
@@ -286,6 +287,34 @@ describe('meterCopy', () => {
       expect(scenarioCoach('chunking', depth)).toMatch(/0\.9s/)
       expect(scenarioCoach('chunking', depth)).toMatch(/lower is better/i)
       expect(meterStartNote('chunking', depth)).toMatch(/wait|copies/i)
+    }
+  })
+
+  it('faithfulness L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('faithfulness', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(scenarioCoach('faithfulness', depth)).toMatch(/55%/)
+      expect(meterStartNote('faithfulness', depth)).toMatch(/starting/i)
+    }
+  })
+
+  it('faithfulness L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('faithfulness', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(meterStartNote('faithfulness', 3)).toMatch(/retrieved pile|making the cut/i)
+  })
+
+  it('faithfulness L4–5: Speed / Cost after judge teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('faithfulness', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(scenarioCoach('faithfulness', depth)).toMatch(/0\.9s/)
+      expect(scenarioCoach('faithfulness', depth)).toMatch(/lower is better/i)
+      expect(meterStartNote('faithfulness', depth)).toMatch(/wait|judge/i)
     }
   })
 })

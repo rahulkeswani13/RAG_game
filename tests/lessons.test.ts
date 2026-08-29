@@ -35,6 +35,8 @@ describe('lessons data', () => {
     expect(hasLesson('query-rewrite', 5)).toBe(true)
     expect(hasLesson('eval-metrics', 1)).toBe(true)
     expect(hasLesson('eval-metrics', 5)).toBe(true)
+    expect(hasLesson('faithfulness', 1)).toBe(true)
+    expect(hasLesson('faithfulness', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -140,6 +142,16 @@ describe('lessons data', () => {
       'online-budget',
       'gate-bar',
       'ship-or-stop',
+      'stay-on-pages',
+      'name-grounded',
+      'cite-span',
+      'name-cite-claim',
+      'two-hallucinations',
+      'name-faith-scores',
+      'judge-rubric',
+      'judge-budget',
+      'cite-or-stop-guard',
+      'guard-stack',
       'none',
       undefined,
     ])
@@ -521,6 +533,45 @@ describe('lessons data', () => {
     expect(blob).toMatch(/Recall@k/)
     expect(blob).toMatch(/Faithfulness/)
     expect(blob).toMatch(/offline/i)
+  })
+
+  it('faithfulness d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('faithfulness', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|hamster|bedtime|class robot/i)
+    }
+  })
+
+  it('faithfulness L1 never names hallucination, judge, or Recall@k', () => {
+    const lesson = getLesson('faithfulness', 1)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/hallucination|judge|ragas|Recall@k/i)
+    expect(blob).toMatch(/grounded|pages/i)
+    for (const p of lesson!.panels) {
+      expect(['stay-on-pages', 'name-grounded'].includes(p.visual as string)).toBe(true)
+    }
+  })
+
+  it('faithfulness L3 names hallucination and the two scores', () => {
+    const lesson = getLesson('faithfulness', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/hallucination/i)
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+  })
+
+  it('faithfulness L4 names judge and RAGAS', () => {
+    const lesson = getLesson('faithfulness', 4)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/judge/i)
+    expect(blob).toMatch(/RAGAS/)
   })
 
   it('rag-basics L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {

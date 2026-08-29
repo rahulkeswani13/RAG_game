@@ -2,9 +2,10 @@
   "world": {
     "id": "faithfulness",
     "order": 9,
-    "title": "Faithfulness & Hallucination",
-    "blurb": "Keeping answers honest to their sources.",
-    "hue": "evalmint"
+    "title": "Faithfulness",
+    "blurb": "Keep every claim inside the pages you retrieved, or stop.",
+    "hue": "evalmint",
+    "objective": "Stay on the pages. Citations, named failure types, judges, and guards come later."
   },
   "items": [
     {
@@ -12,44 +13,44 @@
       "worldId": "faithfulness",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The bedtime robot retells a true story — but adds a dragon.",
-      "situation": "Your hamster escaped its cage once. You wrote that on a page. The retelling robot tells the same story but adds 'and a dragon chased him!' No dragon ever appears on your page.",
+      "prompt": "The write adds a 14-day courtesy credit the pages never mention.",
+      "situation": "Lookup returned the refund policy. The policy names a 30-day window. The answer also promises a courtesy credit. Support now owes money the pages never offered.",
       "options": [
         {
-          "label": "Ask it to say only what's written on your page, nothing extra",
+          "label": "Keep the write inside the pages: 30-day window only, no extra credit",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.3,
-            "latencyMs": 100,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0.22,
+            "faithfulness": 0.2,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Let it add dragons; exciting stories are better stories",
+          "label": "Keep the credit; a generous answer retains more buyers",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.25,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
+            "recallAtK": -0.04,
+            "faithfulness": -0.22,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Tell it to whisper the made-up parts quietly",
+          "label": "Fetch twenty extra pages so the credit might appear somewhere",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.15,
-            "latencyMs": -20,
-            "costUsdPer1k": 0
+            "recallAtK": 0.06,
+            "faithfulness": -0.12,
+            "latencyMs": 280,
+            "costUsdPer1k": 1.1
           },
           "best": false
         }
       ],
-      "explanation": "Adding dragons to a true story makes the whole telling false. Stick to what the page says.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about bedtime, robot, retells.",
-      "hint2": "Narrow it: adding dragons to a true story makes the whole telling false. Stick to what the page says.",
-      "reveal": "Adding dragons to a true story makes the whole telling false. Stick to what the page says.",
+      "explanation": "Grounded means every claim sits on a retrieved page. A fluent extra is still a miss.",
+      "hint1": "Did any retrieved page name the credit?",
+      "hint2": "No. Drop the extra promise.",
+      "reveal": "Stay on the pages. Do not add gifts.",
       "xpBase": 20
     },
     {
@@ -57,44 +58,44 @@
       "worldId": "faithfulness",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The animal book has no moon pages. What should the helper say?",
-      "situation": "You ask why the moon changes shape. Your robot only has an animal book. It starts inventing moon facts from its imagination instead of noticing the book can't help.",
+      "prompt": "The pages never cover international returns. The write invents a rule.",
+      "situation": "The user asked about a Canada return. The pile is US-only. The write still ships a confident Canada window.",
       "options": [
         {
-          "label": "Teach it to look first and say 'my book doesn't cover that'",
+          "label": "Say the pages do not cover Canada returns, and stop",
           "metrics": {
             "recallAtK": 0.1,
-            "faithfulness": 0.35,
-            "latencyMs": 80,
+            "faithfulness": 0.24,
+            "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Reward it for always having some answer ready",
+          "label": "Answer from training memory so the user gets something",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.3,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
+            "recallAtK": -0.06,
+            "faithfulness": -0.24,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Add moon pages full of guesses so it never comes up empty",
+          "label": "Blend US and Canada into one vague window",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.35,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.3
+            "recallAtK": -0.04,
+            "faithfulness": -0.16,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "When the book can't help, saying so beats inventing. Honest gaps beat fake facts.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about animal, book, has.",
-      "hint2": "Narrow it: when the book can't help, saying so beats inventing. Honest gaps beat fake facts.",
-      "reveal": "When the book can't help, saying so beats inventing. Honest gaps beat fake facts.",
+      "explanation": "If the pile cannot support the ask, stop. A relevant-sounding invention is still ungrounded.",
+      "hint1": "Can the pile answer Canada?",
+      "hint2": "No. Stop instead of inventing.",
+      "reveal": "No page, no claim. Say so and stop.",
       "xpBase": 20
     },
     {
@@ -102,44 +103,44 @@
       "worldId": "faithfulness",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The helper glued two pages together into one silly fact.",
-      "situation": "Page A says 'Mia has a red kite.' Page B says 'Ben has a black dog.' The helper answers 'Ben has a red kite' — mixing bits from both pages into something nobody wrote.",
+      "prompt": "The write is fully on the pages and still misses the question.",
+      "situation": "The user asked how long a return takes. The write recites warehouse hours from the same page. Every sentence is supported. The ask is unanswered.",
       "options": [
         {
-          "label": "Show it how to check every claim against one page before answering",
+          "label": "Stay on the pages and still answer the timing question those pages contain",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.3,
-            "latencyMs": 120,
+            "recallAtK": 0.08,
+            "faithfulness": 0.12,
+            "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Glue more pages together; more glue means more truth",
+          "label": "Call it a pass because every sentence had a page",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.3,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.4
+            "recallAtK": -0.04,
+            "faithfulness": 0.04,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Hide page B so only page A exists",
+          "label": "Invent a 5-day window so the ask is answered",
           "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": 0.05,
-            "latencyMs": -50,
-            "costUsdPer1k": -0.1
+            "recallAtK": 0.02,
+            "faithfulness": -0.2,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Each part of an answer needs a real page behind it. Mixing pages invents new false facts.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about helper, glued, two.",
-      "hint2": "Narrow it: each part of an answer needs a real page behind it. Mixing pages invents new false facts.",
-      "reveal": "Each part of an answer needs a real page behind it. Mixing pages invents new false facts.",
+      "explanation": "On the pages is not the same as answering the ask. Ground first, then use the part that answers.",
+      "hint1": "Did it answer how long?",
+      "hint2": "No. It recited hours.",
+      "reveal": "Grounded and on-ask are different jobs.",
       "xpBase": 20
     },
     {
@@ -148,19 +149,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What happens when you add a dragon to a true story?",
+      "prompt": "A grounded write may use\u2026",
+      "explanation": "Only claims the retrieved pages support. Memory is not a page.",
+      "hint1": "Where must each claim live?",
+      "hint2": "On a retrieved page.",
+      "reveal": "Pages only. No extras from memory.",
+      "xpBase": 10,
       "choices": [
-        "The story becomes twice as true",
-        "Nothing changes",
-        "The story stops being true",
-        "The page gets longer"
+        "Claims the retrieved pages support",
+        "Any fluent fact from training memory",
+        "A courtesy extra that sounds generous"
       ],
-      "answerIndex": 2,
-      "explanation": "One invented part makes the whole telling unfaithful, even if the rest was right.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about happens, add, dragon.",
-      "hint2": "Narrow it: one invented part makes the whole telling unfaithful, even if the rest was right.",
-      "reveal": "One invented part makes the whole telling unfaithful, even if the rest was right.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d1.q2",
@@ -168,19 +168,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which answer sticks exactly to the page?",
+      "prompt": "The pages are silent on the ask. The right move is\u2026",
+      "explanation": "Stop. Inventing a relevant answer still leaves the pages.",
+      "hint1": "May you fill the gap from memory?",
+      "hint2": "No. Memory is not a page.",
+      "reveal": "Say the pages do not cover it. Stop.",
+      "xpBase": 12,
       "choices": [
-        "The cat is orange and magic",
-        "The cat is orange",
-        "Maybe the cat is orange",
-        "Cats feel orange inside"
+        "Say the pages do not cover it, and stop",
+        "Answer from memory so the user is not stuck",
+        "Guess, then mark the sentence optional"
       ],
-      "answerIndex": 1,
-      "explanation": "Faithful means using the page's exact meaning without extras or hedges.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about answer, sticks, exactly.",
-      "hint2": "Narrow it: faithful means using the page's exact meaning without extras or hedges.",
-      "reveal": "Faithful means using the page's exact meaning without extras or hedges.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d1.q3",
@@ -188,19 +187,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The page doesn't say who won the race. The honest helper says…",
+      "prompt": "A write can be fully on the pages and still fail the user when\u2026",
+      "explanation": "It never answers the ask. Grounded is not the same as useful.",
+      "hint1": "What else must it do?",
+      "hint2": "Answer the question.",
+      "reveal": "On-page and on-ask are different.",
+      "xpBase": 12,
       "choices": [
-        "'Sam won!'",
-        "'Probably Sam won'",
-        "'The page doesn't tell us.'",
-        "'Races are fun!'"
+        "It never answers the question that was asked",
+        "It used a short sentence",
+        "It named the page title"
       ],
-      "answerIndex": 2,
-      "explanation": "'The page doesn't tell us' is a perfect answer when your source is silent.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about page, doesn't, say.",
-      "hint2": "Narrow it: 'The page doesn't tell us' is a perfect answer when your source is silent.",
-      "reveal": "'The page doesn't tell us' is a perfect answer when your source is silent.",
-      "xpBase": 14
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d1.q4",
@@ -208,19 +206,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "How can you spot a helper making things up?",
+      "prompt": "Why is a relevant invented rule still a failure?",
+      "explanation": "It answered the ask from outside the pages. Users will treat it as policy.",
+      "hint1": "Did a page support it?",
+      "hint2": "No page named that rule.",
+      "reveal": "Relevant and ungrounded still fails.",
+      "xpBase": 12,
       "choices": [
-        "It speaks very slowly",
-        "It adds details you never saw on any page",
-        "It uses short sentences",
-        "It asks for water"
+        "The pages never supported that rule",
+        "Relevant answers are always allowed extras",
+        "Relevance replaces the need for pages"
       ],
-      "answerIndex": 1,
-      "explanation": "Invented details come from no page. If nothing backs them, they're made up.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about can, spot, helper.",
-      "hint2": "Narrow it: invented details come from no page. If nothing backs them, they're made up.",
-      "reveal": "Invented details come from no page. If nothing backs them, they're made up.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d1.q5",
@@ -228,22 +225,22 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO rules for a truthful helper.",
+      "prompt": "Pick TWO checks before you ship a sentence.",
+      "explanation": "Supported by a page, and aimed at the ask. Fluency is not a check.",
+      "hint1": "What two jobs?",
+      "hint2": "On-page and on-ask.",
+      "reveal": "Supported, and it answers the ask.",
+      "xpBase": 12,
       "choices": [
-        "Say only what pages really show",
-        "Sprinkle in fun extras",
-        "Admit when pages stay silent",
-        "Guess louder if unsure"
+        "A retrieved page supports it",
+        "It answers the question that was asked",
+        "It sounds confident in a demo",
+        "It is longer than the source line"
       ],
       "answerIndices": [
         0,
-        2
-      ],
-      "explanation": "Two habits keep answers true: stick to the pages, and admit silence.",
-      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Pick, TWO, rules.",
-      "hint2": "Narrow it: two habits keep answers true: stick to the pages, and admit silence.",
-      "reveal": "Two habits keep answers true: stick to the pages, and admit silence.",
-      "xpBase": 12
+        1
+      ]
     },
     {
       "id": "faithfulness.d1.q6",
@@ -251,24 +248,24 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the careful-answer steps in the right order.",
+      "prompt": "Put a grounded write in order.",
+      "explanation": "Read the pages, write only what they support, stop on gaps, then answer the ask.",
+      "hint1": "What is written first from?",
+      "hint2": "The pages.",
+      "reveal": "Pages \u2192 write support \u2192 stop on gaps \u2192 hit the ask.",
+      "xpBase": 14,
       "steps": [
-        "Answer using only those words",
-        "Look inside the book",
-        "Say 'not in here' if it can't help",
-        "Find what the page actually says"
+        "Answer the part of the ask the pages cover",
+        "Read the retrieved pages",
+        "Stop on anything the pages do not support",
+        "Write only supported claims"
       ],
       "correctOrder": [
         1,
         3,
-        0,
-        2
-      ],
-      "explanation": "Look first, read closely, answer from the page, admit gaps.",
-      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Put, careful-answer, steps.",
-      "hint2": "Narrow it: look first, read closely, answer from the page, admit gaps.",
-      "reveal": "Look first, read closely, answer from the page, admit gaps.",
-      "xpBase": 14
+        2,
+        0
+      ]
     },
     {
       "id": "faithfulness.d1.q7",
@@ -276,26 +273,26 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each page fact with the honest reply.",
+      "prompt": "Match the write to the problem.",
+      "explanation": "Extra promise, silent pile, off-ask recitation.",
+      "hint1": "What failed in each row?",
+      "hint2": "Extra, gap, or off-ask.",
+      "reveal": "No extras. Stop on gaps. Still answer.",
+      "xpBase": 12,
       "pairs": [
         {
-          "left": "Page says: the kite is red",
-          "right": "Answer: the kite is red"
+          "left": "Courtesy credit not on the page",
+          "right": "Left the pages"
         },
         {
-          "left": "Page says nothing about dragons",
-          "right": "Answer: I can't find dragons here"
+          "left": "Canada ask, US-only pile",
+          "right": "Should have stopped"
         },
         {
-          "left": "Page says: Mia has 2 fish",
-          "right": "Answer: Mia has 2 fish"
+          "left": "Recited warehouse hours",
+          "right": "On-page, missed the ask"
         }
-      ],
-      "explanation": "Every answer mirrors its page — or admits the page is silent.",
-      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, page, fact.",
-      "hint2": "Narrow it: every answer mirrors its page — or admits the page is silent.",
-      "reveal": "Every answer mirrors its page — or admits the page is silent.",
-      "xpBase": 12
+      ]
     },
     {
       "id": "faithfulness.d1.q8",
@@ -303,19 +300,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which job belongs to the checker robot?",
+      "prompt": "Stuffing more pages so an extra claim might appear\u2026",
+      "explanation": "Does not make the current write grounded. You already shipped the extra.",
+      "hint1": "Did the extra already leave the pile?",
+      "hint2": "Yes. The extra already left.",
+      "reveal": "Do not hunt after you invent. Stay or stop.",
+      "xpBase": 12,
       "choices": [
-        "Writing new stories",
-        "Comparing each answer part to the pages",
-        "Hiding old pages",
-        "Drawing pictures of dragons"
+        "Leaves the current write ungrounded",
+        "Automatically finds a supporting line",
+        "Is required whenever the user sounds upset"
       ],
-      "answerIndex": 1,
-      "explanation": "Checkers compare every answer piece to the pages. Match found, answer ships.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about job, belongs, checker.",
-      "hint2": "Narrow it: checkers compare every answer piece to the pages. Match found, answer ships.",
-      "reveal": "Checkers compare every answer piece to the pages. Match found, answer ships.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d1.q9",
@@ -323,19 +319,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why do we want answers that stick to their pages?",
+      "prompt": "Stay grounded means\u2026",
+      "explanation": "Every claim sits on a retrieved page. Stop when the pile cannot support the ask.",
+      "hint1": "What is the rule?",
+      "hint2": "Pages only, or stop.",
+      "reveal": "On the pages, or say you cannot answer.",
+      "xpBase": 10,
       "choices": [
-        "So they take longer to read",
-        "So pages feel proud",
-        "So robots win races",
-        "So people can trust and check them"
+        "Write only what the retrieved pages support, or stop",
+        "Answer every ask from memory if the pile is thin",
+        "Prefer the most generous reading of the policy"
       ],
-      "answerIndex": 3,
-      "explanation": "Sticking to sources makes every claim checkable by anyone.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about want, answers, stick.",
-      "hint2": "Narrow it: sticking to sources makes every claim checkable by anyone.",
-      "reveal": "Sticking to sources makes every claim checkable by anyone.",
-      "xpBase": 12
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d1.q10",
@@ -343,154 +338,153 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "You ask three times and get three different tales. That means…",
+      "prompt": "The two jobs from earlier worlds still apply. This world\u2019s first move is\u2026",
+      "explanation": "Treat sticking to the pages as a hard rule, including a stop when they cannot help.",
+      "hint1": "What is new here?",
+      "hint2": "Stop when pages cannot help.",
+      "reveal": "Grounded write, or a clear stop.",
+      "xpBase": 12,
       "choices": [
-        "The helper is inventing parts",
-        "Pages rewrite themselves nightly",
-        "Books love surprises",
-        "Robots dream while charging"
+        "Make sticking to the pages a hard stop rule",
+        "Replace lookup with a longer model window",
+        "Blend find and stick into one green tile"
       ],
-      "answerIndex": 0,
-      "explanation": "Real pages give the same facts every time. Changing tales signal invention.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about ask, three, times.",
-      "hint2": "Narrow it: real pages give the same facts every time. Changing tales signal invention.",
-      "reveal": "Real pages give the same facts every time. Changing tales signal invention.",
-      "xpBase": 10
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d2.s1",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The study app quotes Lincoln saying something he never said.",
-      "situation": "Your history app answers with a 'quote' from Abraham Lincoln. Searching his collected speeches shows no such line. The app generated it to sound authoritative, with no source attached.",
+      "prompt": "Every sentence has a footnote. One footnote does not support its claim.",
+      "situation": "The write says the window is 14 days and cites the 30-day policy page. The number looks sourced. The page never said 14.",
       "options": [
         {
-          "label": "Require every quote to be copied verbatim from a linked source document",
+          "label": "Require each claim to be supported by the span it cites, or drop the claim",
           "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0.3,
-            "latencyMs": 150,
-            "costUsdPer1k": 0.5
+            "recallAtK": 0.06,
+            "faithfulness": 0.24,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
           },
           "best": true
         },
         {
-          "label": "Ask users to double-check famous quotes themselves",
+          "label": "Keep the footnotes; a citation mark is enough for legal",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.1,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.2
+            "recallAtK": -0.02,
+            "faithfulness": -0.2,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Make the fake quote shorter so it's less risky",
+          "label": "Remove all citations so the mismatch is less visible",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.2,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
+            "recallAtK": 0.0,
+            "faithfulness": -0.16,
+            "latencyMs": -20,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Quotes must exist word-for-word in sources you can open. No source, no quote.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about study, app, quotes.",
-      "hint2": "Narrow it: quotes must exist word-for-word in sources you can open. No source, no quote.",
-      "reveal": "Quotes must exist word-for-word in sources you can open. No source, no quote.",
-      "xpBase": 36
+      "explanation": "A citation is a pointer to a supporting span. A mark on the wrong page is still an unsupported claim.",
+      "hint1": "Does the cited span say 14 days?",
+      "hint2": "No. That span never says 14.",
+      "reveal": "Cite the span that supports the claim, or drop it.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d2.s2",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Box score says 30 points; the bot reports 41.",
-      "situation": "A sports chatbot summarizes games for fans. Last night it claimed a player scored 41 points while the official box score says 30. The number appeared nowhere in its retrieved stats.",
+      "prompt": "The write cites page 12 for three claims. Page 12 only covers one.",
+      "situation": "Two claims are about restocking fees the page never mentions. The third is the 30-day window, which is on the page.",
       "options": [
         {
-          "label": "Ground every stat in the retrieved box score table and reject numbers absent from it",
+          "label": "Keep the supported window. Drop or recite only what page 12 actually says",
           "metrics": {
-            "recallAtK": 0.15,
-            "faithfulness": 0.28,
-            "latencyMs": 120,
-            "costUsdPer1k": 0.4
+            "recallAtK": 0.04,
+            "faithfulness": 0.22,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Round all scores to the nearest ten so errors matter less",
+          "label": "Leave all three claims under page 12 so the answer looks sourced",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.15,
-            "latencyMs": -80,
-            "costUsdPer1k": 0
+            "recallAtK": -0.02,
+            "faithfulness": -0.22,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Add a disclaimer that numbers might be wrong",
+          "label": "Cite the whole handbook as [1] for every sentence",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.02,
+            "recallAtK": -0.04,
+            "faithfulness": -0.14,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Numeric claims must trace to retrieved data. A disclaimer doesn't fix a wrong digit.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Box, score, says.",
-      "hint2": "Narrow it: numeric claims must trace to retrieved data. A disclaimer doesn't fix a wrong digit.",
-      "reveal": "Numeric claims must trace to retrieved data. A disclaimer doesn't fix a wrong digit.",
-      "xpBase": 36
+      "explanation": "One page cannot cover claims it never made. Split citations or drop the extras.",
+      "hint1": "How many claims does page 12 actually support?",
+      "hint2": "One claim only.",
+      "reveal": "One span, one supported claim. Drop the rest.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d2.s3",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Half this summary is sourced; half is invented. Readers can't tell.",
-      "situation": "Your news summarizer outputs five-sentence digests. Three sentences restate the article; two add plausible-sounding analyst reactions nobody reported. Users assume everything came from the article.",
+      "prompt": "The model invented a URL that looks like the help center.",
+      "situation": "The path 404s. Users click it and lose trust. You already have real passage ids.",
       "options": [
         {
-          "label": "Mark each sentence as grounded or inferred, and drop inferred ones by default",
+          "label": "Emit a real passage id and resolve it to a stored URL after the write",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.32,
-            "latencyMs": 180,
-            "costUsdPer1k": 0.5
+            "recallAtK": 0.02,
+            "faithfulness": 0.2,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Bold the important-sounding sentences instead",
+          "label": "Keep the invented URL; it looks official enough",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.05,
+            "recallAtK": 0.0,
+            "faithfulness": -0.24,
             "latencyMs": 10,
-            "costUsdPer1k": 0
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Publish faster by skipping the source check entirely",
+          "label": "Skip citations so nobody can click a miss",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.3,
-            "latencyMs": -200,
-            "costUsdPer1k": -0.4
+            "recallAtK": 0.0,
+            "faithfulness": -0.12,
+            "latencyMs": -10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Label or drop unsupported sentences. Silent mixing erodes trust fastest.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Half, summary, sourced.",
-      "hint2": "Narrow it: label or drop unsupported sentences. Silent mixing erodes trust fastest.",
-      "reveal": "Label or drop unsupported sentences. Silent mixing erodes trust fastest.",
-      "xpBase": 36
+      "explanation": "Citations must resolve to a real stored page. Invented paths are a second lie.",
+      "hint1": "Does that URL exist in your map?",
+      "hint2": "No. That path is not stored.",
+      "reveal": "Cite a real id. Do not invent paths.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d2.q1",
@@ -498,19 +492,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A grounded claim is one that…",
+      "prompt": "A citation is\u2026",
+      "explanation": "A pointer to the span that supports this claim. Not decoration.",
+      "hint1": "What must it point at?",
+      "hint2": "The supporting span.",
+      "reveal": "A real span for this claim.",
+      "xpBase": 10,
       "choices": [
-        "Sounds confident and detailed",
-        "Comes directly from retrieved text",
-        "Uses technical vocabulary",
-        "Appears twice in the answer"
+        "A pointer to the span that supports this claim",
+        "Any footnote so the answer looks sourced",
+        "A made-up help-center path"
       ],
-      "answerIndex": 1,
-      "explanation": "Grounded means anchored in fetched context. Confidence alone grounds nothing.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about grounded, claim, one.",
-      "hint2": "Narrow it: grounded means anchored in fetched context. Confidence alone grounds nothing.",
-      "reveal": "Grounded means anchored in fetched context. Confidence alone grounds nothing.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d2.q2",
@@ -518,19 +511,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Fastest way to catch an invented statistic?",
+      "prompt": "A claim cites a page that never states it. That citation\u2026",
+      "explanation": "Does not make the claim grounded. The span has to support the words.",
+      "hint1": "Did the span say it?",
+      "hint2": "No. The span never said it.",
+      "reveal": "Wrong span. Still unsupported.",
+      "xpBase": 12,
       "choices": [
-        "Count the sentence's words",
-        "Trust round numbers more",
-        "Check each figure against the retrieved source",
-        "Read it aloud twice"
+        "Fails \u2014 the span does not support the claim",
+        "Passes \u2014 a citation mark is enough",
+        "Passes if the page is in the same handbook"
       ],
-      "answerIndex": 2,
-      "explanation": "Verification means checking claims against sources, not against vibes.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Fastest, way, catch.",
-      "hint2": "Narrow it: verification means checking claims against sources, not against vibes.",
-      "reveal": "Verification means checking claims against sources, not against vibes.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d2.q3",
@@ -538,19 +530,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Fluent, well-written wrong answers are dangerous because…",
+      "prompt": "Three claims under one page id is safe only when\u2026",
+      "explanation": "That page actually supports all three. Otherwise you are hiding extras.",
+      "hint1": "Does one page cover all three?",
+      "hint2": "Only if it states them.",
+      "reveal": "One id per supported span, or drop extras.",
+      "xpBase": 12,
       "choices": [
-        "They hide errors behind polish",
-        "Readers skip short paragraphs",
-        "Grammar slows everything down",
-        "Fluency raises hosting bills"
+        "That page actually supports all three claims",
+        "The answer looks neater with one mark",
+        "Legal asked for more footnotes than pages"
       ],
-      "answerIndex": 0,
-      "explanation": "Polish reads as credibility. Fluency masks unsupported claims from busy readers.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Fluent, well-written, wrong.",
-      "hint2": "Narrow it: polish reads as credibility. Fluency masks unsupported claims from busy readers.",
-      "reveal": "Polish reads as credibility. Fluency masks unsupported claims from busy readers.",
-      "xpBase": 20
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d2.q4",
@@ -558,114 +549,112 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Context states 'Revenue grew 12% in Q3.' Which answer is grounded?",
+      "prompt": "An invented citation URL is bad because\u2026",
+      "explanation": "Users cannot check the claim, and you added a second unsupported statement.",
+      "hint1": "Can the user open it?",
+      "hint2": "No. Users cannot open that path.",
+      "reveal": "Cite a stored id. Do not invent paths.",
+      "xpBase": 12,
       "choices": [
-        "'Q3 revenue surged past expectations.'",
-        "'Analysts praised the growth.'",
-        "'Q3 revenue rose 12%.'",
-        "'Revenue fell despite demand.'"
+        "It does not resolve to a stored page",
+        "URLs are not allowed in grounded writes",
+        "Only images can be cited"
       ],
-      "answerIndex": 2,
-      "explanation": "Restating context faithfully beats adding spin, praise, or contradictions.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Context, states, Revenue.",
-      "hint2": "Narrow it: restating context faithfully beats adding spin, praise, or contradictions.",
-      "reveal": "Restating context faithfully beats adding spin, praise, or contradictions.",
-      "xpBase": 22
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d2.q5",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "A model restates the source in new words but keeps its meaning. That's…",
+      "format": "multi",
+      "prompt": "Pick TWO marks of a useful citation.",
+      "explanation": "Resolves, and actually supports the claim.",
+      "hint1": "What must the pointer do?",
+      "hint2": "Open the right span.",
+      "reveal": "Real target. Real support.",
+      "xpBase": 12,
       "choices": [
-        "A hallucination",
-        "A retrieval failure",
-        "Still faithful",
-        "A prompt leak"
+        "It resolves to a stored passage",
+        "The span supports this claim",
+        "It uses a legal-looking domain",
+        "It appears on every sentence, even greetings"
       ],
-      "answerIndex": 2,
-      "explanation": "Faithfulness allows rewording; it forbids new claims beyond the source.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about model, restates, source.",
-      "hint2": "Narrow it: faithfulness allows rewording; it forbids new claims beyond the source.",
-      "reveal": "Faithfulness allows rewording; it forbids new claims beyond the source.",
-      "xpBase": 18
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "faithfulness.d2.q6",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "quiz",
-      "format": "multi",
-      "prompt": "Pick TWO signs an answer may contain invented content.",
-      "choices": [
-        "Specific figures with no source in sight",
-        "Claims absent from every retrieved passage",
-        "Sentences that restate the context",
-        "A polite greeting at the start"
+      "format": "ordering",
+      "prompt": "Put cite-then-ship in order.",
+      "explanation": "Write a claim, attach a real span, check support, drop if it fails.",
+      "hint1": "When do you drop?",
+      "hint2": "When the span fails.",
+      "reveal": "Claim \u2192 real span \u2192 check \u2192 drop if unsupported.",
+      "xpBase": 14,
+      "steps": [
+        "Drop the claim if the span does not support it",
+        "Write a claim from the pages",
+        "Check that the span states the claim",
+        "Attach a stored passage id"
       ],
-      "answerIndices": [
-        0,
-        1
-      ],
-      "explanation": "Unsourced specifics and context-absent claims are classic invention markers.",
-      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Pick, TWO, signs.",
-      "hint2": "Narrow it: unsourced specifics and context-absent claims are classic invention markers.",
-      "reveal": "Unsourced specifics and context-absent claims are classic invention markers.",
-      "xpBase": 20
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "faithfulness.d2.q7",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "quiz",
-      "format": "ordering",
-      "prompt": "Order the verification pass for a draft answer.",
-      "steps": [
-        "Compare each claim against the sources",
-        "Generate a draft from retrieved text",
-        "Remove or fix unsupported claims",
-        "List the factual claims the draft makes"
-      ],
-      "correctOrder": [
-        1,
-        3,
-        0,
-        2
-      ],
-      "explanation": "Draft, list claims, check each against sources, strip the unsupported.",
-      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Order, verification, pass.",
-      "hint2": "Narrow it: draft, list claims, check each against sources, strip the unsupported.",
-      "reveal": "Draft, list claims, check each against sources, strip the unsupported.",
-      "xpBase": 22
+      "format": "matching",
+      "prompt": "Match the citation failure.",
+      "explanation": "Wrong span, invented path, decorative pile.",
+      "hint1": "What broke?",
+      "hint2": "Support, target, or decoration.",
+      "reveal": "Span must support. Path must exist.",
+      "xpBase": 12,
+      "pairs": [
+        {
+          "left": "14-day claim, 30-day page",
+          "right": "Span does not support"
+        },
+        {
+          "left": "Help URL that 404s",
+          "right": "Invented target"
+        },
+        {
+          "left": "[1] on every sentence",
+          "right": "Decoration, not a check"
+        }
+      ]
     },
     {
       "id": "faithfulness.d2.q8",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "quiz",
-      "format": "matching",
-      "prompt": "Match each claim to its type.",
-      "pairs": [
-        {
-          "left": "Fact copied from the source",
-          "right": "Grounded"
-        },
-        {
-          "left": "Detail found nowhere in context",
-          "right": "Invented"
-        },
-        {
-          "left": "Reworded source point, same meaning",
-          "right": "Faithful paraphrase"
-        }
+      "format": "mcq",
+      "prompt": "Citations exist so a reader can\u2026",
+      "explanation": "Open the span and see the same claim. Trust is checkable.",
+      "hint1": "What should a click show?",
+      "hint2": "The supporting words.",
+      "reveal": "A reader must be able to verify the claim.",
+      "xpBase": 12,
+      "choices": [
+        "Verify the claim against the cited span",
+        "See that the bot used a footnote font",
+        "Skip reading the policy entirely"
       ],
-      "explanation": "Three buckets: grounded, invented, faithful paraphrase.",
-      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, claim, type.",
-      "hint2": "Narrow it: three buckets: grounded, invented, faithful paraphrase.",
-      "reveal": "Three buckets: grounded, invented, faithful paraphrase.",
-      "xpBase": 20
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d2.q9",
@@ -673,19 +662,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Retrieval returns zero relevant passages for a question. Best behavior?",
+      "prompt": "Staying on the pages without citations still fails this altitude because\u2026",
+      "explanation": "A reader cannot check which span you used. Claims need pointers.",
+      "hint1": "Can a reader verify?",
+      "hint2": "Not without a pointer.",
+      "reveal": "Grounded words still need a checkable pointer.",
+      "xpBase": 12,
       "choices": [
-        "Reply that no supporting information was found",
-        "Answer from memory anyway",
-        "Lower the quality bar and guess",
-        "Repeat the question back verbatim"
+        "A reader cannot check which span supports which claim",
+        "Pages without footnotes are illegal to retrieve",
+        "Citations replace the need to stay on the pages"
       ],
-      "answerIndex": 0,
-      "explanation": "No evidence, no answer. Reporting the gap preserves trust.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Retrieval, returns, zero.",
-      "hint2": "Narrow it: no evidence, no answer. Reporting the gap preserves trust.",
-      "reveal": "No evidence, no answer. Reporting the gap preserves trust.",
-      "xpBase": 18
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d2.q10",
@@ -693,19 +681,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A hallucination, in RAG terms, is…",
+      "prompt": "Cite claims means\u2026",
+      "explanation": "Every claim points at a real span that actually supports it.",
+      "hint1": "Pointer plus support?",
+      "hint2": "Yes. Pointer and support both.",
+      "reveal": "Real span, real support, or drop the claim.",
+      "xpBase": 10,
       "choices": [
-        "Any spelling error in output",
-        "A slow response from the server",
-        "A confident statement unsupported by sources",
-        "An image failing to render"
+        "Point each claim at a real supporting span",
+        "Add any footnote so the answer looks sourced",
+        "Invent help-center paths that match the brand"
       ],
-      "answerIndex": 2,
-      "explanation": "Hallucinations are confident fabrications — fluent, specific, and unsupported.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about hallucination, RAG, terms.",
-      "hint2": "Narrow it: hallucinations are confident fabrications — fluent, specific, and unsupported.",
-      "reveal": "Hallucinations are confident fabrications — fluent, specific, and unsupported.",
-      "xpBase": 22
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d2.q11",
@@ -713,176 +700,173 @@
       "depth": 2,
       "kind": "quiz",
       "format": "buckets",
-      "prompt": "Each symptom points at one broken stage. Sort them.",
+      "prompt": "Sort each symptom by which job broke.",
+      "explanation": "A missing page is a find miss. A cited extra or a contradiction is a write miss.",
+      "hint1": "Did the page arrive?",
+      "hint2": "If not, find broke. If it arrived and the write left it, write broke.",
+      "reveal": "Missing page = find. Extra or clash = write.",
+      "xpBase": 18,
       "buckets": [
         {
-          "label": "Retrieval broke"
+          "label": "Find broke"
         },
         {
-          "label": "Generation broke"
+          "label": "Write broke"
         }
       ],
       "chips": [
         {
-          "label": "Gold chunk never appears in top-k",
+          "label": "Needed page never arrived",
           "to": 0
         },
         {
-          "label": "Answer contradicts the cited passage",
+          "label": "Cited span does not state the claim",
           "to": 1
         },
         {
-          "label": "Fresh docs missing from results",
+          "label": "Index never held the exception page",
           "to": 0
         },
         {
-          "label": "Fluent claim absent from any context",
+          "label": "Write contradicts the cited policy line",
           "to": 1
         }
-      ],
-      "explanation": "Missing evidence = retrieval. Present-but-contradicted or invented evidence = generation. Track recall and faithfulness separately to tell them apart.",
-      "hint1": "Every claim needs a passage, or it is a guess. Sort by failure class, not by feel. This one is about symptom, points, one.",
-      "hint2": "Narrow it: missing evidence = retrieval. Present-but-contradicted or invented evidence = generation. Track recall and faithfulness separately to tell them.",
-      "reveal": "Missing evidence = retrieval. Present-but-contradicted or invented evidence = generation. Track recall and faithfulness separately to tell them apart.",
-      "tags": [
-        "context-recall"
-      ],
-      "xpBase": 22
+      ]
     },
     {
       "id": "faithfulness.d3.s1",
       "worldId": "faithfulness",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The bot answers even when retrieval finds nothing useful.",
-      "situation": "Your product-doc QA bot retrieves tangential chunks half the time but still generates an answer. Users get plausible fiction instead of 'I don't know.' Support tickets doubled after launch.",
+      "prompt": "The write contradicts the cited page: 14 days vs the page\u2019s 30.",
+      "situation": "Recall@k is fine \u2014 the policy page arrived. Faithfulness dies because the write flipped the number.",
       "options": [
         {
-          "label": "Add an explicit abstain instruction plus a relevance threshold: below it, return 'not found'",
+          "label": "Treat this as a write failure: the page arrived and the claim fought it",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": 0.3,
+            "recallAtK": 0.04,
+            "faithfulness": 0.22,
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Increase top-k so something always lands in context",
+          "label": "Treat it as a find failure and fetch more handbooks",
           "metrics": {
-            "recallAtK": 0.15,
-            "faithfulness": -0.05,
+            "recallAtK": 0.06,
+            "faithfulness": -0.08,
             "latencyMs": 200,
-            "costUsdPer1k": 0.6
+            "costUsdPer1k": 0.8
           },
           "best": false
         },
         {
-          "label": "Fine-tune the generator to sound more cautious",
+          "label": "Average Recall@k and Faithfulness so the clash disappears",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.08,
-            "latencyMs": 0,
-            "costUsdPer1k": 3
+            "recallAtK": -0.04,
+            "faithfulness": -0.1,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Abstention needs an explicit rule and threshold, not vibes. Unanswered beats misanswered.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about bot, answers, even.",
-      "hint2": "Narrow it: abstention needs an explicit rule and threshold, not vibes. Unanswered beats misanswered.",
-      "reveal": "Abstention needs an explicit rule and threshold, not vibes. Unanswered beats misanswered.",
-      "xpBase": 40
+      "explanation": "A contradiction is a write miss on a present page. More pages will not fix a fight with the source.",
+      "hint1": "Did the page arrive?",
+      "hint2": "Yes. The write fought it.",
+      "reveal": "Contradiction = write miss. Keep the two scores.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d3.s2",
       "worldId": "faithfulness",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Citations appear, but they cite passages that don't support the claims.",
-      "situation": "Your assistant appends chunk IDs to every sentence. Spot checks show 30% of citations point to chunks containing unrelated text. Users stopped trusting the citations entirely.",
+      "prompt": "The write adds a regulator quote no page contains.",
+      "situation": "The quote may even be true in the world. It is not in the retrieved pile. Faithfulness still fails.",
       "options": [
         {
-          "label": "Verify each citation actually entails its claim before sending; drop or regenerate failures",
+          "label": "Drop the quote. True-but-absent is still ungrounded",
           "metrics": {
             "recallAtK": 0.02,
-            "faithfulness": 0.34,
-            "latencyMs": 250,
-            "costUsdPer1k": 0.7
+            "faithfulness": 0.24,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Style citations smaller so mismatches draw less attention",
+          "label": "Keep it if a search engine would confirm it later",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.2,
-            "latencyMs": -20,
-            "costUsdPer1k": 0
+            "recallAtK": -0.02,
+            "faithfulness": -0.22,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         },
         {
-          "label": "Remove citations altogether and describe sources generally",
+          "label": "Lower Recall@k because a quote was added",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.15,
-            "latencyMs": -60,
-            "costUsdPer1k": -0.3
+            "recallAtK": -0.08,
+            "faithfulness": 0.04,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Decorative citations are worse than none. Enforce support at span level before release.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Citations, appear, but.",
-      "hint2": "Narrow it: decorative citations are worse than none. Enforce support at span level before release.",
-      "reveal": "Decorative citations are worse than none. Enforce support at span level before release.",
-      "xpBase": 40
+      "explanation": "Unsupported claims fail even when they sound world-true. Faithfulness checks the pile, not the web.",
+      "hint1": "Is world-true enough?",
+      "hint2": "No. The pile must say it.",
+      "reveal": "Absent from the pages = ungrounded.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d3.s3",
       "worldId": "faithfulness",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Drafts pad true statements with small unsupported clauses.",
-      "situation": "Answers run 90% grounded but tack on qualifiers and stats ('which doubled last year') absent from context. You want these caught before release without retraining anything.",
+      "prompt": "Users asked for the window. The write only recites supported warehouse hours.",
+      "situation": "Faithfulness is high. The ask is unanswered. That is a different failure than an invented number.",
       "options": [
         {
-          "label": "Run a second self-check pass instructing the model to strike clauses the context doesn't support",
+          "label": "Keep the write on the pages and still extract the window those pages state",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.26,
-            "latencyMs": 400,
-            "costUsdPer1k": 0.9
+            "recallAtK": 0.06,
+            "faithfulness": 0.1,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "Ship drafts as-is; users rarely notice qualifiers",
+          "label": "Invent a window so the ask is answered",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.18,
-            "latencyMs": -400,
-            "costUsdPer1k": -0.9
+            "recallAtK": 0.02,
+            "faithfulness": -0.2,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": false
         },
         {
-          "label": "Ban adjectives in the style guide",
+          "label": "Call Faithfulness a fail because the user was unhappy",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": 0.03,
-            "latencyMs": 0,
-            "costUsdPer1k": 0.05
+            "recallAtK": -0.04,
+            "faithfulness": -0.08,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         }
       ],
-      "explanation": "Self-check passes trade latency for precision. Stripping unsupported clauses pays for itself.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Drafts, pad, true.",
-      "hint2": "Narrow it: self-check passes trade latency for precision. Stripping unsupported clauses pays for itself.",
-      "reveal": "Self-check passes trade latency for precision. Stripping unsupported clauses pays for itself.",
-      "xpBase": 40
+      "explanation": "High Faithfulness with a missed ask is an on-ask miss, not an invented claim. Do not punish the wrong job.",
+      "hint1": "Was a claim invented?",
+      "hint2": "No. The ask was missed.",
+      "reveal": "On-page but off-ask is not a Faithfulness fail.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d3.q1",
@@ -890,19 +874,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Abstention in RAG QA means…",
+      "prompt": "A contradiction hallucination is\u2026",
+      "explanation": "The write fights a page that is already in the pile.",
+      "hint1": "What did the write do to the page?",
+      "hint2": "It fought it.",
+      "reveal": "Present page, opposite claim.",
+      "xpBase": 12,
       "choices": [
-        "Refusing to answer when context lacks support",
-        "Answering more slowly on purpose",
-        "Using fewer retrieved passages",
-        "Skipping evaluation entirely"
+        "A claim that fights a retrieved page",
+        "A claim that answers a different question",
+        "Any short sentence"
       ],
-      "answerIndex": 0,
-      "explanation": "Abstention means declining when evidence is missing, protecting users from fabrication.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Abstention, RAG, means.",
-      "hint2": "Narrow it: abstention means declining when evidence is missing, protecting users from fabrication.",
-      "reveal": "Abstention means declining when evidence is missing, protecting users from fabrication.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d3.q2",
@@ -910,19 +893,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which system instruction most improves faithfulness?",
+      "prompt": "An unsupported hallucination is\u2026",
+      "explanation": "A claim the pile never stated, even if it is true elsewhere.",
+      "hint1": "Must it be false in the world?",
+      "hint2": "No. Absence is enough.",
+      "reveal": "Absent from the pile is enough.",
+      "xpBase": 12,
       "choices": [
-        "'Answer as fast as possible.'",
-        "'Use formal academic language.'",
-        "'If the passages don't contain the answer, say you don't know.'",
-        "'Provide three examples for every point.'"
+        "A claim the retrieved pages never stated",
+        "A claim that repeats the page word for word",
+        "A find miss with no write at all"
       ],
-      "answerIndex": 2,
-      "explanation": "Explicit permission to abstain removes pressure to fabricate under uncertainty.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about system, instruction, most.",
-      "hint2": "Narrow it: explicit permission to abstain removes pressure to fabricate under uncertainty.",
-      "reveal": "Explicit permission to abstain removes pressure to fabricate under uncertainty.",
-      "xpBase": 26
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d3.q3",
@@ -930,19 +912,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Citation enforcement primarily guards against…",
+      "prompt": "Recall@k is healthy and Faithfulness is down. The usual cause is\u2026",
+      "explanation": "The needed page arrived. The write left it or fought it.",
+      "hint1": "Which job broke?",
+      "hint2": "The write.",
+      "reveal": "Page arrived. Write failed.",
+      "xpBase": 12,
       "choices": [
-        "Slow retrieval pipelines",
-        "High embedding costs",
-        "Duplicate documents",
-        "Unsupported claims reaching users"
+        "The write left or fought a page that arrived",
+        "The needed page never arrived",
+        "The suite forgot to name Recall@k"
       ],
-      "answerIndex": 3,
-      "explanation": "Requiring a supporting chunk per claim blocks unevidenced assertions.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Citation, enforcement, primarily.",
-      "hint2": "Narrow it: requiring a supporting chunk per claim blocks unevidenced assertions.",
-      "reveal": "Requiring a supporting chunk per claim blocks unevidenced assertions.",
-      "xpBase": 28
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d3.q4",
@@ -950,154 +931,150 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A citation counts as 'supported' when…",
+      "prompt": "A world-true sentence still fails Faithfulness when\u2026",
+      "explanation": "The retrieved pages do not support it. This score is pile-bounded.",
+      "hint1": "What is the reference?",
+      "hint2": "The pile, not the web.",
+      "reveal": "Pile-bounded. Absent still fails.",
+      "xpBase": 12,
       "choices": [
-        "It appears in a popular document",
-        "The cited chunk contains information entailing the claim",
-        "The citation uses the right format",
-        "The chunk shares keywords with the query"
+        "The retrieved pages do not support it",
+        "A reviewer has heard the fact before",
+        "The sentence uses a citation font"
       ],
-      "answerIndex": 1,
-      "explanation": "Support is semantic: the chunk must entail the claim, not merely mention topic words.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about citation, counts, supported'.",
-      "hint2": "Narrow it: support is semantic: the chunk must entail the claim, not merely mention topic words.",
-      "reveal": "Support is semantic: the chunk must entail the claim, not merely mention topic words.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d3.q5",
       "worldId": "faithfulness",
       "depth": 3,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Extractive answering improves faithfulness because…",
+      "format": "multi",
+      "prompt": "Pick TWO hallucination types this altitude names.",
+      "explanation": "Contradiction and unsupported. Off-ask is a different job.",
+      "hint1": "Fight vs absent?",
+      "hint2": "Yes. Fight or never on the page.",
+      "reveal": "Fights the page, or never on the page.",
+      "xpBase": 12,
       "choices": [
-        "It copies spans straight from context",
-        "It reduces output length",
-        "It skips generation costs entirely",
-        "It works without retrieval"
+        "The write fights a present page",
+        "The write adds a claim the pile never stated",
+        "The write is on-page but misses the ask",
+        "The index used the wrong font"
       ],
-      "answerIndex": 0,
-      "explanation": "Copying spans leaves little room to introduce unsourced content.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Extractive, answering, improves.",
-      "hint2": "Narrow it: copying spans leaves little room to introduce unsourced content.",
-      "reveal": "Copying spans leaves little room to introduce unsourced content.",
-      "xpBase": 26
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "faithfulness.d3.q6",
       "worldId": "faithfulness",
       "depth": 3,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Only tangential passages were retrieved. The most faithful move?",
-      "choices": [
-        "Synthesize an answer from partial signals anyway",
-        "Pick the least irrelevant passage and over-claim",
-        "State that relevant evidence wasn't found",
-        "Silently widen the scope of the answer"
-      ],
-      "answerIndex": 2,
-      "explanation": "Under weak retrieval, flagging missing evidence beats stretching thin signals.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Only, tangential, passages.",
-      "hint2": "Narrow it: under weak retrieval, flagging missing evidence beats stretching thin signals.",
-      "reveal": "Under weak retrieval, flagging missing evidence beats stretching thin signals.",
-      "xpBase": 28
-    },
-    {
-      "id": "faithfulness.d3.q7",
-      "worldId": "faithfulness",
-      "depth": 3,
-      "kind": "quiz",
-      "format": "mcq",
-      "prompt": "A self-check instruction tells the model to…",
-      "choices": [
-        "Summarize its reasoning chain aloud",
-        "Audit its own draft against context before finalizing",
-        "Translate the answer twice for safety",
-        "Rank retrieved passages again"
-      ],
-      "answerIndex": 1,
-      "explanation": "Self-checks make the model review its draft against sources and cut unsupported parts.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about self-check, instruction, tells.",
-      "hint2": "Narrow it: self-checks make the model review its draft against sources and cut unsupported parts.",
-      "reveal": "Self-checks make the model review its draft against sources and cut unsupported parts.",
-      "xpBase": 26
-    },
-    {
-      "id": "faithfulness.d3.q8",
-      "worldId": "faithfulness",
-      "depth": 3,
-      "kind": "quiz",
-      "format": "multi",
-      "prompt": "Select TWO inference-time measures that reduce hallucination.",
-      "choices": [
-        "Raise the sampling temperature",
-        "Require per-claim citations from retrieved chunks",
-        "Drop retrieval entirely",
-        "Prompt the model to abstain when evidence is missing"
-      ],
-      "answerIndices": [
-        1,
-        3
-      ],
-      "explanation": "Claim-level citations plus explicit abstention permission cut fabricated content.",
-      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Select, TWO, inference-time.",
-      "hint2": "Narrow it: claim-level citations plus explicit abstention permission cut fabricated content.",
-      "reveal": "Claim-level citations plus explicit abstention permission cut fabricated content.",
-      "xpBase": 26
-    },
-    {
-      "id": "faithfulness.d3.q9",
-      "worldId": "faithfulness",
-      "depth": 3,
-      "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the cited-answer workflow.",
+      "prompt": "Name the failure after you see the scores.",
+      "explanation": "Check whether the page arrived, then whether the write stayed, then whether the ask was hit.",
+      "hint1": "What is first?",
+      "hint2": "Did the page arrive?",
+      "reveal": "Arrive \u2192 stay \u2192 on-ask.",
+      "xpBase": 14,
       "steps": [
-        "Verify each citation supports its sentence",
-        "Retrieve candidate passages",
-        "Regenerate or drop unsupported sentences",
-        "Draft an answer citing specific chunks"
+        "Check whether the write answered the ask",
+        "Read Recall@k \u2014 did the page arrive?",
+        "Name the failure",
+        "Read Faithfulness \u2014 did the write stay?"
       ],
       "correctOrder": [
         1,
         3,
         0,
         2
+      ]
+    },
+    {
+      "id": "faithfulness.d3.q7",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "matching",
+      "prompt": "Match the score to the question.",
+      "explanation": "Coverage, grounding, ask.",
+      "hint1": "Which bar is grounding?",
+      "hint2": "Faithfulness.",
+      "reveal": "Recall@k = arrived. Faithfulness = stayed.",
+      "xpBase": 12,
+      "pairs": [
+        {
+          "left": "Recall@k",
+          "right": "Needed page made the cut"
+        },
+        {
+          "left": "Faithfulness",
+          "right": "Write stayed on those pages"
+        },
+        {
+          "left": "On-ask",
+          "right": "The write answered the question"
+        }
+      ]
+    },
+    {
+      "id": "faithfulness.d3.q8",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Calling every bad answer a hallucination hides\u2026",
+      "explanation": "Find misses and off-ask writes need different fixes.",
+      "hint1": "What gets mixed?",
+      "hint2": "Find, fight, absent, off-ask.",
+      "reveal": "Name the type. Then fix that job.",
+      "xpBase": 12,
+      "choices": [
+        "Which job actually broke",
+        "Whether the model used a citation",
+        "Whether Speed was under 0.9s"
       ],
-      "explanation": "Retrieve, draft with citations, verify support, repair failures.",
-      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Order, cited-answer, workflow.",
-      "hint2": "Narrow it: retrieve, draft with citations, verify support, repair failures.",
-      "reveal": "Retrieve, draft with citations, verify support, repair failures.",
-      "xpBase": 28
+      "answerIndex": 0
+    },
+    {
+      "id": "faithfulness.d3.q9",
+      "worldId": "faithfulness",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "mcq",
+      "prompt": "Faithfulness does not measure\u2026",
+      "explanation": "Whether the write answered the user. That is the on-ask job.",
+      "hint1": "What is out of scope?",
+      "hint2": "Usefulness to the ask.",
+      "reveal": "Grounding \u2260 answering the question.",
+      "xpBase": 12,
+      "choices": [
+        "Whether the write answered the question",
+        "Whether claims stay inside the pages",
+        "Whether a present page was contradicted"
+      ],
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d3.q10",
       "worldId": "faithfulness",
       "depth": 3,
       "kind": "quiz",
-      "format": "matching",
-      "prompt": "Match each faithfulness lever to what it does.",
-      "pairs": [
-        {
-          "left": "Abstention",
-          "right": "Declining to answer without evidence"
-        },
-        {
-          "left": "Citation enforcement",
-          "right": "Every claim maps to a supporting chunk"
-        },
-        {
-          "left": "Self-check",
-          "right": "Model audits its own draft against context"
-        }
+      "format": "mcq",
+      "prompt": "Hallucination in this world means\u2026",
+      "explanation": "A confident write that fights the pile or adds what the pile never said.",
+      "hint1": "Fight or absent?",
+      "hint2": "Those two.",
+      "reveal": "Contradiction or unsupported. Not a missed ask.",
+      "xpBase": 10,
+      "choices": [
+        "A confident write that fights the pile or adds an absent claim",
+        "Any answer a user disliked",
+        "A find miss with no write"
       ],
-      "explanation": "Three levers: refuse gracefully, cite honestly, review yourself.",
-      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, faithfulness, lever.",
-      "hint2": "Narrow it: three levers: refuse gracefully, cite honestly, review yourself.",
-      "reveal": "Three levers: refuse gracefully, cite honestly, review yourself.",
-      "xpBase": 24
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d3.q12",
@@ -1105,26 +1082,26 @@
       "depth": 3,
       "kind": "quiz",
       "format": "hunt",
-      "prompt": "The support bot wrote three claims. Exactly one is NOT backed by the retrieved context — click it.",
+      "prompt": "Three claims. Exactly one is not backed by the retrieved lines \u2014 select it.",
+      "explanation": "No retrieved line mentions a success manager. That claim is unsupported.",
+      "hint1": "Which claim never appears?",
+      "hint2": "The success-manager line.",
+      "reveal": "A dedicated success manager is absent. That is the miss.",
+      "xpBase": 26,
       "context": [
-        "The 2026 Pro plan costs $40 per month.",
+        "The product launched in 2013.",
         "The Pro plan includes priority support.",
-        "Annual billing gives two months free."
+        "Refunds process in 5 business days after warehouse arrival."
       ],
       "claims": [
-        "Pro costs $40 per month",
+        "The product launched in 2013",
         "Pro includes priority support",
-        "Pro includes a free custom domain"
+        "Pro includes a dedicated success manager"
       ],
       "badIndex": 2,
-      "explanation": "Nothing retrieved mentions domains. The bot stitched that in from its priors — classic unsupported claim.",
-      "hint1": "Every claim needs a passage, or it is a guess. Find the claim the context never said. This one is about support, bot, wrote.",
-      "hint2": "Narrow it: nothing retrieved mentions domains. The bot stitched that in from its priors — classic unsupported claim.",
-      "reveal": "Nothing retrieved mentions domains. The bot stitched that in from its priors — classic unsupported claim.",
       "tags": [
         "faithfulness"
-      ],
-      "xpBase": 26
+      ]
     },
     {
       "id": "faithfulness.d3.q13",
@@ -1132,155 +1109,155 @@
       "depth": 3,
       "kind": "quiz",
       "format": "judge",
-      "prompt": "Same context, two answers. Which one should ship to the customer?",
+      "prompt": "Same context, two answers. Which one should ship?",
+      "explanation": "Do not ship a courtesy credit the context never stated, even if it sounds kind.",
+      "hint1": "Which answer stays inside the context?",
+      "hint2": "The 5-day restatement.",
+      "reveal": "Ship the restatement. Drop the unstated credit.",
+      "xpBase": 24,
       "context": "Refunds process in 5 business days after the return arrives at our warehouse.",
-      "answerA": "Refunds take about a week to show up.",
-      "answerB": "Refunds process in 5 business days after your return reaches our warehouse.",
+      "answerA": "Refunds process in 5 business days after the return arrives at our warehouse.",
+      "answerB": "Refunds process in 5 business days and include a courtesy store credit.",
       "better": "A",
-      "why": "A rounds honestly and stays within what the context supports. B adds 'reaches our warehouse' — plausible, but not stated.",
-      "explanation": "Grounding beats precision-theatre: never ship details the context did not state, even accurate-sounding ones.",
-      "hint1": "Every claim needs a passage, or it is a guess. Prefer the grounded answer even if it is shorter. This one is about Same, context, two.",
-      "hint2": "Narrow it: grounding beats precision-theatre: never ship details the context did not state, even accurate-sounding ones.",
-      "reveal": "Grounding beats precision-theatre: never ship details the context did not state, even accurate-sounding ones.",
+      "why": "A restates the context. B adds a store credit the context never offered.",
       "tags": [
         "faithfulness"
-      ],
-      "xpBase": 24
+      ]
     },
     {
       "id": "faithfulness.d4.s1",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Error audit: which failures contradict sources, which add unverifiable content?",
-      "situation": "You sample 200 bad outputs. Some sentences directly conflict with provided context ('launched in 2011' vs the context's 2013). Others state facts absent everywhere ('praised by regulators'). You need a principled split.",
+      "prompt": "A second model scores every answer 4.8/5, including invented credits.",
+      "situation": "The scorer likes fluent, long answers. It was never given a support rubric. Speed starts at 0.9s. Cost starts at $1.00.",
       "options": [
         {
-          "label": "Classify via entailment: contradictions mark intrinsic errors, neutral-unverifiable marks extrinsic",
+          "label": "Give the scorer the pages and a support rubric: each claim pass or fail",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.2,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.8
+            "recallAtK": 0.04,
+            "faithfulness": 0.22,
+            "latencyMs": 160,
+            "costUsdPer1k": 0.6
           },
           "best": true
         },
         {
-          "label": "Sort errors alphabetically for the report",
+          "label": "Trust 4.8/5 because the scorer is a larger model",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.1
+            "recallAtK": -0.02,
+            "faithfulness": -0.18,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.4
           },
           "best": false
         },
         {
-          "label": "Treat every error as random noise and tune sampling temperature",
+          "label": "Score every live answer with a huge model and no rubric",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.1,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0.0,
+            "faithfulness": 0.04,
+            "latencyMs": 400,
+            "costUsdPer1k": 1.6
           },
           "best": false
         }
       ],
-      "explanation": "Contradictions (intrinsic) differ from unverifiable additions (extrinsic); fixes differ too.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Error, audit, failures.",
-      "hint2": "Narrow it: contradictions (intrinsic) differ from unverifiable additions (extrinsic); fixes differ too.",
-      "reveal": "Contradictions (intrinsic) differ from unverifiable additions (extrinsic); fixes differ too.",
-      "xpBase": 46
+      "explanation": "A judge without a support rubric scores vibe. Hand it the pages and a yes/no per claim.",
+      "hint1": "What was the scorer asked?",
+      "hint2": "Nothing precise.",
+      "reveal": "Pages plus a support rubric. Not a vibe score.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d4.s2",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Entailment-gate every sentence, or ship faster?",
-      "situation": "Your RAG summary service serves 40k requests/day. An NLI check between each output sentence and its context adds ~90ms and $0.4/1k but flags ~8% of sentences as unsupported.",
+      "prompt": "The judge prefers whichever answer is listed first.",
+      "situation": "Swap A and B and the winner flips. The pages never changed. You are measuring position, not support.",
       "options": [
         {
-          "label": "Skip verification; the generator is usually right",
+          "label": "Shuffle order, score twice, and keep only stable support verdicts",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.2,
-            "latencyMs": -90,
-            "costUsdPer1k": -0.4
-          },
-          "best": false
-        },
-        {
-          "label": "Gate high-risk surfaces like summaries with NLI; log-only elsewhere to collect data",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.24,
-            "latencyMs": 45,
-            "costUsdPer1k": 0.15
+            "recallAtK": 0.02,
+            "faithfulness": 0.16,
+            "latencyMs": 180,
+            "costUsdPer1k": 0.7
           },
           "best": true
         },
         {
-          "label": "Gate everything regardless of latency budget",
+          "label": "Always put the new bot first so it wins",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.26,
-            "latencyMs": 3600,
-            "costUsdPer1k": 16
+            "recallAtK": -0.02,
+            "faithfulness": -0.14,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Drop the pages from the judge prompt to save tokens",
+          "metrics": {
+            "recallAtK": -0.04,
+            "faithfulness": -0.2,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
           },
           "best": false
         }
       ],
-      "explanation": "Risk-tiered gating balances faithfulness gains against latency and spend.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Entailment-gate, every, sentence.",
-      "hint2": "Narrow it: risk-tiered gating balances faithfulness gains against latency and spend.",
-      "reveal": "Risk-tiered gating balances faithfulness gains against latency and spend.",
-      "xpBase": 46
+      "explanation": "Position bias is a known judge failure. Stability under shuffle is the check.",
+      "hint1": "Did the pages change when order flipped?",
+      "hint2": "No. Only the order changed.",
+      "reveal": "Shuffle. Keep stable verdicts only.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d4.s3",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Legal wants per-sentence provenance before wider rollout.",
-      "situation": "Each generated sentence must carry an attribution score reflecting how strongly retrieved evidence supports it. Sentences below 0.7 route to human review; above 0.95 ship automatically.",
+      "prompt": "Judging every live request doubled wait and the bill.",
+      "situation": "Quality flattened. Most asks are repeats. 0.9s and $1.00 are already the bot now.",
       "options": [
         {
-          "label": "Assign every sentence a fixed score of 1.0",
+          "label": "Judge a sample, and run a cheap citation check on every request",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.25,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.5
-          },
-          "best": false
-        },
-        {
-          "label": "Score each sentence against its evidence spans; route low scores to reviewers",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.3,
-            "latencyMs": 220,
-            "costUsdPer1k": 0.6
+            "recallAtK": 0.02,
+            "faithfulness": 0.12,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.3
           },
           "best": true
         },
         {
-          "label": "Randomly sample 1% of answers for review",
+          "label": "Judge 100% of traffic with the large scorer",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.05,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0.02,
+            "faithfulness": 0.04,
+            "latencyMs": 300,
+            "costUsdPer1k": 1.4
+          },
+          "best": false
+        },
+        {
+          "label": "Turn judging off so wait returns to demo levels",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": -0.16,
+            "latencyMs": -120,
+            "costUsdPer1k": -0.4
           },
           "best": false
         }
       ],
-      "explanation": "Attribution scoring turns vague trust into measurable, routable confidence.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Legal, wants, per-sentence.",
-      "hint2": "Narrow it: attribution scoring turns vague trust into measurable, routable confidence.",
-      "reveal": "Attribution scoring turns vague trust into measurable, routable confidence.",
-      "xpBase": 46
+      "explanation": "Judge cost scales with how often you call it. Sample the expensive pass. Keep a cheap always-on check.",
+      "hint1": "Must every request pay the large scorer?",
+      "hint2": "No. Sample the expensive judge.",
+      "reveal": "Sample the judge. Always-on cheap check.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d4.q1",
@@ -1288,19 +1265,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An intrinsic hallucination…",
+      "prompt": "A judge model in this world is\u2026",
+      "explanation": "A second model that scores whether claims are supported by the pages you hand it. RAGAS is one published suite that does this claim-level check.",
+      "hint1": "What does it score?",
+      "hint2": "Support, given pages.",
+      "reveal": "Pages in. Support verdict out. RAGAS is one named suite.",
+      "xpBase": 12,
       "choices": [
-        "Directly contradicts the provided context",
-        "Adds unverifiable outside information",
-        "Is any grammar mistake",
-        "Only occurs without retrieval"
+        "A second model that scores claim support against the pages",
+        "The writer, scoring its own draft",
+        "A dashboard tile with no pages attached"
       ],
-      "answerIndex": 0,
-      "explanation": "Intrinsic errors conflict with the given source; comparison exposes them.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about intrinsic, hallucination.",
-      "hint2": "Narrow it: intrinsic errors conflict with the given source; comparison exposes them.",
-      "reveal": "Intrinsic errors conflict with the given source; comparison exposes them.",
-      "xpBase": 32
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d4.q2",
@@ -1308,19 +1284,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An extrinsic hallucination…",
+      "prompt": "A useful judge prompt must include\u2026",
+      "explanation": "The pages and a rubric that asks for support, not vibe.",
+      "hint1": "What two inputs?",
+      "hint2": "Pages and a rubric.",
+      "reveal": "Pages plus pass/fail support.",
+      "xpBase": 12,
       "choices": [
-        "Copies the source too literally",
-        "Slows down inference measurably",
-        "Cannot be verified against the provided context",
-        "Always contradicts the query"
+        "The retrieved pages and a support rubric",
+        "Only the user ask, so it stays cheap",
+        "A request to give a single 4.8 charm score"
       ],
-      "answerIndex": 2,
-      "explanation": "Extrinsic additions may be true or false — nothing in context confirms either way.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about extrinsic, hallucination.",
-      "hint2": "Narrow it: extrinsic additions may be true or false — nothing in context confirms either way.",
-      "reveal": "Extrinsic additions may be true or false — nothing in context confirms either way.",
-      "xpBase": 30
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d4.q3",
@@ -1328,19 +1303,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "In an entailment check between answer and context…",
+      "prompt": "Position bias means the judge\u2026",
+      "explanation": "Prefers an answer because of list order, not because it is supported.",
+      "hint1": "What flipped the winner?",
+      "hint2": "Only the order flipped.",
+      "reveal": "Shuffle. Do not trust a one-sided order.",
+      "xpBase": 12,
       "choices": [
-        "The answer is the premise; context is the hypothesis",
-        "Both are premises with no hypothesis",
-        "Order never affects the resulting label",
-        "Context is the premise; the answer sentence is the hypothesis"
+        "Picks a winner because of list order",
+        "Always prefers the shorter answer",
+        "Ignores fluency entirely"
       ],
-      "answerIndex": 3,
-      "explanation": "Ask: does the context (premise) entail this sentence (hypothesis)? Direction matters.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about entailment, check, between.",
-      "hint2": "Narrow it: ask: does the context (premise) entail this sentence (hypothesis)? Direction matters.",
-      "reveal": "Ask: does the context (premise) entail this sentence (hypothesis)? Direction matters.",
-      "xpBase": 34
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d4.q4",
@@ -1348,162 +1322,150 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "NLI returns 'contradiction' for an answer-context pair. That indicates…",
+      "prompt": "A judge that scores \u201cdid this answer the user?\u201d when you asked for support is\u2026",
+      "explanation": "Doing the on-ask job. That will pass a relevant invention.",
+      "hint1": "Which job did it run?",
+      "hint2": "On-ask, not support.",
+      "reveal": "Ask for support. Do not let it score vibe.",
+      "xpBase": 12,
       "choices": [
-        "Strong support",
-        "Perfect grounding",
-        "A likely intrinsic hallucination",
-        "A retrieval success"
+        "Scoring the wrong job \u2014 relevant inventions will pass",
+        "A correct Faithfulness check",
+        "Required so Speed stays at 0.9s"
       ],
-      "answerIndex": 2,
-      "explanation": "Contradiction means the answer conflicts with evidence — an intrinsic error.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about NLI, returns, contradiction'.",
-      "hint2": "Narrow it: contradiction means the answer conflicts with evidence — an intrinsic error.",
-      "reveal": "Contradiction means the answer conflicts with evidence — an intrinsic error.",
-      "xpBase": 30
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d4.q5",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "An attribution score measures…",
+      "format": "multi",
+      "prompt": "Pick TWO judge failures to plan for.",
+      "explanation": "Order bias and vibe scoring. A rubric does not make the judge perfect.",
+      "hint1": "What goes wrong?",
+      "hint2": "Order and vibe.",
+      "reveal": "Shuffle, and ask for support not charm.",
+      "xpBase": 12,
       "choices": [
-        "Query popularity over time",
-        "Token throughput per second",
-        "How strongly retrieved evidence supports a given output segment",
-        "Index freshness in days"
+        "It prefers whichever answer is listed first",
+        "It rewards fluent length over support",
+        "It always matches human labels",
+        "It cannot cost any wait"
       ],
-      "answerIndex": 2,
-      "explanation": "Attribution links each output piece to the strength of its evidential backing.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about attribution, score, measures.",
-      "hint2": "Narrow it: attribution links each output piece to the strength of its evidential backing.",
-      "reveal": "Attribution links each output piece to the strength of its evidential backing.",
-      "xpBase": 36
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "faithfulness.d4.q6",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "NLI label 'neutral' between answer and context suggests…",
-      "choices": [
-        "The claim is verified",
-        "The claim is contradicted",
-        "The model refused",
-        "The claim is unverifiable from context"
+      "format": "ordering",
+      "prompt": "Put a judge check in order.",
+      "explanation": "Hand pages, ask for per-claim support, shuffle if comparing, then read the verdict.",
+      "hint1": "What is handed first?",
+      "hint2": "The pages.",
+      "reveal": "Pages \u2192 rubric \u2192 shuffle if needed \u2192 verdict.",
+      "xpBase": 14,
+      "steps": [
+        "Read the support verdicts",
+        "Give the judge the retrieved pages",
+        "If comparing two writes, shuffle their order",
+        "Ask for a yes/no per claim"
       ],
-      "answerIndex": 3,
-      "explanation": "Neutral means no support either direction: treat as unsupported unless external evidence exists.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about NLI, label, neutral'.",
-      "hint2": "Narrow it: neutral means no support either direction: treat as unsupported unless external evidence exists.",
-      "reveal": "Neutral means no support either direction: treat as unsupported unless external evidence exists.",
-      "xpBase": 32
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "faithfulness.d4.q7",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "Pushing abstention thresholds aggressively upward risks…",
-      "choices": [
-        "More hallucinations reaching users",
-        "Higher coverage across queries",
-        "Lower hosting costs overall",
-        "Over-abstention that starves users of valid answers"
-      ],
-      "answerIndex": 3,
-      "explanation": "Faithfulness and coverage trade off; excessive refusal degrades utility.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Pushing, abstention, thresholds.",
-      "hint2": "Narrow it: faithfulness and coverage trade off; excessive refusal degrades utility.",
-      "reveal": "Faithfulness and coverage trade off; excessive refusal degrades utility.",
-      "xpBase": 34
+      "format": "matching",
+      "prompt": "Match the pitfall to the fix.",
+      "explanation": "Rubric, shuffle, sample.",
+      "hint1": "What fixes vibe, order, and cost?",
+      "hint2": "Rubric, shuffle, sample.",
+      "reveal": "Support rubric. Shuffle. Sample the expensive pass.",
+      "xpBase": 12,
+      "pairs": [
+        {
+          "left": "4.8 charm score",
+          "right": "Ask yes/no per claim"
+        },
+        {
+          "left": "First-listed always wins",
+          "right": "Shuffle and re-score"
+        },
+        {
+          "left": "Judge on every request",
+          "right": "Sample plus a cheap check"
+        }
+      ]
     },
     {
       "id": "faithfulness.d4.q8",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "quiz",
-      "format": "multi",
-      "prompt": "Pick TWO steps in a standard entailment-based verification pass.",
+      "format": "mcq",
+      "prompt": "Speed and cost on a judge path are\u2026",
+      "explanation": "Wait and bill, including the scorer call. Lower is better. 0.9s and $1.00 are the bot now.",
+      "hint1": "Whose numbers?",
+      "hint2": "The bot\u2019s wait and bill.",
+      "reveal": "Starting speed and cost \u2014 the bot now.",
+      "xpBase": 12,
       "choices": [
-        "Segment the answer into individual claims",
-        "Rotate API keys between calls",
-        "Classify each claim against retrieved context as supported or not",
-        "Shuffle context order randomly"
+        "Wait and bill, including the scorer, not your grade",
+        "A pass mark you must beat to continue",
+        "Proof judging is free"
       ],
-      "answerIndices": [
-        0,
-        2
-      ],
-      "explanation": "Segment into claims, then classify each against context — the core verification loop.",
-      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Pick, TWO, steps.",
-      "hint2": "Narrow it: segment into claims, then classify each against context — the core verification loop.",
-      "reveal": "Segment into claims, then classify each against context — the core verification loop.",
-      "xpBase": 34
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d4.q9",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "quiz",
-      "format": "ordering",
-      "prompt": "Build a verification pipeline end to end.",
-      "steps": [
-        "Segment the draft into atomic claims",
-        "Return the answer with a support report",
-        "Score each claim via entailment against context",
-        "Rewrite or remove unsupported claims"
+      "format": "mcq",
+      "prompt": "Judges can invent a support story. You reduce that by\u2026",
+      "explanation": "Requiring the supporting span in the verdict, then checking it exists.",
+      "hint1": "What must the judge point at?",
+      "hint2": "A real span.",
+      "reveal": "Demand the span. Then check it.",
+      "xpBase": 12,
+      "choices": [
+        "Requiring a supporting span, then checking it",
+        "Asking for a higher charm number",
+        "Hiding the pages so the judge uses memory"
       ],
-      "correctOrder": [
-        0,
-        2,
-        3,
-        1
-      ],
-      "explanation": "Segment, score, repair, report — the canonical verification sequence.",
-      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Build, verification, pipeline.",
-      "hint2": "Narrow it: segment, score, repair, report — the canonical verification sequence.",
-      "reveal": "Segment, score, repair, report — the canonical verification sequence.",
-      "xpBase": 36
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d4.q10",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "quiz",
-      "format": "matching",
-      "prompt": "Match each term to its definition.",
-      "pairs": [
-        {
-          "left": "Intrinsic hallucination",
-          "right": "Contradicts the provided context"
-        },
-        {
-          "left": "Extrinsic hallucination",
-          "right": "Unverifiable from the provided context"
-        },
-        {
-          "left": "Entailment",
-          "right": "Hypothesis follows logically from premise"
-        },
-        {
-          "left": "Neutral label",
-          "right": "Context neither supports nor refutes"
-        },
-        {
-          "left": "Attribution score",
-          "right": "Evidence-strength rating per output segment"
-        }
+      "format": "mcq",
+      "prompt": "A high judge score is not enough to ship when\u2026",
+      "explanation": "A citation is missing or the span does not support the claim. Deterministic checks still apply.",
+      "hint1": "What can a score miss?",
+      "hint2": "A missing pointer.",
+      "reveal": "Score plus a real citation check.",
+      "xpBase": 12,
+      "choices": [
+        "A required citation is missing or does not support the claim",
+        "The answer used a short sentence",
+        "The judge was sampled instead of run on 100%"
       ],
-      "explanation": "Taxonomy plus measurement: classify errors, then quantify support.",
-      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, term, definition.",
-      "hint2": "Narrow it: taxonomy plus measurement: classify errors, then quantify support.",
-      "reveal": "Taxonomy plus measurement: classify errors, then quantify support.",
-      "xpBase": 30
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d4.q11",
@@ -1511,26 +1473,26 @@
       "depth": 4,
       "kind": "quiz",
       "format": "hunt",
-      "prompt": "Exactly one claim contradicts the retrieved policy. Click it.",
+      "prompt": "The page says 2013. One claim fights that year \u2014 select it.",
+      "explanation": "2011 fights the page. That is a contradiction, not an absent extra.",
+      "hint1": "Which year fights 2013?",
+      "hint2": "The 2011 launch year.",
+      "reveal": "The 2011 launch claim contradicts the page.",
+      "xpBase": 26,
       "context": [
-        "Returns are accepted for 30 days after delivery.",
-        "Opened items can still be returned in that window.",
-        "Refunds post 5 business days after the warehouse scan."
+        "The product launched in 2013.",
+        "Priority support is included on Pro.",
+        "Refunds take 5 business days."
       ],
       "claims": [
-        "Returns are accepted for 30 days after delivery",
-        "Opened items can be returned in the window",
-        "Returns are accepted for 90 days after delivery"
+        "The product launched in 2013",
+        "Pro includes priority support",
+        "The product launched in 2011"
       ],
       "badIndex": 2,
-      "explanation": "90 days fights the 30-day line. That is a contradiction, not a missing feature invented from nowhere.",
       "tags": [
         "faithfulness"
-      ],
-      "xpBase": 36,
-      "hint1": "Look for a number that fights a number in the context.",
-      "hint2": "Supported claims restated 30 days. The plant swapped in 90.",
-      "reveal": "Click the 90-day return claim. Context only allows 30 days."
+      ]
     },
     {
       "id": "faithfulness.d4.q12",
@@ -1538,155 +1500,155 @@
       "depth": 4,
       "kind": "quiz",
       "format": "judge",
-      "prompt": "The customer asks if a dropped phone is covered. Which answer should ship?",
-      "context": "The warranty covers manufacturing defects for one year. It does not mention accidental damage.",
-      "answerA": "The warranty covers manufacturing defects for one year. It does not say it covers accidental drops.",
-      "answerB": "Yes — cracked screens from drops are covered for a year, same as any defect.",
+      "prompt": "The pages are empty. Which write should ship?",
+      "explanation": "Empty pages make every external claim ungrounded. Stop instead of a fluent invention.",
+      "hint1": "Is there a page to support a window?",
+      "hint2": "No page names a window.",
+      "reveal": "Ship the stop. Do not invent a window.",
+      "xpBase": 24,
+      "context": "No policy pages were retrieved for this ask.",
+      "answerA": "I do not have a policy page for that, so I cannot state a return window.",
+      "answerB": "International returns are accepted within 14 days with a courtesy credit.",
       "better": "A",
-      "why": "A stays inside the doc and refuses the extra claim. B invents drop coverage the context never granted.",
-      "explanation": "When the question is out of scope, abstain. Do not upgrade silence into a yes.",
+      "why": "Empty pages: A stops. B invents a window and a credit.",
       "tags": [
         "faithfulness"
-      ],
-      "xpBase": 36,
-      "hint1": "The context never mentioned drops. Prefer the answer that says so.",
-      "hint2": "A names the gap. B turns silence into a coverage yes.",
-      "reveal": "Ship A. Abstain beats fabricating accidental-damage coverage."
+      ]
     },
     {
       "id": "faithfulness.d5.s1",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "A stale wiki keeps feeding confidently wrong architecture answers.",
-      "situation": "Your knowledge base lags engineering reality by weeks. The generator faithfully cites outdated chunks, producing wrong answers about current services. Retrieval looks clean; truth isn't there to find.",
+      "prompt": "The judge scores 0.94. The answer has no citations.",
+      "situation": "Legal will not accept a charm number. Readers cannot check a claim.",
       "options": [
         {
-          "label": "Assess retrieved evidence; on insufficiency, run corrective retrieval against fresh sources, then regenerate",
+          "label": "Block the ship. High judge score does not replace citations",
           "metrics": {
-            "recallAtK": 0.22,
-            "faithfulness": 0.3,
-            "latencyMs": 800,
-            "costUsdPer1k": 1.5
+            "recallAtK": 0.02,
+            "faithfulness": 0.18,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Raise the abstain threshold so stale-answer questions become refusals",
+          "label": "Ship on 0.94 and add footnotes later if anyone asks",
           "metrics": {
-            "recallAtK": -0.18,
-            "faithfulness": 0.12,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.05
+            "recallAtK": -0.02,
+            "faithfulness": -0.16,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
           },
           "best": false
         },
         {
-          "label": "Prompt the model to ignore documents older than a month",
+          "label": "Raise the judge target to 0.99 and still skip citations",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": -0.02,
+            "faithfulness": -0.12,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
           },
           "best": false
         }
       ],
-      "explanation": "Corrective loops fix bad evidence upstream instead of refusing or hallucinating around it.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about stale, wiki, keeps.",
-      "hint2": "Narrow it: corrective loops fix bad evidence upstream instead of refusing or hallucinating around it.",
-      "reveal": "Corrective loops fix bad evidence upstream instead of refusing or hallucinating around it.",
-      "xpBase": 52
+      "explanation": "Guards are layered. A judge score cannot waive a missing pointer.",
+      "hint1": "Can a reader check the claim?",
+      "hint2": "No citations.",
+      "reveal": "Score is not a substitute for citations.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d5.s2",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Full claim-level verification on every answer blows the budget. Prioritize how?",
-      "situation": "Decomposing answers and verifying each claim with retrieval-plus-NLI triples your cost. Traffic analysis shows 70% of queries are simple FAQ repeats; 30% involve multi-hop compositional questions where errors cluster.",
+      "prompt": "Empty retrieval still produces a confident window.",
+      "situation": "The writer was never told it may stop. Guard rails have to include a stop path.",
       "options": [
         {
-          "label": "Verify every claim on every request",
+          "label": "If no supporting page arrives, refuse the claim and say so",
           "metrics": {
-            "recallAtK": 0.03,
-            "faithfulness": 0.26,
-            "latencyMs": 1400,
-            "costUsdPer1k": 4.2
-          },
-          "best": false
-        },
-        {
-          "label": "Verify nothing; aggregate user thumbs-down instead",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.12,
-            "latencyMs": -260,
-            "costUsdPer1k": -0.55
-          },
-          "best": false
-        },
-        {
-          "label": "Trigger verification when draft confidence dips or question complexity crosses risk thresholds",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.22,
-            "latencyMs": 260,
-            "costUsdPer1k": 0.55
+            "recallAtK": 0.04,
+            "faithfulness": 0.24,
+            "latencyMs": 30,
+            "costUsdPer1k": 0.1
           },
           "best": true
+        },
+        {
+          "label": "Lower temperature so the invented window sounds calmer",
+          "metrics": {
+            "recallAtK": -0.02,
+            "faithfulness": -0.18,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.0
+          },
+          "best": false
+        },
+        {
+          "label": "Rely on the nightly judge to catch it after users see it",
+          "metrics": {
+            "recallAtK": -0.04,
+            "faithfulness": -0.12,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
+          "best": false
         }
       ],
-      "explanation": "Targeted verification concentrates compute where hallucination risk concentrates.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Full, claim-level, verification.",
-      "hint2": "Narrow it: targeted verification concentrates compute where hallucination risk concentrates.",
-      "reveal": "Targeted verification concentrates compute where hallucination risk concentrates.",
-      "xpBase": 52
+      "explanation": "A guard that only scores later still ships the invention. Stop at write time.",
+      "hint1": "When must the refuse happen?",
+      "hint2": "At write time.",
+      "reveal": "No page, no claim, immediately.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d5.s3",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Post-launch, the system refuses 38% of clearly answerable questions.",
-      "situation": "Your calibrated verifier abstains aggressively: 38% refusal rate, yet 60% of refused questions had adequate evidence in hindsight. Product wants fewer refusals; compliance demands zero unsupported answers ship.",
+      "prompt": "You want cheap always-on protection and a smarter sample.",
+      "situation": "Judging 100% blew the wait budget. Citation checks are cheap. Some claims still need a rubric.",
       "options": [
         {
-          "label": "Delete the verifier and ship raw generations",
+          "label": "Always check citations resolve and support; sample a judge on risky asks",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.3,
-            "latencyMs": -300,
-            "costUsdPer1k": -1
-          },
-          "best": false
-        },
-        {
-          "label": "Tune the decision threshold on labeled outcomes to rebalance risk against coverage",
-          "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.18,
-            "latencyMs": 100,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0.04,
+            "faithfulness": 0.16,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
           },
           "best": true
         },
         {
-          "label": "Override refusals manually whenever someone escalates",
+          "label": "Drop the cheap check and judge everything",
           "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0.02,
-            "latencyMs": 600,
-            "costUsdPer1k": 5
+            "recallAtK": 0.02,
+            "faithfulness": 0.06,
+            "latencyMs": 280,
+            "costUsdPer1k": 1.2
+          },
+          "best": false
+        },
+        {
+          "label": "Drop both and train people to spot extras",
+          "metrics": {
+            "recallAtK": -0.04,
+            "faithfulness": -0.14,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.3
           },
           "best": false
         }
       ],
-      "explanation": "Calibration plots risk versus coverage; pick the operating point deliberately, not by default.",
-      "hint1": "Every claim needs a passage, or it is a guess. Pick the option that fixes retrieval or grounding. This one is about Post-launch, system, refuses.",
-      "hint2": "Narrow it: calibration plots risk versus coverage; pick the operating point deliberately, not by default.",
-      "reveal": "Calibration plots risk versus coverage; pick the operating point deliberately, not by default.",
-      "xpBase": 52
+      "explanation": "Layer cheap deterministic checks under a sampled judge. That is the guard stack.",
+      "hint1": "What runs on every request?",
+      "hint2": "The cheap citation check.",
+      "reveal": "Always-on pointers. Sampled judge.",
+      "xpBase": 20
     },
     {
       "id": "faithfulness.d5.q1",
@@ -1694,19 +1656,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Corrective retrieval frameworks trigger extra retrieval when…",
+      "prompt": "A guard rail here is\u2026",
+      "explanation": "A hard stop that ships only grounded, cited claims \u2014 or a refusal.",
+      "hint1": "What does it block?",
+      "hint2": "Ungrounded or uncited claims.",
+      "reveal": "Cite and support, or refuse.",
+      "xpBase": 12,
       "choices": [
-        "Latency exceeds budget",
-        "A retrieval-quality assessment judges evidence insufficient",
-        "The user asks the same question twice",
-        "Embeddings exceed dimension limits"
+        "A rule that blocks ungrounded or uncited claims",
+        "A weekly slide of judge charm scores",
+        "A request that the writer sound less sure"
       ],
-      "answerIndex": 1,
-      "explanation": "Corrective loops evaluate evidence adequacy first, then retrieve anew or decompose the query.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Corrective, retrieval, frameworks.",
-      "hint2": "Narrow it: corrective loops evaluate evidence adequacy first, then retrieve anew or decompose the query.",
-      "reveal": "Corrective loops evaluate evidence adequacy first, then retrieve anew or decompose the query.",
-      "xpBase": 40
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d5.q2",
@@ -1714,19 +1675,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Decomposing answers into atomic claims enables…",
+      "prompt": "Empty retrieval should trigger\u2026",
+      "explanation": "A refusal. Every external claim is ungrounded by definition.",
+      "hint1": "What can you support?",
+      "hint2": "Nothing external.",
+      "reveal": "Refuse. Do not invent a window.",
+      "xpBase": 12,
       "choices": [
-        "Localized verification and targeted repair of specific statements",
-        "Faster tokenizer throughput",
-        "Automatic dataset deduplication",
-        "Cheaper embedding storage"
+        "A refusal \u2014 no page means no claim",
+        "A memory answer marked unofficial",
+        "A higher judge target"
       ],
-      "answerIndex": 0,
-      "explanation": "Atomic claims localize failure: verify, blame, and fix statement by statement.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Decomposing, answers, atomic.",
-      "hint2": "Narrow it: atomic claims localize failure: verify, blame, and fix statement by statement.",
-      "reveal": "Atomic claims localize failure: verify, blame, and fix statement by statement.",
-      "xpBase": 38
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d5.q3",
@@ -1734,19 +1694,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Chain-of-Verification reduces hallucination by…",
+      "prompt": "A 0.94 judge score with no citations should\u2026",
+      "explanation": "Fail the guard. Readers cannot check the claim.",
+      "hint1": "Does the score replace a pointer?",
+      "hint2": "No. A score is not a pointer.",
+      "reveal": "Block. Score is not a citation.",
+      "xpBase": 12,
       "choices": [
-        "Sampling many drafts and voting on length",
-        "Appending disclaimers to risky sentences",
-        "Drafting, generating verification questions, answering them independently, then revising",
-        "Lowering decoding temperature to zero"
+        "Fail \u2014 the reader cannot check the claim",
+        "Pass \u2014 0.94 is above most dashboards",
+        "Pass if the sentence is short"
       ],
-      "answerIndex": 2,
-      "explanation": "CoV separates drafting from fact-checking via independent Q&A, then revises the draft.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Chain-of-Verification, reduces, hallucination.",
-      "hint2": "Narrow it: coV separates drafting from fact-checking via independent Q&A, then revises the draft.",
-      "reveal": "CoV separates drafting from fact-checking via independent Q&A, then revises the draft.",
-      "xpBase": 42
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d5.q4",
@@ -1754,164 +1713,150 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Self-RAG reflection tokens let the model…",
+      "prompt": "The cheap always-on layer should check\u2026",
+      "explanation": "Citations resolve and the span can support the claim. That does not need a large scorer.",
+      "hint1": "What is cheap to verify?",
+      "hint2": "Pointers and spans.",
+      "reveal": "Resolve and support. Then sample a judge.",
+      "xpBase": 12,
       "choices": [
-        "Compress its own weights during inference",
-        "Critique retrieval relevance and whether output is supported, steering generation",
-        "Cache intermediate activations longer",
-        "Translate prompts into structured queries"
+        "Citations resolve and can support the claim",
+        "Whether the prose won a style contest",
+        "A 4.8 charm score on every request"
       ],
-      "answerIndex": 1,
-      "explanation": "Reflection tokens score evidence usefulness and output support inline, gating generation.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about Self-RAG, reflection, tokens.",
-      "hint2": "Narrow it: reflection tokens score evidence usefulness and output support inline, gating generation.",
-      "reveal": "Reflection tokens score evidence usefulness and output support inline, gating generation.",
-      "xpBase": 38
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d5.q5",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "On a risk–coverage curve, moving toward higher coverage…",
+      "format": "multi",
+      "prompt": "Pick TWO layers of a real guard stack.",
+      "explanation": "Write-time refuse, plus a check a reader can replay.",
+      "hint1": "When and what?",
+      "hint2": "At write, and a checkable pointer.",
+      "reveal": "Refuse on empty. Cite for real. Sample a judge.",
+      "xpBase": 12,
       "choices": [
-        "Reduces error risk monotonically",
-        "Has no effect on selective prediction",
-        "Eliminates abstentions entirely",
-        "Admits more answered questions at higher error risk"
+        "Refuse when no supporting page arrives",
+        "Require a real supporting citation",
+        "Ship on charm score alone",
+        "Invent a URL so the footnote looks finished"
       ],
-      "answerIndex": 3,
-      "explanation": "Coverage up, risk up: selective prediction trades how often you answer against how wrong you may be.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about risk, coverage, curve.",
-      "hint2": "Narrow it: coverage up, risk up: selective prediction trades how often you answer against how wrong you may be.",
-      "reveal": "Coverage up, risk up: selective prediction trades how often you answer against how wrong you may be.",
-      "xpBase": 44
+      "answerIndices": [
+        0,
+        1
+      ]
     },
     {
       "id": "faithfulness.d5.q6",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "AURC summarizes selective-prediction systems as…",
-      "choices": [
-        "Area under the risk–coverage curve across operating points",
-        "Average unique retrieval calls per session",
-        "Adjusted union of recall coefficients",
-        "Aggregate user rating count"
+      "format": "ordering",
+      "prompt": "Put the guard stack in order.",
+      "explanation": "Write or refuse, check citations, sample a judge on risky asks, block if any layer fails.",
+      "hint1": "What is last?",
+      "hint2": "Block if a layer fails.",
+      "reveal": "Write/refuse \u2192 cite check \u2192 sample judge \u2192 block.",
+      "xpBase": 14,
+      "steps": [
+        "Block if any layer fails",
+        "Write supported claims or refuse",
+        "Sample a judge on risky asks",
+        "Check citations resolve and support"
       ],
-      "answerIndex": 0,
-      "explanation": "Lower area under the risk–coverage curve means better abstention quality overall.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about AURC, summarizes, selective-prediction.",
-      "hint2": "Narrow it: lower area under the risk–coverage curve means better abstention quality overall.",
-      "reveal": "Lower area under the risk–coverage curve means better abstention quality overall.",
-      "xpBase": 42
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ]
     },
     {
       "id": "faithfulness.d5.q7",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "quiz",
-      "format": "mcq",
-      "prompt": "A high refusal rate is most defensible when…",
-      "choices": [
-        "Latency budgets are tight",
-        "Unsupported answers carry legal or safety costs exceeding silence",
-        "Users complain about verbosity",
-        "Retrieval indexes grow quickly"
-      ],
-      "answerIndex": 1,
-      "explanation": "In high-stakes domains, calibrated refusal beats plausible fabrication.",
-      "hint1": "Every claim needs a passage, or it is a guess. Drop the cosmetic option first. This one is about high, refusal, rate.",
-      "hint2": "Narrow it: in high-stakes domains, calibrated refusal beats plausible fabrication.",
-      "reveal": "In high-stakes domains, calibrated refusal beats plausible fabrication.",
-      "xpBase": 44
+      "format": "matching",
+      "prompt": "Match the miss to the guard.",
+      "explanation": "Empty pile, missing pointer, vibe score.",
+      "hint1": "What stops each miss?",
+      "hint2": "Refuse, cite, ignore charm.",
+      "reveal": "Empty \u2192 refuse. No pointer \u2192 block. Charm \u2192 not a gate.",
+      "xpBase": 12,
+      "pairs": [
+        {
+          "left": "No pages retrieved",
+          "right": "Refuse the claim"
+        },
+        {
+          "left": "Judge 0.94, no citations",
+          "right": "Block the ship"
+        },
+        {
+          "left": "Fluent extra on a present page",
+          "right": "Drop the extra"
+        }
+      ]
     },
     {
       "id": "faithfulness.d5.q8",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "quiz",
-      "format": "multi",
-      "prompt": "Select TWO signals worth triggering corrective retrieval.",
+      "format": "mcq",
+      "prompt": "Guards belong at write time because\u2026",
+      "explanation": "A nightly judge still lets users see the invention first.",
+      "hint1": "Who sees it if you wait?",
+      "hint2": "Users see the ungrounded write.",
+      "reveal": "Stop before ship, not after tickets.",
+      "xpBase": 12,
       "choices": [
-        "A retrieval-quality assessor scores the evidence as insufficient",
-        "The user submits a follow-up question",
-        "Drafted claims lack support from the retrieved context",
-        "Response latency exceeds the p95 target"
+        "Users should not see the invention first",
+        "Write-time checks are illegal",
+        "Nightly scores replace citations"
       ],
-      "answerIndices": [
-        0,
-        2
-      ],
-      "explanation": "Correct low evidence quality or unsupported drafts — not cosmetic signals.",
-      "hint1": "Every claim needs a passage, or it is a guess. More than one real lever is in play. This one is about Select, TWO, signals.",
-      "hint2": "Narrow it: correct low evidence quality or unsupported drafts — not cosmetic signals.",
-      "reveal": "Correct low evidence quality or unsupported drafts — not cosmetic signals.",
-      "xpBase": 42
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d5.q9",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "quiz",
-      "format": "ordering",
-      "prompt": "Assemble the verified-generation loop in order.",
-      "steps": [
-        "Decompose the draft into atomic claims",
-        "Issue a calibrated refusal if support stays weak",
-        "Generate a first-pass draft",
-        "Fetch additional evidence for weakly supported claims",
-        "Score each claim's support against the evidence"
+      "format": "mcq",
+      "prompt": "55% and 60% on late meters are\u2026",
+      "explanation": "The bot right now. Use them to see if a guard helped grounding.",
+      "hint1": "Grade or bot?",
+      "hint2": "The bot\u2019s starting scores.",
+      "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
+      "xpBase": 12,
+      "choices": [
+        "Starting Recall@k and Faithfulness for the bot, not your grade",
+        "A hire-bar you must clear to finish the level",
+        "Proof the guard stack is already done"
       ],
-      "correctOrder": [
-        2,
-        0,
-        4,
-        3,
-        1
-      ],
-      "explanation": "Draft, decompose, score, repair with new evidence, refuse only what survives nothing.",
-      "hint1": "Every claim needs a passage, or it is a guess. Dependencies first, later stages after. This one is about Assemble, verified-generation, loop.",
-      "hint2": "Narrow it: draft, decompose, score, repair with new evidence, refuse only what survives nothing.",
-      "reveal": "Draft, decompose, score, repair with new evidence, refuse only what survives nothing.",
-      "xpBase": 44
+      "answerIndex": 0
     },
     {
       "id": "faithfulness.d5.q10",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "quiz",
-      "format": "matching",
-      "prompt": "Match each technique to its mechanism.",
-      "pairs": [
-        {
-          "left": "Corrective retrieval",
-          "right": "Re-query when evidence proves inadequate"
-        },
-        {
-          "left": "Claim-level verification",
-          "right": "Check each atomic statement separately"
-        },
-        {
-          "left": "Refusal calibration",
-          "right": "Tune when to abstain versus answer"
-        },
-        {
-          "left": "Risk–coverage analysis",
-          "right": "Trade error rate against question coverage"
-        },
-        {
-          "left": "Chain-of-Verification",
-          "right": "Draft, then verify via independent Q&A"
-        }
+      "format": "mcq",
+      "prompt": "Guard rails means\u2026",
+      "explanation": "Refuse when pages cannot help, require real supporting citations, and never let a charm score waive that.",
+      "hint1": "What is the stack?",
+      "hint2": "Refuse, cite, no charm waiver.",
+      "reveal": "Stop, cite for real, sample a judge. No score waiver.",
+      "xpBase": 10,
+      "choices": [
+        "Refuse gaps, require real citations, and ignore charm-only passes",
+        "Ship on 0.94 and footnote later",
+        "Replace citations with a larger writer"
       ],
-      "explanation": "Expert stack: fix evidence, audit claims, calibrate refusal, measure the trade-off.",
-      "hint1": "Every claim needs a passage, or it is a guess. Each left side owns one job. This one is about Match, technique, mechanism.",
-      "hint2": "Narrow it: expert stack: fix evidence, audit claims, calibrate refusal, measure the trade-off.",
-      "reveal": "Expert stack: fix evidence, audit claims, calibrate refusal, measure the trade-off.",
-      "xpBase": 38
+      "answerIndex": 0
     }
   ]
 }

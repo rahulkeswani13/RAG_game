@@ -167,6 +167,14 @@
     "related": ["hallucination", "context-recall"]
   },
   {
+    "tag": "ragas",
+    "term": "RAGAS",
+    "shortDef": "A published suite that scores claim support on retrieved pages.",
+    "longDef": "RAGAS faithfulness splits an answer into claims and checks each against the retrieved pages. It is one named way to run a judge. The idea is claim-level support, not the brand.",
+    "firstIntroduced": { "worldId": "faithfulness", "depth": 4 },
+    "related": ["faithfulness"]
+  },
+  {
     "tag": "context-recall",
     "term": "Context recall",
     "shortDef": "Did retrieval surface everything needed?",

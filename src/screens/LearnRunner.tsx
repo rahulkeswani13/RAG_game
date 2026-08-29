@@ -111,6 +111,18 @@ import {
   ShipOrStopVisual,
   TwoJobsScoreVisual,
 } from '../design/visuals/World8Visuals'
+import {
+  CiteOrStopGuardVisual,
+  CiteSpanVisual,
+  GuardStackVisual,
+  JudgeBudgetVisual,
+  JudgeRubricVisual,
+  NameCiteClaimVisual,
+  NameFaithScoresVisual,
+  NameGroundedVisual,
+  StayOnPagesVisual,
+  TwoHallucinationsVisual,
+} from '../design/visuals/World9Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -140,7 +152,8 @@ function hideTeachChrome(worldId: string | undefined): boolean {
     worldId === 'hybrid-rrf' ||
     worldId === 'reranking' ||
     worldId === 'query-rewrite' ||
-    worldId === 'eval-metrics'
+    worldId === 'eval-metrics' ||
+    worldId === 'faithfulness'
   )
 }
 
@@ -287,6 +300,23 @@ function VisualFor({
     if (depth === 3) return <OfflineRunVisual />
     if (depth === 4) return <LiveSignalsVisual />
     return <GateBarVisual />
+  }
+  if (worldId === 'faithfulness') {
+    if (visual === 'stay-on-pages') return <StayOnPagesVisual />
+    if (visual === 'name-grounded') return <NameGroundedVisual />
+    if (visual === 'cite-span') return <CiteSpanVisual />
+    if (visual === 'name-cite-claim') return <NameCiteClaimVisual />
+    if (visual === 'two-hallucinations') return <TwoHallucinationsVisual />
+    if (visual === 'name-faith-scores') return <NameFaithScoresVisual />
+    if (visual === 'judge-rubric') return <JudgeRubricVisual />
+    if (visual === 'judge-budget') return <JudgeBudgetVisual />
+    if (visual === 'cite-or-stop-guard') return <CiteOrStopGuardVisual />
+    if (visual === 'guard-stack') return <GuardStackVisual />
+    if (depth != null && depth === 1) return <StayOnPagesVisual />
+    if (depth === 2) return <CiteSpanVisual />
+    if (depth === 3) return <TwoHallucinationsVisual />
+    if (depth === 4) return <JudgeRubricVisual />
+    return <CiteOrStopGuardVisual />
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />

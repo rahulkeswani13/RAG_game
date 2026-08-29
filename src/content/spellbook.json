@@ -36,7 +36,7 @@
     "glossaryTerm": "hallucination",
     "worldId": "rag-basics",
     "definition": "A confident answer that invents facts not in context.",
-    "example": "The bot names a dragon that never visited the room.",
+    "example": "The bot invents a 14-day credit the policy page never named.",
     "antiPattern": "Treating fluency as evidence the fact is in the index."
   },
   {

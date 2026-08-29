@@ -29,3 +29,9 @@ test('eval-metrics play path is teach-first, not a ParamLab', async ({ page }) =
   await expect(page.getByText('Score the two jobs', { exact: true })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
 })
+
+test('faithfulness play path is teach-first, not a ParamLab', async ({ page }) => {
+  await page.goto('/world/faithfulness/play/1')
+  await expect(page.getByText('Stay on the pages', { exact: true })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
+})

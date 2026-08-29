@@ -761,6 +761,101 @@ export const lessons: Lesson[] = [
     ],
     sandbox: 'none',
   },
+  {
+    worldId: 'faithfulness',
+    depth: 1,
+    panels: [
+      {
+        title: 'Stay on the pages',
+        body: 'Every claim must sit on a retrieved page, or you stop. A fluent courtesy extra still leaves the pile. Relevant is not the same as supported. Memory is not a page.',
+        visual: 'stay-on-pages',
+        caption: 'On the pages, or do not ship it.',
+      },
+      {
+        title: 'Name grounded vs on-ask',
+        body: 'Grounded means the pages support the sentence. On-ask means it answers the question. A recitation of warehouse hours can be fully supported and still miss “how long.” Do both jobs.',
+        visual: 'name-grounded',
+        caption: 'Supported, and it answers the ask.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'faithfulness',
+    depth: 2,
+    panels: [
+      {
+        title: 'Pointers that support',
+        body: 'A citation is a stored id the user can open, and the span must state the claim. A footnote on the wrong line, or a pretty path that is not in your map, is still unsupported.',
+        visual: 'cite-span',
+        caption: 'Pointer resolves. Span states the claim.',
+      },
+      {
+        title: 'Name cite or invent',
+        body: 'Cite means pointer plus support. Invent means a decorative footnote or a URL you made up. One span supports one claim. Drop extras the span does not hold.',
+        visual: 'name-cite-claim',
+        caption: 'Real id. Real support. Or drop it.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'faithfulness',
+    depth: 3,
+    panels: [
+      {
+        title: 'Two kinds of made-up',
+        body: 'A contradiction fights a page that is already in the pile. An unsupported claim is simply absent, even if it is true in the world. Both are hallucinations here. Faithfulness is pile-bounded.',
+        visual: 'two-hallucinations',
+        caption: 'Fights the page, or never on the page.',
+      },
+      {
+        title: 'Name the two scores',
+        body: 'Recall@k asks whether the needed page arrived. Faithfulness asks whether the write stayed on that pile. Off-ask is a different job — a supported miss is not a Faithfulness fail. Do not blend.',
+        visual: 'name-faith-scores',
+        caption: 'Recall@k = arrived. Faithfulness = stayed.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'faithfulness',
+    depth: 4,
+    panels: [
+      {
+        title: 'A second model scores support',
+        body: 'A judge model is a second model that scores each claim against the pages you hand it, using a support rubric. Without pages and a yes/no per claim, it scores vibe, length, or “did this help.”',
+        visual: 'judge-rubric',
+        caption: 'Pages plus claims in. Support out.',
+      },
+      {
+        title: 'Wait, bill, and judge traps',
+        body: 'Speed is wait before the first word. Cost is what you paid to score. Lower is better. Sample the expensive judge. RAGAS is one published suite that splits claims and checks support — the idea is claim-level, not the brand.',
+        visual: 'judge-budget',
+        caption: 'Sample the judge. Always-on cheap check.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'faithfulness',
+    depth: 5,
+    panels: [
+      {
+        title: 'Refuse when pages do not hold it',
+        body: 'Empty retrieval means refuse the claim. Require citations that resolve and support. A 0.94 judge score does not waive a missing pointer. Charm is not a gate.',
+        visual: 'cite-or-stop-guard',
+        caption: 'Empty pile → refuse. No pointer → block.',
+      },
+      {
+        title: 'Layer cheap checks',
+        body: 'Always check citations. Sample a judge on risky asks. Block if any layer fails. A nightly score still lets users see the invention first. Guards belong at write time.',
+        visual: 'guard-stack',
+        caption: 'Write or refuse. Cite. Sample. Block.',
+      },
+    ],
+    sandbox: 'none',
+  },
 ]
 
 export function getLesson(worldId: string, depth: number): Lesson | undefined {
