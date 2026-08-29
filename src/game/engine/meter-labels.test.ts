@@ -29,6 +29,7 @@ describe('meterCopy', () => {
     expect(formatMeterValue('cost', SCENARIO_BASE, 'rag-basics').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'chunking').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'embeddings').text).toBe('$1.00')
+    expect(formatMeterValue('cost', SCENARIO_BASE, 'hybrid-rrf').text).toBe('$1.00')
     expect(formatMeterValue('cost', SCENARIO_BASE, 'vector-search').text).toBe('$1.00/1k')
   })
 
@@ -120,6 +121,37 @@ describe('meterCopy', () => {
       expect(scenarioCoach('embeddings', depth)).toMatch(/0\.9s/)
       expect(scenarioCoach('embeddings', depth)).toMatch(/lower is better/i)
       expect(meterStartNote('embeddings', depth)).toMatch(/wait|list/i)
+    }
+  })
+
+  it('hybrid-rrf L1–2: two plain page dials only', () => {
+    for (const depth of [1, 2] as const) {
+      const meters = meterCopy('hybrid-rrf', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
+      expect(scenarioCoach('hybrid-rrf', depth)).toMatch(/55%/)
+      expect(scenarioCoach('hybrid-rrf', depth)).toMatch(/higher is better/i)
+      expect(meterStartNote('hybrid-rrf', depth)).toMatch(/list|keyword|meaning/i)
+    }
+  })
+
+  it('hybrid-rrf L3: named Recall@k / Faithfulness only', () => {
+    const meters = meterCopy('hybrid-rrf', 3)
+    expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
+    expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
+    expect(scenarioCoach('hybrid-rrf', 3)).toMatch(/needed page/i)
+    expect(meterStartNote('hybrid-rrf', 3)).toMatch(/starting/i)
+  })
+
+  it('hybrid-rrf L4–5: Speed / Cost after dual-lookup teaching', () => {
+    for (const depth of [4, 5] as const) {
+      const meters = meterCopy('hybrid-rrf', depth)
+      expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness', 'latency', 'cost'])
+      expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness', 'Speed', 'Cost'])
+      expect(scenarioCoach('hybrid-rrf', depth)).toMatch(/0\.9s/)
+      expect(scenarioCoach('hybrid-rrf', depth)).toMatch(/lower is better/i)
+      expect(meterStartNote('hybrid-rrf', depth)).toMatch(/wait|lookup|paid/i)
     }
   })
 

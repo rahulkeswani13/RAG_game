@@ -18,15 +18,10 @@ test('param lab Ship is gated until goals are met, then advances', async ({ page
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 })
 
-test('hybrid-rrf lab stays gated until hybrid mix-in, then Ships', async ({ page }) => {
+test('hybrid-rrf play path is teach-first, not a ParamLab', async ({ page }) => {
   await page.goto('/world/hybrid-rrf/play/1')
-  await expect(page.getByText(/lab · tune the pipeline/i)).toBeVisible({ timeout: 10_000 })
-  const shipBtn = page.getByRole('button', { name: /^Ship$/ })
-  await expect(shipBtn).toBeDisabled()
-  await meetParamLab(page, 'hybrid-rrf', 1)
-  await expect(shipBtn).toBeEnabled()
-  await shipBtn.click()
-  await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
+  await expect(page.getByText(/one list always misses/i)).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
 })
 
 test('reranking d1 lab is reachable with the new knobs', async ({ page }) => {

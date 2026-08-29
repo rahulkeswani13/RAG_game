@@ -124,23 +124,23 @@
     "term": "BM25",
     "shortDef": "Keyword scorer that loves exact codes and rare terms.",
     "longDef": "BM25 ranks by term frequency and rarity. Vectors blur rare codes like E-4471; BM25 nails them. Together they cover each other’s blind spots.",
-    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 1 },
+    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 3 },
     "related": ["hybrid", "rrf"]
   },
   {
     "tag": "hybrid",
     "term": "Hybrid search",
-    "shortDef": "Vector + BM25 in parallel, fused with RRF.",
-    "longDef": "Hybrid runs dense and sparse retrieval together and merges rankings. Strictly better than either alone for the cost of a little plumbing.",
+    "shortDef": "Keyword lookup and meaning lookup, merged into one ranking.",
+    "longDef": "Hybrid runs both lookups and merges the lists. Often covers more than either alone, but a bad fuse or bad weights can still hide the page.",
     "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 1 },
     "related": ["bm25", "rrf"]
   },
   {
     "tag": "rrf",
     "term": "RRF",
-    "shortDef": "Reciprocal Rank Fusion — merges two ranked lists fairly.",
-    "longDef": "RRF fuses rankings by reciprocal rank, not raw scores. Lets dense and sparse votes count without comparing incomparable scores.",
-    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 3 },
+    "shortDef": "Reciprocal Rank Fusion — merges two ranked lists by place, not score.",
+    "longDef": "RRF fuses rankings by reciprocal rank, not raw scores. Lets keyword and meaning votes count without comparing incomparable scores.",
+    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 2 },
     "related": ["hybrid"]
   },
   {
