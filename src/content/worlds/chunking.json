@@ -3,8 +3,9 @@
     "id": "chunking",
     "order": 2,
     "title": "Chunking",
-    "blurb": "How to slice documents so meaning survives.",
-    "hue": "generation"
+    "blurb": "Split documents so lookup can fetch a piece that still makes sense.",
+    "hue": "generation",
+    "objective": "Cut stand-alone chunks. Size, overlap, and headings are later altitudes of the same job."
   },
   "items": [
     {
@@ -12,11 +13,11 @@
       "worldId": "chunking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Your story robot got the WHOLE book and now it's confused.",
-      "situation": "RAGgy must answer 'what did the fox lose?' from a 90-page storybook. You hand over all 90 pages at once. RAGgy skims, mixes up three animals, and says 'a hat' when it was a shoe.",
+      "prompt": "The bot swallowed the whole ninety-page policy and mixed the refund rules.",
+      "situation": "A customer asks the return window. You hand the entire policy PDF to the writer. It skims, mixes travel and retail, and invents a year of free returns.",
       "options": [
         {
-          "label": "Hand over all 90 pages again but tell RAGgy to read faster",
+          "label": "Hand the same ninety pages again and tell it to read faster",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.15,
@@ -26,17 +27,17 @@
           "best": false
         },
         {
-          "label": "Cut the book into small page-sized pieces so each one makes sense alone",
+          "label": "Split the policy so lookup can fetch one stand-alone section",
           "metrics": {
             "recallAtK": 0.25,
-            "faithfulness": 0.25,
+            "faithfulness": 0.3,
             "latencyMs": -300,
             "costUsdPer1k": -0.4
           },
           "best": true
         },
         {
-          "label": "Tear out random pages until the book feels lighter",
+          "label": "Delete random pages until the file feels lighter",
           "metrics": {
             "recallAtK": -0.25,
             "faithfulness": -0.1,
@@ -46,7 +47,7 @@
           "best": false
         }
       ],
-      "explanation": "Small bites that each make sense beat one huge gulp. Cut where ideas end.",
+      "explanation": "Lookup needs a piece that can stand alone. The whole file drowns the refund line.",
       "xpBase": 20
     },
     {
@@ -54,41 +55,41 @@
       "worldId": "chunking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "A rip in the middle of a sentence left everyone confused.",
-      "situation": "Someone cut the story into pieces by tearing anywhere, even mid-sentence. One piece reads 'The knight grabbed his…' and stops. RAGgy now says the knight grabbed a dragon, a door, everything.",
+      "prompt": "Every answer stuffs the full employee handbook into the prompt.",
+      "situation": "Ask about parental leave and the writer receives all ninety pages. The fourteen-day line is in there. So is every other policy. Answers mix leave with travel.",
       "options": [
         {
-          "label": "Tear even more pieces so there are more clues",
+          "label": "Add more handbooks to the same prompt for coverage",
           "metrics": {
-            "recallAtK": -0.15,
+            "recallAtK": -0.1,
             "faithfulness": -0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0.05
-          },
-          "best": false
-        },
-        {
-          "label": "Glue every piece back into one big lump again",
-          "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.05,
             "latencyMs": 400,
-            "costUsdPer1k": 0.2
+            "costUsdPer1k": 0.6
           },
           "best": false
         },
         {
-          "label": "Cut at natural breaks, like where a paragraph ends",
+          "label": "Ask employees to search the PDF themselves",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": 0,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Index stand-alone sections so only the leave pages arrive",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.25,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
+            "latencyMs": -250,
+            "costUsdPer1k": -0.4
           },
           "best": true
         }
       ],
-      "explanation": "Cuts at natural breaks keep each piece's meaning whole.",
+      "explanation": "A few relevant pieces beat the whole handbook in the prompt.",
       "xpBase": 20
     },
     {
@@ -96,21 +97,11 @@
       "worldId": "chunking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Cutting the report-sandwich: which bite makes sense on its own?",
-      "situation": "You slice a long report like a sandwich into bites. One bite holds just a pickle slice — all crunch, no idea what lunch it came from. Another bite has bread, cheese, and lettuce together and tastes complete.",
+      "prompt": "You tore out single words. Nothing retrieved can answer.",
+      "situation": "Someone split the refund page into single words. Lookup returns “days” and “except.” The writer cannot tell the window or the exception.",
       "options": [
         {
-          "label": "Keep related parts together so every bite makes sense alone",
-          "metrics": {
-            "recallAtK": 0.25,
-            "faithfulness": 0.2,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.2
-          },
-          "best": true
-        },
-        {
-          "label": "Make every bite as tiny as possible",
+          "label": "Split each word in half for even more pieces",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": -0.15,
@@ -120,7 +111,17 @@
           "best": false
         },
         {
-          "label": "Pile every ingredient into one mega-bite",
+          "label": "Keep related sentences together so each piece still makes sense",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": true
+        },
+        {
+          "label": "Glue every word back into one mega file",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.1,
@@ -130,7 +131,7 @@
           "best": false
         }
       ],
-      "explanation": "A good piece carries a complete thought, like a bite that tastes like the whole sandwich.",
+      "explanation": "A stored piece has to carry a complete thought, not a lone word.",
       "xpBase": 20
     },
     {
@@ -139,14 +140,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why cut a long document into small pieces first?",
+      "prompt": "Why split a long policy before lookup runs?",
       "choices": [
-        "So the helper can find just the part that answers the question",
-        "Documents look tidier in folders",
-        "Computers cannot read long documents at all"
+        "So lookup can fetch the section that answers this question",
+        "Long files are illegal to store",
+        "Writers cannot read more than one sentence"
       ],
       "answerIndex": 0,
-      "explanation": "Pieces let the helper fetch only the bit it needs instead of everything.",
+      "explanation": "Pieces let lookup return the bit that matters instead of the whole file.",
       "xpBase": 10
     },
     {
@@ -155,14 +156,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A piece rips right through the middle of a sentence. What happens?",
+      "prompt": "What goes wrong when the writer receives the entire handbook?",
       "choices": [
-        "Nothing changes at all",
-        "The piece may stop making sense",
-        "The piece gets extra smart"
+        "The needed line hides under unrelated pages",
+        "The file becomes too heavy to print",
+        "The model refuses to store it"
       ],
-      "answerIndex": 1,
-      "explanation": "Half a sentence leaves questions open — who did what to whom?",
+      "answerIndex": 0,
+      "explanation": "A whole-file dump buries the sentence lookup was supposed to find.",
       "xpBase": 10
     },
     {
@@ -171,14 +172,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Where should you cut a story into pieces?",
+      "prompt": "In this lab, what is a chunk?",
       "choices": [
-        "Anywhere, as fast as possible",
-        "In the middle of the longest word",
-        "At natural breaks, like between paragraphs"
+        "A stored piece of text that still makes sense on its own",
+        "A faster computer chip",
+        "A score for how loud the answer sounds"
       ],
-      "answerIndex": 2,
-      "explanation": "Natural breaks keep each piece a complete little idea.",
+      "answerIndex": 0,
+      "explanation": "A chunk is the stand-alone piece lookup stores and later fetches.",
       "xpBase": 12
     },
     {
@@ -187,15 +188,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What goes wrong when one piece is TOO big?",
+      "prompt": "You split the policy into single words. What happens?",
       "choices": [
-        "It becomes too heavy to print",
-        "The computer refuses to store it",
-        "It turns invisible at night",
-        "The helpful line hides under piles of other stuff"
+        "No piece carries enough meaning to answer",
+        "Each word is a perfect source",
+        "Answers become twice as fast and just as accurate"
       ],
-      "answerIndex": 3,
-      "explanation": "Big pieces bury the clue the helper needs among pages of extras.",
+      "answerIndex": 0,
+      "explanation": "A word is not a thought. Keep enough text for the claim to stand.",
       "xpBase": 10
     },
     {
@@ -204,15 +204,15 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "In this game, what is a chunk?",
+      "prompt": "The bot mixes travel and refund rules from one giant file. First fix?",
       "choices": [
-        "A loud crunch sound",
-        "A small piece of text that still makes sense on its own",
-        "A type of computer chip"
+        "Split the file into stand-alone sections, then look those up",
+        "Tell the writer to sound more careful",
+        "Buy a faster model and keep the same file"
       ],
-      "answerIndex": 1,
-      "explanation": "Chunks are bite-size pieces cut so each one still carries its meaning.",
-      "xpBase": 12
+      "answerIndex": 0,
+      "explanation": "Fix what lookup can fetch before blaming the writer.",
+      "xpBase": 10
     },
     {
       "id": "chunking.d1.q6",
@@ -220,15 +220,15 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "You cut the story into single WORDS. Now what happens?",
+      "prompt": "What should a good chunk still do if you open it with no other pages?",
       "choices": [
-        "Each word works perfectly by itself",
-        "Reading becomes twice as fast",
-        "No piece carries enough meaning to help"
+        "Make sense on its own",
+        "Name every product the company sells",
+        "Be as short as a single character"
       ],
-      "answerIndex": 2,
-      "explanation": "Too-small pieces lose who, what, and why. Keep little thoughts together.",
-      "xpBase": 10
+      "answerIndex": 0,
+      "explanation": "If you cannot read it alone, the writer cannot use it alone.",
+      "xpBase": 12
     },
     {
       "id": "chunking.d1.q7",
@@ -236,14 +236,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "RAGgy keeps mixing up facts because pieces were torn anywhere. First fix?",
+      "prompt": "Pasting the whole corpus into every prompt mainly fails because…",
       "choices": [
-        "Re-cut the pieces at natural breaks",
-        "Teach RAGgy to guess politely",
-        "Buy a faster computer"
+        "The needed line drowns and answers get muddy",
+        "Files look untidy in folders",
+        "Models cannot accept more than ten characters"
       ],
       "answerIndex": 0,
-      "explanation": "Fix the cuts before blaming the reader. Clean pieces make clean answers.",
+      "explanation": "Lookup exists to pick the few pieces that matter for this question.",
       "xpBase": 10
     },
     {
@@ -252,18 +252,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO rules for cutting documents into good pieces.",
+      "prompt": "Pick TWO reasons to cut a document into chunks.",
       "choices": [
-        "Cut at natural breaks",
-        "Keep each piece about one idea",
-        "Rip through sentences to save time",
-        "Make one giant piece with everything in it"
+        "Lookup can fetch just the relevant piece",
+        "Each piece can still be read alone",
+        "Random deletes make the index safer",
+        "One giant file always answers better"
       ],
       "answerIndices": [
         0,
         1
       ],
-      "explanation": "Good cuts respect ideas: break between them, never through them.",
+      "explanation": "Chunks exist so lookup can fetch a usable piece, not the whole pile.",
       "xpBase": 12
     },
     {
@@ -272,20 +272,20 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put these steps for making helpful pieces in order.",
+      "prompt": "Put these steps in order for a usable index.",
       "steps": [
-        "Check that every piece makes sense alone",
-        "Find the natural breaks in the document",
-        "Read the whole document",
-        "Cut along the breaks"
+        "Check that each piece still makes sense alone",
+        "Split the file into stand-alone pieces",
+        "Read the source document",
+        "Store those pieces for lookup"
       ],
       "correctOrder": [
         2,
         1,
-        3,
-        0
+        0,
+        3
       ],
-      "explanation": "Read, spot breaks, cut, then check each piece stands on its own.",
+      "explanation": "Read, split, check each piece, then store. Lookup needs usable pieces.",
       "xpBase": 14
     },
     {
@@ -294,22 +294,22 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each cutting mistake to what happens next.",
+      "prompt": "Match each choice to what lookup can do.",
       "pairs": [
         {
-          "left": "Piece torn mid-sentence",
-          "right": "The meaning falls apart"
+          "left": "One ninety-page file",
+          "right": "The needed line hides"
         },
         {
-          "left": "One piece holds the whole book",
-          "right": "The helpful line hides inside"
+          "left": "Single-word pieces",
+          "right": "No piece can answer"
         },
         {
-          "left": "Pieces cut at natural breaks",
-          "right": "Every piece stays understandable"
+          "left": "Stand-alone sections",
+          "right": "Lookup can fetch a usable piece"
         }
       ],
-      "explanation": "Where you cut decides whether pieces help or confuse.",
+      "explanation": "How you cut decides whether lookup has anything useful to return.",
       "xpBase": 12
     },
     {
@@ -317,41 +317,41 @@
       "worldId": "chunking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The bot returns the entire 40-page handbook for every question.",
-      "situation": "Your team stored the whole student handbook as ONE chunk. Ask 'when is picture day?' and 40 pages get dumped into the answer window. The real line is in there somewhere, drowned in noise.",
+      "prompt": "A cut landed in the middle of the refund sentence.",
+      "situation": "One stored piece ends with “The refund window is…” The number sits in the next piece. The writer invents a year.",
       "options": [
         {
-          "label": "Split the handbook into sections so only the calendar section gets fetched",
+          "label": "Cut even more often so there are more fragments",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.05
+          },
+          "best": false
+        },
+        {
+          "label": "Glue every piece back into one file",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 400,
+            "costUsdPer1k": 0.2
+          },
+          "best": false
+        },
+        {
+          "label": "Cut at the paragraph end so the number stays with the rule",
           "metrics": {
             "recallAtK": 0.25,
-            "faithfulness": 0.15,
-            "latencyMs": -2200,
-            "costUsdPer1k": -5.5
+            "faithfulness": 0.25,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
           },
           "best": true
-        },
-        {
-          "label": "Add more documents to the same giant chunk for safety",
-          "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.1,
-            "latencyMs": 1500,
-            "costUsdPer1k": 4
-          },
-          "best": false
-        },
-        {
-          "label": "Tell users to search the PDF themselves",
-          "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": 0,
-            "latencyMs": -2500,
-            "costUsdPer1k": -6
-          },
-          "best": false
         }
       ],
-      "explanation": "Oversized chunks drown the point. Section-sized pieces surface the exact line.",
+      "explanation": "Cuts at the end of a thought keep the claim whole.",
       "xpBase": 36
     },
     {
@@ -359,41 +359,41 @@
       "worldId": "chunking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Every recipe line became its own chunk and answers lost the plot.",
-      "situation": "Your cooking site splits one line per chunk. Asked 'how long do I bake the loaf?', retrieval grabs 'Bake until golden.' — no temperature, no pan, no clue which step comes first.",
+      "prompt": "The exception sits in the next piece. Answers quote the rule only.",
+      "situation": "The warranty says 90 days, except opened software. Those two sentences were split. Lookup returns the 90-day line. The writer omits the exception.",
       "options": [
         {
-          "label": "Split each line in half again for extra precision",
+          "label": "Keep the rule and the exception in the same piece",
           "metrics": {
-            "recallAtK": -0.15,
+            "recallAtK": 0.2,
+            "faithfulness": 0.25,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
+          },
+          "best": true
+        },
+        {
+          "label": "Delete the exception so pieces stay short",
+          "metrics": {
+            "recallAtK": -0.2,
             "faithfulness": -0.15,
-            "latencyMs": -50,
+            "latencyMs": -40,
             "costUsdPer1k": 0
           },
           "best": false
         },
         {
-          "label": "Split by paragraph or step-group so related lines stay together",
+          "label": "Tell the writer to guess common exceptions",
           "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0.25,
-            "latencyMs": 100,
-            "costUsdPer1k": 0.2
-          },
-          "best": true
-        },
-        {
-          "label": "Delete recipe steps that seem obvious",
-          "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.05,
-            "latencyMs": -100,
+            "recallAtK": -0.05,
+            "faithfulness": -0.2,
+            "latencyMs": 0,
             "costUsdPer1k": 0
           },
           "best": false
         }
       ],
-      "explanation": "Too-small chunks lose the plot. Group related lines so context survives.",
+      "explanation": "If two sentences only make sense together, store them together.",
       "xpBase": 36
     },
     {
@@ -401,41 +401,41 @@
       "worldId": "chunking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Pick a chunk size for a chatbot with a tight context budget.",
-      "situation": "Your assistant fits only a little text per answer. Too-big chunks blow the budget on filler; too-small chunks arrive without enough surrounding story to be useful.",
+      "prompt": "A stored piece reads “as noted above” and nothing else.",
+      "situation": "You open one chunk with no neighbors. It says “as noted above, opened items are excluded.” You cannot tell which policy or what the rule was.",
       "options": [
         {
-          "label": "Go huge: fewer fetches, maximum filler",
+          "label": "Ship it. The writer will remember the page above",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.1,
-            "latencyMs": 800,
-            "costUsdPer1k": 2
+            "recallAtK": -0.1,
+            "faithfulness": -0.15,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false
         },
         {
-          "label": "Match chunks to idea boundaries and trim the leftovers",
+          "label": "Recut so the piece states the rule without needing neighbors",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.2,
-            "latencyMs": -200,
-            "costUsdPer1k": -0.8
+            "latencyMs": 20,
+            "costUsdPer1k": 0
           },
           "best": true
         },
         {
-          "label": "Randomize sizes so both failure modes cancel out",
+          "label": "Add the entire handbook after every short piece",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.05,
-            "latencyMs": 100,
-            "costUsdPer1k": 0.3
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 600,
+            "costUsdPer1k": 1.2
           },
           "best": false
         }
       ],
-      "explanation": "Right-size beats extreme. Idea-shaped chunks spend your budget on signal.",
+      "explanation": "If you cannot read a chunk cold, do not store it that way.",
       "xpBase": 36
     },
     {
@@ -444,14 +444,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What is the core tradeoff when picking a chunk size?",
+      "prompt": "A piece ends mid-sentence. What usually happens?",
       "choices": [
-        "Big chunks drown the point; tiny chunks lose the plot",
-        "Size only affects the app's color scheme",
-        "There is no tradeoff; always pick huge"
+        "The claim is incomplete, so the writer fills the gap",
+        "Nothing changes",
+        "The piece becomes more precise"
       ],
       "answerIndex": 0,
-      "explanation": "Every size choice trades drowning against losing context.",
+      "explanation": "Half a sentence leaves who, what, or the number missing.",
       "xpBase": 18
     },
     {
@@ -460,14 +460,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An oversized chunk usually hurts answers because…",
+      "prompt": "Where should you cut everyday prose?",
       "choices": [
-        "Longer text is illegal to send",
-        "Models get tired and skip reading",
-        "Key details drown in unrelated text"
+        "At paragraph ends and headings",
+        "Through the longest word",
+        "At a fixed character count even mid-clause"
       ],
-      "answerIndex": 2,
-      "explanation": "Attention spreads thin across noise; the needle hides in the haystack.",
+      "answerIndex": 0,
+      "explanation": "Natural breaks keep each chunk a complete thought.",
       "xpBase": 18
     },
     {
@@ -476,14 +476,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A single-sentence chunk often fails because…",
+      "prompt": "What is the cold-read test?",
       "choices": [
-        "Sentences are too pretty to retrieve",
-        "It lacks surrounding context needed to use it",
-        "Short text costs more money"
+        "Read a chunk with no neighbors and see if it still makes sense",
+        "Count commas in each chunk",
+        "Ship first and read tickets later"
       ],
-      "answerIndex": 1,
-      "explanation": "A fact without its surroundings is hard to trust or apply.",
+      "answerIndex": 0,
+      "explanation": "If the chunk confuses you cold, it will confuse the model.",
       "xpBase": 18
     },
     {
@@ -492,14 +492,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which splitting unit usually works well for everyday prose?",
+      "prompt": "A rule and its exception were split across two chunks. Likely result?",
       "choices": [
-        "Single characters",
-        "Entire books",
-        "Paragraphs or sections"
+        "Answers quote the rule and miss the exception",
+        "Answers become shorter and more accurate",
+        "Lookup starts ignoring both chunks"
       ],
-      "answerIndex": 2,
-      "explanation": "Paragraphs carry a complete thought without dragging in whole chapters.",
+      "answerIndex": 0,
+      "explanation": "Related sentences that only work together should stay together.",
       "xpBase": 18
     },
     {
@@ -508,14 +508,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Stuffing five huge chunks into every answer mainly raises…",
+      "prompt": "Which cut is a real mistake, not a style choice?",
       "choices": [
-        "User trust automatically",
-        "Battery life",
-        "Token cost and response time"
+        "Cutting through a sentence so the number lands next door",
+        "Cutting after a heading and its paragraph",
+        "Keeping a short section together"
       ],
-      "answerIndex": 2,
-      "explanation": "More text means slower, pricier answers — often no smarter.",
+      "answerIndex": 0,
+      "explanation": "A mid-sentence cut is a broken claim, not a cleaner index.",
       "xpBase": 20
     },
     {
@@ -524,14 +524,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Quick sanity check after choosing a chunk size?",
+      "prompt": "A chunk says “except as noted above.” What should you do?",
       "choices": [
-        "Count commas per chunk",
-        "Read a few chunks cold and see if they stand alone",
-        "Ship silently and hope"
+        "Recut so the rule and the exception live in one chunk",
+        "Leave it. Writers remember the previous page",
+        "Delete the exception line"
       ],
-      "answerIndex": 1,
-      "explanation": "If chunks confuse you cold, they will confuse the model too.",
+      "answerIndex": 0,
+      "explanation": "Pointers to missing neighbors fail the cold-read test.",
       "xpBase": 18
     },
     {
@@ -540,14 +540,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Your bot quotes a warranty clause but misses the exception right above it. Likely cause?",
+      "prompt": "Why cut on headings when they exist?",
       "choices": [
-        "Users ask mean questions",
-        "Weekends confuse the bot",
-        "A chunk border split the clause from its exception"
+        "The heading names the section the chunk came from",
+        "Headings are decorative only",
+        "Headings force a mid-sentence cut"
       ],
-      "answerIndex": 2,
-      "explanation": "When related text lands on opposite sides of a cut, answers go half-blind.",
+      "answerIndex": 0,
+      "explanation": "A heading is a natural break and a label for the piece.",
       "xpBase": 18
     },
     {
@@ -556,18 +556,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO signs your chunks are TOO BIG.",
+      "prompt": "Pick TWO signs a cut ignored meaning.",
       "choices": [
-        "Answers ramble using lots of off-topic text",
-        "Retrieval returns hundreds of tiny slivers",
-        "The key fact arrives buried in filler",
-        "Answers feel abrupt with missing background"
+        "The piece stops mid-clause",
+        "The exception sits in the next piece",
+        "The piece is one short complete paragraph",
+        "The heading stays with its section"
       ],
       "answerIndices": [
         0,
-        2
+        1
       ],
-      "explanation": "Too-big chunks ship noise alongside the signal; that noise shows up in answers.",
+      "explanation": "Broken clauses and split exceptions are cut mistakes.",
       "xpBase": 20
     },
     {
@@ -576,20 +576,20 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order this loop for tuning chunk size.",
+      "prompt": "Order the loop for clean cuts.",
       "steps": [
-        "Adjust the size based on what you saw",
-        "Try a candidate chunk size",
-        "Ask real questions and read the retrieved chunks",
-        "Repeat until answers hold up"
+        "Recut any piece that fails",
+        "Find paragraph and heading breaks",
+        "Read each piece with no neighbors",
+        "Read the source"
       ],
       "correctOrder": [
+        3,
         1,
         2,
-        0,
-        3
+        0
       ],
-      "explanation": "Try, inspect, adjust, repeat — tuning beats guessing.",
+      "explanation": "Read, mark breaks, cold-read, then recut failures.",
       "xpBase": 22
     },
     {
@@ -598,22 +598,22 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each symptom to its likely cause.",
+      "prompt": "Match each cut to the result.",
       "pairs": [
         {
-          "left": "Answer ignores the detail buried in noise",
-          "right": "Chunks too big"
+          "left": "Mid-sentence tear",
+          "right": "The writer invents the missing number"
         },
         {
-          "left": "Answer lacks background around the fact",
-          "right": "Chunks too small"
+          "left": "Rule split from exception",
+          "right": "Answers omit the caveat"
         },
         {
-          "left": "Sentences cut off mid-thought",
-          "right": "Cuts ignore boundaries"
+          "left": "Cut at paragraph end",
+          "right": "The claim stays whole"
         }
       ],
-      "explanation": "Diagnose size problems from how answers fail.",
+      "explanation": "Where you cut decides whether the claim survives.",
       "xpBase": 20
     },
     {
@@ -622,18 +622,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "cloze",
-      "prompt": "Complete the chunk-size rule of thumb.",
-      "template": "Chunks too ___ lose the idea. Chunks too ___ bury it in noise.",
+      "prompt": "Complete the cold-read rule.",
+      "template": "If you cannot read a chunk ___, do not ___ it that way.",
       "options": [
-        "small",
-        "big",
-        "fast"
+        "cold",
+        "store",
+        "faster"
       ],
       "answers": [
         0,
         1
       ],
-      "explanation": "Tiny slices drop neighboring sentences. Giant slices hide the answer. Aim for idea-shaped chunks.",
+      "explanation": "Cold-read first. Storage comes after the piece makes sense.",
       "tags": [
         "chunk"
       ],
@@ -644,41 +644,41 @@
       "worldId": "chunking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Fixed 512-token cuts shred paragraphs and code blocks.",
-      "situation": "Your pipeline hard-cuts every document at exactly 512 tokens. Paragraphs break mid-argument; a SQL snippet lands half in one chunk and half in the next; retrieval serves fragments.",
+      "prompt": "The whole forty-page handbook is still one chunk.",
+      "situation": "Ask when expense reports are due. Lookup returns all forty pages. The due date is in there, drowned in travel and dress code. Answers ramble.",
       "options": [
         {
-          "label": "Switch to recursive splitting that tries paragraph, then sentence separators",
+          "label": "Split the handbook into section-sized chunks",
           "metrics": {
-            "recallAtK": 0.2,
+            "recallAtK": 0.25,
             "faithfulness": 0.15,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.05
+            "latencyMs": -2200,
+            "costUsdPer1k": -5.5
           },
           "best": true
         },
         {
-          "label": "Raise fixed size to 4000 tokens and move on",
+          "label": "Add more manuals into the same giant chunk",
           "metrics": {
-            "recallAtK": -0.05,
+            "recallAtK": -0.1,
             "faithfulness": -0.1,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.6
+            "latencyMs": 1500,
+            "costUsdPer1k": 4
           },
           "best": false
         },
         {
-          "label": "Drop fixed size to 64 tokens",
+          "label": "Tell staff to search the PDF themselves",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.2,
-            "latencyMs": -50,
-            "costUsdPer1k": -0.1
+            "recallAtK": -0.2,
+            "faithfulness": 0,
+            "latencyMs": -2500,
+            "costUsdPer1k": -6
           },
           "best": false
         }
       ],
-      "explanation": "Recursive splitting respects structure while still hitting a token target.",
+      "explanation": "Oversized chunks drown the point. Section-sized pieces surface the line.",
       "xpBase": 40
     },
     {
@@ -686,51 +686,41 @@
       "worldId": "chunking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Pick sensible default chunking parameters for a mixed prose corpus.",
-      "situation": "New corpus of general prose docs with no obvious structure. You need a defensible starting point before any tuning: a target size plus an overlap.",
+      "prompt": "Each recipe line is its own chunk. Bake time lost the oven setting.",
+      "situation": "Lookup returns “Bake until golden.” Temperature, pan, and order live in other one-line chunks. The writer cannot finish the step.",
       "options": [
         {
-          "label": "~2000 tokens with zero overlap",
+          "label": "Split each line in half again",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.05,
-            "latencyMs": 150,
-            "costUsdPer1k": 0.4
+            "recallAtK": -0.15,
+            "faithfulness": -0.15,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
           },
           "best": false
         },
         {
-          "label": "~500 tokens with ~50-token overlap",
+          "label": "Group related steps so the step still has its setting",
           "metrics": {
             "recallAtK": 0.2,
-            "faithfulness": 0.15,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "faithfulness": 0.25,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.2
           },
           "best": true
         },
         {
-          "label": "~50 tokens with zero overlap",
+          "label": "Delete steps that look obvious",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": -0.25,
-            "latencyMs": -80,
-            "costUsdPer1k": -0.2
-          },
-          "best": false
-        },
-        {
-          "label": "~500 tokens with 500-token overlap",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.05,
-            "latencyMs": 120,
-            "costUsdPer1k": 0.7
+            "recallAtK": -0.2,
+            "faithfulness": -0.05,
+            "latencyMs": -100,
+            "costUsdPer1k": 0
           },
           "best": false
         }
       ],
-      "explanation": "~500 tokens balances focus and context; ~10% overlap guards boundaries.",
+      "explanation": "Too-small chunks lose the plot. Related lines have to travel together.",
       "xpBase": 40
     },
     {
@@ -738,41 +728,41 @@
       "worldId": "chunking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Docs have clean H2 sections, yet naive splits straddle them.",
-      "situation": "Your API reference uses consistent headings: Authentication, Endpoints, Errors. Fixed-size chunks start mid-section, so retrieved passages lose their heading and answers cite the wrong endpoint family.",
+      "prompt": "The prompt budget is tight. Huge chunks waste it. Tiny ones arrive empty.",
+      "situation": "The assistant can only read a little text per answer. Forty-page chunks blow the budget on filler. One-liners arrive without enough story to use.",
       "options": [
         {
-          "label": "Concatenate all sections into one blob before splitting",
+          "label": "Go huge so you fetch fewer times",
           "metrics": {
-            "recallAtK": -0.15,
+            "recallAtK": -0.05,
             "faithfulness": -0.1,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.5
+            "latencyMs": 800,
+            "costUsdPer1k": 2
           },
           "best": false
         },
         {
-          "label": "Delete headings since models ignore them anyway",
+          "label": "Match chunks to a short section and drop leftover filler",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.15,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
-          "best": false
-        },
-        {
-          "label": "Split on headings and store the heading path with each chunk",
-          "metrics": {
-            "recallAtK": 0.22,
+            "recallAtK": 0.2,
             "faithfulness": 0.2,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "latencyMs": -200,
+            "costUsdPer1k": -0.8
           },
           "best": true
+        },
+        {
+          "label": "Randomize sizes so both failures cancel out",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.3
+          },
+          "best": false
         }
       ],
-      "explanation": "Header-aware splits keep sections intact and carry titles along as metadata.",
+      "explanation": "Right-size beats either extreme. Spend the budget on a usable section.",
       "xpBase": 40
     },
     {
@@ -781,14 +771,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What does fixed-size chunking do?",
+      "prompt": "What is the core tradeoff when picking a chunk size?",
       "choices": [
-        "Asks an LLM to choose every cut point",
-        "Splits every N tokens regardless of content",
-        "Only splits tabular data"
+        "Big chunks drown the point; tiny chunks lose the plot",
+        "Size only changes the app theme",
+        "There is no tradeoff; always pick huge"
       ],
-      "answerIndex": 1,
-      "explanation": "Fixed-size slicing is simple and predictable — at the cost of ignoring meaning.",
+      "answerIndex": 0,
+      "explanation": "Every size choice trades drowning against losing context.",
       "xpBase": 24
     },
     {
@@ -797,14 +787,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Chunk targets are usually measured in tokens because…",
+      "prompt": "An oversized chunk usually hurts answers because…",
       "choices": [
-        "Embedders and LLMs consume tokens, not characters",
-        "Tokens are shorter than characters",
-        "Characters are deprecated"
+        "Key details drown in unrelated text",
+        "Longer text is illegal to send",
+        "Models skip anything over one page"
       ],
       "answerIndex": 0,
-      "explanation": "Model limits and pricing are denominated in tokens, so targets are too.",
+      "explanation": "The needle hides in the haystack. Attention spreads across noise.",
       "xpBase": 24
     },
     {
@@ -813,14 +803,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Recursive character splitting tries separators in which spirit?",
+      "prompt": "A single-sentence chunk often fails because…",
       "choices": [
-        "Randomly, weighted by length",
-        "Smallest first — words before paragraphs",
-        "Most meaningful first — paragraphs, then sentences, then words"
+        "It lacks surrounding context needed to use it",
+        "Sentences are too pretty to retrieve",
+        "Short text always costs more"
       ],
-      "answerIndex": 2,
-      "explanation": "It prefers strong boundaries and degrades gracefully to weaker ones.",
+      "answerIndex": 0,
+      "explanation": "A fact without its surroundings is hard to trust or apply.",
       "xpBase": 24
     },
     {
@@ -829,14 +819,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why keep roughly 50 tokens of overlap between neighboring chunks?",
+      "prompt": "Which size usually works for everyday prose?",
       "choices": [
-        "Overlap doubles your corpus for free",
-        "Facts near a cut stay findable in both neighbors",
-        "Models require repeated text to stay focused"
+        "A paragraph or short section",
+        "A single character",
+        "An entire book"
       ],
-      "answerIndex": 1,
-      "explanation": "Border-spanning sentences survive intact on at least one side of the cut.",
+      "answerIndex": 0,
+      "explanation": "A short section carries a complete thought without a whole chapter.",
       "xpBase": 24
     },
     {
@@ -845,14 +835,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What is the main casualty of blind fixed-size cuts?",
+      "prompt": "Stuffing five huge chunks into every answer mainly…",
       "choices": [
-        "Tables, code blocks, and arguments split mid-way",
-        "File sizes grow slightly",
-        "Nothing; content survives any cut"
+        "Hides the needed line in filler",
+        "Raises user trust automatically",
+        "Makes every fact easier to find"
       ],
       "answerIndex": 0,
-      "explanation": "Arithmetic cuts ignore structure exactly where structure matters most.",
+      "explanation": "More text is not more signal. The useful line drowns.",
       "xpBase": 26
     },
     {
@@ -861,14 +851,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What should travel with each chunk into the index?",
+      "prompt": "Quick check after you pick a size?",
       "choices": [
-        "Nothing; chunks are fully self-contained",
-        "Its document title and heading path",
-        "The author's coffee order"
+        "Read retrieved chunks against real questions and adjust",
+        "Count commas per chunk",
+        "Ship and hope"
       ],
-      "answerIndex": 1,
-      "explanation": "Source metadata restores context the chunk text alone may lack.",
+      "answerIndex": 0,
+      "explanation": "Tune from what lookup actually returns, not from taste.",
       "xpBase": 24
     },
     {
@@ -877,14 +867,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Shrinking chunks typically…",
+      "prompt": "The bot quotes a clause and misses the exception in the same section. Size cause?",
       "choices": [
-        "Sharpens matching while thinning each hit's context",
-        "Improves both matching and context together",
-        "Has no measurable effect at all"
+        "The section was split so small the exception landed elsewhere",
+        "Users asked on a weekend",
+        "The writer needs a louder voice"
       ],
       "answerIndex": 0,
-      "explanation": "Precision rises as context per retrieved unit falls — hence overlap tricks.",
+      "explanation": "Tiny slices drop neighboring sentences that complete the rule.",
       "xpBase": 26
     },
     {
@@ -893,18 +883,18 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO true statements about common default parameters.",
+      "prompt": "Pick TWO signs your chunks are too big.",
       "choices": [
-        "~500-token targets suit general prose collections",
-        "Overlap should equal the full chunk size",
-        "Token counts guarantee semantic units",
-        "~10% overlap protects boundary sentences"
+        "Answers ramble on off-topic text",
+        "The key fact arrives buried in filler",
+        "Retrieval returns only one-line shards",
+        "Answers feel abrupt with missing background"
       ],
       "answerIndices": [
         0,
-        3
+        1
       ],
-      "explanation": "Defaults are heuristics, not laws: reasonable targets plus modest overlap.",
+      "explanation": "Too-big chunks ship noise with the signal. That noise shows up in answers.",
       "xpBase": 26
     },
     {
@@ -913,20 +903,20 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Arrange the recursive splitting procedure in order.",
+      "prompt": "Order this loop for tuning chunk size.",
       "steps": [
-        "Split any remaining oversized pieces on sentence breaks",
-        "Start from the whole document",
-        "Merge undersized pieces up toward the target",
-        "Split first on paragraph breaks"
+        "Adjust the size based on what you saw",
+        "Try a candidate size",
+        "Ask real questions and read the retrieved chunks",
+        "Repeat until answers hold up"
       ],
       "correctOrder": [
         1,
-        3,
+        2,
         0,
-        2
+        3
       ],
-      "explanation": "Coarse separators first, finer ones only when needed, then consolidate.",
+      "explanation": "Try, inspect, adjust, repeat. Tuning beats guessing.",
       "xpBase": 28
     },
     {
@@ -935,22 +925,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each strategy to the material it suits best.",
+      "prompt": "Match each symptom to its likely size problem.",
       "pairs": [
         {
-          "left": "Header-aware splitting",
-          "right": "Manuals with clear section structure"
+          "left": "Answer ignores a detail buried in noise",
+          "right": "Chunks too big"
         },
         {
-          "left": "Fixed-size splitting",
-          "right": "Uniform logs or transcripts"
+          "left": "Answer lacks background around the fact",
+          "right": "Chunks too small"
         },
         {
-          "left": "Recursive splitting",
-          "right": "General prose fallback"
+          "left": "A short section answers cleanly",
+          "right": "Size matches the thought"
         }
       ],
-      "explanation": "Match the splitter to the material's native shape.",
+      "explanation": "Diagnose size from how answers fail.",
       "xpBase": 26
     },
     {
@@ -958,54 +948,44 @@
       "worldId": "chunking",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Topic shifts land mid-window in your interview transcripts.",
-      "situation": "A two-hour transcript covers pricing, then architecture, then hiring. Fixed 512-token windows blend topics, so pricing queries retrieve chunks half-filled with architecture talk.",
+      "prompt": "The exception sits on the other side of a clean paragraph cut.",
+      "situation": "You already cut at paragraph ends. The warranty rule ends one paragraph. The exception starts the next. Lookup returns the rule. Answers omit the exception.",
       "options": [
         {
-          "label": "Sort transcript lines alphabetically before splitting",
-          "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": -0.1,
-            "latencyMs": 100,
-            "costUsdPer1k": 0
-          },
-          "best": false
-        },
-        {
-          "label": "Embed sentences and cut where adjacent-sentence distance spikes",
+          "label": "Let neighboring chunks share the border sentences",
           "metrics": {
             "recallAtK": 0.22,
-            "faithfulness": 0.12,
-            "latencyMs": 250,
-            "costUsdPer1k": 0.3
+            "faithfulness": 0.2,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.15
           },
           "best": true
         },
         {
-          "label": "Double the window to 1024 tokens",
+          "label": "Merge the whole manual back into one chunk",
           "metrics": {
             "recallAtK": -0.08,
-            "faithfulness": -0.05,
-            "latencyMs": 150,
-            "costUsdPer1k": 0.3
+            "faithfulness": -0.1,
+            "latencyMs": 400,
+            "costUsdPer1k": 0.8
           },
           "best": false
         },
         {
-          "label": "Split on every sentence boundary",
+          "label": "Delete the exception paragraph",
           "metrics": {
-            "recallAtK": 0.05,
+            "recallAtK": -0.15,
             "faithfulness": -0.2,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.2
+            "latencyMs": -20,
+            "costUsdPer1k": 0
           },
           "best": false
         }
       ],
-      "explanation": "Semantic splitting places boundaries at topic shifts, not token multiples.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about Topic, shifts, land.",
-      "hint2": "Narrow it: semantic splitting places boundaries at topic shifts, not token multiples.",
-      "reveal": "Semantic splitting places boundaries at topic shifts, not token multiples.",
+      "explanation": "Overlap keeps border facts findable in both neighbors.",
+      "hint1": "The cut is already at a paragraph. The miss is the sentence on the border.",
+      "hint2": "A little shared text at the cut keeps the exception with the rule.",
+      "reveal": "Overlap copies the border sentences into both neighboring chunks.",
       "xpBase": 46
     },
     {
@@ -1013,44 +993,44 @@
       "worldId": "chunking",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Naive splitting turned your financial tables into row salad.",
-      "situation": "Quarterly reports hold dense tables: rows are products, columns are quarters. A generic splitter slices across cells, so fragments read 'Q3 Q4 4.1 —' with no row or column meaning attached.",
+      "prompt": "Overlap was set equal to the full chunk size.",
+      "situation": "Each 500-token chunk starts by repeating the previous 500 tokens. The index doubled. Answers got slower and more repetitive. Border misses were already rare.",
       "options": [
         {
-          "label": "Parse tables as atomic units and serialize rows with their headers",
+          "label": "Drop overlap to about 10% of the chunk size",
           "metrics": {
-            "recallAtK": 0.25,
-            "faithfulness": 0.2,
-            "latencyMs": 180,
-            "costUsdPer1k": 0.25
+            "recallAtK": 0.1,
+            "faithfulness": 0.1,
+            "latencyMs": -180,
+            "costUsdPer1k": -0.7
           },
           "best": true
         },
         {
-          "label": "Convert tables to images so splitters skip them",
+          "label": "Raise overlap above 100% for safety",
           "metrics": {
-            "recallAtK": -0.2,
+            "recallAtK": 0.02,
             "faithfulness": 0,
-            "latencyMs": 400,
-            "costUsdPer1k": 0.5
+            "latencyMs": 300,
+            "costUsdPer1k": 1.2
           },
           "best": false
         },
         {
-          "label": "Split tables cell-by-cell for maximum precision",
+          "label": "Remove all overlap and also shred mid-sentence",
           "metrics": {
             "recallAtK": -0.15,
-            "faithfulness": -0.25,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.1
+            "faithfulness": -0.2,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.2
           },
           "best": false
         }
       ],
-      "explanation": "Structure-aware parsing preserves relational meaning that arbitrary cuts destroy.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about Naive, splitting, turned.",
-      "hint2": "Narrow it: structure-aware parsing preserves relational meaning that arbitrary cuts destroy.",
-      "reveal": "Structure-aware parsing preserves relational meaning that arbitrary cuts destroy.",
+      "explanation": "About 10% overlap guards the cut. A second full copy is waste.",
+      "hint1": "The failure is cost and repetition, not a missing border fact.",
+      "hint2": "Overlap should be a sliver of the chunk, not another full copy.",
+      "reveal": "About 10% of the target size is a common start. 100% stores the file twice.",
       "xpBase": 46
     },
     {
@@ -1058,44 +1038,44 @@
       "worldId": "chunking",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Children match precisely, but generated answers still lack context.",
-      "situation": "You index 128-token children of ~1500-token parent sections. Retrieval nails the right child, yet generation sees four sentences and hedges. Feeding matched children alone isn't landing.",
+      "prompt": "The team set size in characters. The model still truncated mid-clause.",
+      "situation": "You targeted 2,000 characters. The embedder counts tokens. Some chunks silently overflow the model limit and lose the last sentence.",
       "options": [
         {
-          "label": "Drop parents from storage entirely",
+          "label": "Set the target in tokens, the unit the model actually counts",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.1,
-            "latencyMs": -80,
-            "costUsdPer1k": -0.2
-          },
-          "best": false
-        },
-        {
-          "label": "Send every child chunk in the corpus to the generator",
-          "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.1,
-            "latencyMs": 5000,
-            "costUsdPer1k": 12
-          },
-          "best": false
-        },
-        {
-          "label": "Retrieve children, then feed their full parent sections to generation",
-          "metrics": {
-            "recallAtK": 0.15,
-            "faithfulness": 0.25,
-            "latencyMs": 120,
-            "costUsdPer1k": 0.35
+            "recallAtK": 0.18,
+            "faithfulness": 0.15,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.05
           },
           "best": true
+        },
+        {
+          "label": "Keep characters and double the number until it feels safe",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Ignore limits. Models never truncate",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.15,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false
         }
       ],
-      "explanation": "Parent-child retrieval searches small for precision and generates large for context.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about Children, match, precisely.",
-      "hint2": "Narrow it: parent-child retrieval searches small for precision and generates large for context.",
-      "reveal": "Parent-child retrieval searches small for precision and generates large for context.",
+      "explanation": "Targets are in tokens because embedders and writers consume tokens.",
+      "hint1": "Character counts drift from what the model can see.",
+      "hint2": "Limits and bills are denominated in tokens.",
+      "reveal": "Measure chunk size in tokens, not characters.",
       "xpBase": 46
     },
     {
@@ -1104,17 +1084,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Semantic splitting chooses cut points by…",
+      "prompt": "Why keep a little overlap between neighboring chunks?",
       "choices": [
-        "Even multiples of 256 tokens",
-        "Heading font sizes",
-        "Sharp drops in similarity between neighboring segments"
+        "Facts near a cut stay findable in both neighbors",
+        "Overlap doubles the corpus for free",
+        "Models require repeated text to stay focused"
       ],
-      "answerIndex": 2,
-      "explanation": "Large embedding-distance jumps mark genuine topic shifts worth cutting on.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Semantic, splitting, chooses.",
-      "hint2": "Narrow it: large embedding-distance jumps mark genuine topic shifts worth cutting on.",
-      "reveal": "Large embedding-distance jumps mark genuine topic shifts worth cutting on.",
+      "answerIndex": 0,
+      "explanation": "Border sentences survive intact on at least one side of the cut.",
+      "hint1": "Think about a sentence that sits on the cut.",
+      "hint2": "The same border text in both neighbors is the point.",
+      "reveal": "Overlap exists so a fact on the boundary is not lost.",
       "xpBase": 30
     },
     {
@@ -1123,17 +1103,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Compared with fixed-size splitting, semantic splitting…",
+      "prompt": "A common starting overlap is about…",
       "choices": [
-        "Removes the need for embeddings entirely",
-        "Adds embedding passes over candidate boundaries during ingestion",
-        "Runs only on images"
+        "10% of the chunk size",
+        "100% of the chunk size",
+        "Zero, always, for every corpus"
       ],
-      "answerIndex": 1,
-      "explanation": "You trade extra embedding compute for boundaries that follow meaning.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Compared, fixed-size, splitting.",
-      "hint2": "Narrow it: you trade extra embedding compute for boundaries that follow meaning.",
-      "reveal": "You trade extra embedding compute for boundaries that follow meaning.",
+      "answerIndex": 0,
+      "explanation": "Fifty tokens on a 500-token target is a typical start, then you measure.",
+      "hint1": "A sliver, not a second copy.",
+      "hint2": "Think 50 on 500, not 500 on 500.",
+      "reveal": "About 10% of the target size.",
       "xpBase": 30
     },
     {
@@ -1142,17 +1122,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Parent-child retrieval means…",
+      "prompt": "Chunk targets are usually measured in tokens because…",
       "choices": [
-        "Search child chunks, feed their parent sections to the model",
-        "Search parents, discard children",
-        "Store two copies of identical text"
+        "Embedders and writers consume tokens, not characters",
+        "Tokens are always shorter than characters",
+        "Characters are deprecated"
       ],
       "answerIndex": 0,
-      "explanation": "Small units win the search; big units give the generator room to reason.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Parent-child, retrieval, means.",
-      "hint2": "Narrow it: small units win the search; big units give the generator room to reason.",
-      "reveal": "Small units win the search; big units give the generator room to reason.",
+      "explanation": "Model limits and pricing are in tokens, so the target is too.",
+      "hint1": "The model does not count pages or raw characters.",
+      "hint2": "Limits and bills use the same unit as the target.",
+      "reveal": "Measure in tokens because that is what the model reads.",
       "xpBase": 30
     },
     {
@@ -1161,17 +1141,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A common rule for placing semantic boundaries splits where distance exceeds the…",
+      "prompt": "Overlap equal to the full chunk size mainly…",
       "choices": [
-        "Average word length",
-        "Nth percentile of neighboring distances",
-        "Number of document authors"
+        "Stores everything twice and raises wait and cost",
+        "Guarantees perfect answers",
+        "Removes the need to cut at all"
       ],
-      "answerIndex": 1,
-      "explanation": "Percentile thresholds adapt to each document's similarity distribution.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about common, rule, placing.",
-      "hint2": "Narrow it: percentile thresholds adapt to each document's similarity distribution.",
-      "reveal": "Percentile thresholds adapt to each document's similarity distribution.",
+      "answerIndex": 0,
+      "explanation": "A second full copy is waste. A little shared border is enough.",
+      "hint1": "Think storage and the bill, not a missing fact.",
+      "hint2": "100% overlap is a duplicate index.",
+      "reveal": "Huge overlap raises wait and cost without helping much.",
       "xpBase": 32
     },
     {
@@ -1180,17 +1160,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why should most tables stay unsplit?",
+      "prompt": "Zero overlap is most dangerous when…",
       "choices": [
-        "Row-column relations carry the facts; cuts sever them",
-        "Tables are always short anyway",
-        "Splitters refuse to touch tables"
+        "A claim and its caveat sit on opposite sides of a cut",
+        "Every section is a self-contained table with its own header",
+        "You never retrieve more than one chunk"
       ],
       "answerIndex": 0,
-      "explanation": "A table's meaning lives in its structure, not in any lone cell.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about should, most, tables.",
-      "hint2": "Narrow it: a table's meaning lives in its structure, not in any lone cell.",
-      "reveal": "A table's meaning lives in its structure, not in any lone cell.",
+      "explanation": "Border-spanning claims need a little shared text unless sections are already self-contained.",
+      "hint1": "Picture the exception starting the next paragraph.",
+      "hint2": "Self-contained sections need less overlap. Split claims need more.",
+      "reveal": "Zero overlap drops facts that sit on the cut.",
       "xpBase": 30
     },
     {
@@ -1199,17 +1179,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Sentence-window retrieval expands…",
+      "prompt": "Huge overlap mainly shows up as…",
       "choices": [
-        "Only the final sentence of each document",
-        "Every sentence at indexing time",
-        "A matched sentence with its neighbors before generation"
+        "Longer wait and a higher bill for repeated text",
+        "Automatically higher faithfulness",
+        "Smaller indexes"
       ],
-      "answerIndex": 2,
-      "explanation": "Retrieve narrow, widen locally: context arrives without bloating the index.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Sentence-window, retrieval, expands.",
-      "hint2": "Narrow it: retrieve narrow, widen locally: context arrives without bloating the index.",
-      "reveal": "Retrieve narrow, widen locally: context arrives without bloating the index.",
+      "answerIndex": 0,
+      "explanation": "Repeated tokens are not free. Speed and cost move the wrong way.",
+      "hint1": "The extra copies have to be stored and read.",
+      "hint2": "Lower wait and cost are better here.",
+      "reveal": "Huge overlap raises wait and cost.",
       "xpBase": 34
     },
     {
@@ -1218,17 +1198,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Fixed-size splitting remains defensible when…",
+      "prompt": "You already cut at paragraphs and still lose border facts. Next lever?",
       "choices": [
-        "Content is uniform short notes and cost must stay minimal",
-        "Topics drift constantly within pages",
-        "Tables dominate the corpus"
+        "Add a little overlap on the cut",
+        "Switch to single-word chunks",
+        "Stop measuring and raise size to the whole file"
       ],
       "answerIndex": 0,
-      "explanation": "Cheap and predictable wins when structure barely exists to preserve.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Fixed-size, splitting, remains.",
-      "hint2": "Narrow it: cheap and predictable wins when structure barely exists to preserve.",
-      "reveal": "Cheap and predictable wins when structure barely exists to preserve.",
+      "explanation": "Clean cuts and overlap are different jobs. Overlap covers the boundary.",
+      "hint1": "The paragraphs are already intact.",
+      "hint2": "The miss is the sentence that sits on the joint.",
+      "reveal": "Overlap is the lever for border facts.",
       "xpBase": 32
     },
     {
@@ -1237,21 +1217,21 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO reasons teams adopt parent-child setups.",
+      "prompt": "Pick TWO true statements about overlap.",
       "choices": [
-        "Small child units match precise phrasing better",
-        "It halves all ingestion costs",
-        "Parents eliminate the need for rerankers",
-        "Larger parent units hand generators fuller context"
+        "About 10% of chunk size is a common start",
+        "Overlap equal to chunk size is waste",
+        "Overlap removes the need for headings",
+        "Overlap should always be zero"
       ],
       "answerIndices": [
         0,
-        3
+        1
       ],
-      "explanation": "Children sharpen search; parents enrich generation. The split serves both.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. More than one real lever is in play. This one is about Pick, TWO, reasons.",
-      "hint2": "Narrow it: children sharpen search; parents enrich generation. The split serves both.",
-      "reveal": "Children sharpen search; parents enrich generation. The split serves both.",
+      "explanation": "A modest sliver guards the cut. A full extra copy does not.",
+      "hint1": "Two facts: a typical start, and what not to do.",
+      "hint2": "10% start. 100% waste.",
+      "reveal": "Pick the 10% start and the 100% waste warning.",
       "xpBase": 32
     },
     {
@@ -1260,23 +1240,23 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the parent-child retrieval flow.",
+      "prompt": "Order the overlap setup.",
       "steps": [
-        "Query matches a child chunk",
-        "Index parent sections with their children attached",
-        "Fetch the matched child's parent section",
-        "Generate the answer from the parent"
+        "Measure wait, cost, and missed border facts",
+        "Pick a chunk size in tokens",
+        "Set overlap near 10% of that size",
+        "Cut at paragraph and heading breaks first"
       ],
       "correctOrder": [
         1,
-        0,
+        3,
         2,
-        3
+        0
       ],
-      "explanation": "Build both granularities up front; search small, then widen for writing.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Dependencies first, later stages after. This one is about Order, parent-child, retrieval.",
-      "hint2": "Narrow it: build both granularities up front; search small, then widen for writing.",
-      "reveal": "Build both granularities up front; search small, then widen for writing.",
+      "explanation": "Size and clean cuts first, then a little overlap, then measure.",
+      "hint1": "You cannot set a percent before you have a size.",
+      "hint2": "Clean cuts come before the shared border.",
+      "reveal": "Size, clean cuts, ~10% overlap, then measure.",
       "xpBase": 36
     },
     {
@@ -1285,25 +1265,25 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each technique to its defining move.",
+      "prompt": "Match each overlap choice to the result.",
       "pairs": [
         {
-          "left": "Semantic splitting",
-          "right": "Cut where embedding distances spike"
+          "left": "About 10% overlap",
+          "right": "Border sentences stay findable"
         },
         {
-          "left": "Parent-child retrieval",
-          "right": "Search small chunks, generate from parents"
+          "left": "100% overlap",
+          "right": "Index doubles; wait and cost rise"
         },
         {
-          "left": "Table-aware parsing",
-          "right": "Keep rows and columns intact"
+          "left": "Zero overlap on a split claim",
+          "right": "The exception is missing"
         }
       ],
-      "explanation": "Structure-respecting strategies trade compute for groundedness.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Each left side owns one job. This one is about Match, technique, defining.",
-      "hint2": "Narrow it: structure-respecting strategies trade compute for groundedness.",
-      "reveal": "Structure-respecting strategies trade compute for groundedness.",
+      "explanation": "Overlap is a small safety margin, not a second corpus.",
+      "hint1": "Each left side is a different overlap setting.",
+      "hint2": "10% helps the border. 100% wastes. Zero drops split claims.",
+      "reveal": "Pair each setting with the failure or fix it causes.",
       "xpBase": 34
     },
     {
@@ -1311,11 +1291,11 @@
       "worldId": "chunking",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "'It covers 14 days.' Which policy? Your chunks lack document context.",
-      "situation": "Your compliance wiki yields chunks like 'It covers 14 days, unpaid.' Retrieval works, but the generator can't resolve which policy 'it' refers to, and cross-policy queries fetch the wrong fragment.",
+      "prompt": "“It covers 14 days.” Lookup cannot tell which policy.",
+      "situation": "Chunks read “It covers 14 days, unpaid.” Headings were stripped. Cross-policy questions fetch the wrong fragment because “it” has no name.",
       "options": [
         {
-          "label": "Increase top-k to 50 and let the model sort it out",
+          "label": "Raise how many chunks you stuff into the prompt and hope",
           "metrics": {
             "recallAtK": 0.05,
             "faithfulness": -0.1,
@@ -1325,17 +1305,17 @@
           "best": false
         },
         {
-          "label": "Prepend an LLM-written situational blurb to each chunk before indexing",
+          "label": "Cut on headings and store the heading path with each chunk",
           "metrics": {
-            "recallAtK": 0.2,
+            "recallAtK": 0.22,
             "faithfulness": 0.25,
-            "latencyMs": 90,
-            "costUsdPer1k": 0.6
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
           },
           "best": true
         },
         {
-          "label": "Rename all source files to longer names",
+          "label": "Rename source files and leave the chunks unchanged",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": 0,
@@ -1345,10 +1325,10 @@
           "best": false
         }
       ],
-      "explanation": "Contextual retrieval bakes each chunk's place in the document into the index itself.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about covers, days, policy.",
-      "hint2": "Narrow it: contextual retrieval bakes each chunk's place in the document into the index itself.",
-      "reveal": "Contextual retrieval bakes each chunk's place in the document into the index itself.",
+      "explanation": "The heading path names the section so “it” still has a policy.",
+      "hint1": "The missing word is the section title, not more chunks.",
+      "hint2": "Store Authentication / Errors — or Leave / Parental leave — with the text.",
+      "reveal": "Split on headings and keep the heading path on the chunk.",
       "xpBase": 52
     },
     {
@@ -1356,44 +1336,44 @@
       "worldId": "chunking",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Pooling whole documents early starves short chunks of detail.",
-      "situation": "Your pipeline embeds full documents and splits afterward using pooled vectors. Long docs blur: rare terms vanish into the average, and near-duplicate sections collapse together in vector space.",
+      "prompt": "A generic splitter turned the refund table into cell salad.",
+      "situation": "Rows are products. Columns are quarters. The splitter sliced across cells, so fragments read “Q3 Q4 4.1 —” with no row or column meaning.",
       "options": [
         {
-          "label": "Run the long-context embedder over the full doc, pool token states per span afterward",
+          "label": "Keep each row whole and store it with its column headers",
           "metrics": {
-            "recallAtK": 0.22,
-            "faithfulness": 0.1,
-            "latencyMs": 150,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": 180,
+            "costUsdPer1k": 0.25
           },
           "best": true
         },
         {
-          "label": "Average every chunk vector with the document vector again",
+          "label": "Turn tables into images so the splitter skips them",
           "metrics": {
-            "recallAtK": -0.1,
+            "recallAtK": -0.2,
             "faithfulness": 0,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.1
+            "latencyMs": 400,
+            "costUsdPer1k": 0.5
           },
           "best": false
         },
         {
-          "label": "Truncate documents to their first 200 tokens before embedding",
+          "label": "Split tables cell by cell for maximum precision",
           "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.05,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.2
+            "recallAtK": -0.15,
+            "faithfulness": -0.25,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.1
           },
           "best": false
         }
       ],
-      "explanation": "Late chunking lets every chunk vector attend to the entire document before pooling.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about Pooling, whole, documents.",
-      "hint2": "Narrow it: late chunking lets every chunk vector attend to the entire document before pooling.",
-      "reveal": "Late chunking lets every chunk vector attend to the entire document before pooling.",
+      "explanation": "A table’s meaning lives in the row plus its headers. Do not shred cells.",
+      "hint1": "A lone cell is not a fact.",
+      "hint2": "Keep the row attached to the column names.",
+      "reveal": "Serialize rows with their headers. Do not cut through cells.",
       "xpBase": 52
     },
     {
@@ -1401,11 +1381,11 @@
       "worldId": "chunking",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "The team argues 256 vs 512 vs 1024 tokens. End the debate with data.",
-      "situation": "Three engineers champion different chunk sizes; nobody has measured anything. Decisions rotate quarterly on vibes while support tickets mention wrong answers weekly.",
+      "prompt": "Three engineers argue 256 vs 512 vs 1024. Nobody has measured.",
+      "situation": "The corpus is mixed prose. Decisions rotate on taste. Support still sees wrong answers. You need a defensible start, then data.",
       "options": [
         {
-          "label": "Adopt whatever the newest blog post recommends",
+          "label": "Adopt whatever the newest post recommends this week",
           "metrics": {
             "recallAtK": 0.03,
             "faithfulness": 0,
@@ -1415,7 +1395,7 @@
           "best": false
         },
         {
-          "label": "Pick 1024 forever; bigger feels safer",
+          "label": "Pick 1024 forever because bigger feels safer",
           "metrics": {
             "recallAtK": -0.06,
             "faithfulness": 0.02,
@@ -1425,20 +1405,20 @@
           "best": false
         },
         {
-          "label": "Build a golden QA set, grid-search sizes, decide on recall and faithfulness deltas",
+          "label": "Start near 512 tokens with a little overlap, then score your own questions",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.2,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.2
+            "latencyMs": 40,
+            "costUsdPer1k": 0.15
           },
           "best": true
         }
       ],
-      "explanation": "Eval-driven tuning replaces taste wars with measurable wins.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about team, argues, tokens.",
-      "hint2": "Narrow it: eval-driven tuning replaces taste wars with measurable wins.",
-      "reveal": "Eval-driven tuning replaces taste wars with measurable wins.",
+      "explanation": "512 with a little overlap is a start, not a trophy. Measure on your questions.",
+      "hint1": "You need a default and a way to change it.",
+      "hint2": "Bigger is not safer. Blog rank is not your eval set.",
+      "reveal": "Start near 512 with a little overlap, then measure recall and faithfulness.",
       "xpBase": 52
     },
     {
@@ -1447,17 +1427,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Late chunking pools…",
+      "prompt": "What should travel with each chunk into the index?",
       "choices": [
-        "Transformer token states over spans after encoding the whole document",
-        "Vectors before the encoder runs",
-        "Only the first token embedding per document"
+        "Its document title and heading path",
+        "Nothing. Chunks never need labels",
+        "The author’s desk location"
       ],
       "answerIndex": 0,
-      "explanation": "Encode long, then pool spans — every chunk vector keeps document-wide awareness.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Late, chunking, pools.",
-      "hint2": "Narrow it: encode long, then pool spans — every chunk vector keeps document-wide awareness.",
-      "reveal": "Encode long, then pool spans — every chunk vector keeps document-wide awareness.",
+      "explanation": "Heading path restores the name the chunk text alone may drop.",
+      "hint1": "“It covers 14 days” needs a policy name.",
+      "hint2": "Store the section title with the text.",
+      "reveal": "Keep the heading path on the chunk.",
       "xpBase": 38
     },
     {
@@ -1466,17 +1446,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Contextual retrieval adds what to each chunk before indexing?",
+      "prompt": "Why should most tables stay unsplit across cells?",
       "choices": [
-        "A random UUID prefix",
-        "An LLM-generated blurb situating the chunk within its document",
-        "A second copy in another language"
+        "Row and column relations carry the facts; cuts sever them",
+        "Tables are always short",
+        "Splitters refuse to touch tables"
       ],
-      "answerIndex": 1,
-      "explanation": "Generated context restores referents like 'this policy' for standalone matching.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Contextual, retrieval, adds.",
-      "hint2": "Narrow it: generated context restores referents like 'this policy' for standalone matching.",
-      "reveal": "Generated context restores referents like 'this policy' for standalone matching.",
+      "answerIndex": 0,
+      "explanation": "A table’s meaning lives in its structure, not in any lone cell.",
+      "hint1": "A cell without a header is not a number you can use.",
+      "hint2": "Keep the row attached to the column names.",
+      "reveal": "Do not slice tables across cells.",
       "xpBase": 38
     },
     {
@@ -1485,17 +1465,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Anthropic paired contextual embeddings with contextual BM25 because…",
+      "prompt": "For mixed prose with no obvious structure, a defensible start is…",
       "choices": [
-        "Keyword search catches exact identifiers embeddings miss",
-        "Two indexes halve storage costs",
-        "BM25 replaces the need for chunking"
+        "About 512 tokens with a little overlap, paragraph then sentence cuts",
+        "50-token shards with zero overlap",
+        "One chunk per entire book"
       ],
       "answerIndex": 0,
-      "explanation": "Dense and sparse channels fail differently; enriched versions complement each other.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Anthropic, paired, contextual.",
-      "hint2": "Narrow it: dense and sparse channels fail differently; enriched versions complement each other.",
-      "reveal": "Dense and sparse channels fail differently; enriched versions complement each other.",
+      "explanation": "512 plus a little overlap is a starting default. Then you measure.",
+      "hint1": "Not a trophy number. A start.",
+      "hint2": "Prefer paragraph, then sentence, before a hard cut.",
+      "reveal": "Start near 512 tokens with a little overlap.",
       "xpBase": 40
     },
     {
@@ -1504,17 +1484,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Generating context blurbs for thousands of chunks stays affordable via…",
+      "prompt": "Prefer paragraph then sentence cuts before a hard character cut because…",
       "choices": [
-        "Skipping context generation randomly",
-        "Outsourcing the work to end users",
-        "Prompt caching of the shared document across chunk requests"
+        "You keep meaning first and only break words if the piece is still too big",
+        "Character cuts always preserve tables",
+        "Sentence cuts are illegal"
       ],
-      "answerIndex": 2,
-      "explanation": "Cached prefixes amortize document tokens across hundreds of cheap calls.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Generating, context, blurbs.",
-      "hint2": "Narrow it: cached prefixes amortize document tokens across hundreds of cheap calls.",
-      "reveal": "Cached prefixes amortize document tokens across hundreds of cheap calls.",
+      "answerIndex": 0,
+      "explanation": "Strong boundaries first. Weaker ones only when a piece still overflows.",
+      "hint1": "This is the recursive idea in plain English.",
+      "hint2": "Paragraph, then sentence, then a last-resort hard cut.",
+      "reveal": "Keep meaning first; hard cuts are the fallback.",
       "xpBase": 38
     },
     {
@@ -1523,17 +1503,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Eval-driven chunking treats size, overlap, and strategy as…",
+      "prompt": "Meaning-only splits often fail when they…",
       "choices": [
-        "Constants fixed at project birth",
-        "Hyperparameters tuned against labeled question-and-passage sets",
-        "Marketing decisions"
+        "Produce shards too small to answer from",
+        "Always beat a 512-token start on every corpus",
+        "Remove the need to measure"
       ],
-      "answerIndex": 1,
-      "explanation": "Measure retrieval hits and answer grounding; ship whichever configuration wins.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Eval-driven, chunking, treats.",
-      "hint2": "Narrow it: measure retrieval hits and answer grounding; ship whichever configuration wins.",
-      "reveal": "Measure retrieval hits and answer grounding; ship whichever configuration wins.",
+      "answerIndex": 0,
+      "explanation": "Cuts that chase topic shifts can splinter into scraps the writer cannot use.",
+      "hint1": "Tiny meaning shards lose the plot, same as one-line chunks.",
+      "hint2": "A start that keeps a complete thought usually beats splinters.",
+      "reveal": "Meaning-only cuts often go too small.",
       "xpBase": 38
     },
     {
@@ -1542,17 +1522,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which failure does late chunking directly attack?",
+      "prompt": "When should you leave the 512-and-a-little-overlap start?",
       "choices": [
-        "Slow tokenizer startup",
-        "Overzealous spell correction",
-        "Early pooling diluting chunk-specific signal with document-level topic"
+        "After your own question set shows a better size or cut",
+        "The first time a blog post disagrees",
+        "Never. The start is a law"
       ],
-      "answerIndex": 2,
-      "explanation": "Pooling too soon bakes global topic into every vector, smothering local detail.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about failure, late, chunking.",
-      "hint2": "Narrow it: pooling too soon bakes global topic into every vector, smothering local detail.",
-      "reveal": "Pooling too soon bakes global topic into every vector, smothering local detail.",
+      "answerIndex": 0,
+      "explanation": "Defaults are starts. Change them when your scores move.",
+      "hint1": "Taste and posts are not your eval set.",
+      "hint2": "Measure recall and faithfulness on real questions.",
+      "reveal": "Change the default only after your own questions score it.",
       "xpBase": 38
     },
     {
@@ -1561,17 +1541,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Late chunking requires an embedder that…",
+      "prompt": "Fixed-size cuts remain defensible when…",
       "choices": [
-        "Outputs one vector per character",
-        "Processes the whole document in a single long-context pass",
-        "Ignores token positions entirely"
+        "Content is uniform short notes and structure barely exists",
+        "Tables dominate the corpus",
+        "Every page has clean H2 sections"
       ],
-      "answerIndex": 1,
-      "explanation": "Whole-document attention is the point; short windows reintroduce context loss.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Late, chunking, requires.",
-      "hint2": "Narrow it: whole-document attention is the point; short windows reintroduce context loss.",
-      "reveal": "Whole-document attention is the point; short windows reintroduce context loss.",
+      "answerIndex": 0,
+      "explanation": "Cheap even cuts are fine when there is little structure to preserve.",
+      "hint1": "Logs and short notes are different from manuals.",
+      "hint2": "Headings and tables need structure-aware cuts.",
+      "reveal": "Use fixed size when the text is already uniform.",
       "xpBase": 38
     },
     {
@@ -1580,21 +1560,21 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO components of Anthropic's contextual retrieval approach.",
+      "prompt": "Pick TWO moves that respect document structure.",
       "choices": [
-        "Contextual BM25",
-        "Diffusion priors",
-        "Contextual embeddings",
-        "Quantized weights"
+        "Cut on headings and keep the heading path",
+        "Keep table rows attached to their headers",
+        "Slice every table cell into its own chunk",
+        "Strip all titles so chunks stay short"
       ],
       "answerIndices": [
         0,
-        2
+        1
       ],
-      "explanation": "Both dense and sparse signals get the LLM-generated context treatment.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. More than one real lever is in play. This one is about Pick, TWO, components.",
-      "hint2": "Narrow it: both dense and sparse signals get the LLM-generated context treatment.",
-      "reveal": "Both dense and sparse signals get the LLM-generated context treatment.",
+      "explanation": "Headings and table rows are structure. Keep them.",
+      "hint1": "Two structure-preserving moves, not the shredders.",
+      "hint2": "Heading path and intact rows.",
+      "reveal": "Pick heading path and table rows with headers.",
       "xpBase": 42
     },
     {
@@ -1603,23 +1583,23 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the contextual retrieval pipeline.",
+      "prompt": "Order a structure-aware default.",
       "steps": [
-        "Prepend the generated context to each chunk",
-        "For each chunk, prompt an LLM with the full document",
-        "Retrieve and rerank as usual",
-        "Embed and index the enriched chunks"
+        "Measure on your own questions",
+        "Cut on headings and paragraphs first",
+        "Attach heading path and keep tables intact",
+        "Start near 512 tokens with a little overlap"
       ],
       "correctOrder": [
-        1,
-        0,
         3,
-        2
+        1,
+        2,
+        0
       ],
-      "explanation": "Describe each chunk against its document, index the result, then search normally.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Dependencies first, later stages after. This one is about Order, contextual, retrieval.",
-      "hint2": "Narrow it: describe each chunk against its document, index the result, then search normally.",
-      "reveal": "Describe each chunk against its document, index the result, then search normally.",
+      "explanation": "Pick a start, respect structure, then measure before you change it.",
+      "hint1": "A numeric start comes before the cut rules.",
+      "hint2": "Structure rides along as you cut.",
+      "reveal": "Start size, structure cuts, metadata, then measure.",
       "xpBase": 44
     },
     {
@@ -1628,25 +1608,25 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each frontier technique to the failure it fixes.",
+      "prompt": "Match each move to the failure it fixes.",
       "pairs": [
         {
-          "left": "Late chunking",
-          "right": "Chunk vectors blind to document-wide meaning"
+          "left": "Heading path on the chunk",
+          "right": "“It covers 14 days” has no policy name"
         },
         {
-          "left": "Contextual retrieval",
-          "right": "Ambiguous pronouns breaking retrieval"
+          "left": "Keep table rows with headers",
+          "right": "Numbers lose their columns"
         },
         {
-          "left": "Eval-driven tuning",
-          "right": "Chunk sizes chosen by folklore"
+          "left": "Start near 512, then measure",
+          "right": "Size chosen by taste"
         }
       ],
-      "explanation": "Frontier methods attack residual context loss and guesswork directly.",
-      "hint1": "Ask whether each slice is one idea that can stand alone. Each left side owns one job. This one is about Match, frontier, technique.",
-      "hint2": "Narrow it: frontier methods attack residual context loss and guesswork directly.",
-      "reveal": "Frontier methods attack residual context loss and guesswork directly.",
+      "explanation": "Structure and a measured default beat folklore and shredded layout.",
+      "hint1": "Each left side is one L5 move.",
+      "hint2": "Titles, tables, then measurement.",
+      "reveal": "Pair each move with the failure it stops.",
       "xpBase": 42
     }
   ]

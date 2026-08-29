@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { approxTokens, chunkText, chunkStats } from '../../game/engine/chunking'
 
-const SAMPLE = `Retrieval-Augmented Generation puts your own documents in front of the model. First we parse PDFs and split them into chunks. Then we embed each chunk into a vector and store it in a vector database. At query time we embed the question, fetch the top passages with hybrid search, rerank them with a cross-encoder, and generate a cited answer. Chunking sets the ceiling: bad splits make the right answer unreachable no matter how good retrieval is. Boring 512 tokens with 50 overlap beats fancy semantic splinters in the 69% benchmark.`
+const SAMPLE = `Retrieval-Augmented Generation puts your own documents in front of the model. First we parse PDFs and split them into chunks. Then we embed each chunk into a vector and store it in a vector database. At query time we embed the question, fetch the top passages, and generate a cited answer. Chunking sets the ceiling: bad splits make the right answer unreachable no matter how good retrieval is. Start near 512 tokens with a little overlap, then measure on your own questions.`
 
 export default function ChunkSlicer() {
   const [text, setText] = useState(SAMPLE)
@@ -114,7 +114,7 @@ export default function ChunkSlicer() {
             </li>
           ))}
         </ol>
-        <p className="mt-2 font-code text-[10px] text-mid">Tip: drag the sliders. Notice 1024t drowns, 256t fragments. 512/50 keeps idea-shaped slips.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Tip: drag the sliders. Huge pieces drown the line. Tiny pieces lose the plot.</p>
       </div>
     </div>
   )

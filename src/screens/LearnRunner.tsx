@@ -25,6 +25,18 @@ import {
   TwoJobsVisual,
   TwoScoresVisual,
 } from '../design/visuals/World1Visuals'
+import {
+  CleanCutVisual,
+  ColdReadVisual,
+  HeaderPathVisual,
+  IdeaSizeVisual,
+  NameChunkVisual,
+  OverlapBorderVisual,
+  OverlapWasteVisual,
+  StartDefaultVisual,
+  TooBigSmallVisual,
+  WhyCutVisual,
+} from '../design/visuals/World2Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -44,6 +56,10 @@ import {
 } from '../game/engine/play-input'
 
 type Step = PlayStep
+
+function hideTeachChrome(worldId: string | undefined): boolean {
+  return worldId === 'rag-basics' || worldId === 'chunking'
+}
 
 function VisualFor({
   visual,
@@ -69,6 +85,19 @@ function VisualFor({
     if (depth === 3) return <TwoJobsVisual />
     if (depth === 4) return <TrimCiteVisual />
     return <CiteOrStopVisual />
+  }
+  if (worldId === 'chunking') {
+    if (visual === 'why-cut') return <WhyCutVisual />
+    if (visual === 'name-chunk') return <NameChunkVisual />
+    if (visual === 'clean-cut') return <CleanCutVisual />
+    if (visual === 'cold-read') return <ColdReadVisual />
+    if (visual === 'too-big-small') return <TooBigSmallVisual />
+    if (visual === 'idea-size') return <IdeaSizeVisual />
+    if (visual === 'overlap-border') return <OverlapBorderVisual />
+    if (visual === 'overlap-waste') return <OverlapWasteVisual />
+    if (visual === 'header-path') return <HeaderPathVisual />
+    if (visual === 'start-default') return <StartDefaultVisual />
+    return null
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />
@@ -484,7 +513,7 @@ export default function LearnRunner() {
       <div className="app-atmosphere" aria-hidden />
       <header className="flex flex-wrap items-center gap-2 font-code text-xs text-mid">
         <Link to={`/world/${world.world.id}`} className="hover:text-hi">← Tower</Link>
-        {world.world.id !== 'rag-basics' && (
+        {!hideTeachChrome(world.world.id) && (
           <>
             <span className="mx-2 hidden h-3 w-px bg-line sm:inline" aria-hidden />
             <PipelineMini highlight={safeHighlight(world.world.id)} />
@@ -533,7 +562,7 @@ export default function LearnRunner() {
               <p className="font-code text-[11px] uppercase tracking-widest text-mid">
                 explain · depth {depth} · panel {step.panel + 1}/{explainCount} · {world.world.title}
               </p>
-              {world.world.id !== 'rag-basics' && (() => {
+              {!hideTeachChrome(world.world.id) && (() => {
                 try {
                   const gloss = getGlossary()
                   const newTerms = gloss.filter((g) => g.firstIntroduced.worldId === world.world.id && g.firstIntroduced.depth === depth)

@@ -39,8 +39,13 @@ function enqueueChallenge(out: PlayStep[], world: WorldFile, depth: number, atte
   }
 }
 
+function isTeachFirstWorld(worldId: string): boolean {
+  return worldId === 'rag-basics' || worldId === 'chunking'
+}
+
 /**
- * World 1 is teach-first: two explain panels → scenario → 3 quizzes. No ParamLab.
+ * World 1 and World 2 are teach-first: two explain panels → scenario → 3 quizzes.
+ * No ParamLab or sandbox until those knobs have been taught in that world.
  * Other worlds keep Epic 3 action-first (sandbox / lab, then optional explain).
  */
 export function buildPlaySteps(
@@ -56,7 +61,7 @@ export function buildPlaySteps(
   const lesson = getLesson(world.world.id, depth)
   const out: PlayStep[] = []
 
-  if (world.world.id === 'rag-basics') {
+  if (isTeachFirstWorld(world.world.id)) {
     enqueueExplain(out, lesson, 2)
     enqueueChallenge(out, world, depth, attempt, scenario, true)
     return out

@@ -57,7 +57,12 @@ describe('chunkStats', () => {
 
 describe('recommendChunking', () => {
   it('recommends 512/50 for prose', () => {
-    expect(recommendChunking('prose')).toEqual({ size: 512, overlap: 50, note: expect.stringContaining('69%') })
+    expect(recommendChunking('prose')).toEqual({
+      size: 512,
+      overlap: 50,
+      note: expect.stringContaining('starting default'),
+    })
+    expect(recommendChunking('prose').note).not.toMatch(/69%/)
   })
   it('header-aware for structured', () => {
     expect(recommendChunking('structured').note).toMatch(/header/)

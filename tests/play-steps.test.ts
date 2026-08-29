@@ -48,19 +48,24 @@ describe('buildPlaySteps (World 1 teach-first)', () => {
     }
   })
 
-  it('chunking d1 is paramlab-first (no lesson)', () => {
+  it('chunking d1–d5 is always explain×2, scenario, quiz×3 — no ParamLab', () => {
     const world = getWorld('chunking')
     expect(world).toBeDefined()
-    const kinds = buildPlaySteps(world!, 1, 0, { explainUnlocked: false }).map((s) => s.kind)
-    expect(kinds[0]).toBe('paramlab')
-    expect(kinds).toEqual(['paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
-  })
-
-  it('chunking d2 locked: sandbox, paramlab, scenario, quiz×3', () => {
-    const world = getWorld('chunking')
-    expect(world).toBeDefined()
-    const kinds = buildPlaySteps(world!, 2, 0, { explainUnlocked: false }).map((s) => s.kind)
-    expect(kinds).toEqual(['sandbox', 'paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      for (const unlocked of [false, true] as const) {
+        const kinds = buildPlaySteps(world!, depth, 0, { explainUnlocked: unlocked }).map((s) => s.kind)
+        expect(kinds, `d${depth} unlocked=${unlocked}`).toEqual([
+          'explain',
+          'explain',
+          'scenario',
+          'quiz',
+          'quiz',
+          'quiz',
+        ])
+        expect(kinds).not.toContain('paramlab')
+        expect(kinds).not.toContain('sandbox')
+      }
+    }
   })
 
   it('rag-basics d3 stays teach-first with no ParamLab', () => {
@@ -68,13 +73,6 @@ describe('buildPlaySteps (World 1 teach-first)', () => {
     expect(world).toBeDefined()
     const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: false }).map((s) => s.kind)
     expect(kinds).toEqual(['explain', 'explain', 'scenario', 'quiz', 'quiz', 'quiz'])
-  })
-
-  it('chunking d3 locked: sandbox, paramlab, scenario, quiz×3', () => {
-    const world = getWorld('chunking')
-    expect(world).toBeDefined()
-    const kinds = buildPlaySteps(world!, 3, 0, { explainUnlocked: false }).map((s) => s.kind)
-    expect(kinds).toEqual(['sandbox', 'paramlab', 'scenario', 'quiz', 'quiz', 'quiz'])
   })
 
   it('embeddings d3 is paramlab + scenario + 3 quiz (no lesson)', () => {

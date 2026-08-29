@@ -37,6 +37,16 @@ export const lessonPanelSchema = z.object({
     'speed-cost',
     'cite-or-stop',
     'three-levers',
+    'why-cut',
+    'name-chunk',
+    'clean-cut',
+    'cold-read',
+    'too-big-small',
+    'idea-size',
+    'overlap-border',
+    'overlap-waste',
+    'header-path',
+    'start-default',
     'none',
   ]).optional(),
   caption: z.string().max(120).optional(),
@@ -350,7 +360,7 @@ export type ContentItem = ScenarioItem | QuizItem
 export interface LessonPanel {
   title: string
   body: string
-  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'two-jobs' | 'two-scores' | 'trim-cite' | 'speed-cost' | 'cite-or-stop' | 'three-levers' | 'none'
+  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'two-jobs' | 'two-scores' | 'trim-cite' | 'speed-cost' | 'cite-or-stop' | 'three-levers' | 'why-cut' | 'name-chunk' | 'clean-cut' | 'cold-read' | 'too-big-small' | 'idea-size' | 'overlap-border' | 'overlap-waste' | 'header-path' | 'start-default' | 'none'
   caption?: string
 }
 
