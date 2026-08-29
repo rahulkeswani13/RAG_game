@@ -43,7 +43,7 @@ export default function BossRubric() {
 
   return (
     <main className="mx-auto max-w-2xl px-3 py-6 sm:px-4">
-      <Link to={`/world/${world.world.id}`} className="font-code text-xs text-mid hover:text-hi">← back to tower</Link>
+      <Link to={`/world/${world.world.id}`} className="font-code text-xs text-mid hover:text-hi">← Tower</Link>
       <div className="mt-4 rounded-sm border border-line bg-raised p-4 sm:p-5">
         <p className="font-code text-[11px] uppercase tracking-widest text-agentic">rubric · system design · {world.world.title}</p>
         <h1 className="mt-2 font-display text-xl font-bold leading-tight">Check your design</h1>

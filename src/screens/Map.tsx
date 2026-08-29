@@ -154,7 +154,7 @@ export default function Map() {
                       {/* hue left rule - thin, not left border stripe (C4 fix: not ribbon) */}
                       <rect x={x - 52} y={y - 22} width={2} height={52} rx={1} fill={['retrieval', 'generation', 'evalmint', 'agentic', 'medal'][w.world.order % 5] ? `var(--rq-${['retrieval', 'generation', 'evalmint', 'agentic', 'medal'][w.world.order % 5]})` : 'var(--rq-line)'} opacity={0.9} />
                       <text x={x} y={y - 8} textAnchor="middle" fill="var(--rq-text-hi)" fontSize={8.5} fontWeight={700} fontFamily="var(--font-ui)">{String(w.world.order).padStart(2, '0')} {w.world.title}</text>
-                      <text x={x} y={y + 4} textAnchor="middle" fill="var(--rq-text-mid)" fontSize={6.5} fontFamily="var(--font-code)">{cleared}/5 {locked ? 'locked' : bosses[w.world.id] != null ? `boss ${bosses[w.world.id]}%` : ''}</text>
+                      <text x={x} y={y + 4} textAnchor="middle" fill="var(--rq-text-mid)" fontSize={6.5} fontFamily="var(--font-code)">{cleared}/5 {locked ? 'Locked' : bosses[w.world.id] != null ? `Boss ${bosses[w.world.id]}%` : ''}</text>
                       <text x={x} y={y + 15} textAnchor="middle" fill="var(--rq-text-mid)" fontSize={6} fontFamily="var(--font-ui)">{w.world.blurb.slice(0, 28)}</text>
                     </Link>
                   </g>

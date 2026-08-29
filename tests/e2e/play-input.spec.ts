@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { advanceLearnToScenario } from './param-helpers'
 
 function todayKey() {
   const today = new Date()
@@ -8,8 +9,9 @@ function todayKey() {
 
 test('double-click Ship grades once (no second XP enter)', async ({ page }) => {
   await page.goto('/world/rag-basics/play/4')
+  await advanceLearnToScenario(page, 'rag-basics', 4)
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
-  await page.getByRole('button', { name: /Cut top-k from 20 to 5/i }).click()
+  await page.getByRole('button', { name: /Cut from 20 pages to 5/i }).click()
   const ship = page.getByRole('button', { name: /^Ship$/ })
   await expect(ship).toBeEnabled()
   await ship.dblclick()
@@ -22,6 +24,7 @@ test('double-click Ship grades once (no second XP enter)', async ({ page }) => {
 
 test('holding H does not climb past the first hint rung', async ({ page }) => {
   await page.goto('/world/rag-basics/play/4')
+  await advanceLearnToScenario(page, 'rag-basics', 4)
   await expect(page.getByTestId('hint-ladder')).toBeVisible()
   await page.keyboard.press('h')
   await expect(page.getByTestId('hint-text')).toBeVisible()

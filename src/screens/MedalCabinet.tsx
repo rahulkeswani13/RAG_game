@@ -30,7 +30,7 @@ export default function MedalCabinet() {
         })}
       </ul>
 
-      <Link to="/" className="press mt-6 inline-block font-code text-xs text-mid hover:text-hi">← back to the field</Link>
+      <Link to="/" className="press mt-6 inline-block font-code text-xs text-mid hover:text-hi">← Map</Link>
     </main>
   )
 }

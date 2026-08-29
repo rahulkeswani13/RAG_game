@@ -76,7 +76,7 @@ export default function ParamLab({
     <div className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="grid gap-1 rounded-sm border border-line bg-base p-3">
-          <span className="flex justify-between font-code text-xs text-mid">chunk size <b className="text-hi">{chunkSize} chars</b></span>
+          <span className="flex justify-between font-code text-xs text-mid">Chunk size <b className="text-hi">{chunkSize} chars</b></span>
           <input
             type="range"
             aria-label="chunk size in characters"
@@ -89,7 +89,7 @@ export default function ParamLab({
           />
         </label>
         <label className="grid gap-1 rounded-sm border border-line bg-base p-3">
-          <span className="flex justify-between font-code text-xs text-mid">top-k <b className="text-hi">{topK}</b></span>
+          <span className="flex justify-between font-code text-xs text-mid">Top-k <b className="text-hi">{topK}</b></span>
           <input
             type="range"
             aria-label="top k passages retrieved"
@@ -102,7 +102,7 @@ export default function ParamLab({
           />
         </label>
         <label className="grid gap-1 rounded-sm border border-line bg-base p-3">
-          <span className="flex justify-between font-code text-xs text-mid">overlap <b className="text-hi">{overlap}%</b></span>
+          <span className="flex justify-between font-code text-xs text-mid">Overlap <b className="text-hi">{overlap}%</b></span>
           <input
             type="range"
             aria-label="chunk overlap percent"
@@ -115,7 +115,7 @@ export default function ParamLab({
           />
         </label>
         <label className="grid gap-1 rounded-sm border border-line bg-base p-3">
-          <span className="flex justify-between font-code text-xs text-mid">hybrid <b className="text-hi">{hybrid.toFixed(1)}</b></span>
+          <span className="flex justify-between font-code text-xs text-mid">Hybrid <b className="text-hi">{hybrid.toFixed(1)}</b></span>
           <input
             type="range"
             aria-label="hybrid lexical mix"
@@ -128,7 +128,7 @@ export default function ParamLab({
           />
         </label>
         <label className="flex cursor-pointer items-center justify-between gap-2 rounded-sm border border-line bg-base p-3">
-          <span className="font-code text-xs text-mid">reranker</span>
+          <span className="font-code text-xs text-mid">Reranker</span>
           <input
             type="checkbox"
             aria-label="toggle reranker"
@@ -140,10 +140,10 @@ export default function ParamLab({
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {meter('recallAtK', 'recall@k', metrics.recallAtK, metrics.recallAtK)}
-        {meter('faithfulness', 'faithfulness', metrics.faithfulness, metrics.faithfulness)}
-        {meter('latencyMs', 'latency', metrics.latencyMs, Math.min(1, metrics.latencyMs / 10_000))}
-        {meter('costUsdPer1k', 'cost', metrics.costUsdPer1k, Math.min(1, metrics.costUsdPer1k / 20))}
+        {meter('recallAtK', 'Recall@k', metrics.recallAtK, metrics.recallAtK)}
+        {meter('faithfulness', 'Faithfulness', metrics.faithfulness, metrics.faithfulness)}
+        {meter('latencyMs', 'Latency', metrics.latencyMs, Math.min(1, metrics.latencyMs / 10_000))}
+        {meter('costUsdPer1k', 'Cost', metrics.costUsdPer1k, Math.min(1, metrics.costUsdPer1k / 20))}
       </div>
 
       <ul className="grid gap-1.5" aria-label="constraints for this challenge">

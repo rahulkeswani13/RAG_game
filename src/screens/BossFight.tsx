@@ -185,7 +185,7 @@ export default function BossFight() {
     <main className="vignette relative mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-6">
       <div className="app-atmosphere" aria-hidden />
       <header className="flex items-center justify-between font-code text-xs">
-        <Link to={`/world/${world.world.id}`} className="text-mid hover:text-hi">← retreat</Link>
+        <Link to={`/world/${world.world.id}`} className="text-mid hover:text-hi">← Retreat</Link>
         <span className="flex items-center gap-3">
           <span>{'❤️'.repeat(Math.max(0, lives))}</span>
           <span className="text-mid">

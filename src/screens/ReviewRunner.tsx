@@ -242,13 +242,12 @@ export default function ReviewRunner() {
 
   const progressPct = ((index + 1) / queue.length) * 100
   const it = step.item
-  const plainMeters = getWorld(it.worldId)?.world.order === 1
 
   return (
     <main className="vignette relative mx-auto flex min-h-dvh max-w-3xl flex-col px-3 py-4 sm:px-4 sm:py-6">
       <div className="app-atmosphere" aria-hidden />
       <header className="flex items-center gap-2 font-code text-xs text-mid">
-        <Link to="/" className="hover:text-hi">← map</Link>
+        <Link to="/" className="hover:text-hi">← Map</Link>
         <span className="ml-auto tabular-nums">{index + 1}/{queue.length}</span>
       </header>
       <div className="mt-3 h-1 overflow-hidden rounded bg-line" aria-hidden>
@@ -270,7 +269,6 @@ export default function ReviewRunner() {
               onChange={(i) => setResponse(i)}
               lastCorrect={lastCorrect}
               moodLine={checked ? raggySays(lastCorrect ? 'correct' : 'wrong', index) : undefined}
-              plainMeters={plainMeters}
             />
           ) : (
             <>

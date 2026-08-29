@@ -77,7 +77,7 @@ test('review drill plays a due scenario miss', async ({ page }) => {
 
   await page.goto('/review')
   await expect(page.getByText(/review · box 1/i)).toBeVisible()
-  const opt = page.getByRole('button', { name: /look around the room/i })
+  const opt = page.getByRole('button', { name: /look up the handbook/i })
   if (await opt.isVisible().catch(() => false)) await opt.click()
   else await page.locator('section button').first().click()
   const submit = page.getByRole('button', { name: /^Ship$/ })

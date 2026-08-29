@@ -33,7 +33,7 @@ function Picker() {
     <main className="vignette relative mx-auto flex min-h-dvh max-w-3xl flex-col px-3 py-4 sm:px-4 sm:py-6">
       <div className="app-atmosphere" aria-hidden />
       <header className="flex items-center gap-2 font-code text-xs text-mid">
-        <Link to="/" className="inline-flex min-h-11 items-center hover:text-hi">← map</Link>
+        <Link to="/" className="inline-flex min-h-11 items-center hover:text-hi">← Map</Link>
         <span className="ml-auto uppercase tracking-widest">incident catalog · 8 classes</span>
       </header>
       <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight">Pick an incident</h1>
@@ -145,7 +145,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
     <main className="vignette relative mx-auto flex min-h-dvh max-w-3xl flex-col px-3 py-4 sm:px-4 sm:py-6">
       <div className="app-atmosphere" aria-hidden />
       <header className="flex items-center gap-2 font-code text-xs text-mid">
-        <Link to="/incident" className="inline-flex min-h-11 items-center hover:text-hi">← catalog</Link>
+        <Link to="/incident" className="inline-flex min-h-11 items-center hover:text-hi">← Catalog</Link>
         <span className="ml-auto uppercase tracking-widest">incident · {graph.classLabel}</span>
       </header>
 
