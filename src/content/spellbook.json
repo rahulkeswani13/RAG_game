@@ -99,25 +99,25 @@
     "id": "vector-search",
     "glossaryTerm": "vector-search",
     "worldId": "vector-search",
-    "definition": "Nearest-neighbor search over embeddings, usually approximate.",
-    "example": "HNSW returns the 20 nearest chunks in a few milliseconds.",
-    "antiPattern": "Expecting exact SKU codes from dense search alone."
+    "definition": "Nearest-neighbor search: keep the closest stored pages to the question.",
+    "example": "Take the 8 nearest policy pages to a refund question.",
+    "antiPattern": "Walking every page, or treating a random popular page as nearby."
   },
   {
     "id": "hnsw",
     "glossaryTerm": "hnsw",
     "worldId": "vector-search",
-    "definition": "Hierarchical graph index that turns a scan into a hop search.",
-    "example": "Raise efSearch when recall is short, not when the embedder is wrong.",
-    "antiPattern": "Tuning M for hours in the wrong vector space."
+    "definition": "Layered neighbor-graph index. Search hops; extra RAM buys recall.",
+    "example": "Widen hop search when recall slips; do not blame the embedder first.",
+    "antiPattern": "Tuning graph links for hours in the wrong vector space."
   },
   {
     "id": "ann",
     "glossaryTerm": "ann",
     "worldId": "vector-search",
     "definition": "Approximate nearest neighbors — fast, not exact.",
-    "example": "HNSW/IVF trade a little recall for sub-second search at 1M+ vectors.",
-    "antiPattern": "Treating a green ANN dashboard as proof the embedder matches."
+    "example": "Ship ANN after labeled questions still clear Recall@k.",
+    "antiPattern": "Treating a green speed dashboard as proof no neighbor was missed."
   },
   {
     "id": "bm25",

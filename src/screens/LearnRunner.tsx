@@ -51,6 +51,18 @@ import {
   SameEmbedderVisual,
   YourEvalsVisual,
 } from '../design/visuals/World3Visuals'
+import {
+  FilterFirstVisual,
+  FullScanVisual,
+  HnswVsIvfVisual,
+  LookNearbyVisual,
+  NameAnnVisual,
+  NameNeighborsVisual,
+  PostfilterStarveVisual,
+  ScaleChoiceVisual,
+  SkipCanMissVisual,
+  TwoIndexesVisual,
+} from '../design/visuals/World4Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -72,7 +84,7 @@ import {
 type Step = PlayStep
 
 function hideTeachChrome(worldId: string | undefined): boolean {
-  return worldId === 'rag-basics' || worldId === 'chunking' || worldId === 'embeddings'
+  return worldId === 'rag-basics' || worldId === 'chunking' || worldId === 'embeddings' || worldId === 'vector-search'
 }
 
 function VisualFor({
@@ -135,6 +147,22 @@ function VisualFor({
     if (depth === 3) return <AngleNotLengthVisual />
     if (depth === 4) return <DimsCostVisual />
     return <OneSpaceVisual />
+  }
+  if (worldId === 'vector-search') {
+    if (visual === 'look-nearby') return <LookNearbyVisual />
+    if (visual === 'name-neighbors') return <NameNeighborsVisual />
+    if (visual === 'full-scan') return <FullScanVisual />
+    if (visual === 'two-indexes') return <TwoIndexesVisual />
+    if (visual === 'skip-can-miss') return <SkipCanMissVisual />
+    if (visual === 'name-ann') return <NameAnnVisual />
+    if (visual === 'filter-first') return <FilterFirstVisual />
+    if (visual === 'postfilter-starve') return <PostfilterStarveVisual />
+    if (visual === 'hnsw-vs-ivf') return <HnswVsIvfVisual />
+    if (visual === 'scale-choice') return <ScaleChoiceVisual />
+    if (depth != null && depth <= 2) return <LookNearbyVisual />
+    if (depth === 3) return <SkipCanMissVisual />
+    if (depth === 4) return <FilterFirstVisual />
+    return <ScaleChoiceVisual />
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />

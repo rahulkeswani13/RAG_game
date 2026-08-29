@@ -99,23 +99,23 @@
     "tag": "vector-search",
     "term": "Vector search",
     "shortDef": "Nearest-neighbor search over embeddings.",
-    "longDef": "Vector search finds semantically close chunks via approximate nearest neighbors (HNSW/ANN). Fast, handles paraphrase, weak on exact codes.",
+    "longDef": "Find the stored pages whose meaning points sit closest to the question. Keep the nearest k. A full scan is exact; an index skips most pages.",
     "firstIntroduced": { "worldId": "vector-search", "depth": 1 },
-    "related": ["hnsw", "ann"]
+    "related": ["ann", "hnsw"]
   },
   {
     "tag": "hnsw",
     "term": "HNSW",
-    "shortDef": "Hierarchical Navigable Small World — fast graph index.",
-    "longDef": "HNSW is the dominant ANN graph that turns a linear scan into a sub-second hop search. Params M and ef tune recall vs memory.",
-    "firstIntroduced": { "worldId": "vector-search", "depth": 3 },
+    "shortDef": "Hierarchical graph index that hops between nearby points.",
+    "longDef": "HNSW turns stored points into a layered neighbor graph. Search hops toward the query. Extra RAM for links. Widen the hop search to buy recall.",
+    "firstIntroduced": { "worldId": "vector-search", "depth": 5 },
     "related": ["ann", "vector-search"]
   },
   {
     "tag": "ann",
     "term": "ANN",
-    "shortDef": "Approximate nearest neighbors — fast but not exact.",
-    "longDef": "ANN trades a little recall for massive speed. HNSW and IVF are ANN families; they organize vectors so retrieval stays fast at 1M+ scale.",
+    "shortDef": "Approximate nearest neighbors — fast, not exact.",
+    "longDef": "ANN trades a little recall for much less wait. Exact search is the ground truth. Widen how far the index looks until your questions clear, then pin it.",
     "firstIntroduced": { "worldId": "vector-search", "depth": 3 },
     "related": ["hnsw"]
   },
