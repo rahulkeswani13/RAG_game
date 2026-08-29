@@ -26,6 +26,13 @@ import { HintLadder } from '../design/widgets/HintLadder'
 import { type SliderGoal } from '../game/engine/params'
 import { glossaryCoverage } from '../content/prerequisites'
 import { buildPlaySteps, explainUnlockedForVisit, type PlayStep } from '../game/engine/play-steps'
+import {
+  beginOnce,
+  createPlayLocks,
+  hasPlayableResponse,
+  isHeldKey,
+  releasePlayLocks,
+} from '../game/engine/play-input'
 
 type Step = PlayStep
 
@@ -106,6 +113,8 @@ export default function LearnRunner() {
   const [finished, setFinished] = useState(false)
   const [labMet, setLabMet] = useState(false)
   const [hintTier, setHintTier] = useState<HintTier>(0)
+  const playLocks = useRef(createPlayLocks())
+  const lessonPosted = useRef(false)
 
   const step = steps[index]
   const lastCorrect = results[results.length - 1]
@@ -119,6 +128,7 @@ export default function LearnRunner() {
   // Reset response/checked whenever step index changes.
   // eslint-disable-next-line react/set-state-in-effect
   useEffect(() => {
+    releasePlayLocks(playLocks.current)
     setResponse(null)
     setChecked(false)
     setLabMet(false)
@@ -133,6 +143,7 @@ export default function LearnRunner() {
 
   const shipParamLab = () => {
     if (!step || step.kind !== 'paramlab' || !labMet || labShippedThisVisit) return
+    if (!beginOnce(playLocks.current.ship)) return
     const firstShip = !labShippedPersisted
     wroteLabThisVisit.current = true
     const labApplied = shipItemXp(combo, true, firstShip ? LAB_XP_FIRST : LAB_XP_REPEAT, hintTier)
@@ -161,12 +172,14 @@ export default function LearnRunner() {
   const continueParamLab = () => {
     if (!step || step.kind !== 'paramlab') return
     if (!labShippedPersisted && !labShippedThisVisit) return
+    if (!beginOnce(playLocks.current.next)) return
     setIndex((i) => i + 1)
   }
 
   const submit = () => {
-    if (!step || checked || response === null) return
+    if (!step || checked || !hasPlayableResponse(response)) return
     if (step.kind === 'explain' || step.kind === 'sandbox' || step.kind === 'paramlab') return
+    if (!beginOnce(playLocks.current.ship)) return
     let ok = false
     try {
       ok = step.kind === 'scenario'
@@ -213,10 +226,12 @@ export default function LearnRunner() {
   const next = () => {
     if (!step) return
     if (step.kind === 'explain') {
+      if (!beginOnce(playLocks.current.next)) return
       setIndex((i) => i + 1)
       return
     }
     if (step.kind === 'sandbox') {
+      if (!beginOnce(playLocks.current.next)) return
       const hasParamLabAfter = steps.slice(index + 1).some((s) => s.kind === 'paramlab')
       if (!hasParamLabAfter && worldId) {
         try {
@@ -243,7 +258,10 @@ export default function LearnRunner() {
       return
     }
     if (!checked) return
+    if (!beginOnce(playLocks.current.next)) return
     if (index + 1 >= steps.length) {
+      if (lessonPosted.current) return
+      lessonPosted.current = true
       const quizSteps = steps.filter((s) => s.kind === 'quiz' || s.kind === 'scenario')
       const total = quizSteps.length || 1
       const scorePct = Math.round((results.filter(Boolean).length / total) * 100)
@@ -295,6 +313,7 @@ export default function LearnRunner() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isHeldKey(e)) return
       if (!step || step.kind !== 'scenario' || checked) return
       const n = Number(e.key)
       if (Number.isInteger(n) && n >= 1 && n <= step.item.options.length) setResponse(n - 1)
@@ -384,7 +403,7 @@ export default function LearnRunner() {
   const showLabNotice = step.kind === 'paramlab' && (raggyQuiet.paramlab ?? 0) < 3
 
   let footerLabel = 'Ship'
-  let footerDisabled = response === null && !checked
+  let footerDisabled = !hasPlayableResponse(response) && !checked
   let footerAction: () => void = checked ? next : submit
 
   if (isExplain) {

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getWorld } from '../content'
 import { advanceCombo, comboMultiplier, type Response } from '../game/engine/scoring'
 import { bossRecordedScore, bossWon, isResponseCorrect, sampleBossQuiz, worldMaxClearedDepth } from '../game/engine/boss-quiz'
+import { beginOnce, createPlayLocks, hasPlayableResponse, isHeldKey, releasePlayLocks } from '../game/engine/play-input'
 import { useProgress } from '../game/state/progress'
 import { interviewerLines, pick } from '../data/interviewer-lines'
 import { Raggy } from '../design/visuals/Raggy'
@@ -42,6 +43,8 @@ export default function BossFight() {
   const [taunt, setTaunt] = useState(() => pick(interviewerLines.intro, attemptRef.current))
   const [over, setOver] = useState<null | 'win' | 'lose'>(null)
   const startedAt = useRef(Date.now())
+  const playLocks = useRef(createPlayLocks())
+  const posted = useRef(false)
 
   // countdown
   useEffect(() => {
@@ -61,14 +64,19 @@ export default function BossFight() {
 
   const q = world ? questions[index] : undefined
 
+  useEffect(() => {
+    releasePlayLocks(playLocks.current)
+  }, [index])
+
   // keyboard before early return to satisfy hook rules
   useEffect(() => {
     if (!world || !q) return
     const onKey = (e: KeyboardEvent) => {
+      if (isHeldKey(e)) return
       if (e.key === 'Enter') {
         e.preventDefault()
         if (checked) next()
-        else if (response !== null) resolve(true)
+        else if (hasPlayableResponse(response)) resolve(true)
         return
       }
       if (checked) return
@@ -97,6 +105,7 @@ export default function BossFight() {
 
   function resolve(gaveAnswer: boolean, timedOut = false) {
     if (!q || checked) return
+    if (!beginOnce(playLocks.current.ship)) return
     let ok = false
     try {
       ok = gaveAnswer ? isResponseCorrect(q, response) : false
@@ -118,6 +127,7 @@ export default function BossFight() {
 
   const next = () => {
     if (!checked) return
+    if (!beginOnce(playLocks.current.next)) return
     if (lives <= 0) {
       finish('lose')
       return
@@ -133,6 +143,8 @@ export default function BossFight() {
   }
 
   function finish(result: 'win' | 'lose') {
+    if (posted.current) return
+    posted.current = true
     const scorePct = bossRecordedScore(correctCount, questions.length, result === 'win')
     try { if (world) recordBoss(world.world.id, scorePct) } catch { /* ignore */ }
     setOver(result)
@@ -250,7 +262,7 @@ export default function BossFight() {
       </section>
 
       <footer className="mt-4">
-        <Button className="w-full" disabled={checked || response === null} onClick={() => resolve(true)}>
+        <Button className="w-full" disabled={checked || !hasPlayableResponse(response)} onClick={() => resolve(true)}>
           Lock it in
         </Button>
         {checked && (

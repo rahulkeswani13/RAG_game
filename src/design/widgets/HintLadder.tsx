@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { canTakeHint, hintText, nextHintTier, type HintSet, type HintTier } from '../../game/engine/hints'
+import { isHeldKey } from '../../game/engine/play-input'
 
 const RUNGS: { tier: HintTier; label: string; testId: string }[] = [
   { tier: 1, label: 'Hint · free', testId: 'hint-1' },
@@ -21,6 +22,7 @@ export function HintLadder({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (locked) return
+      if (isHeldKey(e)) return
       if (e.key !== 'h' && e.key !== 'H') return
       const target = e.target as HTMLElement | null
       const typing =

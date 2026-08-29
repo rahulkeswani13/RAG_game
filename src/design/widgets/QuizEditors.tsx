@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { CANONICAL_PIPELINE_STAGES, pipelineOrder } from '../../content/schema'
 import { hashString, lcgNext } from '../../game/engine/hash'
+import { parseNumericInput } from '../../game/engine/play-input'
 
 /**
  * Shared interactive editors for ordering + matching items.
@@ -246,7 +247,7 @@ export function OrderingEditor({ item, locked, spoil = true, value, onChange }: 
  * Free numeric input with optional unit label. Value contract: number | null.
  * Keyboard-native (input type=text inputmode=decimal so mobile gets a numpad).
  */
-export function NumericEditor({ item, locked, value, onChange }: { item: { answer?: number; unit?: string; placeholder?: string; tolerance?: number }; locked: boolean; value: number | null; onChange: (v: number) => void }) {
+export function NumericEditor({ item, locked, value, onChange }: { item: { answer?: number; unit?: string; placeholder?: string; tolerance?: number }; locked: boolean; value: number | null; onChange: (v: number | null) => void }) {
   const has = typeof value === 'number' && Number.isFinite(value)
   const inRange =
     has && item.answer != null && Math.abs((value as number) - item.answer) <= (item.tolerance ?? 0) + 1e-9
@@ -257,11 +258,10 @@ export function NumericEditor({ item, locked, value, onChange }: { item: { answe
         inputMode="decimal"
         aria-label="numeric answer"
         disabled={locked}
-        value={value ?? ''}
+        value={has ? String(value) : ''}
         placeholder={item.placeholder ?? 'your number'}
         onChange={(e) => {
-          const parsed = Number(e.target.value)
-          onChange(Number.isFinite(parsed) && e.target.value.trim() !== '' ? parsed : Number.NaN)
+          onChange(parseNumericInput(e.target.value))
         }}
         className={`min-h-11 w-40 rounded-sm border px-3 font-code text-base tabular-nums outline-none ${
           locked

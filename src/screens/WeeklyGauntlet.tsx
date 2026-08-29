@@ -7,6 +7,7 @@ import { weekKey } from '../game/engine/weeks'
 import { comboMultiplier, passed, type Response } from '../game/engine/scoring'
 import { resolveHints, type HintTier } from '../game/engine/hints'
 import { shipItemXp } from '../game/engine/learn-xp'
+import { beginOnce, createPlayLocks, hasPlayableResponse, releasePlayLocks } from '../game/engine/play-input'
 import { conceptForItem } from '../game/engine/spellbook'
 import { formatHints } from '../content/format-hints'
 import { useProgress } from '../game/state/progress'
@@ -50,6 +51,7 @@ export default function WeeklyGauntlet() {
   const [msLeft, setMsLeft] = useState(QUESTION_TIME_MS)
   const [hintTier, setHintTier] = useState<HintTier>(0)
   const posted = useRef(false)
+  const playLocks = useRef(createPlayLocks())
 
   const step: QuizItem | undefined = items[index]
   const startedAt = useRef(Date.now())
@@ -64,6 +66,7 @@ export default function WeeklyGauntlet() {
   useEffect(() => { xpRef.current = xpTotal }, [xpTotal])
 
   useEffect(() => {
+    releasePlayLocks(playLocks.current)
     setResponse(null)
     setChecked(false)
     setHintTier(0)
@@ -86,7 +89,9 @@ export default function WeeklyGauntlet() {
   }
 
   const submit = () => {
-    if (!step || checked || response === null) return
+    if (!step || checked || !hasPlayableResponse(response)) return
+    if (!beginOnce(playLocks.current.ship)) return
+    checkedRef.current = true
     let ok = false
     try {
       ok = passed(step, response)
@@ -114,6 +119,7 @@ export default function WeeklyGauntlet() {
 
   const next = () => {
     if (!checked) return
+    if (!beginOnce(playLocks.current.next)) return
     if (index + 1 >= items.length) {
       finish(results)
       setIndex(items.length)
@@ -132,6 +138,8 @@ export default function WeeklyGauntlet() {
       if (left > 0) return
       window.clearInterval(iv)
       if (checkedRef.current) return
+      if (!beginOnce(playLocks.current.ship)) return
+      checkedRef.current = true
       const timedOut = items[indexRef.current]
       if (timedOut) {
         try { noteSpellbookMiss(conceptForItem(timedOut)) } catch { /* ignore */ }
@@ -275,7 +283,7 @@ export default function WeeklyGauntlet() {
       </section>
 
       <footer className="mx-auto mt-4 flex w-full max-w-2xl items-center gap-2">
-        <Button className="flex-1" disabled={response === null && !checked} onClick={checked ? next : submit}>
+        <Button className="flex-1" disabled={!hasPlayableResponse(response) && !checked} onClick={checked ? next : submit}>
           {checked ? (index + 1 >= items.length ? 'See results' : 'Next →') : 'Ship'}
         </Button>
         <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked ? 'continue' : 'ship'}</span>

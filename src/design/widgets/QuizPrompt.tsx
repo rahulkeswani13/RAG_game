@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { QuizItem } from '../../content/schema'
+import { isHeldKey } from '../../game/engine/play-input'
 import type { Response } from '../../game/engine/scoring'
 import {
   BucketsEditor,
@@ -45,6 +46,7 @@ export function useQuizKeys({
   useEffect(() => {
     if (!enabled) return
     const onKey = (e: KeyboardEvent) => {
+      if (isHeldKey(e)) return
       const target = e.target as HTMLElement | null
       const typing =
         !!target &&

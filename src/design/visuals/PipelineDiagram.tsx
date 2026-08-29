@@ -71,11 +71,11 @@ export function ChunksVisual({ size = 512 }: { size?: number }) {
     <div className="rounded-sm border border-line bg-base p-3">
       <svg viewBox="0 0 300 70" className="block w-full" role="img" aria-label="chunk visualization">
         <rect x={10} y={10} width={280} height={12} rx={2} fill={big ? 'var(--rq-danger)' : small ? 'var(--rq-line)' : 'var(--rq-retrieval)'} opacity={0.9} />
-        <text x={150} y={19} textAnchor="middle" fontSize={7} fill="#0b0e14" fontWeight={700}>{size}t CHUNK</text>
+        <text x={150} y={19} textAnchor="middle" fontSize={7} fill="var(--rq-on-accent)" fontWeight={700}>{size}t CHUNK</text>
         {[0, 1, 2].map((i) => (
           <rect key={i} x={10 + i * 95} y={30} width={88} height={28} rx={2} fill={small ? 'var(--rq-danger)' : 'var(--rq-evalmint)'} opacity={0.85} />
         ))}
-        <text x={150} y={48} textAnchor="middle" fontSize={6} fill="#0b0e14">{small ? 'FRAGMENTS 43t avg — too small' : big ? 'BIG — drowns signal' : 'idea-shaped — 512t/50 wins 69%'}</text>
+        <text x={150} y={48} textAnchor="middle" fontSize={6} fill="var(--rq-on-accent)">{small ? 'FRAGMENTS 43t avg — too small' : big ? 'BIG — drowns signal' : 'idea-shaped — 512t/50 wins 69%'}</text>
       </svg>
       <p className="mt-1 text-center font-code text-[10px] text-mid">Big drowns. Tiny loses plot. 512t keeps a complete thought.</p>
     </div>

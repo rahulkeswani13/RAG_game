@@ -12,6 +12,7 @@ import {
 } from '../game/engine/incident'
 import { useProgress } from '../game/state/progress'
 import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { isHeldKey } from '../game/engine/play-input'
 import { INCIDENT_FALLBACK } from '../content/format-hints'
 import { HintLadder } from '../design/widgets/HintLadder'
 import { Raggy } from '../design/visuals/Raggy'
@@ -125,7 +126,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
     const n = node?.choices?.length ?? 0
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return
-      if (e.repeat) return
+      if (isHeldKey(e)) return
       const num = Number(e.key)
       if (num >= 1 && num <= n) {
         e.preventDefault()
