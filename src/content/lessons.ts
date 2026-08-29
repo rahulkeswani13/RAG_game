@@ -571,6 +571,101 @@ export const lessons: Lesson[] = [
     ],
     sandbox: 'none',
   },
+  {
+    worldId: 'query-rewrite',
+    depth: 1,
+    panels: [
+      {
+        title: 'Say the ask plainly',
+        body: 'Lookup matches the string you send, not the thought behind it. “that fee thing” retrieves shipping FAQs. Restate the ask so the policy name is in the query. Keep ticket codes. Do not invent filters the user never said.',
+        visual: 'restated-ask',
+        caption: 'Messy ask in. Standalone search string out.',
+      },
+      {
+        title: 'Name the rewrite',
+        body: 'That restatement is query rewrite. It is a search string, not an answer. A rewrite that drops ERR-2041 hides the ticket page. A rewrite that adds “Prime only” hunts the wrong policy.',
+        visual: 'name-rewrite',
+        caption: 'Rewrite = restate the ask for lookup. Keep codes.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'query-rewrite',
+    depth: 2,
+    panels: [
+      {
+        title: 'Write a fake passage',
+        body: 'Short questions and long pages often share no words. “Heat pump” misses pages titled vapor-compression. Write a short fake passage, embed that, and retrieve real neighbors. The probe can invent a clause. Do not cite it.',
+        visual: 'fake-passage',
+        caption: 'Passage-shaped probe. Retrieve real pages.',
+      },
+      {
+        title: 'Name HyDE',
+        body: 'That path is HyDE: hypothetical document embeddings. Skip it on part number P-9901 — the code already matches. Use it when a clear rewrite still sits far from page wording.',
+        visual: 'name-hyde',
+        caption: 'HyDE = embed a fake passage, find real neighbors.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'query-rewrite',
+    depth: 3,
+    panels: [
+      {
+        title: 'Several asks, one hunt',
+        body: 'One rewrite commits to one reading. “Best laptop for school” might mean cheap or light. Issue a few rewritten asks, look each up, and merge. Stop once extra paraphrases repeat the same pages.',
+        visual: 'several-asks',
+        caption: 'Fan out a few asks. Merge the piles.',
+      },
+      {
+        title: 'Name the two jobs again',
+        body: 'Recall@k asks whether the needed page made any of the merged cuts. Faithfulness asks whether the write stayed on those pages. More asks after a plateau raise wait, not the first bar.',
+        visual: 'name-multi-scores',
+        caption: 'Recall@k = it arrived. Faithfulness = the write stayed.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'query-rewrite',
+    depth: 4,
+    panels: [
+      {
+        title: 'That points at last turn',
+        body: '“Does that apply to annual plans?” is not a search string. The index never saw last turn. Copy the missing noun in: refund SLA on annual plans. Attach the correct earlier name. “the second option” is not a guess.',
+        visual: 'dangling-that',
+        caption: 'Resolve the pointer. Then look up.',
+      },
+      {
+        title: 'Wait and bill for the rewrite',
+        body: 'Speed is wait before the first word, including the rewrite call. Cost is what you paid to rewrite and search. Lower is better on both. Skip thanks. Spend the rewrite on real follow-up asks.',
+        visual: 'followup-budget',
+        caption: 'Speed = wait. Cost = rewrite plus lookup. Lower is better.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'query-rewrite',
+    depth: 5,
+    panels: [
+      {
+        title: 'Judge the rewrite by pages found',
+        body: 'Fluent prose is not a ship gate. Compare rewrite versus raw on labeled asks. If the gold page disappears, keep the raw path. Shadow the winner before everyone gets the change.',
+        visual: 'rewrite-vs-raw',
+        caption: 'Labeled retrieval first. Taste is not a metric.',
+      },
+      {
+        title: 'Keep the identifiers',
+        body: 'Id-shaped asks already match. Bypass the rewriter so ERR-2041 stays verbatim. If Recall@k is already high, the rewrite is wait without headroom. Measure, gate, then promote.',
+        visual: 'keep-ids',
+        caption: 'Bypass ids. Skip when coverage is already high.',
+      },
+    ],
+    sandbox: 'none',
+  },
 ]
 
 export function getLesson(worldId: string, depth: number): Lesson | undefined {

@@ -282,6 +282,52 @@ const W6_NAMED: MeterLabel[] = [
   },
 ]
 
+const W7_PLAIN: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Found the right pages',
+    hint: 'Did the needed page match the restated ask?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Stuck to the pages',
+    hint: 'Did the written answer stay on the pages that ask retrieved?',
+    better: 'higher',
+  },
+]
+
+const W7_NAMED: MeterLabel[] = [
+  {
+    key: 'recall',
+    label: 'Recall@k',
+    hint: 'Did the needed page make any of the merged cuts?',
+    better: 'higher',
+  },
+  {
+    key: 'faithfulness',
+    label: 'Faithfulness',
+    hint: 'Did the write stay inside those merged pages?',
+    better: 'higher',
+  },
+]
+
+const W7_NAMED_WITH_BUDGET: MeterLabel[] = [
+  ...W7_NAMED,
+  {
+    key: 'latency',
+    label: 'Speed',
+    hint: 'Wait before the first word, including the rewrite. Lower is better.',
+    better: 'lower',
+  },
+  {
+    key: 'cost',
+    label: 'Cost',
+    hint: 'What you paid to rewrite and search. Lower is better.',
+    better: 'lower',
+  },
+]
+
 const W6_NAMED_WITH_BUDGET: MeterLabel[] = [
   ...W6_NAMED,
   {
@@ -305,15 +351,21 @@ function teachFirstWorld(worldId: string): boolean {
     worldId === 'embeddings' ||
     worldId === 'vector-search' ||
     worldId === 'hybrid-rrf' ||
-    worldId === 'reranking'
+    worldId === 'reranking' ||
+    worldId === 'query-rewrite'
   )
 }
 
 /**
  * Labels (and which dials exist) for scenario meters.
- * Worlds 1–6 hide untaught dials; other worlds keep current jargon.
+ * Worlds 1–7 hide untaught dials; other worlds keep current jargon.
  */
 export function meterCopy(worldId: string, depth: number): MeterLabel[] {
+  if (worldId === 'query-rewrite') {
+    if (depth <= 2) return W7_PLAIN
+    if (depth === 3) return W7_NAMED
+    return W7_NAMED_WITH_BUDGET
+  }
   if (worldId === 'reranking') {
     if (depth <= 2) return W6_PLAIN
     if (depth === 3) return W6_NAMED
@@ -404,6 +456,15 @@ export function scenarioCoach(worldId: string, depth: number): string {
   if (worldId === 'reranking' && depth >= 4) {
     return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
   }
+  if (worldId === 'query-rewrite' && depth <= 2) {
+    return 'Choose a change. The two bars start at 55% and 60% — that is the bot right now, not your grade. Higher is better.'
+  }
+  if (worldId === 'query-rewrite' && depth === 3) {
+    return 'Choose a change. Recall@k starts at 55% — did the needed page arrive? Faithfulness starts at 60% — did the write stay on it? These are the bot, not your grade. Higher is better.'
+  }
+  if (worldId === 'query-rewrite' && depth >= 4) {
+    return 'Choose a change. The two percent bars start at 55% and 60% — higher is better. Speed starts at 0.9s and cost at $1.00 — lower is better. These are the bot, not your grade.'
+  }
   return 'Choose a change. Watch how the scores move.'
 }
 
@@ -461,6 +522,15 @@ export function meterStartNote(worldId: string, depth: number): string | undefin
   }
   if (worldId === 'reranking' && depth >= 4) {
     return 'Speed is the wait before the first word. Cost is what you paid to score those pairs. They move when you pick.'
+  }
+  if (worldId === 'query-rewrite' && depth <= 2) {
+    return '55% is the starting score for the needed page matching the restated ask. 60% is the starting score for staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'query-rewrite' && depth === 3) {
+    return '55% is the starting score for the needed page making a merged cut. 60% is the starting score for the write staying on those pages. They move when you pick.'
+  }
+  if (worldId === 'query-rewrite' && depth >= 4) {
+    return 'Speed is the wait before the first word, including the rewrite. Cost is what you paid to rewrite and search. They move when you pick.'
   }
   return undefined
 }

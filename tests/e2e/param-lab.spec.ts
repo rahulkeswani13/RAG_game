@@ -35,3 +35,9 @@ test('reranking play path is teach-first, not a ParamLab', async ({ page }) => {
   await expect(page.getByText('Coverage is not order', { exact: true })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
 })
+
+test('query-rewrite play path is teach-first, not a ParamLab', async ({ page }) => {
+  await page.goto('/world/query-rewrite/play/1')
+  await expect(page.getByText('Say the ask plainly', { exact: true })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
+})

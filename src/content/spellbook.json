@@ -187,17 +187,17 @@
     "id": "hyde",
     "glossaryTerm": "hyde",
     "worldId": "query-rewrite",
-    "definition": "Embed a guessed answer to retrieve real documents nearby.",
-    "example": "Generate a hypothetical refund policy, then search with that vector.",
-    "antiPattern": "HyDE on exact part numbers that BM25 already nails."
+    "definition": "Embed a fake passage, then retrieve real neighbors.",
+    "example": "Write a short heat-pump passage, embed it, land on vapor-compression pages.",
+    "antiPattern": "Citing the fake passage, or running HyDE on a part number."
   },
   {
     "id": "query-rewrite",
     "glossaryTerm": "query-rewrite",
     "worldId": "query-rewrite",
-    "definition": "Turn follow-ups into standalone queries retrieval can match.",
-    "example": "What about annual? becomes What is the annual refund SLA?",
-    "antiPattern": "Sending the raw follow-up so the index sees a dangling pronoun."
+    "definition": "Restate the ask so lookup can match. Keep codes.",
+    "example": "that fee thing becomes refund fee cap for last week’s order.",
+    "antiPattern": "Dropping ERR-2041 so the sentence reads well and the page vanishes."
   },
   {
     "id": "agentic-rag",

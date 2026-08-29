@@ -31,6 +31,8 @@ describe('lessons data', () => {
     expect(hasLesson('hybrid-rrf', 5)).toBe(true)
     expect(hasLesson('reranking', 1)).toBe(true)
     expect(hasLesson('reranking', 5)).toBe(true)
+    expect(hasLesson('query-rewrite', 1)).toBe(true)
+    expect(hasLesson('query-rewrite', 5)).toBe(true)
     expect(hasLesson('nope', 1)).toBe(false)
   })
   it('rag-basics d1–d5 are exactly two adult teach panels with no sandbox', () => {
@@ -116,6 +118,16 @@ describe('lessons data', () => {
       'skip-budget',
       'cascade-funnel',
       'spend-few',
+      'restated-ask',
+      'name-rewrite',
+      'fake-passage',
+      'name-hyde',
+      'several-asks',
+      'name-multi-scores',
+      'dangling-that',
+      'followup-budget',
+      'rewrite-vs-raw',
+      'keep-ids',
       'none',
       undefined,
     ])
@@ -400,6 +412,66 @@ describe('lessons data', () => {
     const banned = /pipeline|chunks|rerank-bars|metrics-radar|hybrid-venn/
     for (const depth of [3, 4, 5] as const) {
       const lesson = getLesson('reranking', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      for (const p of lesson!.panels) {
+        expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)
+        expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+      }
+    }
+  })
+
+  it('query-rewrite d1–d5 are exactly two adult teach panels with no sandbox', () => {
+    for (const depth of [1, 2, 3, 4, 5] as const) {
+      const lesson = getLesson('query-rewrite', depth)
+      expect(lesson, `d${depth}`).toBeDefined()
+      expect(lesson!.panels).toHaveLength(2)
+      expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
+      const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring|ragas|colbert|listwise/i)
+    }
+  })
+
+  it('query-rewrite L1 never names HyDE or mounts pipeline visuals', () => {
+    const lesson = getLesson('query-rewrite', 1)
+    expect(lesson).toBeDefined()
+    const beginner = new Set(['restated-ask', 'name-rewrite'])
+    for (const p of lesson!.panels) {
+      expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
+    }
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).not.toMatch(/hyde|multi-query|follow-up|Recall@k|512t|idea-shaped/i)
+    expect(blob).toMatch(/rewrite/i)
+  })
+
+  it('query-rewrite L2 names HyDE', () => {
+    const lesson = getLesson('query-rewrite', 2)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/hyde/i)
+    expect(blob).not.toMatch(/multi-query|follow-up|Recall@k/i)
+    for (const p of lesson!.panels) {
+      expect(['fake-passage', 'name-hyde'].includes(p.visual as string), `${p.title}`).toBe(true)
+    }
+  })
+
+  it('query-rewrite L3 names the two scores before scenario meters', () => {
+    const lesson = getLesson('query-rewrite', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).not.toMatch(/follow-up|ragas/i)
+  })
+
+  it('query-rewrite L3–5 stay on teach-first visuals, no pipeline / rerank-bars / radar', () => {
+    const allowed: Record<3 | 4 | 5, Set<string>> = {
+      3: new Set(['several-asks', 'name-multi-scores']),
+      4: new Set(['dangling-that', 'followup-budget']),
+      5: new Set(['rewrite-vs-raw', 'keep-ids']),
+    }
+    const banned = /pipeline|chunks|rerank-bars|metrics-radar|hybrid-venn/
+    for (const depth of [3, 4, 5] as const) {
+      const lesson = getLesson('query-rewrite', depth)
       expect(lesson, `d${depth}`).toBeDefined()
       for (const p of lesson!.panels) {
         expect(banned.test(p.visual ?? ''), `${p.title} visual=${p.visual}`).toBe(false)

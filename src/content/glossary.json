@@ -185,16 +185,16 @@
   {
     "tag": "hyde",
     "term": "HyDE",
-    "shortDef": "Hypothetical document — embed a guessed answer to retrieve real docs.",
-    "longDef": "HyDE generates a hypothetical answer, embeds that, and uses its vector to find real documents that live nearby. Helps when question and passages use different vocabularies.",
-    "firstIntroduced": { "worldId": "query-rewrite", "depth": 4 },
+    "shortDef": "Write a fake passage, embed it, retrieve real neighbors.",
+    "longDef": "HyDE writes a hypothetical document, embeds that probe, and retrieves real pages nearby. The probe may invent details. Cite retrieved pages, never the probe. Skip it on exact ids.",
+    "firstIntroduced": { "worldId": "query-rewrite", "depth": 2 },
     "related": ["query-rewrite"]
   },
   {
     "tag": "query-rewrite",
     "term": "Query rewriting",
-    "shortDef": "Rewrite follow-ups into standalone queries.",
-    "longDef": "Query rewriting turns what about annual? into a standalone question with context. Small fast model handles this hop cheaply; otherwise follow-ups are unretrievable.",
+    "shortDef": "Restate the ask so lookup can match the right pages.",
+    "longDef": "Query rewriting turns a messy or incomplete ask into a standalone search string. Keep identifiers. Do not invent filters the user never said. This is a search string, not the answer.",
     "firstIntroduced": { "worldId": "query-rewrite", "depth": 1 },
     "related": ["hyde"]
   },

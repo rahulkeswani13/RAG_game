@@ -87,6 +87,18 @@ import {
   SpendFewVisual,
   WhenSkipVisual,
 } from '../design/visuals/World6Visuals'
+import {
+  DanglingThatVisual,
+  FakePassageVisual,
+  FollowupBudgetVisual,
+  KeepIdsVisual,
+  NameHydeVisual,
+  NameMultiScoresVisual,
+  NameRewriteVisual,
+  RestatedAskVisual,
+  RewriteVsRawVisual,
+  SeveralAsksVisual,
+} from '../design/visuals/World7Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -114,7 +126,8 @@ function hideTeachChrome(worldId: string | undefined): boolean {
     worldId === 'embeddings' ||
     worldId === 'vector-search' ||
     worldId === 'hybrid-rrf' ||
-    worldId === 'reranking'
+    worldId === 'reranking' ||
+    worldId === 'query-rewrite'
   )
 }
 
@@ -228,6 +241,23 @@ function VisualFor({
     if (depth === 4) return <WhenSkipVisual />
     return <CascadeFunnelVisual />
   }
+  if (worldId === 'query-rewrite') {
+    if (visual === 'restated-ask') return <RestatedAskVisual />
+    if (visual === 'name-rewrite') return <NameRewriteVisual />
+    if (visual === 'fake-passage') return <FakePassageVisual />
+    if (visual === 'name-hyde') return <NameHydeVisual />
+    if (visual === 'several-asks') return <SeveralAsksVisual />
+    if (visual === 'name-multi-scores') return <NameMultiScoresVisual />
+    if (visual === 'dangling-that') return <DanglingThatVisual />
+    if (visual === 'followup-budget') return <FollowupBudgetVisual />
+    if (visual === 'rewrite-vs-raw') return <RewriteVsRawVisual />
+    if (visual === 'keep-ids') return <KeepIdsVisual />
+    if (depth != null && depth === 1) return <RestatedAskVisual />
+    if (depth === 2) return <FakePassageVisual />
+    if (depth === 3) return <SeveralAsksVisual />
+    if (depth === 4) return <DanglingThatVisual />
+    return <RewriteVsRawVisual />
+  }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />
   if (visual === 'few-pages') return <FewPagesVisual />
@@ -251,6 +281,7 @@ function safeHighlight(worldId: string | undefined): string {
   if (worldId === 'embeddings') return 'embed'
   if (worldId === 'vector-search' || worldId === 'hybrid-rrf') return 'retrieve'
   if (worldId === 'reranking') return 'rerank'
+  if (worldId === 'query-rewrite') return 'retrieve'
   if (worldId === 'rag-basics' || worldId === 'context-eng') return 'generate'
   if (worldId === 'eval-metrics' || worldId === 'faithfulness') return 'eval'
   return 'ingest'
