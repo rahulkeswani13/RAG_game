@@ -100,7 +100,7 @@ export function CostCapVisual() {
     <div className="rounded-sm border border-generation bg-generation/10 p-3">
       <p className="font-code text-[10px] font-bold tracking-widest text-hi">Cost cap</p>
       <div className="mt-2 grid gap-1.5 font-code text-[10px] text-hi">
-        <p>Cap wait and bill</p>
+        <p>Hold wait plus bill</p>
         <p>Keep the allow list</p>
         <p>Cut extras, not gates</p>
       </div>
