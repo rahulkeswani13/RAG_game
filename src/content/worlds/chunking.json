@@ -55,41 +55,41 @@
       "worldId": "chunking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "A cut landed in the middle of the refund sentence.",
-      "situation": "Someone split the handbook on a fixed character count. One stored piece reads \u201cThe refund window is\u2026\u201d and stops. The write then invents 90 days.",
+      "prompt": "Every answer stuffs the full employee handbook into the prompt.",
+      "situation": "Ask about parental leave and the writer receives all ninety pages. The fourteen-day line is in there. So is every other policy. Answers mix leave with travel.",
       "options": [
         {
-          "label": "Cut even smaller so there are more pieces",
+          "label": "Add more handbooks to the same prompt for coverage",
           "metrics": {
-            "recallAtK": -0.15,
+            "recallAtK": -0.1,
             "faithfulness": -0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0.05
-          },
-          "best": false
-        },
-        {
-          "label": "Glue every piece back into one file",
-          "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.05,
             "latencyMs": 400,
-            "costUsdPer1k": 0.2
+            "costUsdPer1k": 0.6
           },
           "best": false
         },
         {
-          "label": "Cut at paragraph ends so the number stays with the rule",
+          "label": "Ask employees to search the PDF themselves",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": 0,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.3
+          },
+          "best": false
+        },
+        {
+          "label": "Index stand-alone sections so only the leave pages arrive",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.25,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
+            "latencyMs": -250,
+            "costUsdPer1k": -0.4
           },
           "best": true
         }
       ],
-      "explanation": "Cut at the end of a thought. Mid-sentence pieces make the writer guess.",
+      "explanation": "A few relevant pieces beat the whole handbook in the prompt.",
       "xpBase": 20
     },
     {
@@ -97,21 +97,11 @@
       "worldId": "chunking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "One stored piece is a lone exception with no rule.",
-      "situation": "Lookup returns \u201cexcept opened software.\u201d There is no policy name and no refund window. The write applies the exception to the wrong product line.",
+      "prompt": "You tore out single words. Nothing retrieved can answer.",
+      "situation": "Someone split the refund page into single words. Lookup returns “days” and “except.” The writer cannot tell the window or the exception.",
       "options": [
         {
-          "label": "Keep the rule and the exception in the same chunk",
-          "metrics": {
-            "recallAtK": 0.25,
-            "faithfulness": 0.2,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.2
-          },
-          "best": true
-        },
-        {
-          "label": "Make every piece a single word",
+          "label": "Split each word in half for even more pieces",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": -0.15,
@@ -121,7 +111,17 @@
           "best": false
         },
         {
-          "label": "Store the whole handbook as one piece again",
+          "label": "Keep related sentences together so each piece still makes sense",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": -50,
+            "costUsdPer1k": 0
+          },
+          "best": true
+        },
+        {
+          "label": "Glue every word back into one mega file",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.1,
@@ -131,7 +131,7 @@
           "best": false
         }
       ],
-      "explanation": "A chunk must still make sense alone. Keep the rule with its exception.",
+      "explanation": "A stored piece has to carry a complete thought, not a lone word.",
       "xpBase": 20
     },
     {
