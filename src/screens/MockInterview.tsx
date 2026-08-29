@@ -4,8 +4,9 @@ import type { QuizItem } from '../content/schema'
 import { findItem } from '../content'
 import { buildInterview, weakestWorld, type InterviewMode } from '../game/engine/mock-interview'
 import { dayKey } from '../game/progression/streaks'
-import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
-import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { comboMultiplier, passed, type Response } from '../game/engine/scoring'
+import { resolveHints, type HintTier } from '../game/engine/hints'
+import { shipItemXp } from '../game/engine/learn-xp'
 import { conceptForItem } from '../game/engine/spellbook'
 import { formatHints } from '../content/format-hints'
 import { useProgress } from '../game/state/progress'
@@ -109,7 +110,7 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
       setChecked(true)
       return
     }
-    const applied = applyCombo(combo, ok, haircutXp(current.item.xpBase ?? 10, hintTier))
+    const applied = shipItemXp(combo, ok, current.item.xpBase ?? 10, hintTier)
     setCombo(applied.combo)
     if (ok) {
       try {

@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { findItem, getWorld, worlds } from '../content'
 import type { QuizItem, ScenarioItem } from '../content/schema'
-import { applyCombo, passed, type Response } from '../game/engine/scoring'
-import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { passed, type Response } from '../game/engine/scoring'
+import { resolveHints, type HintTier } from '../game/engine/hints'
+import { shipItemXp } from '../game/engine/learn-xp'
 import { conceptForItem } from '../game/engine/spellbook'
 import { formatHints } from '../content/format-hints'
 import { isDue } from '../game/engine/srs'
@@ -110,7 +111,7 @@ export default function ReviewRunner() {
     } catch {
       ok = false
     }
-    const applied = applyCombo(combo, ok, haircutXp(step.item.xpBase ?? 10, hintTier))
+    const applied = shipItemXp(combo, ok, step.item.xpBase ?? 10, hintTier)
     setCombo(applied.combo)
     if (sound) {
       try { (ok ? sfx.correct : sfx.wrong)(applied.combo.streak >= 5) } catch { /* audio may fail */ }

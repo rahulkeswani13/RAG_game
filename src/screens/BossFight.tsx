@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getWorld } from '../content'
 import { advanceCombo, comboMultiplier, type Response } from '../game/engine/scoring'
-import { isResponseCorrect, sampleBossQuiz } from '../game/engine/boss-quiz'
+import { bossRecordedScore, bossWon, isResponseCorrect, sampleBossQuiz, worldMaxClearedDepth } from '../game/engine/boss-quiz'
 import { useProgress } from '../game/state/progress'
 import { interviewerLines, pick } from '../data/interviewer-lines'
 import { Raggy } from '../design/visuals/Raggy'
@@ -21,19 +21,14 @@ export default function BossFight() {
   const settingsSound = useProgress((s) => s.settings.sound)
 
   const maxCleared = useProgress((s) => {
-    const nodes = (s.nodes ?? {}) as Record<string, { depthsCleared?: unknown }>
-    let m = 0
-    for (const n of Object.values(nodes)) {
-      const arr = Array.isArray((n as { depthsCleared?: unknown })?.depthsCleared) ? (n as { depthsCleared: number[] }).depthsCleared : []
-      if (arr.length === 0) continue
-      m = Math.max(m, ...arr)
-    }
-    return m
+    const node = worldId ? (s.nodes ?? {})[`${worldId}-core`] : undefined
+    const arr = Array.isArray(node?.depthsCleared) ? node.depthsCleared : []
+    return worldMaxClearedDepth(arr)
   })
   const attemptRef = useRef(useProgress.getState().stats.lessons + Date.now() % 1000)
 
   const questions = useMemo(
-    () => (world ? sampleBossQuiz(world, maxCleared || 2, attemptRef.current) : []),
+    () => (world ? sampleBossQuiz(world, maxCleared, attemptRef.current) : []),
     [world, maxCleared],
   )
 
@@ -128,7 +123,7 @@ export default function BossFight() {
       return
     }
     if (index + 1 >= questions.length) {
-      finish(correctCount * 10 >= 70 ? 'win' : 'lose')
+      finish(bossWon(correctCount, questions.length) ? 'win' : 'lose')
       return
     }
     setChecked(false)
@@ -138,7 +133,7 @@ export default function BossFight() {
   }
 
   function finish(result: 'win' | 'lose') {
-    const scorePct = result === 'win' ? correctCount * 10 : Math.min(correctCount * 10, 69)
+    const scorePct = bossRecordedScore(correctCount, questions.length, result === 'win')
     try { if (world) recordBoss(world.world.id, scorePct) } catch { /* ignore */ }
     setOver(result)
     if (result === 'win') {
@@ -151,7 +146,7 @@ export default function BossFight() {
   }
 
   if (over) {
-    const finalScore = over === 'win' ? correctCount * 10 : Math.min(correctCount * 10, 69)
+    const finalScore = bossRecordedScore(correctCount, questions.length, over === 'win')
     return (
       <main className="mx-auto grid min-h-dvh max-w-xl place-items-center px-4">
         <div className={`card-in w-full rounded-2xl border p-8 text-center ${over === 'win' ? 'border-medal/60' : 'border-danger/50'}`}>

@@ -16,6 +16,14 @@ export function quizBurstCount(hasTeachStep: boolean): 3 | 4 {
 }
 
 /**
+ * Same-visit aha (sandbox / ParamLab) uses `shippedThisVisit`.
+ * Scenario-first persist must not flip this until the next visit (`shippedBeforeVisit`).
+ */
+export function explainUnlockedForVisit(shippedBeforeVisit: boolean, shippedThisVisit: boolean): boolean {
+  return shippedBeforeVisit || shippedThisVisit
+}
+
+/**
  * Action-first play path: sandbox → paramlab → optional one-panel explain →
  * scenario → quizzes. Explain is included only when unlocked for this depth.
  */

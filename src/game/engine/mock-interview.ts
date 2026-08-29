@@ -75,10 +75,12 @@ export function buildInterview(
         return { id, depth: d as 2 | 3 | 4 | 5 }
       }
     }
-    const fallback = w.pools.get(depth) ?? []
+    const fallback = (w.pools.get(depth) ?? []).filter((id) => !usedIds.has(id))
     if (fallback.length > 0) {
       seed = lcgNext(seed)
-      return { id: fallback[seed % fallback.length], depth: depth as 2 | 3 | 4 | 5 }
+      const id = fallback[seed % fallback.length]
+      usedIds.add(id)
+      return { id, depth: depth as 2 | 3 | 4 | 5 }
     }
     return null
   }

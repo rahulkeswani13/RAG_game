@@ -4,8 +4,9 @@ import type { QuizItem } from '../content/schema'
 import { findItem } from '../content'
 import { generateGauntlet } from '../game/engine/gauntlet'
 import { weekKey } from '../game/engine/weeks'
-import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
-import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { comboMultiplier, passed, type Response } from '../game/engine/scoring'
+import { resolveHints, type HintTier } from '../game/engine/hints'
+import { shipItemXp } from '../game/engine/learn-xp'
 import { conceptForItem } from '../game/engine/spellbook'
 import { formatHints } from '../content/format-hints'
 import { useProgress } from '../game/state/progress'
@@ -48,6 +49,7 @@ export default function WeeklyGauntlet() {
   const [xpTotal, setXpTotal] = useState(0)
   const [msLeft, setMsLeft] = useState(QUESTION_TIME_MS)
   const [hintTier, setHintTier] = useState<HintTier>(0)
+  const posted = useRef(false)
 
   const step: QuizItem | undefined = items[index]
   const startedAt = useRef(Date.now())
@@ -68,6 +70,8 @@ export default function WeeklyGauntlet() {
   }, [index])
 
   const finish = (finalResults: boolean[]) => {
+    if (posted.current) return
+    posted.current = true
     const pct = Math.round((finalResults.filter(Boolean).length / Math.max(1, finalResults.length)) * 100)
     try {
       recordGauntlet(week, pct)
@@ -89,7 +93,7 @@ export default function WeeklyGauntlet() {
     } catch {
       ok = false
     }
-    const applied = applyCombo(combo, ok, haircutXp(step.xpBase ?? 10, hintTier))
+    const applied = shipItemXp(combo, ok, step.xpBase ?? 10, hintTier)
     setCombo(applied.combo)
     if (ok) {
       setBestCombo((b) => Math.max(b, applied.combo.streak))
@@ -128,6 +132,10 @@ export default function WeeklyGauntlet() {
       if (left > 0) return
       window.clearInterval(iv)
       if (checkedRef.current) return
+      const timedOut = items[indexRef.current]
+      if (timedOut) {
+        try { noteSpellbookMiss(conceptForItem(timedOut)) } catch { /* ignore */ }
+      }
       const nextResults = [...resultsRef.current, false]
       resultsRef.current = nextResults
       setResults(nextResults)

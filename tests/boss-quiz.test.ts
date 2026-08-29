@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isResponseCorrect, sampleBossQuiz } from '../src/game/engine/boss-quiz'
+import { isResponseCorrect, sampleBossQuiz, worldMaxClearedDepth, bossScorePct, bossWon, bossRecordedScore } from '../src/game/engine/boss-quiz'
 import type { WorldFile } from '../src/content/schema'
 
 function fakeWorld(overrides: Partial<{ items: unknown[] }> = {}): WorldFile {
@@ -59,5 +59,27 @@ describe('isResponseCorrect', () => {
   it('null/undefined response is always wrong', () => {
     expect(isResponseCorrect(mcq, null)).toBe(false)
     expect(isResponseCorrect(multi, null)).toBe(false)
+  })
+})
+
+describe('boss pool is world-local', () => {
+  it('uses this world’s cleared depths, not a global max', () => {
+    expect(worldMaxClearedDepth(undefined)).toBe(0)
+    expect(worldMaxClearedDepth([])).toBe(0)
+    expect(worldMaxClearedDepth([1])).toBe(1)
+    expect(worldMaxClearedDepth([1, 3, 2])).toBe(3)
+    expect(worldMaxClearedDepth([9, 0])).toBe(0)
+  })
+})
+
+describe('boss score is percent of questions asked', () => {
+  it('7/10 is a hire; a 3-life wipe never stores 70+', () => {
+    expect(bossScorePct(7, 10)).toBe(70)
+    expect(bossWon(7, 10)).toBe(true)
+    expect(bossWon(6, 10)).toBe(false)
+    expect(bossRecordedScore(7, 10, true)).toBe(70)
+    expect(bossRecordedScore(7, 10, false)).toBe(69)
+    expect(bossScorePct(4, 8)).toBe(50)
+    expect(bossScorePct(0, 0)).toBe(0)
   })
 })

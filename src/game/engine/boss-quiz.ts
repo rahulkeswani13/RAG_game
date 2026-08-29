@@ -30,6 +30,27 @@ export function sampleBossQuiz(world: WorldFile, maxDepth: number, seed: number)
 
 type Gradeable = Pick<QuizItem, 'format'> & Partial<Pick<Extract<QuizItem, { format: 'mcq' }>, 'answerIndex'> & Pick<Extract<QuizItem, { format: 'multi' }>, 'answerIndices'>>
 
+/** Highest cleared depth in this world only (0 if none). */
+export function worldMaxClearedDepth(cleared: number[] | undefined): number {
+  const local = (cleared ?? []).filter((d) => d >= 1 && d <= 5)
+  return local.length > 0 ? Math.max(...local) : 0
+}
+
+export function bossScorePct(correct: number, total: number): number {
+  if (total <= 0) return 0
+  return Math.round((correct / total) * 100)
+}
+
+export function bossWon(correct: number, total: number): boolean {
+  return bossScorePct(correct, total) >= 70
+}
+
+/** Losses never store 70+ (a 3-life wipe cannot masquerade as a hire). */
+export function bossRecordedScore(correct: number, total: number, won: boolean): number {
+  const pct = bossScorePct(correct, total)
+  return won ? pct : Math.min(pct, 69)
+}
+
 /** Single source of truth for grading boss responses across formats. */
 export function isResponseCorrect(item: Gradeable, response: unknown): boolean {
   if (item.format === 'mcq') {
