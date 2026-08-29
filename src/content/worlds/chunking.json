@@ -156,14 +156,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A stored piece ends in the middle of a sentence. What happens?",
+      "prompt": "What happens when lookup receives the whole ninety-page file?",
       "choices": [
         "Nothing changes at all",
-        "The piece may stop making sense, so the write guesses",
-        "The piece becomes more precise"
+        "The helpful line hides, so the write mixes policies",
+        "The file becomes easier to search"
       ],
       "answerIndex": 1,
-      "explanation": "Half a sentence leaves the number, the actor, or the exception behind.",
+      "explanation": "A whole-file dump buries the line lookup needs.",
       "xpBase": 10
     },
     {
@@ -172,14 +172,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Where should you cut a handbook into stored pieces?",
+      "prompt": "Why store a stand-alone piece instead of the whole handbook?",
       "choices": [
-        "Anywhere, as fast as possible",
-        "In the middle of the longest word",
-        "At natural breaks, like between paragraphs"
+        "Folders look tidier that way",
+        "Models refuse any file over one page",
+        "Lookup can fetch just the piece that answers this question"
       ],
       "answerIndex": 2,
-      "explanation": "Natural breaks keep each piece a complete thought.",
+      "explanation": "Split so lookup can return one usable piece, not the whole pile.",
       "xpBase": 12
     },
     {
@@ -237,14 +237,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Answers mix policies because pieces were cut anywhere. First fix?",
+      "prompt": "Answers mix policies because the whole file arrived. First fix?",
       "choices": [
-        "Re-cut the pieces at natural breaks",
+        "Split so lookup fetches one stand-alone piece",
         "Tell the model to sound more careful",
         "Buy a faster host"
       ],
       "answerIndex": 0,
-      "explanation": "Fix the cuts first. Clean pieces make clean answers.",
+      "explanation": "Fix the dump first. A usable piece beats a careful voice.",
       "xpBase": 10
     },
     {
@@ -253,18 +253,18 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO rules for cutting documents into good pieces.",
+      "prompt": "Pick TWO reasons to store stand-alone pieces.",
       "choices": [
-        "Cut at natural breaks",
-        "Keep each piece about one thought",
-        "Cut through sentences to save time",
-        "Make one giant piece with everything in it"
+        "Lookup can fetch just the piece that answers",
+        "Each piece still makes sense on its own",
+        "The folder looks tidier on disk",
+        "The model never has to read anything"
       ],
       "answerIndices": [
         0,
         1
       ],
-      "explanation": "Good cuts respect thoughts: break between them, not through them.",
+      "explanation": "Split so lookup can fetch a piece that still carries its meaning.",
       "xpBase": 12
     },
     {
@@ -273,12 +273,12 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put these steps for making useful stored pieces in order.",
+      "prompt": "Put the helper’s steps in order once the file is too big to dump.",
       "steps": [
-        "Check that every piece makes sense alone",
-        "Find the natural breaks in the document",
-        "Read the whole document",
-        "Cut along the breaks"
+        "Write from that piece",
+        "Split the file into stand-alone pieces",
+        "Hear the question",
+        "Look up the piece that matches"
       ],
       "correctOrder": [
         2,
@@ -286,7 +286,7 @@
         3,
         0
       ],
-      "explanation": "Read, spot breaks, cut, then check each piece stands on its own.",
+      "explanation": "Question, split, look up the matching piece, then write from it.",
       "xpBase": 14
     },
     {
@@ -295,22 +295,22 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each cutting mistake to what happens next.",
+      "prompt": "Match each stored piece to what happens next.",
       "pairs": [
-        {
-          "left": "Piece cut mid-sentence",
-          "right": "The meaning falls apart"
-        },
         {
           "left": "One piece holds the whole file",
           "right": "The helpful line hides inside"
         },
         {
-          "left": "Pieces cut at natural breaks",
-          "right": "Every piece stays usable"
+          "left": "Pieces are single words",
+          "right": "No piece can answer the question"
+        },
+        {
+          "left": "A stand-alone section",
+          "right": "Lookup can fetch a usable answer"
         }
       ],
-      "explanation": "Where you cut decides whether pieces help or confuse.",
+      "explanation": "Whole-file dumps hide the line. Word shards cannot answer.",
       "xpBase": 12
     },
     {
@@ -318,11 +318,11 @@
       "worldId": "chunking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Lookup returns the entire forty-page handbook for every question.",
-      "situation": "Your team stored the whole employee handbook as one chunk. Ask when benefits enrollment opens and forty pages dump into the answer. The real line is in there, drowned in noise.",
+      "prompt": "A stored piece ends at “The refund window is…”",
+      "situation": "The cut landed mid-sentence. Lookup returns the start of the rule with no number. The writer invents a 30-day window.",
       "options": [
         {
-          "label": "Cut even more often so there are more fragments",
+          "label": "Split the leftover words even smaller",
           "metrics": {
             "recallAtK": -0.15,
             "faithfulness": -0.1,
@@ -332,12 +332,12 @@
           "best": false
         },
         {
-          "label": "Glue every piece back into one file",
+          "label": "Tell the writer to guess common refund windows",
           "metrics": {
             "recallAtK": -0.05,
-            "faithfulness": -0.05,
-            "latencyMs": 400,
-            "costUsdPer1k": 0.2
+            "faithfulness": -0.2,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false
         },
@@ -352,7 +352,7 @@
           "best": true
         }
       ],
-      "explanation": "Oversized chunks drown the point. Section-sized pieces surface the exact line.",
+      "explanation": "A mid-sentence cut leaves the number behind, so the writer invents it.",
       "xpBase": 36
     },
     {
@@ -634,7 +634,7 @@
         0,
         1
       ],
-      "explanation": "Tiny slices drop neighboring sentences. Giant slices hide the answer. Aim for a complete thought.",
+      "explanation": "If you cannot read a chunk cold, do not store it that way.",
       "tags": [
         "chunk"
       ],
@@ -687,8 +687,8 @@
       "worldId": "chunking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Each recipe line is its own chunk. Bake time lost the oven setting.",
-      "situation": "Lookup returns \u201cBake until golden.\u201d Temperature, pan, and order live in other one-line chunks. The writer cannot finish the step.",
+      "prompt": "Each refund line is its own chunk. The window lost its exception.",
+      "situation": "Lookup returns \u201cRefunds are allowed.\u201d The 14-day window and the opened-item exception live in other one-line chunks. The writer cannot finish the rule.",
       "options": [
         {
           "label": "Split each line in half again",
@@ -701,7 +701,7 @@
           "best": false
         },
         {
-          "label": "Group related steps so the step still has its setting",
+          "label": "Group related lines so the rule still has its exception",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.25,
@@ -711,7 +711,7 @@
           "best": true
         },
         {
-          "label": "Delete steps that look obvious",
+          "label": "Delete lines that look obvious",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": -0.05,
@@ -795,7 +795,7 @@
         "Models skip anything over one page"
       ],
       "answerIndex": 0,
-      "explanation": "The needle hides in the haystack. Attention spreads across noise.",
+      "explanation": "The needed line hides in unrelated text, so answers ramble.",
       "xpBase": 24
     },
     {

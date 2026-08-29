@@ -112,6 +112,15 @@ describe('lessons data', () => {
     }
   })
 
+  it('chunking L3 names the two scores before scenario meters', () => {
+    const lesson = getLesson('chunking', 3)
+    expect(lesson).toBeDefined()
+    const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
+    expect(blob).toMatch(/Recall@k/)
+    expect(blob).toMatch(/Faithfulness/)
+    expect(blob).not.toMatch(/overlap|512/i)
+  })
+
   it('chunking L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {
     const allowed: Record<3 | 4 | 5, Set<string>> = {
       3: new Set(['too-big-small', 'idea-size']),

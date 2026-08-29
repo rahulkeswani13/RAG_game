@@ -95,8 +95,8 @@ export function IdeaSizeVisual() {
   return (
     <div className="rounded-sm border border-line bg-base p-3">
       <p className="font-code text-[10px] font-bold tracking-widest text-hi">Try, read, adjust</p>
-      <p className="mt-1 font-ui text-sm leading-snug text-hi">Pick a size, ask real questions, and read what lookup returned. Bigger is not safer. Smaller is not sharper if the next sentence is gone.</p>
-      <p className="mt-2 font-code text-[10px] text-mid">Tune from retrieved pieces, not from taste.</p>
+      <p className="mt-1 font-ui text-sm leading-snug text-hi">Pick a size, then score two dials: Recall@k (needed chunk arrived) and Faithfulness (write stayed on it).</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Tune from those scores, not from taste.</p>
     </div>
   )
 }

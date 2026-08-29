@@ -186,6 +186,7 @@ test('world 2 L3–5 explain and scenario stay teach-first', async ({ page }) =>
   await expect(page.getByText(/overlap/i)).toHaveCount(0)
   await page.getByRole('button', { name: /Continue →/ }).click()
   await expect(page.getByText(/size is a trade, not a virtue/i)).toBeVisible()
+  await expect(page.getByText('Recall@k').first()).toBeVisible()
   await page.getByRole('button', { name: /To the scenario →/ }).click()
   await expect(page.getByText(/recall@k/i).first()).toBeVisible()
   await expect(page.getByText(/needed chunk making the cut/i)).toBeVisible()

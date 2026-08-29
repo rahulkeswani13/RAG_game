@@ -51,6 +51,20 @@ describe('World 2 play items stay adult and altitude-scoped', () => {
     }
   })
 
+  it('L1 stays on why-cut, not clean-cut or size folklore', () => {
+    expect(world).toBeDefined()
+    for (const item of world!.items.filter((i) => i.depth === 1)) {
+      expect(blobOf(item), item.id).not.toMatch(/mid-sentence|paragraph end|cold-read|natural breaks/i)
+    }
+  })
+
+  it('L2 lead scenario is a mid-sentence cut, not a whole-file dump', () => {
+    const s1 = world!.items.find((i) => i.id === 'chunking.d2.s1')
+    expect(s1).toBeDefined()
+    expect(blobOf(s1!)).toMatch(/mid-sentence|refund window/i)
+    expect(blobOf(s1!)).not.toMatch(/forty-page|whole employee handbook/i)
+  })
+
   it('L3 never names overlap or 512 tokens', () => {
     expect(world).toBeDefined()
     for (const item of world!.items.filter((i) => i.depth === 3)) {

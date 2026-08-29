@@ -146,9 +146,9 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Size is a trade, not a virtue',
-        body: 'Bigger is not safer. Smaller is not sharper if the surrounding sentence is gone. After you pick a size, read a few retrieved chunks against real questions and adjust.',
+        body: 'Bigger is not safer. After you pick a size, score Recall@k — did the needed chunk arrive? — and Faithfulness — did the write stay on it? Then adjust.',
         visual: 'idea-size',
-        caption: 'Tune size by what retrieval actually returns.',
+        caption: 'Recall@k = found it. Faithfulness = stuck to it.',
       },
     ],
     sandbox: 'none',
