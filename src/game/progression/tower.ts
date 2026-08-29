@@ -13,7 +13,7 @@ const WORLD1_TITLES = ['Look first', 'Why look', 'Two scores', 'Two failures', '
 const WORLD_TITLES: Record<string, readonly string[]> = {
   'rag-basics': WORLD1_TITLES,
   chunking: ['Why cut', 'Clean cuts', 'Size tradeoff', 'Shared border', 'Structure first'],
-  embeddings: ['Meaning vectors', 'Same model', 'Dims cost', 'Hybrid codes', 'Rerank cleanup'],
+  embeddings: ['Meaning nearby', 'Same embedder', 'Angle first', 'Dims cost', 'One space'],
   'vector-search': ['Nearest neighbors', 'Index types', 'ANN tradeoff', 'Filter first', 'Scale search'],
   'hybrid-rrf': ['Mix rankings', 'RRF fuse', 'Weight knobs', 'Failure cases', 'Production mix'],
   reranking: ['Second pass', 'Cross encoder', 'Latency cost', 'When to skip', 'Cascade rank'],

@@ -74,17 +74,17 @@
   {
     "tag": "embedding",
     "term": "Embedding",
-    "shortDef": "Numbers that mean something — same model for docs and query.",
-    "longDef": "An embedding turns text into a vector where meaning ≈ distance. Index and query must use the same model or cosine comparison is noise.",
-    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "shortDef": "A meaning point for a piece of text. Nearby points are alike.",
+    "longDef": "An embedding places text by meaning, not by shared words. The same idea in different words should sit near the question.",
+    "firstIntroduced": { "worldId": "embeddings", "depth": 1 },
     "related": ["vector", "cosine"]
   },
   {
     "tag": "vector",
     "term": "Vector",
-    "shortDef": "A point in high-dimensional space representing meaning.",
-    "longDef": "Vectors store semantic positions for similarity search. Closer vectors mean closer meaning, letting retrieval handle paraphrase.",
-    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "shortDef": "A list of numbers that locates one piece of text.",
+    "longDef": "A vector is the embedding as coordinates. Nearby vectors mean nearby meaning. Compare vectors only if one embedder produced them all.",
+    "firstIntroduced": { "worldId": "embeddings", "depth": 3 },
     "related": ["embedding", "cosine"]
   },
   {
@@ -92,7 +92,7 @@
     "term": "Cosine similarity",
     "shortDef": "Angle between vectors — closer angle = closer meaning.",
     "longDef": "Cosine judges closeness by direction, not length. After normalizing vectors, cosine and dot-product rank alike for retrieval.",
-    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "firstIntroduced": { "worldId": "embeddings", "depth": 3 },
     "related": ["embedding", "vector"]
   },
   {
@@ -124,7 +124,7 @@
     "term": "BM25",
     "shortDef": "Keyword scorer that loves exact codes and rare terms.",
     "longDef": "BM25 ranks by term frequency and rarity. Vectors blur rare codes like E-4471; BM25 nails them. Together they cover each other’s blind spots.",
-    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 1 },
     "related": ["hybrid", "rrf"]
   },
   {
@@ -156,7 +156,7 @@
     "term": "Cross-encoder",
     "shortDef": "Joint query-doc reader for precise scoring.",
     "longDef": "A cross-encoder scores each candidate against the query as a pair, not as separate vectors. Highest leverage upgrade after hybrid.",
-    "firstIntroduced": { "worldId": "embeddings", "depth": 2 },
+    "firstIntroduced": { "worldId": "reranking", "depth": 1 },
     "related": ["rerank"]
   },
   {

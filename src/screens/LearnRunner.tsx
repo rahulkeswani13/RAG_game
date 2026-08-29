@@ -39,6 +39,18 @@ import {
   WhenToDeviateVisual,
   WhyCutVisual,
 } from '../design/visuals/World2Visuals'
+import {
+  AngleNotLengthVisual,
+  DimsCostVisual,
+  DimsWasteVisual,
+  MeaningNearbyVisual,
+  MixedSpacesVisual,
+  NameCosineVisual,
+  NameEmbeddingVisual,
+  OneSpaceVisual,
+  SameEmbedderVisual,
+  YourEvalsVisual,
+} from '../design/visuals/World3Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -60,7 +72,7 @@ import {
 type Step = PlayStep
 
 function hideTeachChrome(worldId: string | undefined): boolean {
-  return worldId === 'rag-basics' || worldId === 'chunking'
+  return worldId === 'rag-basics' || worldId === 'chunking' || worldId === 'embeddings'
 }
 
 function VisualFor({
@@ -107,6 +119,22 @@ function VisualFor({
     if (depth === 3) return <TooBigSmallVisual />
     if (depth === 4) return <OverlapBorderVisual />
     return <HeaderPathVisual />
+  }
+  if (worldId === 'embeddings') {
+    if (visual === 'meaning-nearby') return <MeaningNearbyVisual />
+    if (visual === 'name-embedding') return <NameEmbeddingVisual />
+    if (visual === 'same-embedder') return <SameEmbedderVisual />
+    if (visual === 'mixed-spaces') return <MixedSpacesVisual />
+    if (visual === 'angle-not-length') return <AngleNotLengthVisual />
+    if (visual === 'name-cosine') return <NameCosineVisual />
+    if (visual === 'dims-cost') return <DimsCostVisual />
+    if (visual === 'dims-waste') return <DimsWasteVisual />
+    if (visual === 'one-space') return <OneSpaceVisual />
+    if (visual === 'your-evals') return <YourEvalsVisual />
+    if (depth != null && depth <= 2) return <MeaningNearbyVisual />
+    if (depth === 3) return <AngleNotLengthVisual />
+    if (depth === 4) return <DimsCostVisual />
+    return <OneSpaceVisual />
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />

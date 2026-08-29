@@ -47,7 +47,7 @@ export default function Map() {
               <span className="block text-retrieval">by debugging it.</span>
             </h1>
             <p className="mt-3 max-w-xl font-ui text-sm leading-relaxed text-mid sm:text-[15px]">
-              Twelve labs from “why guess?” to production. World 1 and World 2 teach first, then the challenge. The strip above is the system you are building.{' '}
+              Twelve labs from “why guess?” to production. Worlds 1–3 teach first, then the challenge. The strip above is the system you are building.{' '}
               <span className="font-code text-xs text-mid">{totalCleared}/{totalDepth} depths</span>
             </p>
             {firstRun ? (

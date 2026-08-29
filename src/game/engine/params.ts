@@ -114,7 +114,7 @@ export function checkSliderGoals(goals: SliderGoal[], m: Metrics): boolean {
 
 export type LabDepth = 'depth1' | 'depth2' | 'depth3'
 
-/** Slider labs. World 1 and World 2 play paths are teach-first — no sliders there. */
+/** Slider labs. Worlds 1–3 play paths are teach-first — no sliders there. */
 export const PARAM_LABS: Record<string, Partial<Record<LabDepth, SliderGoal[]>>> = {
   chunking: {
     depth1: [

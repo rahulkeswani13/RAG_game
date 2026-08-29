@@ -42,6 +42,14 @@ describe('levelTitle', () => {
     expect(levelTitle('chunking', 5)).toBe('Level 5 Structure first')
   })
 
+  it('uses World 3 authored altitudes', () => {
+    expect(levelTitle('embeddings', 1)).toBe('Level 1 Meaning nearby')
+    expect(levelTitle('embeddings', 2)).toBe('Level 2 Same embedder')
+    expect(levelTitle('embeddings', 3)).toBe('Level 3 Angle first')
+    expect(levelTitle('embeddings', 4)).toBe('Level 4 Dims cost')
+    expect(levelTitle('embeddings', 5)).toBe('Level 5 One space')
+  })
+
   it('uses short adult placeholders on later worlds, not age grades', () => {
     expect(levelTitle('chunking', 1)).not.toMatch(/like you.?re five/i)
     expect(levelTitle('production', 5)).toMatch(/^Level 5 /)
