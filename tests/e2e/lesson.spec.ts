@@ -13,7 +13,7 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
   await expect(playBtn).toBeVisible()
   await playBtn.click()
   await expect(page.getByText(/closed book invents/i).first()).toBeVisible({ timeout: 5000 })
-  await expect(page.getByText('Look up pages')).toBeVisible()
+  await expect(page.getByText('Look up pages', { exact: true })).toBeVisible()
   await expect(page.getByText(/512t/i)).toHaveCount(0)
   await expect(page.getByText(/idea-shaped/i)).toHaveCount(0)
   await expect(page.getByText(/tune the pipeline/i)).toHaveCount(0)
