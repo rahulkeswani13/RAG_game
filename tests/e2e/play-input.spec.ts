@@ -65,4 +65,7 @@ test('cleared numeric field keeps Ship disabled', async ({ page }) => {
   await expect(ship).toBeEnabled()
   await input.fill('')
   await expect(ship).toBeDisabled()
+  await input.pressSequentially('0.25')
+  await expect(input).toHaveValue('0.25')
+  await expect(ship).toBeEnabled()
 })

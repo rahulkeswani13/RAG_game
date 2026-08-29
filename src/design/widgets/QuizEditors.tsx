@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CANONICAL_PIPELINE_STAGES, pipelineOrder } from '../../content/schema'
 import { hashString, lcgNext } from '../../game/engine/hash'
 import { parseNumericInput } from '../../game/engine/play-input'
@@ -249,6 +249,14 @@ export function OrderingEditor({ item, locked, spoil = true, value, onChange }: 
  */
 export function NumericEditor({ item, locked, value, onChange }: { item: { answer?: number; unit?: string; placeholder?: string; tolerance?: number }; locked: boolean; value: number | null; onChange: (v: number | null) => void }) {
   const has = typeof value === 'number' && Number.isFinite(value)
+  const [draft, setDraft] = useState(() => (has ? String(value) : ''))
+  useEffect(() => {
+    if (value == null) {
+      setDraft('')
+      return
+    }
+    setDraft((raw) => (parseNumericInput(raw) === value ? raw : String(value)))
+  }, [value])
   const inRange =
     has && item.answer != null && Math.abs((value as number) - item.answer) <= (item.tolerance ?? 0) + 1e-9
   return (
@@ -258,10 +266,12 @@ export function NumericEditor({ item, locked, value, onChange }: { item: { answe
         inputMode="decimal"
         aria-label="numeric answer"
         disabled={locked}
-        value={has ? String(value) : ''}
+        value={draft}
         placeholder={item.placeholder ?? 'your number'}
         onChange={(e) => {
-          onChange(parseNumericInput(e.target.value))
+          const raw = e.target.value
+          setDraft(raw)
+          onChange(parseNumericInput(raw))
         }}
         className={`min-h-11 w-40 rounded-sm border px-3 font-code text-base tabular-nums outline-none ${
           locked

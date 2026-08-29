@@ -83,5 +83,8 @@ describe('parseNumericInput', () => {
     expect(parseNumericInput('60')).toBe(60)
     expect(parseNumericInput(' 0 ')).toBe(0)
     expect(parseNumericInput('-1.5')).toBe(-1.5)
+    // Incomplete "0." is 0 — the editor must keep the raw draft so decimals can be typed.
+    expect(parseNumericInput('0.')).toBe(0)
+    expect(parseNumericInput('0.25')).toBe(0.25)
   })
 })
