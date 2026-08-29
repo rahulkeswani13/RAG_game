@@ -68,9 +68,9 @@ test('review plays a query-time stages clone', async ({ page }) => {
   await page.goto('/review')
   await expect(page.getByText(/the index already exists/i)).toBeVisible()
   const stages = page.getByTestId('pipeline-stage')
-  await expect(stages).toHaveCount(5)
+  await expect(stages).toHaveCount(4)
   await expect(page.getByText(/^ingest$/i)).toHaveCount(0)
-  const want = ['embed', 'retrieve', 'rerank', 'generate', 'eval']
+  const want = ['look up matching pages', 'write from those pages', 'name the sources', 'check the answer']
   const read = async () =>
     (await stages.locator('span.flex-1').allTextContents()).map((s) => s.trim().toLowerCase())
   const nudge = page.locator('button[aria-label^="move "][aria-label$=" down"]:not([disabled])').first()
