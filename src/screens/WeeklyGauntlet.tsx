@@ -5,6 +5,9 @@ import { findItem } from '../content'
 import { generateGauntlet } from '../game/engine/gauntlet'
 import { weekKey } from '../game/engine/weeks'
 import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
+import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { conceptForItem } from '../game/engine/spellbook'
+import { formatHints } from '../content/format-hints'
 import { useProgress } from '../game/state/progress'
 import { raggySays } from '../data/raggy-lines'
 import { Raggy } from '../design/visuals/Raggy'
@@ -12,6 +15,7 @@ import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
+import { HintLadder } from '../design/widgets/HintLadder'
 import { LinkifiedText } from '../design/GlossaryTip'
 
 const QUESTION_TIME_MS = 30_000
@@ -31,6 +35,7 @@ export default function WeeklyGauntlet() {
   const sound = useProgress((s) => s.settings.sound)
   const recordGauntlet = useProgress((s) => s.recordGauntlet)
   const recordActivity = useProgress((s) => s.recordActivity)
+  const noteSpellbookMiss = useProgress((s) => s.noteSpellbookMiss)
 
   const [started, setStarted] = useState(false)
   const [index, setIndex] = useState(0)
@@ -42,6 +47,7 @@ export default function WeeklyGauntlet() {
   const [results, setResults] = useState<boolean[]>([])
   const [xpTotal, setXpTotal] = useState(0)
   const [msLeft, setMsLeft] = useState(QUESTION_TIME_MS)
+  const [hintTier, setHintTier] = useState<HintTier>(0)
 
   const step: QuizItem | undefined = items[index]
   const startedAt = useRef(Date.now())
@@ -58,6 +64,7 @@ export default function WeeklyGauntlet() {
   useEffect(() => {
     setResponse(null)
     setChecked(false)
+    setHintTier(0)
   }, [index])
 
   const finish = (finalResults: boolean[]) => {
@@ -82,7 +89,7 @@ export default function WeeklyGauntlet() {
     } catch {
       ok = false
     }
-    const applied = applyCombo(combo, ok, step.xpBase ?? 10)
+    const applied = applyCombo(combo, ok, haircutXp(step.xpBase ?? 10, hintTier))
     setCombo(applied.combo)
     if (ok) {
       setBestCombo((b) => Math.max(b, applied.combo.streak))
@@ -96,6 +103,9 @@ export default function WeeklyGauntlet() {
     setLastCorrect(ok)
     setResults((r) => [...r, ok])
     setChecked(true)
+    if (!ok) {
+      try { noteSpellbookMiss(conceptForItem(step)) } catch { /* ignore */ }
+    }
   }
 
   const next = () => {
@@ -235,6 +245,12 @@ export default function WeeklyGauntlet() {
           <div className="mt-4 grid gap-2">
             <QuizPrompt item={step} locked={checked} value={response} onChange={setResponse} />
           </div>
+          <HintLadder
+            hints={resolveHints(step, formatHints(step.format))}
+            tier={hintTier}
+            onTier={setHintTier}
+            locked={checked}
+          />
 
           {checked && (
             <div className="mt-4 border-t border-line pt-3">

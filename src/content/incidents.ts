@@ -8,6 +8,9 @@ const staleIndex: IncidentGraph = {
   title: 'Saturday pricing page',
   blurb: 'The index still serves a retired page. Diagnose freshness, re-ingest, verify.',
   classLabel: 'Stale index',
+  hint1: 'Ask whether the index still matches the live docs.',
+  hint2: 'A Friday redesign plus old prices usually means ingest never ran.',
+  reveal: 'Diff answers against current pages, re-ingest the stale subtree, then eval.',
   startId: 'page',
   startMetrics: BASE,
   nodes: {
@@ -89,6 +92,9 @@ const badChunk: IncidentGraph = {
   title: 'Split refund table',
   blurb: 'A policy table is sliced across chunks with zero overlap. Rechunk, do not prompt harder.',
   classLabel: 'Bad chunk / overlap',
+  hint1: 'If a table row is missing, the slice probably split it.',
+  hint2: 'Zero overlap with an exception in the next chunk is chunking, not prompting.',
+  reveal: 'Rechunk ~400 with overlap and prove it with boundary questions.',
   startId: 'page',
   startMetrics: { recallAtK: 0.62, faithfulness: 0.48, latencyMs: 700, costUsdPer1k: 1.2 },
   nodes: {
@@ -149,6 +155,9 @@ const embeddingMismatch: IncidentGraph = {
   title: 'Upgrade that forgot the index',
   blurb: 'Query embedder and index embedder drifted. Re-embed; do not tune ANN on the wrong space.',
   classLabel: 'Embedding mismatch',
+  hint1: 'A recall cliff after an embedder upgrade is often two models, not ANN.',
+  hint2: 'Compare query model id and dimension to the index before tuning HNSW.',
+  reveal: 'Re-embed the corpus with the same model the query uses.',
   startId: 'page',
   startMetrics: { recallAtK: 0.22, faithfulness: 0.58, latencyMs: 650, costUsdPer1k: 1.4 },
   nodes: {
@@ -209,6 +218,9 @@ const kSize: IncidentGraph = {
   title: 'k=50 for safety',
   blurb: 'k too large dumps junk; k too small misses. Measure recall vs faithfulness, then rerank.',
   classLabel: 'k too small / large',
+  hint1: 'k that is too small misses; k that is huge drowns the window.',
+  hint2: 'Watch faithfulness and cost together, not recall alone.',
+  reveal: 'Retrieve wide enough, rerank down to a tight k, then re-eval.',
   startId: 'page',
   startMetrics: { recallAtK: 0.78, faithfulness: 0.41, latencyMs: 1400, costUsdPer1k: 4.5 },
   nodes: {
@@ -276,6 +288,9 @@ const hybridRrf: IncidentGraph = {
   title: 'Nimbus-4 never retrieves',
   blurb: 'Hybrid RRF drowned a new SKU in weather docs. Trace BM25 vs dense vs fused.',
   classLabel: 'Hybrid / RRF wreck',
+  hint1: 'Codes and rare tokens are BM25’s job; paraphrase is vectors.',
+  hint2: 'If you fused raw scores, you compared incomparable units.',
+  reveal: 'Run dense and sparse, fuse with RRF, then check the rare-term queries.',
   startId: 'page',
   startMetrics: { recallAtK: 0.44, faithfulness: 0.52, latencyMs: 1100, costUsdPer1k: 2.2 },
   nodes: {
@@ -343,6 +358,9 @@ const aclLeak: IncidentGraph = {
   title: 'Customer B’s contract',
   blurb: 'Another tenant’s doc hit the context window. Filter at retrieve, not in the prompt.',
   classLabel: 'ACL leak at retrieve',
+  hint1: 'Permissions belong in retrieval, not in a prompt that can be ignored.',
+  hint2: 'If the chunk was retrieved, the model can leak it.',
+  reveal: 'Filter by ACL at retrieve time so forbidden chunks never enter context.',
   startId: 'page',
   startMetrics: { recallAtK: 0.7, faithfulness: 0.66, latencyMs: 800, costUsdPer1k: 1.6 },
   nodes: {
@@ -396,6 +414,9 @@ const junkContext: IncidentGraph = {
   title: 'Forum post vs 2026 docs',
   blurb: 'Recall is healthy; a stale forum post still wins the window. Filter junk before generate.',
   classLabel: 'Faithfulness / junk context',
+  hint1: 'Faithfulness can look high while the answer is still wrong.',
+  hint2: 'The model is faithful to junk if junk is what you retrieved.',
+  reveal: 'Drop irrelevant chunks, or the generator will quote them confidently.',
   startId: 'page',
   startMetrics: { recallAtK: 0.82, faithfulness: 0.38, latencyMs: 950, costUsdPer1k: 2.0 },
   nodes: {
@@ -456,6 +477,9 @@ const costSlo: IncidentGraph = {
   title: 'Black Friday p95',
   blurb: 'k=40 plus full rerank and no cache blew the SLO. Budget the pipeline, do not buy GPUs first.',
   classLabel: 'Cost / latency SLO',
+  hint1: 'Find which stage ate the budget before you cut quality blindly.',
+  hint2: 'Cache repeats, shrink k, rerank less — then confirm goldens still pass.',
+  reveal: 'Trace retrieve vs rerank vs generate, cut the expensive stage, re-eval.',
   startId: 'page',
   startMetrics: { recallAtK: 0.8, faithfulness: 0.72, latencyMs: 6200, costUsdPer1k: 18 },
   nodes: {

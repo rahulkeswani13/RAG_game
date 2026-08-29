@@ -12,6 +12,8 @@ import { generateQuests, evaluateQuests, emptyDayCounters, mergeDayCounters, typ
 import { scheduleReview } from '../engine/srs'
 import { evaluateMedals } from '../progression/medals'
 import { betterGrade, type IncidentGrade } from '../engine/incident'
+import { SPELLBOOK } from '../../content/spellbook'
+import { applyConceptMiss, applyWorldClear } from '../engine/spellbook'
 
 export interface LessonResult {
   nodeId: string
@@ -49,6 +51,7 @@ interface Actions {
     answers: number
     correct: number
   }) => void
+  noteSpellbookMiss: (conceptId: string) => string | null
   setSkin: (skinId: string) => void
   toggleSound: () => void
   reset: () => void
@@ -93,7 +96,7 @@ function addQuestProgress(p: ProgressShape, event: DayCounters): ProgressShape {
 export function createProgressStore(storage: StateStorage) {
   return create<Store>()(
     persist(
-      (set) => ({
+      (set, get) => ({
         ...freshState(),
 
         recordLesson: (r) =>
@@ -105,15 +108,17 @@ export function createProgressStore(storage: StateStorage) {
             // soft gate: must have seen lesson to clear (Q9) - still allow but we track separately
             const seen = (s.lessonsSeen[r.nodeId] ?? []).includes(r.depth)
             const canClear = r.scorePct >= 70 && seen
+            const nextCleared =
+              canClear && !base.depthsCleared.includes(r.depth)
+                ? [...base.depthsCleared, r.depth].sort((a, b) => a - b)
+                : base.depthsCleared
             let next: ProgressShape = {
               ...s,
               xp: s.xp + xpAward,
               nodes: {
                 ...s.nodes,
                 [r.nodeId]: {
-                  depthsCleared: canClear && !base.depthsCleared.includes(r.depth)
-                    ? [...base.depthsCleared, r.depth].sort((a, b) => a - b)
-                    : base.depthsCleared,
+                  depthsCleared: nextCleared,
                   bestScore: { ...base.bestScore, [r.depth]: Math.max(base.bestScore[r.depth] ?? 0, r.scorePct) },
                   attempts: base.attempts + 1,
                 },
@@ -134,6 +139,13 @@ export function createProgressStore(storage: StateStorage) {
               maxDepth: canClear ? r.depth : 0,
               reviews: 0,
             })
+            if (nextCleared.length === 5) {
+              const worldId = r.nodeId.replace(/-core$/, '')
+              next = {
+                ...next,
+                spellbookUnlocked: applyWorldClear(next.spellbookUnlocked, worldId, SPELLBOOK),
+              }
+            }
             return withMeta(next)
           }),
 
@@ -176,6 +188,17 @@ export function createProgressStore(storage: StateStorage) {
             const due = dayKey(d)
             return { ...s, misses: [...s.misses, { itemId, tag, due, created: today, box: 1 }] }
           }),
+
+        noteSpellbookMiss: (conceptId) => {
+          const s = get()
+          const result = applyConceptMiss(s.spellbookUnlocked, s.conceptMisses, conceptId, SPELLBOOK)
+          set({
+            spellbookUnlocked: result.unlocked,
+            conceptMisses: result.conceptMisses,
+          })
+          if (result.autoOpenId) useSpellbookPeek.getState().open(result.autoOpenId)
+          return result.autoOpenId
+        },
 
         clearMisses: (itemIds) =>
           set((s) => ({
@@ -348,3 +371,13 @@ const browserStorage: StateStorage | undefined =
   typeof window !== 'undefined' ? window.localStorage : undefined
 
 export const useProgress = createProgressStore(browserStorage ?? memoryStub)
+
+export const useSpellbookPeek = create<{
+  id: string | null
+  open: (id: string) => void
+  close: () => void
+}>((set) => ({
+  id: null,
+  open: (id) => set({ id }),
+  close: () => set({ id: null }),
+}))

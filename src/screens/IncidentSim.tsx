@@ -11,6 +11,9 @@ import {
   type IncidentState,
 } from '../game/engine/incident'
 import { useProgress } from '../game/state/progress'
+import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { INCIDENT_FALLBACK } from '../content/format-hints'
+import { HintLadder } from '../design/widgets/HintLadder'
 import { Raggy } from '../design/visuals/Raggy'
 import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
@@ -89,6 +92,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
   const sound = useProgress((s) => s.settings.sound)
   const recordIncident = useProgress((s) => s.recordIncident)
   const [state, setState] = useState(() => startIncident(graph))
+  const [hintTier, setHintTier] = useState<HintTier>(0)
   const posted = useRef(false)
 
   const node = graph.nodes[state.nodeId]
@@ -106,7 +110,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
   useEffect(() => {
     if (!over || !verdict || posted.current) return
     posted.current = true
-    const xp = incidentXp(verdict.grade)
+    const xp = haircutXp(incidentXp(verdict.grade), hintTier)
     const correct = verdict.grade === 'A' || verdict.grade === 'S' ? Math.max(1, state.log.length) : verdict.grade === 'B' ? Math.max(1, Math.round(state.log.length / 2)) : 0
     try {
       recordIncident({ id: graph.id, grade: verdict.grade, xpEarned: xp, answers: state.log.length, correct })
@@ -114,7 +118,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
         try { burst(90) } catch { /* reduced motion */ }
       }
     } catch { /* progression must never crash play */ }
-  }, [over, verdict, graph.id, recordIncident, state.log.length])
+  }, [over, verdict, graph.id, recordIncident, state.log.length, hintTier])
 
   useEffect(() => {
     if (over) return
@@ -151,6 +155,11 @@ function Play({ graph }: { graph: IncidentGraph }) {
           <section className="mt-5 rounded-sm border border-danger/40 bg-raised p-4 sm:p-5">
             <p className="font-code text-[11px] uppercase tracking-widest text-danger">● ongoing · {state.log.length} actions taken</p>
             <p className="mt-2 font-ui text-base leading-relaxed text-hi">{node.text}</p>
+            <HintLadder
+              hints={resolveHints(graph, INCIDENT_FALLBACK)}
+              tier={hintTier}
+              onTier={setHintTier}
+            />
           </section>
 
           {state.log.length > 0 && (
@@ -202,6 +211,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
             <Button
               onClick={() => {
                 posted.current = false
+                setHintTier(0)
                 setState(startIncident(graph))
               }}
               className="flex-1"

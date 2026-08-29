@@ -40,6 +40,9 @@ const baseFields = {
   prompt: z.string().min(10).max(280),
   explanation: z.string().min(10).max(200),
   tags: z.array(z.string().min(2).max(30)).max(4).optional(),
+  hint1: z.string().min(8).max(160).optional(),
+  hint2: z.string().min(8).max(160).optional(),
+  reveal: z.string().min(8).max(160).optional(),
 }
 
 type QuizFormat = 'mcq' | 'multi' | 'ordering' | 'matching' | 'numeric' | 'buckets' | 'cloze' | 'stages' | 'hunt' | 'judge' | 'querylab' | 'scatter'
@@ -175,6 +178,17 @@ export const glossaryFileSchema = z.union([
   z.object({ terms: z.array(glossaryEntrySchema) }),
 ])
 
+export const spellbookCardSchema = z.object({
+  id: z.string().min(2).max(40),
+  glossaryTerm: z.string().min(2).max(30),
+  worldId: z.string().min(1),
+  definition: z.string().min(10).max(140),
+  example: z.string().min(10).max(160),
+  antiPattern: z.string().min(10).max(160),
+})
+
+export const spellbookFileSchema = z.array(spellbookCardSchema).min(24).max(30)
+
 export const worldFileSchema = z.object({
   world: worldMetaSchema,
   items: z.array(itemSchema).min(1),
@@ -189,6 +203,10 @@ interface BaseItem {
   depth: Depth
   prompt: string
   explanation: string
+  tags?: string[]
+  hint1?: string
+  hint2?: string
+  reveal?: string
 }
 
 export interface ScenarioItem extends BaseItem {
@@ -333,6 +351,15 @@ export interface GlossaryEntry {
   longDef: string
   firstIntroduced: { worldId: string; depth: Depth }
   related?: string[]
+}
+
+export interface SpellbookCard {
+  id: string
+  glossaryTerm: string
+  worldId: string
+  definition: string
+  example: string
+  antiPattern: string
 }
 
 export interface WorldFile {

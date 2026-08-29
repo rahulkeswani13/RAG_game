@@ -259,7 +259,10 @@
         "Rip through sentences to save time",
         "Make one giant piece with everything in it"
       ],
-      "answerIndices": [0, 1],
+      "answerIndices": [
+        0,
+        1
+      ],
       "explanation": "Good cuts respect ideas: break between them, never through them.",
       "xpBase": 12
     },
@@ -276,7 +279,12 @@
         "Read the whole document",
         "Cut along the breaks"
       ],
-      "correctOrder": [2, 1, 3, 0],
+      "correctOrder": [
+        2,
+        1,
+        3,
+        0
+      ],
       "explanation": "Read, spot breaks, cut, then check each piece stands on its own.",
       "xpBase": 14
     },
@@ -288,9 +296,18 @@
       "format": "matching",
       "prompt": "Match each cutting mistake to what happens next.",
       "pairs": [
-        { "left": "Piece torn mid-sentence", "right": "The meaning falls apart" },
-        { "left": "One piece holds the whole book", "right": "The helpful line hides inside" },
-        { "left": "Pieces cut at natural breaks", "right": "Every piece stays understandable" }
+        {
+          "left": "Piece torn mid-sentence",
+          "right": "The meaning falls apart"
+        },
+        {
+          "left": "One piece holds the whole book",
+          "right": "The helpful line hides inside"
+        },
+        {
+          "left": "Pieces cut at natural breaks",
+          "right": "Every piece stays understandable"
+        }
       ],
       "explanation": "Where you cut decides whether pieces help or confuse.",
       "xpBase": 12
@@ -546,7 +563,10 @@
         "The key fact arrives buried in filler",
         "Answers feel abrupt with missing background"
       ],
-      "answerIndices": [0, 2],
+      "answerIndices": [
+        0,
+        2
+      ],
       "explanation": "Too-big chunks ship noise alongside the signal; that noise shows up in answers.",
       "xpBase": 20
     },
@@ -563,7 +583,12 @@
         "Ask real questions and read the retrieved chunks",
         "Repeat until answers hold up"
       ],
-      "correctOrder": [1, 2, 0, 3],
+      "correctOrder": [
+        1,
+        2,
+        0,
+        3
+      ],
       "explanation": "Try, inspect, adjust, repeat — tuning beats guessing.",
       "xpBase": 22
     },
@@ -575,9 +600,18 @@
       "format": "matching",
       "prompt": "Match each symptom to its likely cause.",
       "pairs": [
-        { "left": "Answer ignores the detail buried in noise", "right": "Chunks too big" },
-        { "left": "Answer lacks background around the fact", "right": "Chunks too small" },
-        { "left": "Sentences cut off mid-thought", "right": "Cuts ignore boundaries" }
+        {
+          "left": "Answer ignores the detail buried in noise",
+          "right": "Chunks too big"
+        },
+        {
+          "left": "Answer lacks background around the fact",
+          "right": "Chunks too small"
+        },
+        {
+          "left": "Sentences cut off mid-thought",
+          "right": "Cuts ignore boundaries"
+        }
       ],
       "explanation": "Diagnose size problems from how answers fail.",
       "xpBase": 20
@@ -843,7 +877,10 @@
         "Token counts guarantee semantic units",
         "~10% overlap protects boundary sentences"
       ],
-      "answerIndices": [0, 3],
+      "answerIndices": [
+        0,
+        3
+      ],
       "explanation": "Defaults are heuristics, not laws: reasonable targets plus modest overlap.",
       "xpBase": 26
     },
@@ -860,7 +897,12 @@
         "Merge undersized pieces up toward the target",
         "Split first on paragraph breaks"
       ],
-      "correctOrder": [1, 3, 0, 2],
+      "correctOrder": [
+        1,
+        3,
+        0,
+        2
+      ],
       "explanation": "Coarse separators first, finer ones only when needed, then consolidate.",
       "xpBase": 28
     },
@@ -872,9 +914,18 @@
       "format": "matching",
       "prompt": "Match each strategy to the material it suits best.",
       "pairs": [
-        { "left": "Header-aware splitting", "right": "Manuals with clear section structure" },
-        { "left": "Fixed-size splitting", "right": "Uniform logs or transcripts" },
-        { "left": "Recursive splitting", "right": "General prose fallback" }
+        {
+          "left": "Header-aware splitting",
+          "right": "Manuals with clear section structure"
+        },
+        {
+          "left": "Fixed-size splitting",
+          "right": "Uniform logs or transcripts"
+        },
+        {
+          "left": "Recursive splitting",
+          "right": "General prose fallback"
+        }
       ],
       "explanation": "Match the splitter to the material's native shape.",
       "xpBase": 26
@@ -929,6 +980,9 @@
         }
       ],
       "explanation": "Semantic splitting places boundaries at topic shifts, not token multiples.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about Topic, shifts, land.",
+      "hint2": "Narrow it: semantic splitting places boundaries at topic shifts, not token multiples.",
+      "reveal": "Semantic splitting places boundaries at topic shifts, not token multiples.",
       "xpBase": 46
     },
     {
@@ -971,6 +1025,9 @@
         }
       ],
       "explanation": "Structure-aware parsing preserves relational meaning that arbitrary cuts destroy.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about Naive, splitting, turned.",
+      "hint2": "Narrow it: structure-aware parsing preserves relational meaning that arbitrary cuts destroy.",
+      "reveal": "Structure-aware parsing preserves relational meaning that arbitrary cuts destroy.",
       "xpBase": 46
     },
     {
@@ -1013,6 +1070,9 @@
         }
       ],
       "explanation": "Parent-child retrieval searches small for precision and generates large for context.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about Children, match, precisely.",
+      "hint2": "Narrow it: parent-child retrieval searches small for precision and generates large for context.",
+      "reveal": "Parent-child retrieval searches small for precision and generates large for context.",
       "xpBase": 46
     },
     {
@@ -1029,6 +1089,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Large embedding-distance jumps mark genuine topic shifts worth cutting on.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Semantic, splitting, chooses.",
+      "hint2": "Narrow it: large embedding-distance jumps mark genuine topic shifts worth cutting on.",
+      "reveal": "Large embedding-distance jumps mark genuine topic shifts worth cutting on.",
       "xpBase": 30
     },
     {
@@ -1045,6 +1108,9 @@
       ],
       "answerIndex": 1,
       "explanation": "You trade extra embedding compute for boundaries that follow meaning.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Compared, fixed-size, splitting.",
+      "hint2": "Narrow it: you trade extra embedding compute for boundaries that follow meaning.",
+      "reveal": "You trade extra embedding compute for boundaries that follow meaning.",
       "xpBase": 30
     },
     {
@@ -1061,6 +1127,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Small units win the search; big units give the generator room to reason.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Parent-child, retrieval, means.",
+      "hint2": "Narrow it: small units win the search; big units give the generator room to reason.",
+      "reveal": "Small units win the search; big units give the generator room to reason.",
       "xpBase": 30
     },
     {
@@ -1077,6 +1146,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Percentile thresholds adapt to each document's similarity distribution.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about common, rule, placing.",
+      "hint2": "Narrow it: percentile thresholds adapt to each document's similarity distribution.",
+      "reveal": "Percentile thresholds adapt to each document's similarity distribution.",
       "xpBase": 32
     },
     {
@@ -1093,6 +1165,9 @@
       ],
       "answerIndex": 0,
       "explanation": "A table's meaning lives in its structure, not in any lone cell.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about should, most, tables.",
+      "hint2": "Narrow it: a table's meaning lives in its structure, not in any lone cell.",
+      "reveal": "A table's meaning lives in its structure, not in any lone cell.",
       "xpBase": 30
     },
     {
@@ -1109,6 +1184,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Retrieve narrow, widen locally: context arrives without bloating the index.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Sentence-window, retrieval, expands.",
+      "hint2": "Narrow it: retrieve narrow, widen locally: context arrives without bloating the index.",
+      "reveal": "Retrieve narrow, widen locally: context arrives without bloating the index.",
       "xpBase": 34
     },
     {
@@ -1125,6 +1203,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Cheap and predictable wins when structure barely exists to preserve.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Fixed-size, splitting, remains.",
+      "hint2": "Narrow it: cheap and predictable wins when structure barely exists to preserve.",
+      "reveal": "Cheap and predictable wins when structure barely exists to preserve.",
       "xpBase": 32
     },
     {
@@ -1140,8 +1221,14 @@
         "Parents eliminate the need for rerankers",
         "Larger parent units hand generators fuller context"
       ],
-      "answerIndices": [0, 3],
+      "answerIndices": [
+        0,
+        3
+      ],
       "explanation": "Children sharpen search; parents enrich generation. The split serves both.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. More than one real lever is in play. This one is about Pick, TWO, reasons.",
+      "hint2": "Narrow it: children sharpen search; parents enrich generation. The split serves both.",
+      "reveal": "Children sharpen search; parents enrich generation. The split serves both.",
       "xpBase": 32
     },
     {
@@ -1157,8 +1244,16 @@
         "Fetch the matched child's parent section",
         "Generate the answer from the parent"
       ],
-      "correctOrder": [1, 0, 2, 3],
+      "correctOrder": [
+        1,
+        0,
+        2,
+        3
+      ],
       "explanation": "Build both granularities up front; search small, then widen for writing.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Dependencies first, later stages after. This one is about Order, parent-child, retrieval.",
+      "hint2": "Narrow it: build both granularities up front; search small, then widen for writing.",
+      "reveal": "Build both granularities up front; search small, then widen for writing.",
       "xpBase": 36
     },
     {
@@ -1169,11 +1264,23 @@
       "format": "matching",
       "prompt": "Match each technique to its defining move.",
       "pairs": [
-        { "left": "Semantic splitting", "right": "Cut where embedding distances spike" },
-        { "left": "Parent-child retrieval", "right": "Search small chunks, generate from parents" },
-        { "left": "Table-aware parsing", "right": "Keep rows and columns intact" }
+        {
+          "left": "Semantic splitting",
+          "right": "Cut where embedding distances spike"
+        },
+        {
+          "left": "Parent-child retrieval",
+          "right": "Search small chunks, generate from parents"
+        },
+        {
+          "left": "Table-aware parsing",
+          "right": "Keep rows and columns intact"
+        }
       ],
       "explanation": "Structure-respecting strategies trade compute for groundedness.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Each left side owns one job. This one is about Match, technique, defining.",
+      "hint2": "Narrow it: structure-respecting strategies trade compute for groundedness.",
+      "reveal": "Structure-respecting strategies trade compute for groundedness.",
       "xpBase": 34
     },
     {
@@ -1216,6 +1323,9 @@
         }
       ],
       "explanation": "Contextual retrieval bakes each chunk's place in the document into the index itself.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about covers, days, policy.",
+      "hint2": "Narrow it: contextual retrieval bakes each chunk's place in the document into the index itself.",
+      "reveal": "Contextual retrieval bakes each chunk's place in the document into the index itself.",
       "xpBase": 52
     },
     {
@@ -1258,6 +1368,9 @@
         }
       ],
       "explanation": "Late chunking lets every chunk vector attend to the entire document before pooling.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about Pooling, whole, documents.",
+      "hint2": "Narrow it: late chunking lets every chunk vector attend to the entire document before pooling.",
+      "reveal": "Late chunking lets every chunk vector attend to the entire document before pooling.",
       "xpBase": 52
     },
     {
@@ -1300,6 +1413,9 @@
         }
       ],
       "explanation": "Eval-driven tuning replaces taste wars with measurable wins.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Pick the option that fixes retrieval or grounding. This one is about team, argues, tokens.",
+      "hint2": "Narrow it: eval-driven tuning replaces taste wars with measurable wins.",
+      "reveal": "Eval-driven tuning replaces taste wars with measurable wins.",
       "xpBase": 52
     },
     {
@@ -1316,6 +1432,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Encode long, then pool spans — every chunk vector keeps document-wide awareness.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Late, chunking, pools.",
+      "hint2": "Narrow it: encode long, then pool spans — every chunk vector keeps document-wide awareness.",
+      "reveal": "Encode long, then pool spans — every chunk vector keeps document-wide awareness.",
       "xpBase": 38
     },
     {
@@ -1332,6 +1451,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Generated context restores referents like 'this policy' for standalone matching.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Contextual, retrieval, adds.",
+      "hint2": "Narrow it: generated context restores referents like 'this policy' for standalone matching.",
+      "reveal": "Generated context restores referents like 'this policy' for standalone matching.",
       "xpBase": 38
     },
     {
@@ -1348,6 +1470,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Dense and sparse channels fail differently; enriched versions complement each other.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Anthropic, paired, contextual.",
+      "hint2": "Narrow it: dense and sparse channels fail differently; enriched versions complement each other.",
+      "reveal": "Dense and sparse channels fail differently; enriched versions complement each other.",
       "xpBase": 40
     },
     {
@@ -1364,6 +1489,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Cached prefixes amortize document tokens across hundreds of cheap calls.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Generating, context, blurbs.",
+      "hint2": "Narrow it: cached prefixes amortize document tokens across hundreds of cheap calls.",
+      "reveal": "Cached prefixes amortize document tokens across hundreds of cheap calls.",
       "xpBase": 38
     },
     {
@@ -1380,6 +1508,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Measure retrieval hits and answer grounding; ship whichever configuration wins.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Eval-driven, chunking, treats.",
+      "hint2": "Narrow it: measure retrieval hits and answer grounding; ship whichever configuration wins.",
+      "reveal": "Measure retrieval hits and answer grounding; ship whichever configuration wins.",
       "xpBase": 38
     },
     {
@@ -1396,6 +1527,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Pooling too soon bakes global topic into every vector, smothering local detail.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about failure, late, chunking.",
+      "hint2": "Narrow it: pooling too soon bakes global topic into every vector, smothering local detail.",
+      "reveal": "Pooling too soon bakes global topic into every vector, smothering local detail.",
       "xpBase": 38
     },
     {
@@ -1412,6 +1546,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Whole-document attention is the point; short windows reintroduce context loss.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Drop the cosmetic option first. This one is about Late, chunking, requires.",
+      "hint2": "Narrow it: whole-document attention is the point; short windows reintroduce context loss.",
+      "reveal": "Whole-document attention is the point; short windows reintroduce context loss.",
       "xpBase": 38
     },
     {
@@ -1427,8 +1564,14 @@
         "Contextual embeddings",
         "Quantized weights"
       ],
-      "answerIndices": [0, 2],
+      "answerIndices": [
+        0,
+        2
+      ],
       "explanation": "Both dense and sparse signals get the LLM-generated context treatment.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. More than one real lever is in play. This one is about Pick, TWO, components.",
+      "hint2": "Narrow it: both dense and sparse signals get the LLM-generated context treatment.",
+      "reveal": "Both dense and sparse signals get the LLM-generated context treatment.",
       "xpBase": 42
     },
     {
@@ -1444,8 +1587,16 @@
         "Retrieve and rerank as usual",
         "Embed and index the enriched chunks"
       ],
-      "correctOrder": [1, 0, 3, 2],
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
       "explanation": "Describe each chunk against its document, index the result, then search normally.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Dependencies first, later stages after. This one is about Order, contextual, retrieval.",
+      "hint2": "Narrow it: describe each chunk against its document, index the result, then search normally.",
+      "reveal": "Describe each chunk against its document, index the result, then search normally.",
       "xpBase": 44
     },
     {
@@ -1456,11 +1607,23 @@
       "format": "matching",
       "prompt": "Match each frontier technique to the failure it fixes.",
       "pairs": [
-        { "left": "Late chunking", "right": "Chunk vectors blind to document-wide meaning" },
-        { "left": "Contextual retrieval", "right": "Ambiguous pronouns breaking retrieval" },
-        { "left": "Eval-driven tuning", "right": "Chunk sizes chosen by folklore" }
+        {
+          "left": "Late chunking",
+          "right": "Chunk vectors blind to document-wide meaning"
+        },
+        {
+          "left": "Contextual retrieval",
+          "right": "Ambiguous pronouns breaking retrieval"
+        },
+        {
+          "left": "Eval-driven tuning",
+          "right": "Chunk sizes chosen by folklore"
+        }
       ],
       "explanation": "Frontier methods attack residual context loss and guesswork directly.",
+      "hint1": "Ask whether each slice is one idea that can stand alone. Each left side owns one job. This one is about Match, frontier, technique.",
+      "hint2": "Narrow it: frontier methods attack residual context loss and guesswork directly.",
+      "reveal": "Frontier methods attack residual context loss and guesswork directly.",
       "xpBase": 42
     }
   ]

@@ -24,6 +24,9 @@ export interface ProgressShape {
   interviewBest: number
   // v7 incident catalog best grade per graph id.
   incidentBest: Record<string, StoredIncidentGrade>
+  // v8 spellbook collectible + per-concept miss counts
+  spellbookUnlocked: string[]
+  conceptMisses: Record<string, number>
 }
 
 export type StoredIncidentGrade = 'S' | 'A' | 'B' | 'C'
@@ -65,7 +68,7 @@ export interface Settings {
   theme: 'dark' | 'light'
 }
 
-export const PROGRESS_VERSION = 7
+export const PROGRESS_VERSION = 8
 
 const DEFAULTS: Omit<ProgressShape, 'version'> = {
   xp: 0,
@@ -85,6 +88,8 @@ const DEFAULTS: Omit<ProgressShape, 'version'> = {
   raggyQuiet: {},
   interviewBest: 0,
   incidentBest: {},
+  spellbookUnlocked: [],
+  conceptMisses: {},
 }
 
 function num(v: unknown, fallback = 0): number {
@@ -156,6 +161,11 @@ function quietRecord(v: unknown): Record<string, number> {
     }
   }
   return out
+}
+
+function stringList(v: unknown): string[] {
+  if (!Array.isArray(v)) return []
+  return [...new Set(v.filter((s): s is string => typeof s === 'string' && s.length > 0))]
 }
 
 function dayCounters(v: unknown): DayCounters {
@@ -239,6 +249,8 @@ export function migrateProgress(raw: unknown, _fromVersion: number): ProgressSha
     raggyQuiet: quietRecord(r.raggyQuiet),
     interviewBest: clampPct(r.interviewBest),
     incidentBest: incidentBestRecord(r.incidentBest),
+    spellbookUnlocked: stringList(r.spellbookUnlocked),
+    conceptMisses: quietRecord(r.conceptMisses),
   }
 }
 

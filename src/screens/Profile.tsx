@@ -7,6 +7,7 @@ import { dayKey } from '../game/progression/streaks'
 import { coveragePct } from '../game/progression/migrations'
 import { glossaryCoverage } from '../content/prerequisites'
 import { getGlossary } from '../design/GlossaryTip'
+import { SPELLBOOK } from '../content/spellbook'
 import { worlds } from '../content'
 import { QuestsDrawer } from './QuestsDrawer'
 import { useState } from 'react'
@@ -110,6 +111,12 @@ export default function Profile() {
           className="press inline-flex min-h-11 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-bold tracking-widest text-mid hover:border-mid"
         >
           Practice →
+        </Link>
+        <Link
+          to="/spellbook"
+          className="press inline-flex min-h-11 items-center rounded-sm border border-line bg-raised px-4 font-code text-xs font-bold tracking-widest text-mid hover:border-mid"
+        >
+          Spellbook {s.spellbookUnlocked?.length ?? 0}/{SPELLBOOK.length} →
         </Link>
         <Link
           to="/incident"

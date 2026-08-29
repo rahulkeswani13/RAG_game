@@ -47,6 +47,9 @@
         }
       ],
       "explanation": "A clear restatement tells the search what to look for. Clear ask, better finds.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about helper, heard, mixed-up.",
+      "hint2": "Narrow it: a clear restatement tells the search what to look for. Clear ask, better finds.",
+      "reveal": "A clear restatement tells the search what to look for. Clear ask, better finds.",
       "xpBase": 20
     },
     {
@@ -89,6 +92,9 @@
         }
       ],
       "explanation": "Big mashed-up questions hide small ones. Split them so each gets its own hunt.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about One, giant, question.",
+      "hint2": "Narrow it: big mashed-up questions hide small ones. Split them so each gets its own hunt.",
+      "reveal": "Big mashed-up questions hide small ones. Split them so each gets its own hunt.",
       "xpBase": 20
     },
     {
@@ -131,6 +137,9 @@
         }
       ],
       "explanation": "Swap nicknames for the words the pages actually use, and the right page appears.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about friend's, question, uses.",
+      "hint2": "Narrow it: swap nicknames for the words the pages actually use, and the right page appears.",
+      "reveal": "Swap nicknames for the words the pages actually use, and the right page appears.",
       "xpBase": 20
     },
     {
@@ -148,6 +157,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Restating clearly shows what to actually look for.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about friend, asks, wobbly.",
+      "hint2": "Narrow it: restating clearly shows what to actually look for.",
+      "reveal": "Restating clearly shows what to actually look for.",
       "xpBase": 10
     },
     {
@@ -165,6 +177,9 @@
       ],
       "answerIndex": 0,
       "explanation": "A tidy question matches tidy pages. Clear in, found fast.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about repeat, question, clear.",
+      "hint2": "Narrow it: a tidy question matches tidy pages. Clear in, found fast.",
+      "reveal": "A tidy question matches tidy pages. Clear in, found fast.",
       "xpBase": 10
     },
     {
@@ -182,6 +197,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Specific words give search something solid to grab.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about question, easiest, find.",
+      "hint2": "Narrow it: specific words give search something solid to grab.",
+      "reveal": "Specific words give search something solid to grab.",
       "xpBase": 10
     },
     {
@@ -199,6 +217,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Small questions get small, right answers. Splitting keeps facts untangled.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about One, question, mashes.",
+      "hint2": "Narrow it: small questions get small, right answers. Splitting keeps facts untangled.",
+      "reveal": "Small questions get small, right answers. Splitting keeps facts untangled.",
       "xpBase": 10
     },
     {
@@ -219,6 +240,9 @@
         1
       ],
       "explanation": "Mashed questions and mystery nicknames both hide what is really being asked.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, signs.",
+      "hint2": "Narrow it: mashed questions and mystery nicknames both hide what is really being asked.",
+      "reveal": "Mashed questions and mystery nicknames both hide what is really being asked.",
       "xpBase": 12
     },
     {
@@ -241,6 +265,9 @@
         2
       ],
       "explanation": "Hear, restate, search, answer — the friendly loop.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Put, helper's, four.",
+      "hint2": "Narrow it: hear, restate, search, answer — the friendly loop.",
+      "reveal": "Hear, restate, search, answer — the friendly loop.",
       "xpBase": 14
     },
     {
@@ -265,6 +292,9 @@
         }
       ],
       "explanation": "Each rewrite names the thing plainly so search can find it.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, mixed-up, question.",
+      "hint2": "Narrow it: each rewrite names the thing plainly so search can find it.",
+      "reveal": "Each rewrite names the thing plainly so search can find it.",
       "xpBase": 12
     },
     {
@@ -282,6 +312,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Search can only match words the pages actually contain.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Searching, nickname, finds.",
+      "hint2": "Narrow it: search can only match words the pages actually contain.",
+      "reveal": "Search can only match words the pages actually contain.",
       "xpBase": 10
     },
     {
@@ -299,6 +332,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Spotting what is missing comes before finding anything.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about question, missing, key.",
+      "hint2": "Narrow it: spotting what is missing comes before finding anything.",
+      "reveal": "Spotting what is missing comes before finding anything.",
       "xpBase": 10
     },
     {
@@ -316,6 +352,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Clear question first, then hunt for pages that match it.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about After, restating, question.",
+      "hint2": "Narrow it: clear question first, then hunt for pages that match it.",
+      "reveal": "Clear question first, then hunt for pages that match it.",
       "xpBase": 10
     },
     {
@@ -358,6 +397,9 @@
         }
       ],
       "explanation": "Stripping filler and stating intent turns chat-slop into something search can match.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Casual, chat-style, queries.",
+      "hint2": "Narrow it: stripping filler and stating intent turns chat-slop into something search can match.",
+      "reveal": "Stripping filler and stating intent turns chat-slop into something search can match.",
       "xpBase": 36
     },
     {
@@ -400,6 +442,9 @@
         }
       ],
       "explanation": "Follow-ups work only once pronouns become names the index knows.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Pronouns, make, follow-up.",
+      "hint2": "Narrow it: follow-ups work only once pronouns become names the index knows.",
+      "reveal": "Follow-ups work only once pronouns become names the index knows.",
       "xpBase": 36
     },
     {
@@ -442,6 +487,9 @@
         }
       ],
       "explanation": "Several tidy rewrites hedge rival meanings; combining their results covers the spread.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about One, tidy, guess.",
+      "hint2": "Narrow it: several tidy rewrites hedge rival meanings; combining their results covers the spread.",
+      "reveal": "Several tidy rewrites hedge rival meanings; combining their results covers the spread.",
       "xpBase": 36
     },
     {
@@ -459,6 +507,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Rewriting normalizes the ask so search receives something clean.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Messy, question, tidy.",
+      "hint2": "Narrow it: rewriting normalizes the ask so search receives something clean.",
+      "reveal": "Rewriting normalizes the ask so search receives something clean.",
       "xpBase": 18
     },
     {
@@ -476,6 +527,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Every stray token competes with the words that matter.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about drop, filler, words.",
+      "hint2": "Narrow it: every stray token competes with the words that matter.",
+      "reveal": "Every stray token competes with the words that matter.",
       "xpBase": 18
     },
     {
@@ -493,6 +547,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Retrieval needs concrete entities, not dangling pronouns.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about follow-up, old, fails.",
+      "hint2": "Narrow it: retrieval needs concrete entities, not dangling pronouns.",
+      "reveal": "Retrieval needs concrete entities, not dangling pronouns.",
       "xpBase": 18
     },
     {
@@ -510,6 +567,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Recent turns supply the names that make a follow-up searchable.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Golden, rule, rewriting.",
+      "hint2": "Narrow it: recent turns supply the names that make a follow-up searchable.",
+      "reveal": "Recent turns supply the names that make a follow-up searchable.",
       "xpBase": 18
     },
     {
@@ -530,6 +590,9 @@
         1
       ],
       "explanation": "A good rewrite is self-contained and faithful — never embellished.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, marks.",
+      "hint2": "Narrow it: a good rewrite is self-contained and faithful — never embellished.",
+      "reveal": "A good rewrite is self-contained and faithful — never embellished.",
       "xpBase": 20
     },
     {
@@ -552,6 +615,9 @@
         2
       ],
       "explanation": "History → resolve references → compose → retrieve.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Order, rewrite, flow.",
+      "hint2": "Narrow it: history → resolve references → compose → retrieve.",
+      "reveal": "History → resolve references → compose → retrieve.",
       "xpBase": 22
     },
     {
@@ -576,6 +642,9 @@
         }
       ],
       "explanation": "Fix typos, drop filler, state the intent — then search.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, messy, query.",
+      "hint2": "Narrow it: fix typos, drop filler, state the intent — then search.",
+      "reveal": "Fix typos, drop filler, state the intent — then search.",
       "xpBase": 20
     },
     {
@@ -593,6 +662,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Ambiguous words split results across senses; disambiguate before searching.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about one-word, query, like.",
+      "hint2": "Narrow it: ambiguous words split results across senses; disambiguate before searching.",
+      "reveal": "Ambiguous words split results across senses; disambiguate before searching.",
       "xpBase": 18
     },
     {
@@ -610,6 +682,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Spending the extra step only where messiness actually hurts.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about rewriting, optional, cheapest.",
+      "hint2": "Narrow it: spending the extra step only where messiness actually hurts.",
+      "reveal": "Spending the extra step only where messiness actually hurts.",
       "xpBase": 18
     },
     {
@@ -627,6 +702,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Fidelity to the ask outranks tidiness. Changed meaning, broken system.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about rewrite, swaps, user's.",
+      "hint2": "Narrow it: fidelity to the ask outranks tidiness. Changed meaning, broken system.",
+      "reveal": "Fidelity to the ask outranks tidiness. Changed meaning, broken system.",
       "xpBase": 18
     },
     {
@@ -647,6 +725,9 @@
         "slow"
       ],
       "explanation": "Name the artifact (SLA) and the attribute (timeline). Drop the frustration tokens - they add noise, not signal.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Put the artifact and the attribute in the query. This one is about user, types, refund.",
+      "hint2": "Narrow it: name the artifact (SLA) and the attribute (timeline). Drop the frustration tokens - they add noise, not signal.",
+      "reveal": "Name the artifact (SLA) and the attribute (timeline). Drop the frustration tokens - they add noise, not signal.",
       "tags": [
         "query-rewrite"
       ],
@@ -692,6 +773,9 @@
         }
       ],
       "explanation": "Paraphrase variants catch documents describing the same idea differently; the union lifts recall.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Single-query, retrieval, misses.",
+      "hint2": "Narrow it: paraphrase variants catch documents describing the same idea differently; the union lifts recall.",
+      "reveal": "Paraphrase variants catch documents describing the same idea differently; the union lifts recall.",
       "xpBase": 40
     },
     {
@@ -734,6 +818,9 @@
         }
       ],
       "explanation": "Each sub-question earns targeted retrieval, so synthesis rests on evidence for every part.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about compound, research, question.",
+      "hint2": "Narrow it: each sub-question earns targeted retrieval, so synthesis rests on evidence for every part.",
+      "reveal": "Each sub-question earns targeted retrieval, so synthesis rests on evidence for every part.",
       "xpBase": 40
     },
     {
@@ -776,6 +863,9 @@
         }
       ],
       "explanation": "Deduplication keeps diverse evidence inside a tight window instead of six copies of one chunk.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about union, expanded, queries.",
+      "hint2": "Narrow it: deduplication keeps diverse evidence inside a tight window instead of six copies of one chunk.",
+      "reveal": "Deduplication keeps diverse evidence inside a tight window instead of six copies of one chunk.",
       "xpBase": 40
     },
     {
@@ -793,6 +883,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Variants of the query cast a wider net; merged results raise coverage.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Multi-query, expansion, works.",
+      "hint2": "Narrow it: variants of the query cast a wider net; merged results raise coverage.",
+      "reveal": "Variants of the query cast a wider net; merged results raise coverage.",
       "xpBase": 24
     },
     {
@@ -810,6 +903,9 @@
       ],
       "answerIndex": 1,
       "explanation": "More phrasings surface more relevant passages — a recall play.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Taking, union, results.",
+      "hint2": "Narrow it: more phrasings surface more relevant passages — a recall play.",
+      "reveal": "More phrasings surface more relevant passages — a recall play.",
       "xpBase": 24
     },
     {
@@ -827,6 +923,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Compound questions need per-part evidence before synthesis.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Query, decomposition, shines.",
+      "hint2": "Narrow it: compound questions need per-part evidence before synthesis.",
+      "reveal": "Compound questions need per-part evidence before synthesis.",
       "xpBase": 24
     },
     {
@@ -844,6 +943,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Each variant costs a retrieval pass, and merged noise taxes the generator.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about classic, cost, aggressive.",
+      "hint2": "Narrow it: each variant costs a retrieval pass, and merged noise taxes the generator.",
+      "reveal": "Each variant costs a retrieval pass, and merged noise taxes the generator.",
       "xpBase": 24
     },
     {
@@ -864,6 +966,9 @@
         1
       ],
       "explanation": "Paraphrase and decomposition change what retrieval sees; padding and hashing do not.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, legitimate.",
+      "hint2": "Narrow it: paraphrase and decomposition change what retrieval sees; padding and hashing do not.",
+      "reveal": "Paraphrase and decomposition change what retrieval sees; padding and hashing do not.",
       "xpBase": 26
     },
     {
@@ -886,6 +991,9 @@
         2
       ],
       "explanation": "Expand → retrieve per variant → fuse and dedupe → rank.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Arrange, expand-and-fuse, pipeline.",
+      "hint2": "Narrow it: expand → retrieve per variant → fuse and dedupe → rank.",
+      "reveal": "Expand → retrieve per variant → fuse and dedupe → rank.",
       "xpBase": 26
     },
     {
@@ -910,6 +1018,9 @@
         }
       ],
       "explanation": "Widen, split, then combine — the three moves of query transformation.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, technique, aim.",
+      "hint2": "Narrow it: widen, split, then combine — the three moves of query transformation.",
+      "reveal": "Widen, split, then combine — the three moves of query transformation.",
       "xpBase": 24
     },
     {
@@ -927,6 +1038,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Duplicates waste context slots that unique evidence needs.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Deduplicating, fused, results.",
+      "hint2": "Narrow it: duplicates waste context slots that unique evidence needs.",
+      "reveal": "Duplicates waste context slots that unique evidence needs.",
       "xpBase": 26
     },
     {
@@ -944,6 +1058,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Three vendors times three criteria is nine retrievals wearing one trench coat.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about request, most, needs.",
+      "hint2": "Narrow it: three vendors times three criteria is nine retrievals wearing one trench coat.",
+      "reveal": "Three vendors times three criteria is nine retrievals wearing one trench coat.",
       "xpBase": 26
     },
     {
@@ -961,6 +1078,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Every added variant is another round trip; budget the fan-out.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Union-based, recall, gains.",
+      "hint2": "Narrow it: every added variant is another round trip; budget the fan-out.",
+      "reveal": "Every added variant is another round trip; budget the fan-out.",
       "xpBase": 24
     },
     {
@@ -1003,6 +1123,9 @@
         }
       ],
       "explanation": "HyDE closes the question–passage gap: embed a fictional answer, land next to real answers.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Questions, passages, live.",
+      "hint2": "Narrow it: hyDE closes the question–passage gap: embed a fictional answer, land next to real answers.",
+      "reveal": "HyDE closes the question–passage gap: embed a fictional answer, land next to real answers.",
       "xpBase": 46
     },
     {
@@ -1045,6 +1168,9 @@
         }
       ],
       "explanation": "Hypotheticals can fabricate specifics; interleaving raw-query retrieval keeps errors from compounding.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about HyDE, hallucinations.",
+      "hint2": "Narrow it: hypotheticals can fabricate specifics; interleaving raw-query retrieval keeps errors from compounding.",
+      "reveal": "Hypotheticals can fabricate specifics; interleaving raw-query retrieval keeps errors from compounding.",
       "xpBase": 46
     },
     {
@@ -1087,6 +1213,9 @@
         }
       ],
       "explanation": "Abstraction helps conceptual asks and blurs factual ones; route instead of applying it blindly.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Step-back, prompting, blurs.",
+      "hint2": "Narrow it: abstraction helps conceptual asks and blurs factual ones; route instead of applying it blindly.",
+      "reveal": "Abstraction helps conceptual asks and blurs factual ones; route instead of applying it blindly.",
       "xpBase": 46
     },
     {
@@ -1104,6 +1233,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Answers resemble answers: the fictional passage lands near real ones.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about HyDE, retrieves, neighbors.",
+      "hint2": "Narrow it: answers resemble answers: the fictional passage lands near real ones.",
+      "reveal": "Answers resemble answers: the fictional passage lands near real ones.",
       "xpBase": 30
     },
     {
@@ -1121,6 +1253,9 @@
       ],
       "answerIndex": 0,
       "explanation": "The abstract twin supplies principles; the original pins down specifics.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Step-back, prompting, first.",
+      "hint2": "Narrow it: the abstract twin supplies principles; the original pins down specifics.",
+      "reveal": "The abstract twin supplies principles; the original pins down specifics.",
       "xpBase": 30
     },
     {
@@ -1138,6 +1273,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Questions and answers rarely share words; hypothetical answers share more with real answers.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about HyDE's, premise, similarity.",
+      "hint2": "Narrow it: questions and answers rarely share words; hypothetical answers share more with real answers.",
+      "reveal": "Questions and answers rarely share words; hypothetical answers share more with real answers.",
       "xpBase": 32
     },
     {
@@ -1155,6 +1293,9 @@
       ],
       "answerIndex": 3,
       "explanation": "A serial generation step sits on the critical path before retrieval even starts.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about direct, price, LLM.",
+      "hint2": "Narrow it: a serial generation step sits on the critical path before retrieval even starts.",
+      "reveal": "A serial generation step sits on the critical path before retrieval even starts.",
       "xpBase": 32
     },
     {
@@ -1175,6 +1316,9 @@
         1
       ],
       "explanation": "HyDE is a zero-shot fix for vocabulary mismatch — not for exact-match queries or hard latency caps.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, settings.",
+      "hint2": "Narrow it: hyDE is a zero-shot fix for vocabulary mismatch — not for exact-match queries or hard latency caps.",
+      "reveal": "HyDE is a zero-shot fix for vocabulary mismatch — not for exact-match queries or hard latency caps.",
       "xpBase": 34
     },
     {
@@ -1197,6 +1341,9 @@
         2
       ],
       "explanation": "Draft → embed → retrieve → answer grounded in the fetched passages.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Sequence, HyDE, retrieval.",
+      "hint2": "Narrow it: draft → embed → retrieve → answer grounded in the fetched passages.",
+      "reveal": "Draft → embed → retrieve → answer grounded in the fetched passages.",
       "xpBase": 36
     },
     {
@@ -1221,6 +1368,9 @@
         }
       ],
       "explanation": "Three rewrites, three mechanisms: pretend-answer, zoom-out, fan-out.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, method, mechanism.",
+      "hint2": "Narrow it: three rewrites, three mechanisms: pretend-answer, zoom-out, fan-out.",
+      "reveal": "Three rewrites, three mechanisms: pretend-answer, zoom-out, fan-out.",
       "xpBase": 32
     },
     {
@@ -1238,6 +1388,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Grounding the blend in the unaugmented retrieval caps the damage of invented details.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about HyDE, invents, fake.",
+      "hint2": "Narrow it: grounding the blend in the unaugmented retrieval caps the damage of invented details.",
+      "reveal": "Grounding the blend in the unaugmented retrieval caps the damage of invented details.",
       "xpBase": 32
     },
     {
@@ -1255,6 +1408,9 @@
       ],
       "answerIndex": 1,
       "explanation": "A cheap router spends rewrite latency only where ambiguity warrants it.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Least, costly, way.",
+      "hint2": "Narrow it: a cheap router spends rewrite latency only where ambiguity warrants it.",
+      "reveal": "A cheap router spends rewrite latency only where ambiguity warrants it.",
       "xpBase": 32
     },
     {
@@ -1272,6 +1428,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Rewrites are a means; judge them by downstream retrieval, not elegance.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Ship, rewriter, change.",
+      "hint2": "Narrow it: rewrites are a means; judge them by downstream retrieval, not elegance.",
+      "reveal": "Rewrites are a means; judge them by downstream retrieval, not elegance.",
       "xpBase": 32
     },
     {
@@ -1314,6 +1473,9 @@
         }
       ],
       "explanation": "Filters enforce constraints exactly; semantics ranks within the eligible set. Post-filtering starves top-k.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Semantic, search, ignores.",
+      "hint2": "Narrow it: filters enforce constraints exactly; semantics ranks within the eligible set. Post-filtering starves top-k.",
+      "reveal": "Filters enforce constraints exactly; semantics ranks within the eligible set. Post-filtering starves top-k.",
       "xpBase": 52
     },
     {
@@ -1356,6 +1518,9 @@
         }
       ],
       "explanation": "A policy optimized end-to-end replaces conflicting rules and generalizes across verticals.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Forty, regex, rewrite.",
+      "hint2": "Narrow it: a policy optimized end-to-end replaces conflicting rules and generalizes across verticals.",
+      "reveal": "A policy optimized end-to-end replaces conflicting rules and generalizes across verticals.",
       "xpBase": 52
     },
     {
@@ -1398,6 +1563,9 @@
         }
       ],
       "explanation": "Identifiers must survive verbatim; gating preserves precision and saves the rewrite call.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Pick the option that fixes retrieval or grounding. This one is about Traces, show, rewriting.",
+      "hint2": "Narrow it: identifiers must survive verbatim; gating preserves precision and saves the rewrite call.",
+      "reveal": "Identifiers must survive verbatim; gating preserves precision and saves the rewrite call.",
       "xpBase": 52
     },
     {
@@ -1415,6 +1583,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Constraints become predicates; the remainder becomes the similarity query.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Self-query, retrieval, converts.",
+      "hint2": "Narrow it: constraints become predicates; the remainder becomes the similarity query.",
+      "reveal": "Constraints become predicates; the remainder becomes the similarity query.",
       "xpBase": 38
     },
     {
@@ -1432,6 +1603,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Optimize the objective the user feels: final retrieval quality, not proxy aesthetics.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about learned, rewrite, policy.",
+      "hint2": "Narrow it: optimize the objective the user feels: final retrieval quality, not proxy aesthetics.",
+      "reveal": "Optimize the objective the user feels: final retrieval quality, not proxy aesthetics.",
       "xpBase": 38
     },
     {
@@ -1449,6 +1623,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Exact tokens are retrieval gold; paraphrase destroys them.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Strongest, signal, rewriting.",
+      "hint2": "Narrow it: exact tokens are retrieval gold; paraphrase destroys them.",
+      "reveal": "Exact tokens are retrieval gold; paraphrase destroys them.",
       "xpBase": 40
     },
     {
@@ -1466,6 +1643,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Routing sends each query down the cheapest sufficient pipeline branch.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about query, router, exists.",
+      "hint2": "Narrow it: routing sends each query down the cheapest sufficient pipeline branch.",
+      "reveal": "Routing sends each query down the cheapest sufficient pipeline branch.",
       "xpBase": 40
     },
     {
@@ -1486,6 +1666,9 @@
         1
       ],
       "explanation": "Self-query splits the ask into what to match semantically and what to filter structurally.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. More than one real lever is in play. This one is about Pick, TWO, outputs.",
+      "hint2": "Narrow it: self-query splits the ask into what to match semantically and what to filter structurally.",
+      "reveal": "Self-query splits the ask into what to match semantically and what to filter structurally.",
       "xpBase": 42
     },
     {
@@ -1508,6 +1691,9 @@
         2
       ],
       "explanation": "Classify → gate the rewrite → extract filters → retrieve.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Dependencies first, later stages after. This one is about Order, routing-aware, serving.",
+      "hint2": "Narrow it: classify → gate the rewrite → extract filters → retrieve.",
+      "reveal": "Classify → gate the rewrite → extract filters → retrieve.",
       "xpBase": 44
     },
     {
@@ -1532,6 +1718,9 @@
         }
       ],
       "explanation": "Each failure names its own fix — preserve, structure, learn.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Each left side owns one job. This one is about Match, failure, mode.",
+      "hint2": "Narrow it: each failure names its own fix — preserve, structure, learn.",
+      "reveal": "Each failure names its own fix — preserve, structure, learn.",
       "xpBase": 40
     },
     {
@@ -1549,6 +1738,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Reward from real outcomes teaches the policy what actually retrieves well.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Best, source, training.",
+      "hint2": "Narrow it: reward from real outcomes teaches the policy what actually retrieves well.",
+      "reveal": "Reward from real outcomes teaches the policy what actually retrieves well.",
       "xpBase": 40
     },
     {
@@ -1566,6 +1758,9 @@
       ],
       "answerIndex": 1,
       "explanation": "If recall already captures the evidence, rewrites add cost without headroom.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Rewriting, hardest, justify.",
+      "hint2": "Narrow it: if recall already captures the evidence, rewrites add cost without headroom.",
+      "reveal": "If recall already captures the evidence, rewrites add cost without headroom.",
       "xpBase": 40
     },
     {
@@ -1583,6 +1778,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Silent comparison catches regressions before users do.",
+      "hint1": "Standalone query, or retrieval sees a dangling follow-up. Drop the cosmetic option first. This one is about Prudent, production, guardrail.",
+      "hint2": "Narrow it: silent comparison catches regressions before users do.",
+      "reveal": "Silent comparison catches regressions before users do.",
       "xpBase": 40
     }
   ]

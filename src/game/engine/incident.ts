@@ -72,6 +72,9 @@ export interface IncidentGraph {
   startId: string
   startMetrics: Metrics
   nodes: Record<string, IncidentNode>
+  hint1?: string
+  hint2?: string
+  reveal?: string
 }
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))

@@ -47,6 +47,9 @@
         }
       ],
       "explanation": "An answer key turns opinions into counts. Right over total beats vibes every time.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about robot, helper, grades.",
+      "hint2": "Narrow it: an answer key turns opinions into counts. Right over total beats vibes every time.",
+      "reveal": "An answer key turns opinions into counts. Right over total beats vibes every time.",
       "xpBase": 20
     },
     {
@@ -89,6 +92,9 @@
         }
       ],
       "explanation": "Finding and answering are different jobs. Check them one at a time to see who slipped.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Two, helpers, share.",
+      "hint2": "Narrow it: finding and answering are different jobs. Check them one at a time to see who slipped.",
+      "reveal": "Finding and answering are different jobs. Check them one at a time to see who slipped.",
       "xpBase": 20
     },
     {
@@ -131,6 +137,9 @@
         }
       ],
       "explanation": "A real test needs fresh questions. Memorizing old ones hides what actually breaks.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Aces, practice, sheet.",
+      "hint2": "Narrow it: a real test needs fresh questions. Memorizing old ones hides what actually breaks.",
+      "reveal": "A real test needs fresh questions. Memorizing old ones hides what actually breaks.",
       "xpBase": 20
     },
     {
@@ -148,6 +157,9 @@
       ],
       "answerIndex": 0,
       "explanation": "A key holds the right answers already. Compare and count — no feelings involved.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about grading, answer, key.",
+      "hint2": "Narrow it: a key holds the right answers already. Compare and count — no feelings involved.",
+      "reveal": "A key holds the right answers already. Compare and count — no feelings involved.",
       "xpBase": 10
     },
     {
@@ -165,6 +177,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Confident wording can still be wrong. Numbers catch what your eyes miss.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about test, helper, instead.",
+      "hint2": "Narrow it: confident wording can still be wrong. Numbers catch what your eyes miss.",
+      "reveal": "Confident wording can still be wrong. Numbers catch what your eyes miss.",
       "xpBase": 10
     },
     {
@@ -182,6 +197,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Two useful out of three fetched — counting finds like this shows fetch quality simply.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about finder, brought, back.",
+      "hint2": "Narrow it: two useful out of three fetched — counting finds like this shows fetch quality simply.",
+      "reveal": "Two useful out of three fetched — counting finds like this shows fetch quality simply.",
       "xpBase": 10
     },
     {
@@ -199,6 +217,9 @@
       ],
       "answerIndex": 3,
       "explanation": "If claims don't come from the given pages, the answer isn't trustworthy yet.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about answer, sounds, lovely.",
+      "hint2": "Narrow it: if claims don't come from the given pages, the answer isn't trustworthy yet.",
+      "reveal": "If claims don't come from the given pages, the answer isn't trustworthy yet.",
       "xpBase": 12
     },
     {
@@ -219,6 +240,9 @@
         2
       ],
       "explanation": "Two checks first: finding the right stuff, then sticking to it.",
+      "hint1": "Name the metric this prompt is actually scoring. More than one real lever is in play. This one is about Pick, TWO, things.",
+      "hint2": "Narrow it: two checks first: finding the right stuff, then sticking to it.",
+      "reveal": "Two checks first: finding the right stuff, then sticking to it.",
       "xpBase": 12
     },
     {
@@ -241,6 +265,9 @@
         3
       ],
       "explanation": "Prepare key, run helper, compare, record score. Same order every time keeps grades fair.",
+      "hint1": "Name the metric this prompt is actually scoring. Dependencies first, later stages after. This one is about Order, grading, steps.",
+      "hint2": "Narrow it: prepare key, run helper, compare, record score. Same order every time keeps grades fair.",
+      "reveal": "Prepare key, run helper, compare, record score. Same order every time keeps grades fair.",
       "xpBase": 14
     },
     {
@@ -265,6 +292,9 @@
         }
       ],
       "explanation": "Each check watches one thing. Together they cover the whole little pipeline.",
+      "hint1": "Name the metric this prompt is actually scoring. Each left side owns one job. This one is about Match, check, asks.",
+      "hint2": "Narrow it: each check watches one thing. Together they cover the whole little pipeline.",
+      "reveal": "Each check watches one thing. Together they cover the whole little pipeline.",
       "xpBase": 12
     },
     {
@@ -282,6 +312,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Repeating old questions lets the helper memorize them. Fresh questions reveal truth.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Practicing, same, ten.",
+      "hint2": "Narrow it: repeating old questions lets the helper memorize them. Fresh questions reveal truth.",
+      "reveal": "Repeating old questions lets the helper memorize them. Fresh questions reveal truth.",
       "xpBase": 10
     },
     {
@@ -299,6 +332,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Matching the source beats sounding sure. That's what fair numbers reward.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about helper, deserves, better.",
+      "hint2": "Narrow it: matching the source beats sounding sure. That's what fair numbers reward.",
+      "reveal": "Matching the source beats sounding sure. That's what fair numbers reward.",
       "xpBase": 10
     },
     {
@@ -316,6 +352,9 @@
       ],
       "answerIndex": 2,
       "explanation": "A missing page points at fetching. Each kind of miss points at a different job.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about score, card, says.",
+      "hint2": "Narrow it: a missing page points at fetching. Each kind of miss points at a different job.",
+      "reveal": "A missing page points at fetching. Each kind of miss points at a different job.",
       "xpBase": 10
     },
     {
@@ -358,6 +397,9 @@
         }
       ],
       "explanation": "One demo is luck. A fixed question set turns 'seems fine' into measured results.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about worked, great, demo.",
+      "hint2": "Narrow it: one demo is luck. A fixed question set turns 'seems fine' into measured results.",
+      "reveal": "One demo is luck. A fixed question set turns 'seems fine' into measured results.",
       "xpBase": 36
     },
     {
@@ -400,6 +442,9 @@
         }
       ],
       "explanation": "Good fetch plus bad write points at the writer, not the finder. Score stages apart.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Right, page, fetched.",
+      "hint2": "Narrow it: good fetch plus bad write points at the writer, not the finder. Score stages apart.",
+      "reveal": "Good fetch plus bad write points at the writer, not the finder. Score stages apart.",
       "xpBase": 36
     },
     {
@@ -442,6 +487,9 @@
         }
       ],
       "explanation": "Every change can quietly break things. Re-measure after each change, not monthly.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Scores, green, last.",
+      "hint2": "Narrow it: every change can quietly break things. Re-measure after each change, not monthly.",
+      "reveal": "Every change can quietly break things. Re-measure after each change, not monthly.",
       "xpBase": 36
     },
     {
@@ -459,6 +507,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Stage one judges the fetch. Stage two judges the writing. Different stages fail differently.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about two, big, questions.",
+      "hint2": "Narrow it: stage one judges the fetch. Stage two judges the writing. Different stages fail differently.",
+      "reveal": "Stage one judges the fetch. Stage two judges the writing. Different stages fail differently.",
       "xpBase": 18
     },
     {
@@ -476,6 +527,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Saved inputs plus expected outputs make runs comparable over time.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about test, set.",
+      "hint2": "Narrow it: saved inputs plus expected outputs make runs comparable over time.",
+      "reveal": "Saved inputs plus expected outputs make runs comparable over time.",
       "xpBase": 18
     },
     {
@@ -493,6 +547,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Identical inputs turn changes into measurable differences instead of vibes.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about fix, question, set.",
+      "hint2": "Narrow it: identical inputs turn changes into measurable differences instead of vibes.",
+      "reveal": "Identical inputs turn changes into measurable differences instead of vibes.",
       "xpBase": 18
     },
     {
@@ -510,6 +567,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Needed passage present in what was fetched? That's a hit. Hit rate counts hits across tries.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about plain, terms, retrieval.",
+      "hint2": "Narrow it: needed passage present in what was fetched? That's a hit. Hit rate counts hits across tries.",
+      "reveal": "Needed passage present in what was fetched? That's a hit. Hit rate counts hits across tries.",
       "xpBase": 18
     },
     {
@@ -530,6 +590,9 @@
         2
       ],
       "explanation": "Contradicting or inventing beyond sources are writing failures. Speed and typos aren't accuracy.",
+      "hint1": "Name the metric this prompt is actually scoring. More than one real lever is in play. This one is about Pick, TWO, signs.",
+      "hint2": "Narrow it: contradicting or inventing beyond sources are writing failures. Speed and typos aren't accuracy.",
+      "reveal": "Contradicting or inventing beyond sources are writing failures. Speed and typos aren't accuracy.",
       "xpBase": 20
     },
     {
@@ -552,6 +615,9 @@
         2
       ],
       "explanation": "Collect, label, run, compare. A loop you rerun beats a one-off demo.",
+      "hint1": "Name the metric this prompt is actually scoring. Dependencies first, later stages after. This one is about Order, building, first.",
+      "hint2": "Narrow it: collect, label, run, compare. A loop you rerun beats a one-off demo.",
+      "reveal": "Collect, label, run, compare. A loop you rerun beats a one-off demo.",
       "xpBase": 22
     },
     {
@@ -576,6 +642,9 @@
         }
       ],
       "explanation": "Symptoms map to stages. Naming the stage names the fix.",
+      "hint1": "Name the metric this prompt is actually scoring. Each left side owns one job. This one is about Match, symptom, likely.",
+      "hint2": "Narrow it: symptoms map to stages. Naming the stage names the fix.",
+      "reveal": "Symptoms map to stages. Naming the stage names the fix.",
       "xpBase": 20
     },
     {
@@ -593,6 +662,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Hand-picked wins hide the average case. Fixed sets remove the temptation.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Cherry-picking, demos, means.",
+      "hint2": "Narrow it: hand-picked wins hide the average case. Fixed sets remove the temptation.",
+      "reveal": "Hand-picked wins hide the average case. Fixed sets remove the temptation.",
       "xpBase": 18
     },
     {
@@ -610,6 +682,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Numbers on a fixed set can drop or climb. Feelings can't be compared fairly.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about claim, about, quality.",
+      "hint2": "Narrow it: numbers on a fixed set can drop or climb. Feelings can't be compared fairly.",
+      "reveal": "Numbers on a fixed set can drop or climb. Feelings can't be compared fairly.",
       "xpBase": 18
     },
     {
@@ -627,6 +702,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Real failures are free test data. Folding them in keeps the same bug from sneaking back.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Users, report, failures.",
+      "hint2": "Narrow it: real failures are free test data. Folding them in keeps the same bug from sneaking back.",
+      "reveal": "Real failures are free test data. Folding them in keeps the same bug from sneaking back.",
       "xpBase": 18
     },
     {
@@ -669,6 +747,9 @@
         }
       ],
       "explanation": "High recall with junk-heavy context trades quality for cost. Precision keeps the number honest.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Recall@50, looks, amazing.",
+      "hint2": "Narrow it: high recall with junk-heavy context trades quality for cost. Precision keeps the number honest.",
+      "reveal": "High recall with junk-heavy context trades quality for cost. Precision keeps the number honest.",
       "xpBase": 40
     },
     {
@@ -711,6 +792,9 @@
         }
       ],
       "explanation": "Users click early hits. Reciprocal rank pays 1/rank — first place wins, tenth scrapes by.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Both, retrievers, find.",
+      "hint2": "Narrow it: users click early hits. Reciprocal rank pays 1/rank — first place wins, tenth scrapes by.",
+      "reveal": "Users click early hits. Reciprocal rank pays 1/rank — first place wins, tenth scrapes by.",
       "xpBase": 40
     },
     {
@@ -753,6 +837,9 @@
         }
       ],
       "explanation": "Graded labels let NDCG give full credit to perfect docs and partial credit to partial ones.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Reviewers, say, binary.",
+      "hint2": "Narrow it: graded labels let NDCG give full credit to perfect docs and partial credit to partial ones.",
+      "reveal": "Graded labels let NDCG give full credit to perfect docs and partial credit to partial ones.",
       "xpBase": 40
     },
     {
@@ -770,6 +857,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Precision asks: of the k results returned, how many were actually wanted?",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about precision@k, measures.",
+      "hint2": "Narrow it: precision asks: of the k results returned, how many were actually wanted?.",
+      "reveal": "Precision asks: of the k results returned, how many were actually wanted?",
       "xpBase": 24
     },
     {
@@ -787,6 +877,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Recall asks: of everything relevant out there, how much did top-k manage to catch?",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about recall@k, measures.",
+      "hint2": "Narrow it: recall asks: of everything relevant out there, how much did top-k manage to catch?.",
+      "reveal": "Recall asks: of everything relevant out there, how much did top-k manage to catch?",
       "xpBase": 24
     },
     {
@@ -804,6 +897,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Read it plainly: within the top five slots, four held relevant material.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about precision@5, means.",
+      "hint2": "Narrow it: read it plainly: within the top five slots, four held relevant material.",
+      "reveal": "Read it plainly: within the top five slots, four held relevant material.",
       "xpBase": 24
     },
     {
@@ -821,6 +917,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Mean Reciprocal Rank averages 1/rank of the first relevant hit — first place wins.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about MRR, rewards, systems.",
+      "hint2": "Narrow it: mean Reciprocal Rank averages 1/rank of the first relevant hit — first place wins.",
+      "reveal": "Mean Reciprocal Rank averages 1/rank of the first relevant hit — first place wins.",
       "xpBase": 26
     },
     {
@@ -838,6 +937,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Higher-labeled docs contribute more gain, discounted logarithmically down the ranks.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about NDCG, improves, binary.",
+      "hint2": "Narrow it: higher-labeled docs contribute more gain, discounted logarithmically down the ranks.",
+      "reveal": "Higher-labeled docs contribute more gain, discounted logarithmically down the ranks.",
       "xpBase": 26
     },
     {
@@ -858,6 +960,9 @@
         1
       ],
       "explanation": "Representative queries plus careful human labels make golden-set numbers meaningful.",
+      "hint1": "Name the metric this prompt is actually scoring. More than one real lever is in play. This one is about Pick, TWO, properties.",
+      "hint2": "Narrow it: representative queries plus careful human labels make golden-set numbers meaningful.",
+      "reveal": "Representative queries plus careful human labels make golden-set numbers meaningful.",
       "xpBase": 26
     },
     {
@@ -880,6 +985,9 @@
         2
       ],
       "explanation": "Sample, label, freeze, rerun forever. Versioned suites keep history comparable.",
+      "hint1": "Name the metric this prompt is actually scoring. Dependencies first, later stages after. This one is about Order, building, using.",
+      "hint2": "Narrow it: sample, label, freeze, rerun forever. Versioned suites keep history comparable.",
+      "reveal": "Sample, label, freeze, rerun forever. Versioned suites keep history comparable.",
       "xpBase": 28
     },
     {
@@ -897,6 +1005,9 @@
       ],
       "answerIndex": 0,
       "explanation": "One query proves nothing. Averaging characterizes behavior across the whole distribution.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about average, MRR, over.",
+      "hint2": "Narrow it: one query proves nothing. Averaging characterizes behavior across the whole distribution.",
+      "reveal": "One query proves nothing. Averaging characterizes behavior across the whole distribution.",
       "xpBase": 24
     },
     {
@@ -914,6 +1025,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Bigger nets catch more fish plus more boots. Report both sides of the trade-off.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about rose, recall, climbed.",
+      "hint2": "Narrow it: bigger nets catch more fish plus more boots. Report both sides of the trade-off.",
+      "reveal": "Bigger nets catch more fish plus more boots. Report both sides of the trade-off.",
       "xpBase": 26
     },
     {
@@ -942,6 +1056,9 @@
         }
       ],
       "explanation": "Four lenses on ranking quality: purity, coverage, first-hit position, ordered gain.",
+      "hint1": "Name the metric this prompt is actually scoring. Each left side owns one job. This one is about Match, ranking, metric.",
+      "hint2": "Narrow it: four lenses on ranking quality: purity, coverage, first-hit position, ordered gain.",
+      "reveal": "Four lenses on ranking quality: purity, coverage, first-hit position, ordered gain.",
       "xpBase": 24
     },
     {
@@ -956,6 +1073,9 @@
       "placeholder": "e.g. 55",
       "prompt": "Top-10 results come back and exactly 6 are relevant. What is precision@10, in percent?",
       "explanation": "Precision@k = relevant found / k returned = 6/10 = 60%. It only looks at what came back.",
+      "hint1": "Name the metric this prompt is actually scoring. Ballpark the production range. This one is about Top-10, results, come.",
+      "hint2": "Narrow it: precision@k = relevant found / k returned = 6/10 = 60%. It only looks at what came back.",
+      "reveal": "Precision@k = relevant found / k returned = 6/10 = 60%. It only looks at what came back.",
       "tags": [
         "context-precision"
       ],
@@ -973,6 +1093,9 @@
       "placeholder": "e.g. 70",
       "prompt": "Your corpus holds 40 documents that answer the query; retrieval surfaces 30 of them. Recall, in percent?",
       "explanation": "Recall = found / all relevant = 30/40 = 75%. It measures what you missed.",
+      "hint1": "Name the metric this prompt is actually scoring. Ballpark the production range. This one is about corpus, holds, documents.",
+      "hint2": "Narrow it: recall = found / all relevant = 30/40 = 75%. It measures what you missed.",
+      "reveal": "Recall = found / all relevant = 30/40 = 75%. It measures what you missed.",
       "tags": [
         "context-recall"
       ],
@@ -989,6 +1112,9 @@
       "placeholder": "a whole number",
       "prompt": "Precision@5 is 80% and precision@10 is 50%. How many relevant results sit in positions 6 through 10?",
       "explanation": "P@10 = 50% means 5 relevant in the top 10. P@5 = 80% means 4 of them are in the top 5. That leaves exactly 1 in positions 6-10.",
+      "hint1": "Name the metric this prompt is actually scoring. Ballpark the production range. This one is about Precision@5, precision@10, many.",
+      "hint2": "Narrow it: p@10 = 50% means 5 relevant in the top 10. P@5 = 80% means 4 of them are in the top 5. That leaves exactly 1 in positions 6-10.",
+      "reveal": "P@10 = 50% means 5 relevant in the top 10. P@5 = 80% means 4 of them are in the top 5. That leaves exactly 1 in positions 6-10.",
       "tags": [
         "context-precision"
       ],
@@ -1034,6 +1160,9 @@
         }
       ],
       "explanation": "A judge that never fails is noise. Anchor the scale with examples spanning every score band.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about LLM, judge, gives.",
+      "hint2": "Narrow it: a judge that never fails is noise. Anchor the scale with examples spanning every score band.",
+      "reveal": "A judge that never fails is noise. Anchor the scale with examples spanning every score band.",
       "xpBase": 46
     },
     {
@@ -1076,6 +1205,9 @@
         }
       ],
       "explanation": "RAGAS-style faithfulness needs no references: unsupported claims drag the score down directly.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about gold, answers, exist.",
+      "hint2": "Narrow it: rAGAS-style faithfulness needs no references: unsupported claims drag the score down directly.",
+      "reveal": "RAGAS-style faithfulness needs no references: unsupported claims drag the score down directly.",
       "xpBase": 46
     },
     {
@@ -1118,6 +1250,9 @@
         }
       ],
       "explanation": "Verbosity and position bias are documented judge flaws. Control them explicitly, then validate.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Human, raters, punish.",
+      "hint2": "Narrow it: verbosity and position bias are documented judge flaws. Control them explicitly, then validate.",
+      "reveal": "Verbosity and position bias are documented judge flaws. Control them explicitly, then validate.",
       "xpBase": 46
     },
     {
@@ -1135,6 +1270,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Claims unsupported by retrieved context drag faithfulness down — no gold answers required.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about RAGAS-style, faithfulness, scores.",
+      "hint2": "Narrow it: claims unsupported by retrieved context drag faithfulness down — no gold answers required.",
+      "reveal": "Claims unsupported by retrieved context drag faithfulness down — no gold answers required.",
       "xpBase": 32
     },
     {
@@ -1152,6 +1290,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Relevancy collapses when answers dodge, ramble, or shrug non-committally.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Answer, relevancy, asks.",
+      "hint2": "Narrow it: relevancy collapses when answers dodge, ramble, or shrug non-committally.",
+      "reveal": "Relevancy collapses when answers dodge, ramble, or shrug non-committally.",
       "xpBase": 30
     },
     {
@@ -1169,6 +1310,9 @@
       ],
       "answerIndex": 1,
       "explanation": "A judge rates each chunk's usefulness; precision rises when helpful chunks sit high.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Context, precision, labels.",
+      "hint2": "Narrow it: a judge rates each chunk's usefulness; precision rises when helpful chunks sit high.",
+      "reveal": "A judge rates each chunk's usefulness; precision rises when helpful chunks sit high.",
       "xpBase": 30
     },
     {
@@ -1186,6 +1330,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Measure agreement on labeled samples before trusting any automated judge at scale.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Judge, calibration, compares.",
+      "hint2": "Narrow it: measure agreement on labeled samples before trusting any automated judge at scale.",
+      "reveal": "Measure agreement on labeled samples before trusting any automated judge at scale.",
       "xpBase": 32
     },
     {
@@ -1203,6 +1350,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Swapping positions and averaging cancels first-slot favoritism cheaply and provably.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Standard, defense, against.",
+      "hint2": "Narrow it: swapping positions and averaging cancels first-slot favoritism cheaply and provably.",
+      "reveal": "Swapping positions and averaging cancels first-slot favoritism cheaply and provably.",
       "xpBase": 32
     },
     {
@@ -1223,6 +1373,9 @@
         2
       ],
       "explanation": "Silent upgrades shift scales overnight; sampling heat adds variance you don't need.",
+      "hint1": "Name the metric this prompt is actually scoring. More than one real lever is in play. This one is about Pick, TWO, practices.",
+      "hint2": "Narrow it: silent upgrades shift scales overnight; sampling heat adds variance you don't need.",
+      "reveal": "Silent upgrades shift scales overnight; sampling heat adds variance you don't need.",
       "xpBase": 34
     },
     {
@@ -1247,6 +1400,9 @@
         2
       ],
       "explanation": "Rubric, validate, inspect, refine, monitor — calibration is a loop, not a launch task.",
+      "hint1": "Name the metric this prompt is actually scoring. Dependencies first, later stages after. This one is about Order, judge, calibration.",
+      "hint2": "Narrow it: rubric, validate, inspect, refine, monitor — calibration is a loop, not a launch task.",
+      "reveal": "Rubric, validate, inspect, refine, monitor — calibration is a loop, not a launch task.",
       "xpBase": 36
     },
     {
@@ -1264,6 +1420,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Non-committal replies address nothing. Answer relevancy exists to catch exactly this.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about I'm, sure, sorry.",
+      "hint2": "Narrow it: non-committal replies address nothing. Answer relevancy exists to catch exactly this.",
+      "reveal": "Non-committal replies address nothing. Answer relevancy exists to catch exactly this.",
       "xpBase": 30
     },
     {
@@ -1281,6 +1440,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Judges recognize their own stylistic fingerprints and grade them generously.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Self-preference, bias, means.",
+      "hint2": "Narrow it: judges recognize their own stylistic fingerprints and grade them generously.",
+      "reveal": "Judges recognize their own stylistic fingerprints and grade them generously.",
       "xpBase": 32
     },
     {
@@ -1309,6 +1471,9 @@
         }
       ],
       "explanation": "Reference-free eval splits into groundedness, helpfulness, ranking quality, judge trust.",
+      "hint1": "Name the metric this prompt is actually scoring. Each left side owns one job. This one is about Match, evaluation, lens.",
+      "hint2": "Narrow it: reference-free eval splits into groundedness, helpfulness, ranking quality, judge trust.",
+      "reveal": "Reference-free eval splits into groundedness, helpfulness, ranking quality, judge trust.",
       "xpBase": 34
     },
     {
@@ -1351,6 +1516,9 @@
         }
       ],
       "explanation": "Offline suites catch regressions, not value. Only online experiments measure real outcomes.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Offline, suite, passed.",
+      "hint2": "Narrow it: offline suites catch regressions, not value. Only online experiments measure real outcomes.",
+      "reveal": "Offline suites catch regressions, not value. Only online experiments measure real outcomes.",
       "xpBase": 52
     },
     {
@@ -1393,6 +1561,9 @@
         }
       ],
       "explanation": "Questions quoting their source measure memorized overlap, not search. Distribution decides validity.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Synthetic, eval, says.",
+      "hint2": "Narrow it: questions quoting their source measure memorized overlap, not search. Distribution decides validity.",
+      "reveal": "Questions quoting their source measure memorized overlap, not search. Distribution decides validity.",
       "xpBase": 52
     },
     {
@@ -1435,6 +1606,9 @@
         }
       ],
       "explanation": "Judge drift breaks comparability. Pin versions and keep a frozen set to expose silent shifts.",
+      "hint1": "Name the metric this prompt is actually scoring. Pick the option that fixes retrieval or grounding. This one is about Faithfulness, jumped, overnight.",
+      "hint2": "Narrow it: judge drift breaks comparability. Pin versions and keep a frozen set to expose silent shifts.",
+      "reveal": "Judge drift breaks comparability. Pin versions and keep a frozen set to expose silent shifts.",
       "xpBase": 52
     },
     {
@@ -1452,6 +1626,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Deterministic gates block obvious breakage pre-merge; they cannot certify online impact.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Offline, regression, suites.",
+      "hint2": "Narrow it: deterministic gates block obvious breakage pre-merge; they cannot certify online impact.",
+      "reveal": "Deterministic gates block obvious breakage pre-merge; they cannot certify online impact.",
       "xpBase": 38
     },
     {
@@ -1469,6 +1646,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Interleaving and controlled experiments measure actual utility on live distributions.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Online, experiments, remain.",
+      "hint2": "Narrow it: interleaving and controlled experiments measure actual utility on live distributions.",
+      "reveal": "Interleaving and controlled experiments measure actual utility on live distributions.",
       "xpBase": 40
     },
     {
@@ -1486,6 +1666,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Any judge change reshapes the scale. Pin versions and re-baseline thresholds on upgrade.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Judge, drift, refers.",
+      "hint2": "Narrow it: any judge change reshapes the scale. Pin versions and re-baseline thresholds on upgrade.",
+      "reveal": "Any judge change reshapes the scale. Pin versions and re-baseline thresholds on upgrade.",
       "xpBase": 38
     },
     {
@@ -1503,6 +1686,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Generator-chunk phrasing overlap inflates retrieval scores versus paraphrased reality.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Classic, synthetic-question, pitfall.",
+      "hint2": "Narrow it: generator-chunk phrasing overlap inflates retrieval scores versus paraphrased reality.",
+      "reveal": "Generator-chunk phrasing overlap inflates retrieval scores versus paraphrased reality.",
       "xpBase": 38
     },
     {
@@ -1520,6 +1706,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Quality lifts mean nothing if latency or spend blows past budget. Bound the experiment.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Guardrail, metrics, rollout.",
+      "hint2": "Narrow it: quality lifts mean nothing if latency or spend blows past budget. Bound the experiment.",
+      "reveal": "Quality lifts mean nothing if latency or spend blows past budget. Bound the experiment.",
       "xpBase": 40
     },
     {
@@ -1540,6 +1729,9 @@
         3
       ],
       "explanation": "Frozen-set rescores and version events expose drift; latency and p-values describe other things.",
+      "hint1": "Name the metric this prompt is actually scoring. More than one real lever is in play. This one is about Pick, TWO, reliable.",
+      "hint2": "Narrow it: frozen-set rescores and version events expose drift; latency and p-values describe other things.",
+      "reveal": "Frozen-set rescores and version events expose drift; latency and p-values describe other things.",
       "xpBase": 42
     },
     {
@@ -1564,6 +1756,9 @@
         3
       ],
       "explanation": "Gate, experiment, guardrail, promote, feed back. The flywheel compounds dataset quality.",
+      "hint1": "Name the metric this prompt is actually scoring. Dependencies first, later stages after. This one is about Order, mature, release.",
+      "hint2": "Narrow it: gate, experiment, guardrail, promote, feed back. The flywheel compounds dataset quality.",
+      "reveal": "Gate, experiment, guardrail, promote, feed back. The flywheel compounds dataset quality.",
       "xpBase": 44
     },
     {
@@ -1581,6 +1776,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Without significance testing, random fluctuation masquerades as improvement.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Statistical, significance, release.",
+      "hint2": "Narrow it: without significance testing, random fluctuation masquerades as improvement.",
+      "reveal": "Without significance testing, random fluctuation masquerades as improvement.",
       "xpBase": 38
     },
     {
@@ -1598,6 +1796,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Merging lists per query cancels position effects and detects preference shifts sooner.",
+      "hint1": "Name the metric this prompt is actually scoring. Drop the cosmetic option first. This one is about Interleaving, differs, side-by-side.",
+      "hint2": "Narrow it: merging lists per query cancels position effects and detects preference shifts sooner.",
+      "reveal": "Merging lists per query cancels position effects and detects preference shifts sooner.",
       "xpBase": 40
     },
     {
@@ -1626,6 +1827,9 @@
         }
       ],
       "explanation": "Every eval component is software: versioned, monitored, validated against reality.",
+      "hint1": "Name the metric this prompt is actually scoring. Each left side owns one job. This one is about Match, production-eval, failure.",
+      "hint2": "Narrow it: every eval component is software: versioned, monitored, validated against reality.",
+      "reveal": "Every eval component is software: versioned, monitored, validated against reality.",
       "xpBase": 42
     }
   ]

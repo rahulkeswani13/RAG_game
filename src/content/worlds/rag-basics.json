@@ -1022,6 +1022,9 @@
         }
       ],
       "explanation": "Prefill over oversized context dominates first-token latency. Retrieve less, retrieve better.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about First, token, takes.",
+      "hint2": "Narrow it: prefill over oversized context dominates first-token latency. Retrieve less, retrieve better.",
+      "reveal": "Prefill over oversized context dominates first-token latency. Retrieve less, retrieve better.",
       "xpBase": 46
     },
     {
@@ -1064,6 +1067,9 @@
         }
       ],
       "explanation": "High recall with low faithfulness attributes the failure to generation, not retrieval.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about Eval, says, recall@k.",
+      "hint2": "Narrow it: high recall with low faithfulness attributes the failure to generation, not retrieval.",
+      "reveal": "High recall with low faithfulness attributes the failure to generation, not retrieval.",
       "xpBase": 46
     },
     {
@@ -1106,6 +1112,9 @@
         }
       ],
       "explanation": "Hybrid search pairs exact-match strength with meaning-matching strength; each covers the other's blind spot.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about Semantic, search, whiffs.",
+      "hint2": "Narrow it: hybrid search pairs exact-match strength with meaning-matching strength; each covers the other's blind spot.",
+      "reveal": "Hybrid search pairs exact-match strength with meaning-matching strength; each covers the other's blind spot.",
       "xpBase": 46
     },
     {
@@ -1123,6 +1132,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Embedding the query plus an index lookup lands in the tens-to-low-hundreds of milliseconds.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Typical, retrieval, time.",
+      "hint2": "Narrow it: embedding the query plus an index lookup lands in the tens-to-low-hundreds of milliseconds.",
+      "reveal": "Embedding the query plus an index lookup lands in the tens-to-low-hundreds of milliseconds.",
       "xpBase": 30
     },
     {
@@ -1140,6 +1152,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Of the ~300–800ms before the first token, most goes to processing thousands of context tokens.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about First-token, latency, naive.",
+      "hint2": "Narrow it: of the ~300–800ms before the first token, most goes to processing thousands of context tokens.",
+      "reveal": "Of the ~300–800ms before the first token, most goes to processing thousands of context tokens.",
       "xpBase": 30
     },
     {
@@ -1157,6 +1172,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Recall@k scores retrieval coverage: how often the gold passage survives into the kept set.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Recall@k, answers, question.",
+      "hint2": "Narrow it: recall@k scores retrieval coverage: how often the gold passage survives into the kept set.",
+      "reveal": "Recall@k scores retrieval coverage: how often the gold passage survives into the kept set.",
       "xpBase": 30
     },
     {
@@ -1174,6 +1192,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Faithfulness audits generation against evidence; it can sink even with perfect retrieval.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Faithfulness, measures, whether.",
+      "hint2": "Narrow it: faithfulness audits generation against evidence; it can sink even with perfect retrieval.",
+      "reveal": "Faithfulness audits generation against evidence; it can sink even with perfect retrieval.",
       "xpBase": 30
     },
     {
@@ -1194,6 +1215,9 @@
         2
       ],
       "explanation": "Evidence never arriving — and model swaps not helping — points the blame upstream at retrieval.",
+      "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play. This one is about Pick, TWO, findings.",
+      "hint2": "Narrow it: evidence never arriving — and model swaps not helping — points the blame upstream at retrieval.",
+      "reveal": "Evidence never arriving — and model swaps not helping — points the blame upstream at retrieval.",
       "xpBase": 32
     },
     {
@@ -1216,6 +1240,9 @@
         2
       ],
       "explanation": "Embed, search, assemble, generate: every hop contributes its slice of the latency budget.",
+      "hint1": "Ask whether the system looked something up before it spoke. Dependencies first, later stages after. This one is about Sequence, one, query's.",
+      "hint2": "Narrow it: embed, search, assemble, generate: every hop contributes its slice of the latency budget.",
+      "reveal": "Embed, search, assemble, generate: every hop contributes its slice of the latency budget.",
       "xpBase": 36
     },
     {
@@ -1244,6 +1271,9 @@
         }
       ],
       "explanation": "Attribution means pairing the observed symptom with the single stage responsible for it.",
+      "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job. This one is about Match, symptom, stage.",
+      "hint2": "Narrow it: attribution means pairing the observed symptom with the single stage responsible for it.",
+      "reveal": "Attribution means pairing the observed symptom with the single stage responsible for it.",
       "xpBase": 32
     },
     {
@@ -1261,6 +1291,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Diminishing recall meets linear token cost, and filler dilutes the generator's attention.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Raising, reranking, tends.",
+      "hint2": "Narrow it: diminishing recall meets linear token cost, and filler dilutes the generator's attention.",
+      "reveal": "Diminishing recall meets linear token cost, and filler dilutes the generator's attention.",
       "xpBase": 30
     },
     {
@@ -1278,6 +1311,9 @@
       ],
       "answerIndex": 0,
       "explanation": "A fluent hallucination and a faithful miss require opposite repairs; blended scores hide both.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about track, retrieval, generation.",
+      "hint2": "Narrow it: a fluent hallucination and a faithful miss require opposite repairs; blended scores hide both.",
+      "reveal": "A fluent hallucination and a faithful miss require opposite repairs; blended scores hide both.",
       "xpBase": 30
     },
     {
@@ -1295,6 +1331,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Exact identifiers defeat embeddings; paraphrase defeats keywords — together they raise worst-case recall.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Hybrid, lexical, vector.",
+      "hint2": "Narrow it: exact identifiers defeat embeddings; paraphrase defeats keywords — together they raise worst-case recall.",
+      "reveal": "Exact identifiers defeat embeddings; paraphrase defeats keywords — together they raise worst-case recall.",
       "xpBase": 30
     },
     {
@@ -1337,6 +1376,9 @@
         }
       ],
       "explanation": "At query volume, amortized indexing beats re-shipping the entire corpus in every request.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about Vendor, demo, says.",
+      "hint2": "Narrow it: at query volume, amortized indexing beats re-shipping the entire corpus in every request.",
+      "reveal": "At query volume, amortized indexing beats re-shipping the entire corpus in every request.",
       "xpBase": 52
     },
     {
@@ -1379,6 +1421,9 @@
         }
       ],
       "explanation": "Permissions-aware retrieval enforces ACLs at query time; prompts are not access control.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about intern, just, saw.",
+      "hint2": "Narrow it: permissions-aware retrieval enforces ACLs at query time; prompts are not access control.",
+      "reveal": "Permissions-aware retrieval enforces ACLs at query time; prompts are not access control.",
       "xpBase": 52
     },
     {
@@ -1421,6 +1466,9 @@
         }
       ],
       "explanation": "Eval-gated iteration turns retriever swaps into measured decisions instead of gambles.",
+      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes retrieval or grounding. This one is about Teammate, wants, swap.",
+      "hint2": "Narrow it: eval-gated iteration turns retriever swaps into measured decisions instead of gambles.",
+      "reveal": "Eval-gated iteration turns retriever swaps into measured decisions instead of gambles.",
       "xpBase": 52
     },
     {
@@ -1438,6 +1486,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Fine-tuning, outperforms, RAG.",
+      "hint2": "Narrow it: weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
+      "reveal": "Weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
       "xpBase": 38
     },
     {
@@ -1455,6 +1506,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Long-context's, structural, cost.",
+      "hint2": "Narrow it: corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
+      "reveal": "Corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
       "xpBase": 38
     },
     {
@@ -1472,6 +1526,9 @@
       ],
       "answerIndex": 3,
       "explanation": "Query-time ACL filtering guarantees forbidden chunks never become retrievable context.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Enterprise, permissions-aware, retrieval.",
+      "hint2": "Narrow it: query-time ACL filtering guarantees forbidden chunks never become retrievable context.",
+      "reveal": "Query-time ACL filtering guarantees forbidden chunks never become retrievable context.",
       "xpBase": 38
     },
     {
@@ -1489,6 +1546,9 @@
       ],
       "answerIndex": 2,
       "explanation": "SLAs convert vague staleness complaints into measurable pipeline contracts with owners.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about freshness, SLA, RAG.",
+      "hint2": "Narrow it: sLAs convert vague staleness complaints into measurable pipeline contracts with owners.",
+      "reveal": "SLAs convert vague staleness complaints into measurable pipeline contracts with owners.",
       "xpBase": 38
     },
     {
@@ -1509,6 +1569,9 @@
         2
       ],
       "explanation": "Frequently updated, auditable knowledge is precisely what retrieval delivers and weights cannot.",
+      "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play. This one is about Pick, TWO, requirements.",
+      "hint2": "Narrow it: frequently updated, auditable knowledge is precisely what retrieval delivers and weights cannot.",
+      "reveal": "Frequently updated, auditable knowledge is precisely what retrieval delivers and weights cannot.",
       "xpBase": 40
     },
     {
@@ -1533,6 +1596,9 @@
         2
       ],
       "explanation": "Freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
+      "hint1": "Ask whether the system looked something up before it spoke. Dependencies first, later stages after. This one is about Order, disciplined, retrieval-change.",
+      "hint2": "Narrow it: freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
+      "reveal": "Freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
       "xpBase": 44
     },
     {
@@ -1561,6 +1627,9 @@
         }
       ],
       "explanation": "Constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
+      "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job. This one is about Match, enterprise, constraint.",
+      "hint2": "Narrow it: constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
+      "reveal": "Constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
       "xpBase": 40
     },
     {
@@ -1578,6 +1647,9 @@
       ],
       "answerIndex": 0,
       "explanation": "Without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about frozen, golden, evaluation.",
+      "hint2": "Narrow it: without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
+      "reveal": "Without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
       "xpBase": 38
     },
     {
@@ -1595,6 +1667,9 @@
       ],
       "answerIndex": 2,
       "explanation": "Update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about Proprietary, knowledge, shifts.",
+      "hint2": "Narrow it: update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
+      "reveal": "Update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
       "xpBase": 38
     },
     {
@@ -1612,6 +1687,9 @@
       ],
       "answerIndex": 1,
       "explanation": "Ungated changes trade guaranteed friction now for unbounded breakage later.",
+      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first. This one is about sneakiest, cost, skipping.",
+      "hint2": "Narrow it: ungated changes trade guaranteed friction now for unbounded breakage later.",
+      "reveal": "Ungated changes trade guaranteed friction now for unbounded breakage later.",
       "xpBase": 38
     }
   ]

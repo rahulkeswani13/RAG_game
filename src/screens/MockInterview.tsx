@@ -5,6 +5,9 @@ import { findItem } from '../content'
 import { buildInterview, weakestWorld, type InterviewMode } from '../game/engine/mock-interview'
 import { dayKey } from '../game/progression/streaks'
 import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
+import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { conceptForItem } from '../game/engine/spellbook'
+import { formatHints } from '../content/format-hints'
 import { useProgress } from '../game/state/progress'
 import { raggySays } from '../data/raggy-lines'
 import { Raggy } from '../design/visuals/Raggy'
@@ -12,6 +15,7 @@ import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
+import { HintLadder } from '../design/widgets/HintLadder'
 import { LinkifiedText } from '../design/GlossaryTip'
 
 function parseMode(raw: string | null): InterviewMode | null {
@@ -55,6 +59,7 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
   const sound = useProgress((s) => s.settings.sound)
   const recordActivity = useProgress((s) => s.recordActivity)
   const recordScreen = useProgress((s) => s.recordScreen)
+  const noteSpellbookMiss = useProgress((s) => s.noteSpellbookMiss)
   const interviewBest = useProgress((s) => s.interviewBest)
   const isScreen = mode === 'screen'
 
@@ -76,6 +81,7 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
   const [results, setResults] = useState<boolean[]>([])
   const [xpTotal, setXpTotal] = useState(0)
   const [xpAwarded, setXpAwarded] = useState(0)
+  const [hintTier, setHintTier] = useState<HintTier>(0)
   const posted = useRef(false)
 
   const current = items[index]
@@ -84,6 +90,7 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
   useEffect(() => {
     setResponse(null)
     setChecked(false)
+    setHintTier(0)
   }, [index])
 
   const submit = () => {
@@ -102,7 +109,7 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
       setChecked(true)
       return
     }
-    const applied = applyCombo(combo, ok, current.item.xpBase ?? 10)
+    const applied = applyCombo(combo, ok, haircutXp(current.item.xpBase ?? 10, hintTier))
     setCombo(applied.combo)
     if (ok) {
       try {
@@ -115,6 +122,9 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
     setLastCorrect(ok)
     setResults((r) => [...r, ok])
     setChecked(true)
+    if (!ok) {
+      try { noteSpellbookMiss(conceptForItem(current.item)) } catch { /* ignore */ }
+    }
     try {
       recordActivity({ answers: 1, correct: ok ? 1 : 0, xpEarned: applied.xp })
     } catch { /* progression must never crash play */ }
@@ -276,6 +286,14 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
               allowStartOver={!isScreen}
             />
           </div>
+          {!isScreen && (
+            <HintLadder
+              hints={resolveHints(it, formatHints(it.format))}
+              tier={hintTier}
+              onTier={setHintTier}
+              locked={checked}
+            />
+          )}
 
           {checked && !isScreen && (
             <div className="mt-4 border-t border-line pt-3">

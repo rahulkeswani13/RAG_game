@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { worldFileSchema, type ContentItem, glossaryFileSchema } from '../src/content/schema'
+import { worldFileSchema, type ContentItem, glossaryFileSchema, spellbookFileSchema } from '../src/content/schema'
 import { checkTagPrerequisites } from '../src/content/prerequisites'
+import { isHireHintItem } from '../src/content/hire-set'
 
 const WORLDS_DIR = join(import.meta.dirname!, '..', 'src', 'content', 'worlds')
 
@@ -97,8 +98,15 @@ for (const file of files) {
       if (bestCount !== 1) findings.push({ level: 'error', where: w, message: `scenario needs exactly one best option, found ${bestCount}` })
     }
     if (item.depth <= 2 && !item.explanation.startsWith('http')) {
-      const hit = containsJargon(`${item.prompt} ${item.explanation}`)
+      const hit = containsJargon(`${item.prompt} ${item.explanation} ${item.hint1 ?? ''} ${item.hint2 ?? ''} ${item.reveal ?? ''}`)
       if (hit) findings.push({ level: 'warn', where: w, message: `jargon "${hit}" at depth ${item.depth}` })
+    }
+    if (isHireHintItem(item.worldId, item.depth)) {
+      if (!item.hint1 || !item.hint2 || !item.reveal) {
+        findings.push({ level: 'error', where: w, message: 'hire-set item missing hint1/hint2/reveal' })
+      } else if (item.hint1 === item.hint2 || item.hint2 === item.reveal) {
+        findings.push({ level: 'error', where: w, message: 'hire-set hints must be three distinct rungs' })
+      }
     }
   }
 }
@@ -130,6 +138,43 @@ try {
   }
 } catch {
   findings.push({ level: 'warn', where: 'glossary.json', message: 'missing — prerequisite checks skipped until glossary ships' })
+}
+
+try {
+  const spellPath = join(import.meta.dirname!, '..', 'src/content/spellbook.json')
+  const rawSpell = JSON.parse(readFileSync(spellPath, 'utf8'))
+  const parsedSpell = spellbookFileSchema.safeParse(rawSpell)
+  if (!parsedSpell.success) {
+    for (const iss of parsedSpell.error.issues) {
+      findings.push({ level: 'error', where: 'spellbook.json', message: `${iss.path.join('.')}: ${iss.message}` })
+    }
+  } else {
+    const cards = parsedSpell.data
+    const ids = new Set<string>()
+    const terms = new Set<string>()
+    let glossTags = new Set<string>()
+    try {
+      const glossRaw = JSON.parse(readFileSync(join(import.meta.dirname!, '..', 'src/content/glossary.json'), 'utf8'))
+      const gloss = Array.isArray(glossRaw) ? glossRaw : glossRaw.terms
+      glossTags = new Set((gloss as { tag: string }[]).map((e) => e.tag))
+    } catch {
+      glossTags = new Set()
+    }
+    for (const c of cards) {
+      if (ids.has(c.id)) findings.push({ level: 'error', where: `spellbook.json:${c.id}`, message: 'duplicate card id' })
+      ids.add(c.id)
+      if (terms.has(c.glossaryTerm)) findings.push({ level: 'error', where: `spellbook.json:${c.id}`, message: `duplicate glossaryTerm "${c.glossaryTerm}"` })
+      terms.add(c.glossaryTerm)
+      if (glossTags.size > 0 && !glossTags.has(c.glossaryTerm)) {
+        findings.push({ level: 'error', where: `spellbook.json:${c.id}`, message: `glossaryTerm "${c.glossaryTerm}" not in glossary.json` })
+      }
+      if (!orderByWorld.has(c.worldId)) {
+        findings.push({ level: 'error', where: `spellbook.json:${c.id}`, message: `unknown worldId "${c.worldId}"` })
+      }
+    }
+  }
+} catch {
+  findings.push({ level: 'error', where: 'spellbook.json', message: 'missing spellbook catalog' })
 }
 
 const errors = findings.filter((f) => f.level === 'error')

@@ -14,6 +14,8 @@ import ReviewRunner from './screens/ReviewRunner'
 import WeeklyGauntlet from './screens/WeeklyGauntlet'
 import MockInterview from './screens/MockInterview'
 import IncidentSim from './screens/IncidentSim'
+import Spellbook from './screens/Spellbook'
+import { SpellbookPeek } from './design/widgets/SpellbookPeek'
 
 function RedirectLearnToPlay() {
   const { worldId, depth } = useParams()
@@ -41,7 +43,9 @@ export default function App() {
             <Route path="/interview" element={<MockInterview />} />
             <Route path="/incident" element={<IncidentSim />} />
             <Route path="/incident/:incidentId" element={<IncidentSim />} />
+            <Route path="/spellbook" element={<Spellbook />} />
           </Routes>
+          <SpellbookPeek />
         </AppShell>
       </ErrorBoundary>
     </div>
