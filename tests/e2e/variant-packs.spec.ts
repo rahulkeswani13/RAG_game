@@ -73,15 +73,17 @@ test('review plays a query-time stages clone', async ({ page }) => {
   const want = ['embed', 'retrieve', 'rerank', 'generate', 'eval']
   const read = async () =>
     (await stages.locator('span.flex-1').allTextContents()).map((s) => s.trim().toLowerCase())
-  // Commit a draft so Ship enables even if the shuffle already matched.
-  await page.getByRole('button', { name: /move embed down/i }).click()
-  for (let guard = 0; guard < 40; guard++) {
-    const normalized = await read()
-    if (normalized.join('|') === want.join('|')) break
-    const from = normalized.findIndex((s, i) => s !== want[i])
-    const to = want.indexOf(normalized[from])
-    const dir = to > from ? 'down' : 'up'
-    await page.getByRole('button', { name: new RegExp(`move ${normalized[from]} ${dir}`, 'i') }).click()
+  const nudge = page.locator('button[aria-label^="move "][aria-label$=" down"]:not([disabled])').first()
+  if (await nudge.count()) await nudge.click()
+  else await page.locator('button[aria-label^="move "][aria-label$=" up"]:not([disabled])').first().click()
+  for (let pos = 0; pos < want.length; pos++) {
+    for (let guard = 0; guard < 10; guard++) {
+      const now = await read()
+      if (now[pos] === want[pos]) break
+      const at = now.indexOf(want[pos])
+      const dir = at > pos ? 'up' : 'down'
+      await page.getByRole('button', { name: new RegExp(`move ${want[pos]} ${dir}`, 'i') }).click()
+    }
   }
   await expect.poll(async () => (await read()).join('|')).toBe(want.join('|'))
   await page.getByRole('button', { name: /^Ship$/ }).click()
