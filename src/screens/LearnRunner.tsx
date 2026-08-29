@@ -75,6 +75,18 @@ import {
   TwoListsVisual,
   WeightKnobsVisual,
 } from '../design/visuals/World5Visuals'
+import {
+  CascadeFunnelVisual,
+  NameCrossVisual,
+  NameRerankScoresVisual,
+  NameRerankVisual,
+  PairScoreVisual,
+  PairWaitVisual,
+  SecondPassVisual,
+  SkipBudgetVisual,
+  SpendFewVisual,
+  WhenSkipVisual,
+} from '../design/visuals/World6Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -101,7 +113,8 @@ function hideTeachChrome(worldId: string | undefined): boolean {
     worldId === 'chunking' ||
     worldId === 'embeddings' ||
     worldId === 'vector-search' ||
-    worldId === 'hybrid-rrf'
+    worldId === 'hybrid-rrf' ||
+    worldId === 'reranking'
   )
 }
 
@@ -197,6 +210,23 @@ function VisualFor({
     if (depth === 3) return <WeightKnobsVisual />
     if (depth === 4) return <FuseFailVisual />
     return <MeasureMixVisual />
+  }
+  if (worldId === 'reranking') {
+    if (visual === 'second-pass') return <SecondPassVisual />
+    if (visual === 'name-rerank') return <NameRerankVisual />
+    if (visual === 'pair-score') return <PairScoreVisual />
+    if (visual === 'name-cross') return <NameCrossVisual />
+    if (visual === 'pair-wait') return <PairWaitVisual />
+    if (visual === 'name-rerank-scores') return <NameRerankScoresVisual />
+    if (visual === 'when-skip') return <WhenSkipVisual />
+    if (visual === 'skip-budget') return <SkipBudgetVisual />
+    if (visual === 'cascade-funnel') return <CascadeFunnelVisual />
+    if (visual === 'spend-few') return <SpendFewVisual />
+    if (depth != null && depth === 1) return <SecondPassVisual />
+    if (depth === 2) return <PairScoreVisual />
+    if (depth === 3) return <PairWaitVisual />
+    if (depth === 4) return <WhenSkipVisual />
+    return <CascadeFunnelVisual />
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />

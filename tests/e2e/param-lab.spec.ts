@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { meetParamLab, skipLearnPreamble } from './param-helpers'
+import { meetParamLab } from './param-helpers'
 
 test('param lab Ship is gated until goals are met, then advances', async ({ page }) => {
   await page.goto('/world/eval-metrics/play/1')
@@ -30,12 +30,8 @@ test('vector-search play path is teach-first, not a ParamLab', async ({ page }) 
   await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
 })
 
-test('reranking d1 lab is reachable with the new knobs', async ({ page }) => {
+test('reranking play path is teach-first, not a ParamLab', async ({ page }) => {
   await page.goto('/world/reranking/play/1')
-  await skipLearnPreamble(page)
-  await expect(page.getByText(/lab · tune the pipeline/i)).toBeVisible({ timeout: 10_000 })
-  const shipBtn = page.getByRole('button', { name: /^Ship$/ })
-  await expect(shipBtn).toBeDisabled()
-  await meetParamLab(page, 'reranking', 1)
-  await expect(shipBtn).toBeEnabled()
+  await expect(page.getByText('Coverage is not order', { exact: true })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText(/lab · tune the pipeline/i)).toHaveCount(0)
 })

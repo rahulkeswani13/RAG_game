@@ -45,6 +45,8 @@ describe('glossary.json', () => {
     expect(byTag.hybrid.firstIntroduced).toEqual({ worldId: 'hybrid-rrf', depth: 1 })
     expect(byTag.rrf.firstIntroduced).toEqual({ worldId: 'hybrid-rrf', depth: 2 })
     expect(byTag.bm25.firstIntroduced).toEqual({ worldId: 'hybrid-rrf', depth: 3 })
+    expect(byTag.rerank.firstIntroduced).toEqual({ worldId: 'reranking', depth: 1 })
+    expect(byTag['cross-encoder'].firstIntroduced).toEqual({ worldId: 'reranking', depth: 2 })
   })
 
   it('the early index definition does not name ANN, HNSW, or IVF', () => {

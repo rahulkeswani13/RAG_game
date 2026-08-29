@@ -476,6 +476,101 @@ export const lessons: Lesson[] = [
     ],
     sandbox: 'none',
   },
+  {
+    worldId: 'reranking',
+    depth: 1,
+    panels: [
+      {
+        title: 'Coverage is not order',
+        body: 'A fast first grab can land the needed page in a pile of forty and still leave it at twelve. The writer reads the top few. Re-score that shortlist against this question and put the best pages first.',
+        visual: 'second-pass',
+        caption: 'Wide grab, then a careful re-order.',
+      },
+      {
+        title: 'Name the second pass rerank',
+        body: 'That re-score is rerank. It only sees what the first grab sent. A miss outside the shortlist stays a miss. Do not scan the whole library with the careful pass, and do not grab more pages instead of ordering.',
+        visual: 'name-rerank',
+        caption: 'Rerank = re-order a shortlist. It cannot recover a miss.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'reranking',
+    depth: 2,
+    panels: [
+      {
+        title: 'Separate lists flatten the pair',
+        body: 'The first grab encodes the question and each page on its own, then compares the two lists. “Causes nausea” sits near “treatment for nausea.” Those lists never met, so negation and conditions disappear.',
+        visual: 'pair-score',
+        caption: 'Alone-then-compare misses “not” and conditions.',
+      },
+      {
+        title: 'Name the joint reader',
+        body: 'A bi-encoder is that cheap first grab — page lists can be stored. A cross-encoder reads question and page together and emits one score. One full pass per pair, at question time. Use it on the shortlist, not the library.',
+        visual: 'name-cross',
+        caption: 'Bi-encoder grabs. Cross-encoder re-scores pairs.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'reranking',
+    depth: 3,
+    panels: [
+      {
+        title: 'Each pair has a wait',
+        body: 'A cross-encoder re-pays on every pair. Score two hundred candidates and users feel the pause before the first word. Quality often flattens long before a thousand pairs. Right-size the shortlist.',
+        visual: 'pair-wait',
+        caption: 'Wait and bill scale with pair count.',
+      },
+      {
+        title: 'Name the two jobs again',
+        body: 'Recall@k asks whether the needed page made the first-grab cut. Rerank cannot add a miss. Faithfulness asks whether the write stayed on the re-ordered pages. Better top slots help the second bar, not by magic the first.',
+        visual: 'name-rerank-scores',
+        caption: 'Recall@k = it arrived. Faithfulness = the write stayed.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'reranking',
+    depth: 4,
+    panels: [
+      {
+        title: 'Skip the easy path',
+        body: 'Ticket 1842 already has one exact page. Typeahead cannot pay a tenth of a second. Skip the second pass there. Keep it on the policy assistant, where the writer only sees a few pages and near-matches still fool the first grab.',
+        visual: 'when-skip',
+        caption: 'Skip exact and tiny-budget paths. Keep it when order decides.',
+      },
+      {
+        title: 'Wait and bill are the skip meters',
+        body: 'Speed is wait before the first word. Cost is what you paid to score those pairs. Lower is better on both. A 1-point lift for 200ms on an already-precise flow is a skip, then a re-measure — not a hidden dashboard.',
+        visual: 'skip-budget',
+        caption: 'Speed = wait. Cost = pair-scoring bill. Lower is better.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'reranking',
+    depth: 5,
+    panels: [
+      {
+        title: 'Cheap shrink, then expensive order',
+        body: 'Four hundred candidates will not fit the accurate joint reader. A cheap scorer cuts the set; the expensive scorer picks the final five. Do not starve the first grab to make the last model cheap — that miss cannot be recovered.',
+        visual: 'cascade-funnel',
+        caption: 'Wide grab → cheap cut → expensive top five.',
+      },
+      {
+        title: 'Spend the costly pass on fewer survivors',
+        body: 'A cascade’s rule is simple: expensive scoring on the fewest candidates that still hit the precision target. If the cheap cut drops gold pages, widen it. If quality flattened, stop feeding the large model extra pairs.',
+        visual: 'spend-few',
+        caption: 'Fewest expensive pairs that still hold quality.',
+      },
+    ],
+    sandbox: 'none',
+  },
 ]
 
 export function getLesson(worldId: string, depth: number): Lesson | undefined {

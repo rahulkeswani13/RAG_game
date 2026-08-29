@@ -41,6 +41,7 @@ describe('World 4/5 map and lesson chrome stay quiet', () => {
     const fn = src.slice(src.indexOf('function hideTeachChrome'), src.indexOf('function VisualFor'))
     expect(fn).toMatch(/vector-search/)
     expect(fn).toMatch(/hybrid-rrf/)
+    expect(fn).toMatch(/reranking/)
   })
 
   it('none/missing visuals cannot fall through to the pipeline widget on Worlds 4–5', () => {
@@ -48,11 +49,13 @@ describe('World 4/5 map and lesson chrome stay quiet', () => {
     const noneAt = src.indexOf("if (visual === 'none') return null")
     const w4At = src.indexOf("if (worldId === 'vector-search')")
     const w5At = src.indexOf("if (worldId === 'hybrid-rrf')")
+    const w6At = src.indexOf("if (worldId === 'reranking')")
     const pipelineAt = src.indexOf("if (visual === 'pipeline')")
     expect(noneAt).toBeGreaterThan(-1)
     expect(w4At).toBeGreaterThan(noneAt)
     expect(w5At).toBeGreaterThan(w4At)
-    expect(pipelineAt).toBeGreaterThan(w5At)
+    expect(w6At).toBeGreaterThan(w5At)
+    expect(pipelineAt).toBeGreaterThan(w6At)
   })
 
   it('World 4/5 play prompts stay ≤280 and explanations ≤200', () => {

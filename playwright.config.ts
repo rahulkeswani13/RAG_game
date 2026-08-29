@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 // Pin a dedicated port so e2e never attaches to another repo's dev server
 // squatting on the default Vite port (this exact mixup bit us before).
-const PORT = 5199
+const PORT = Number(process.env.PW_PORT ?? 5199)
 
 export default defineConfig({
   testDir: './tests/e2e',

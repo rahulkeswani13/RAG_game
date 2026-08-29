@@ -147,17 +147,17 @@
     "id": "rerank",
     "glossaryTerm": "rerank",
     "worldId": "reranking",
-    "definition": "A cross-encoder that re-scores a wide candidate list precisely.",
-    "example": "Retrieve 50 cheaply, keep the best 5 for the generator.",
-    "antiPattern": "Reranking 5 of 5, or skipping rerank while k is huge."
+    "definition": "A second pass that re-orders a shortlist for this question.",
+    "example": "Grab 50 maybe-right pages, re-score them, keep the best 5.",
+    "antiPattern": "Scoring the whole library, or grabbing more pages instead of ordering."
   },
   {
     "id": "cross-encoder",
     "glossaryTerm": "cross-encoder",
-    "worldId": "embeddings",
-    "definition": "Joint query-doc reader for precise relevance scores.",
-    "example": "Each candidate is scored as a pair, not as two separate vectors.",
-    "antiPattern": "Calling a bi-encoder a reranker because it sounds similar."
+    "worldId": "reranking",
+    "definition": "Reads question and page together and emits one pair score.",
+    "example": "Each shortlisted page is scored as a pair, not as two stored lists.",
+    "antiPattern": "Calling a bi-encoder a reranker, or pair-scoring the whole library."
   },
   {
     "id": "faithfulness",

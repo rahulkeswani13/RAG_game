@@ -79,6 +79,16 @@ export const lessonPanelSchema = z.object({
     'dual-retrieve',
     'measure-mix',
     'lean-mix',
+    'second-pass',
+    'name-rerank',
+    'pair-score',
+    'name-cross',
+    'pair-wait',
+    'name-rerank-scores',
+    'when-skip',
+    'skip-budget',
+    'cascade-funnel',
+    'spend-few',
     'none',
   ]).optional(),
   caption: z.string().max(120).optional(),
@@ -392,7 +402,7 @@ export type ContentItem = ScenarioItem | QuizItem
 export interface LessonPanel {
   title: string
   body: string
-  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'two-jobs' | 'two-scores' | 'trim-cite' | 'speed-cost' | 'cite-or-stop' | 'three-levers' | 'why-cut' | 'name-chunk' | 'clean-cut' | 'cold-read' | 'too-big-small' | 'idea-size' | 'overlap-border' | 'overlap-waste' | 'header-path' | 'table-intact' | 'start-default' | 'when-to-deviate' | 'meaning-nearby' | 'name-embedding' | 'same-embedder' | 'mixed-spaces' | 'angle-not-length' | 'name-cosine' | 'dims-cost' | 'dims-waste' | 'one-space' | 'your-evals' | 'look-nearby' | 'name-neighbors' | 'full-scan' | 'two-indexes' | 'skip-can-miss' | 'name-ann' | 'filter-first' | 'postfilter-starve' | 'hnsw-vs-ivf' | 'scale-choice' | 'two-lists' | 'name-hybrid' | 'rank-not-score' | 'name-rrf' | 'weight-knobs' | 'named-scores-hybrid' | 'fuse-fail' | 'dual-retrieve' | 'measure-mix' | 'lean-mix' | 'none'
+  visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'two-jobs' | 'two-scores' | 'trim-cite' | 'speed-cost' | 'cite-or-stop' | 'three-levers' | 'why-cut' | 'name-chunk' | 'clean-cut' | 'cold-read' | 'too-big-small' | 'idea-size' | 'overlap-border' | 'overlap-waste' | 'header-path' | 'table-intact' | 'start-default' | 'when-to-deviate' | 'meaning-nearby' | 'name-embedding' | 'same-embedder' | 'mixed-spaces' | 'angle-not-length' | 'name-cosine' | 'dims-cost' | 'dims-waste' | 'one-space' | 'your-evals' | 'look-nearby' | 'name-neighbors' | 'full-scan' | 'two-indexes' | 'skip-can-miss' | 'name-ann' | 'filter-first' | 'postfilter-starve' | 'hnsw-vs-ivf' | 'scale-choice' | 'two-lists' | 'name-hybrid' | 'rank-not-score' | 'name-rrf' | 'weight-knobs' | 'named-scores-hybrid' | 'fuse-fail' | 'dual-retrieve' | 'measure-mix' | 'lean-mix' | 'second-pass' | 'name-rerank' | 'pair-score' | 'name-cross' | 'pair-wait' | 'name-rerank-scores' | 'when-skip' | 'skip-budget' | 'cascade-funnel' | 'spend-few' | 'none'
   caption?: string
 }
 
