@@ -424,10 +424,10 @@ Depends on Epic 5 + 6 persist fields.
 - `R = round(0.30*depthMastery + 0.20*meanBoss + 0.15*coverage + 0.20*interviewBest + 0.15*incidentTerm)`. Coverage still `lessonsSeen` / 60.
 - Profile copy **is** `readinessExplainer` (weights + current lever scores). Drop “not in this dial yet.” Dial uses `R`. README matches.
 
-- [ ] Schema v4+ fields as needed: `interviewBest`, `incidentBest`.
-- [ ] `R = round(0.30*depthMastery + 0.20*meanBoss + 0.15*coverage + 0.20*interviewBest + 0.15*incidentTerm)`.
+- [x] Schema v4+ fields as needed: `interviewBest`, `incidentBest`.
+- [x] `R = round(0.30*depthMastery + 0.20*meanBoss + 0.15*coverage + 0.20*interviewBest + 0.15*incidentTerm)`.
       incidentTerm = best 3 incident grades (missing slots 0). Three A's fill the 15%.
-- [ ] Profile copy **equals** this formula. Coverage still `lessonsSeen` / 60.
+- [x] Profile copy **equals** this formula. Coverage still `lessonsSeen` / 60.
 
 ## Epic 8 — Hint ladder + spellbook
 
