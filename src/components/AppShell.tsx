@@ -112,7 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       {children}
       <footer className="border-t border-line bg-raised/40 py-6 text-center font-code text-[11px] tracking-widest text-mid">
-        RAG QUEST · LAB NOTEBOOK · 12 LABS · NO ACCOUNTS · NO TRACKING · <span className="text-mid">512t/50 default</span>
+        RAG QUEST · LAB NOTEBOOK · 12 LABS · NO ACCOUNTS · NO TRACKING
       </footer>
       {/* silence unused var for sound until wired into lesson */}
       <span hidden>{String(settings.sound)}{Object.keys(nodes).length}</span>
