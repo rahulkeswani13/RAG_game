@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useProgress } from '../game/state/progress'
 import { levelForXp, xpIntoLevel } from '../game/progression/xp'
 import { SKINS, unlockedSkins } from '../game/progression/skins'
+import { isPlayFocusPath } from '../game/engine/focus-path'
 import { dueCount } from '../game/engine/today'
 import { dayKey } from '../game/progression/streaks'
 
@@ -54,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   } catch { /* keep defaults */ }
 
   // hide chrome during focused play
-  const focusMode = /\/(play|boss|learn|rubric)\//.test(location.pathname)
+  const focusMode = isPlayFocusPath(location.pathname)
 
   if (focusMode) return <>{children}</>
 

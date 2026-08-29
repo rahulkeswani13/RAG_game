@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getWorld } from '../content'
-import type { QuizItem, ScenarioItem } from '../content/schema'
-import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
-import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import type { QuizItem } from '../content/schema'
+import { comboMultiplier, passed, type Response } from '../game/engine/scoring'
+import { resolveHints, type HintTier } from '../game/engine/hints'
+import { LAB_XP_FIRST, LAB_XP_REPEAT, lessonRecapXp, shipItemXp } from '../game/engine/learn-xp'
 import { conceptForItem } from '../game/engine/spellbook'
 import { formatHints, paramLabHints } from '../content/format-hints'
 import { useProgress } from '../game/state/progress'
@@ -24,11 +25,16 @@ import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
 import { HintLadder } from '../design/widgets/HintLadder'
 import { type SliderGoal } from '../game/engine/params'
 import { glossaryCoverage } from '../content/prerequisites'
-import { buildPlaySteps, type PlayStep } from '../game/engine/play-steps'
+import { buildPlaySteps, explainUnlockedForVisit, type PlayStep } from '../game/engine/play-steps'
+import {
+  beginOnce,
+  createPlayLocks,
+  hasPlayableResponse,
+  isHeldKey,
+  releasePlayLocks,
+} from '../game/engine/play-input'
 
 type Step = PlayStep
-
-const LAB_XP_BASE = 10
 
 function VisualFor({ visual, lesson }: { visual?: string; lesson?: { sandbox?: string } }) {
   if (visual === 'pipeline') return <PipelineDiagram active={2} />
@@ -80,8 +86,15 @@ export default function LearnRunner() {
 
   const [labShippedThisVisit, setLabShippedThisVisit] = useState(false)
   const labShippedPersisted = (labShippedMap[nodeId] ?? []).includes(depth)
-  // Mid-session unlock for sandbox/ParamLab paths; scenario-first depths wait for next visit.
-  const explainUnlocked = labShippedPersisted || labShippedThisVisit
+  // Freeze "already shipped" at visit start so scenario-first persist cannot prepend explain mid-lesson.
+  // Hydration may fill labShipped after first paint — adopt it unless this visit wrote the flag.
+  const wroteLabThisVisit = useRef(false)
+  const [shippedBeforeVisit, setShippedBeforeVisit] = useState(labShippedPersisted)
+  useEffect(() => {
+    if (wroteLabThisVisit.current) return
+    if (labShippedPersisted) setShippedBeforeVisit(true)
+  }, [labShippedPersisted])
+  const explainUnlocked = explainUnlockedForVisit(shippedBeforeVisit, labShippedThisVisit)
 
   const steps: Step[] = useMemo(() => {
     if (!world || !Number.isInteger(depth) || depth < 1 || depth > 5) return []
@@ -93,12 +106,15 @@ export default function LearnRunner() {
   const [checked, setChecked] = useState(false)
   const [results, setResults] = useState<boolean[]>([])
   const [xpEarned, setXpEarned] = useState(0)
+  /** Lab XP posted via recordActivity only — never folded into recordLesson. */
+  const [labXpPosted, setLabXpPosted] = useState(0)
   const [combo, setCombo] = useState({ streak: 0 })
   const [bestCombo, setBestCombo] = useState(0)
   const [finished, setFinished] = useState(false)
   const [labMet, setLabMet] = useState(false)
   const [hintTier, setHintTier] = useState<HintTier>(0)
-  const [scenarioHintTier, setScenarioHintTier] = useState<HintTier>(0)
+  const playLocks = useRef(createPlayLocks())
+  const lessonPosted = useRef(false)
 
   const step = steps[index]
   const lastCorrect = results[results.length - 1]
@@ -112,11 +128,12 @@ export default function LearnRunner() {
   // Reset response/checked whenever step index changes.
   // eslint-disable-next-line react/set-state-in-effect
   useEffect(() => {
+    releasePlayLocks(playLocks.current)
     setResponse(null)
     setChecked(false)
     setLabMet(false)
     setHintTier(0)
-  }, [index, steps.length])
+  }, [index])
 
   const jumpAfterAha = (nextSteps: Step[]) => {
     const explainIdx = nextSteps.findIndex((s) => s.kind === 'explain')
@@ -126,22 +143,24 @@ export default function LearnRunner() {
 
   const shipParamLab = () => {
     if (!step || step.kind !== 'paramlab' || !labMet || labShippedThisVisit) return
+    if (!beginOnce(playLocks.current.ship)) return
     const firstShip = !labShippedPersisted
-    const baseXp = haircutXp(firstShip ? LAB_XP_BASE : Math.round(LAB_XP_BASE * 0.2), hintTier)
-    const applied = applyCombo(combo, true, baseXp)
-    setCombo(applied.combo)
-    setBestCombo((b) => Math.max(b, applied.combo.streak))
-    setXpEarned((x) => x + applied.xp)
+    wroteLabThisVisit.current = true
+    const labApplied = shipItemXp(combo, true, firstShip ? LAB_XP_FIRST : LAB_XP_REPEAT, hintTier)
+    setCombo(labApplied.combo)
+    setBestCombo((b) => Math.max(b, labApplied.combo.streak))
+    // Display only — XP already posted via recordActivity; do not fold into recordLesson.
+    setLabXpPosted((x) => x + labApplied.xp)
     try {
-      recordActivity({ answers: 1, correct: 1, xpEarned: applied.xp })
+      recordActivity({ answers: 1, correct: 1, xpEarned: labApplied.xp })
       if (worldId) recordLabShip(nodeId, depth)
       recordRaggyQuiet('paramlab')
     } catch { /* ignore */ }
     if (sound) {
-      try { sfx.correct(applied.combo.streak >= 5) } catch { /* ignore */ }
+      try { sfx.correct(labApplied.combo.streak >= 5) } catch { /* ignore */ }
     }
-    if (applied.combo.streak > 0 && applied.combo.streak % 5 === 0) {
-      try { burst(60 + applied.combo.streak * 4) } catch { /* ignore */ }
+    if (labApplied.combo.streak > 0 && labApplied.combo.streak % 5 === 0) {
+      try { burst(60 + labApplied.combo.streak * 4) } catch { /* ignore */ }
     }
     setLabShippedThisVisit(true)
     if (world) {
@@ -153,12 +172,14 @@ export default function LearnRunner() {
   const continueParamLab = () => {
     if (!step || step.kind !== 'paramlab') return
     if (!labShippedPersisted && !labShippedThisVisit) return
+    if (!beginOnce(playLocks.current.next)) return
     setIndex((i) => i + 1)
   }
 
   const submit = () => {
-    if (!step || checked || response === null) return
+    if (!step || checked || !hasPlayableResponse(response)) return
     if (step.kind === 'explain' || step.kind === 'sandbox' || step.kind === 'paramlab') return
+    if (!beginOnce(playLocks.current.ship)) return
     let ok = false
     try {
       ok = step.kind === 'scenario'
@@ -167,14 +188,11 @@ export default function LearnRunner() {
     } catch {
       ok = false
     }
-    const applied = applyCombo(combo, ok, step.kind === 'quiz' ? haircutXp(step.item.xpBase, hintTier) : 0)
-    if (step.kind === 'scenario') setScenarioHintTier(hintTier)
-    if (step.kind === 'quiz') {
-      try {
-        setXpEarned((x) => x + applied.xp)
-      } catch {
-        // ignore xp calc errors, keep progression
-      }
+    const applied = shipItemXp(combo, ok, step.item.xpBase, hintTier)
+    try {
+      setXpEarned((x) => x + applied.xp)
+    } catch {
+      // ignore xp calc errors, keep progression
     }
     if (!ok && step.kind === 'quiz') {
       const tag = (step.item as QuizItem & { tags?: string[] }).tags?.[0] ?? `w${depth}-miss`
@@ -189,6 +207,7 @@ export default function LearnRunner() {
     if (step.kind === 'scenario' && worldId) {
       const hasTeachAhead = steps.some((s) => s.kind === 'sandbox' || s.kind === 'paramlab')
       if (!hasTeachAhead) {
+        wroteLabThisVisit.current = true
         try { recordLabShip(nodeId, depth) } catch { /* ignore */ }
       }
     }
@@ -207,13 +226,16 @@ export default function LearnRunner() {
   const next = () => {
     if (!step) return
     if (step.kind === 'explain') {
+      if (!beginOnce(playLocks.current.next)) return
       setIndex((i) => i + 1)
       return
     }
     if (step.kind === 'sandbox') {
+      if (!beginOnce(playLocks.current.next)) return
       const hasParamLabAfter = steps.slice(index + 1).some((s) => s.kind === 'paramlab')
       if (!hasParamLabAfter && worldId) {
         try {
+          wroteLabThisVisit.current = true
           recordLabShip(nodeId, depth)
           const mech = sandboxMechanic(step.lesson.sandbox)
           if (mech) recordRaggyQuiet(mech)
@@ -236,12 +258,13 @@ export default function LearnRunner() {
       return
     }
     if (!checked) return
+    if (!beginOnce(playLocks.current.next)) return
     if (index + 1 >= steps.length) {
+      if (lessonPosted.current) return
+      lessonPosted.current = true
       const quizSteps = steps.filter((s) => s.kind === 'quiz' || s.kind === 'scenario')
       const total = quizSteps.length || 1
       const scorePct = Math.round((results.filter(Boolean).length / total) * 100)
-      const scenarioPart = steps.find((s) => s.kind === 'scenario') as { item: ScenarioItem } | undefined
-      const scenarioXp = haircutXp(scenarioPart?.item.xpBase ?? 0, scenarioHintTier)
       try {
         if (worldId && !lessonsSeen.includes(depth)) recordLessonSeen(`${worldId}-core`, depth)
       } catch { /* ignore */ }
@@ -250,7 +273,8 @@ export default function LearnRunner() {
           nodeId: `${worldId ?? 'unknown'}-core`,
           depth,
           scorePct,
-          xpEarned: xpEarned + scenarioXp,
+          // Quiz + scenario only. ParamLab XP was already awarded via recordActivity.
+          xpEarned,
           answers: quizSteps.length,
           correct: results.filter(Boolean).length,
           bestCombo,
@@ -289,6 +313,7 @@ export default function LearnRunner() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isHeldKey(e)) return
       if (!step || step.kind !== 'scenario' || checked) return
       const n = Number(e.key)
       if (Number.isInteger(n) && n >= 1 && n <= step.item.options.length) setResponse(n - 1)
@@ -329,8 +354,7 @@ export default function LearnRunner() {
     const quizSteps = steps.filter((s) => s.kind === 'quiz' || s.kind === 'scenario')
     const total = quizSteps.length || 1
     const scorePct = Math.round((results.filter(Boolean).length / total) * 100)
-    const scenarioPart = steps.find((s) => s.kind === 'scenario') as { item: ScenarioItem } | undefined
-    const xpTotal = xpEarned + haircutXp(scenarioPart?.item.xpBase ?? 0, scenarioHintTier)
+    const xpTotal = lessonRecapXp(xpEarned, labXpPosted)
     return (
       <main className="mx-auto max-w-2xl px-3 py-8 sm:px-4">
         <div className="rounded-sm border border-line bg-raised p-6 text-center">
@@ -379,7 +403,7 @@ export default function LearnRunner() {
   const showLabNotice = step.kind === 'paramlab' && (raggyQuiet.paramlab ?? 0) < 3
 
   let footerLabel = 'Ship'
-  let footerDisabled = response === null && !checked
+  let footerDisabled = !hasPlayableResponse(response) && !checked
   let footerAction: () => void = checked ? next : submit
 
   if (isExplain) {

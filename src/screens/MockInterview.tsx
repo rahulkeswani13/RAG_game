@@ -4,8 +4,10 @@ import type { QuizItem } from '../content/schema'
 import { findItem } from '../content'
 import { buildInterview, weakestWorld, type InterviewMode } from '../game/engine/mock-interview'
 import { dayKey } from '../game/progression/streaks'
-import { applyCombo, comboMultiplier, passed, type Response } from '../game/engine/scoring'
-import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { comboMultiplier, passed, type Response } from '../game/engine/scoring'
+import { resolveHints, type HintTier } from '../game/engine/hints'
+import { shipItemXp } from '../game/engine/learn-xp'
+import { beginOnce, createPlayLocks, hasPlayableResponse, releasePlayLocks } from '../game/engine/play-input'
 import { conceptForItem } from '../game/engine/spellbook'
 import { formatHints } from '../content/format-hints'
 import { useProgress } from '../game/state/progress'
@@ -83,18 +85,21 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
   const [xpAwarded, setXpAwarded] = useState(0)
   const [hintTier, setHintTier] = useState<HintTier>(0)
   const posted = useRef(false)
+  const playLocks = useRef(createPlayLocks())
 
   const current = items[index]
   const finished = index >= items.length && items.length > 0
 
   useEffect(() => {
+    releasePlayLocks(playLocks.current)
     setResponse(null)
     setChecked(false)
     setHintTier(0)
   }, [index])
 
   const submit = () => {
-    if (!current || checked || response === null) return
+    if (!current || checked || !hasPlayableResponse(response)) return
+    if (!beginOnce(playLocks.current.ship)) return
     let ok = false
     try {
       ok = passed(current.item, response)
@@ -109,7 +114,7 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
       setChecked(true)
       return
     }
-    const applied = applyCombo(combo, ok, haircutXp(current.item.xpBase ?? 10, hintTier))
+    const applied = shipItemXp(combo, ok, current.item.xpBase ?? 10, hintTier)
     setCombo(applied.combo)
     if (ok) {
       try {
@@ -131,14 +136,15 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
   }
 
   const finishRun = (finalResults: boolean[], xp: number) => {
+    if (posted.current) return
+    posted.current = true
     if (sound) {
       try { sfx.fanfare() } catch { /* audio may fail */ }
     }
     if (finalResults.length > 0 && finalResults.every(Boolean)) {
       try { burst(110) } catch { /* reduced motion */ }
     }
-    if (isScreen && !posted.current) {
-      posted.current = true
+    if (isScreen) {
       const correct = finalResults.filter(Boolean).length
       const pct = Math.round((correct / Math.max(1, finalResults.length)) * 100)
       const xpAward = interviewBest > 0 ? Math.round(xp * 0.2) : xp
@@ -154,6 +160,7 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
 
   const next = () => {
     if (!checked) return
+    if (!beginOnce(playLocks.current.next)) return
     if (index + 1 >= items.length) {
       finishRun(results, xpTotal)
       return
@@ -313,7 +320,7 @@ function InterviewRun({ mode }: { mode: InterviewMode }) {
       </section>
 
       <footer className="mx-auto mt-4 flex w-full max-w-2xl items-center gap-2">
-        <Button className="flex-1" disabled={response === null && !checked} onClick={checked ? next : submit}>
+        <Button className="flex-1" disabled={!hasPlayableResponse(response) && !checked} onClick={checked ? next : submit}>
           {checked ? (index + 1 >= items.length ? 'See verdict' : 'Next question →') : 'Ship'}
         </Button>
         <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked ? 'continue' : 'ship'}</span>

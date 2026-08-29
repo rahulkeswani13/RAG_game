@@ -40,6 +40,15 @@ describe('buildInterview', () => {
     expect(Math.max(...plan.steps.map((s) => s.depth))).toBe(5)
   })
 
+  it('never repeats an item id in a 15-q plan', () => {
+    for (const mode of ['practice', 'screen'] as const) {
+      for (let d = 0; d < 40; d++) {
+        const ids = buildInterview(`day-${d}`, emptyNodes, mode).steps.map((s) => s.itemId)
+        expect(new Set(ids).size, `${mode} day-${d}`).toBe(ids.length)
+      }
+    }
+  })
+
   it('never asks the same world twice in a row', () => {
     const plan = buildInterview('2026-08-24', emptyNodes)
     for (let i = 1; i < plan.steps.length; i++) {

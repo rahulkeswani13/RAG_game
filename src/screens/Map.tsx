@@ -125,7 +125,7 @@ export default function Map() {
                     <g className="press">
                       <circle cx={x} cy={y} r={36} fill="none" stroke={i === 0 ? 'var(--rq-retrieval)' : i === 1 ? 'var(--rq-generation)' : 'var(--rq-evalmint)'} strokeWidth={1.2} opacity={0.35} />
                       <circle cx={x} cy={y} r={26} fill={i === 0 ? 'var(--rq-retrieval)' : i === 1 ? 'var(--rq-generation)' : 'var(--rq-evalmint)'} opacity={cleared > 0 ? 0.95 : 0.55} />
-                      <text x={x} y={y + 5} textAnchor="middle" fill="#0b0e14" fontSize={13} fontWeight={800} fontFamily="var(--font-code)">{cleared}/5</text>
+                      <text x={x} y={y + 5} textAnchor="middle" fill="var(--rq-on-accent)" fontSize={13} fontWeight={800} fontFamily="var(--font-code)">{cleared}/5</text>
                       <text x={x} y={y + 48} textAnchor="middle" fill="var(--rq-text-hi)" fontSize={9.5} fontWeight={600} fontFamily="var(--font-ui)">{String(w.world.order).padStart(2, '0')} {w.world.title}</text>
                       <text x={x} y={y + 60} textAnchor="middle" fill="var(--rq-text-mid)" fontSize={7} fontFamily="var(--font-code)">{w.world.blurb.slice(0, 32)}…</text>
                       {boss != null && <text x={x} y={y + 71} textAnchor="middle" fill="var(--rq-medal)" fontSize={7} fontWeight={700} fontFamily="var(--font-code)">boss {boss}%</text>}

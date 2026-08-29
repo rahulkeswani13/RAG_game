@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { findItem, getWorld, worlds } from '../content'
 import type { QuizItem, ScenarioItem } from '../content/schema'
-import { applyCombo, passed, type Response } from '../game/engine/scoring'
-import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
+import { passed, type Response } from '../game/engine/scoring'
+import { resolveHints, type HintTier } from '../game/engine/hints'
+import { shipItemXp } from '../game/engine/learn-xp'
+import { beginOnce, createPlayLocks, hasPlayableResponse, isHeldKey, releasePlayLocks } from '../game/engine/play-input'
 import { conceptForItem } from '../game/engine/spellbook'
 import { formatHints } from '../content/format-hints'
 import { isDue } from '../game/engine/srs'
@@ -90,17 +92,21 @@ export default function ReviewRunner() {
   const [combo, setCombo] = useState({ streak: 0 })
   const [tally, setTally] = useState<TallyEntry[]>([])
   const [hintTier, setHintTier] = useState<HintTier>(0)
+  const playLocks = useRef(createPlayLocks())
+  const posted = useRef(false)
 
   const step = queue[index]
 
   useEffect(() => {
+    releasePlayLocks(playLocks.current)
     setResponse(null)
     setChecked(false)
     setHintTier(0)
   }, [index])
 
   const submit = () => {
-    if (!step || checked || response === null) return
+    if (!step || checked || !hasPlayableResponse(response)) return
+    if (!beginOnce(playLocks.current.ship)) return
     let ok = false
     try {
       ok =
@@ -110,7 +116,7 @@ export default function ReviewRunner() {
     } catch {
       ok = false
     }
-    const applied = applyCombo(combo, ok, haircutXp(step.item.xpBase ?? 10, hintTier))
+    const applied = shipItemXp(combo, ok, step.item.xpBase ?? 10, hintTier)
     setCombo(applied.combo)
     if (sound) {
       try { (ok ? sfx.correct : sfx.wrong)(applied.combo.streak >= 5) } catch { /* audio may fail */ }
@@ -127,6 +133,8 @@ export default function ReviewRunner() {
   }
 
   const finish = (finalTally: TallyEntry[]) => {
+    if (posted.current) return
+    posted.current = true
     try {
       if (saveMode) {
         const missHits = finalTally.filter((r) => r.fromMiss).map(({ itemId, correct, xpEach }) => ({ itemId, correct, xpEach }))
@@ -157,6 +165,7 @@ export default function ReviewRunner() {
   const next = () => {
     if (!step) return
     if (!checked) return
+    if (!beginOnce(playLocks.current.next)) return
     if (index + 1 >= queue.length) {
       finish(tally)
       setIndex(queue.length) // move past the end -> summary renders
@@ -178,6 +187,7 @@ export default function ReviewRunner() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isHeldKey(e)) return
       if (!step || step.item.kind !== 'scenario' || checked) return
       const n = Number(e.key)
       if (Number.isInteger(n) && n >= 1 && n <= step.item.options.length) setResponse(n - 1)
@@ -291,7 +301,7 @@ export default function ReviewRunner() {
       </section>
 
       <footer className="mx-auto mt-4 flex w-full max-w-2xl items-center gap-2">
-        <Button className="flex-1" disabled={response === null && !checked} onClick={checked ? next : submit}>
+        <Button className="flex-1" disabled={!hasPlayableResponse(response) && !checked} onClick={checked ? next : submit}>
           {checked ? (index + 1 >= queue.length ? 'See results' : 'Next →') : 'Ship'}
         </Button>
         <span className="hidden font-code text-[11px] text-mid sm:inline">⏎ to {checked ? 'continue' : 'ship'}</span>

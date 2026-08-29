@@ -263,7 +263,7 @@ export function VectorGlobe({
         return (
           <g key={`c${i}`} transform={`translate(${C + pr.x * R} ${C + pr.y * R})`} opacity={op}>
             {front && c.w > 0 && <circle r={r + 7} fill={`var(${c.colorVar})`} opacity={0.18 + c.w * 0.14} />}
-            <circle r={r} fill={`var(${c.colorVar})`} stroke="#0b0e14" strokeWidth={front ? 1 : 0.5} />
+            <circle r={r} fill={`var(${c.colorVar})`} stroke="var(--rq-on-accent)" strokeWidth={front ? 1 : 0.5} />
             {front && (
               <text
                 y={-r - 6}
@@ -291,7 +291,7 @@ export function VectorGlobe({
               <circle r={9} fill="none" stroke="var(--rq-retrieval)" strokeWidth={0.8} opacity={front ? 0.55 : 0.25}>
                 {!reduced && <animate attributeName="r" values="5;13;5" dur="2.8s" repeatCount="indefinite" />}
               </circle>
-              <circle r={4.6} fill="var(--rq-retrieval)" stroke="#0b0e14" strokeWidth={1.3} />
+              <circle r={4.6} fill="var(--rq-retrieval)" stroke="var(--rq-on-accent)" strokeWidth={1.3} />
               <circle r={1.6} fill="#ffffff" opacity={0.95} />
             </g>
           )

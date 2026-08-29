@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { getWorld } from '../src/content'
-import { buildPlaySteps, quizBurstCount } from '../src/game/engine/play-steps'
+import { buildPlaySteps, explainUnlockedForVisit, quizBurstCount } from '../src/game/engine/play-steps'
+
+describe('explainUnlockedForVisit', () => {
+  it('same-visit aha unlocks; scenario persist does not until the next visit', () => {
+    expect(explainUnlockedForVisit(false, false)).toBe(false)
+    expect(explainUnlockedForVisit(false, true)).toBe(true)
+    expect(explainUnlockedForVisit(true, false)).toBe(true)
+    expect(explainUnlockedForVisit(true, true)).toBe(true)
+  })
+})
 
 describe('quizBurstCount', () => {
   it('is 3 with a teach step and 4 without', () => {

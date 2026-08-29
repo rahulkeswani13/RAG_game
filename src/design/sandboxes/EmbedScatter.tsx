@@ -78,7 +78,7 @@ export default function EmbedScatter() {
 
             {/* query */}
             <g>
-              <circle cx={qx} cy={qy} r={4} fill="var(--rq-medal)" stroke="#0b0e14" strokeWidth={1} />
+              <circle cx={qx} cy={qy} r={4} fill="var(--rq-medal)" stroke="var(--rq-on-accent)" strokeWidth={1} />
               <text x={qx} y={qy - 8} textAnchor="middle" fontSize={3.6} fontWeight={700} fill="var(--rq-text-hi)" fontFamily="var(--font-ui)">query</text>
               {modelMatch && top && <line x1={qx} y1={qy} x2={top.x} y2={top.y} stroke="var(--rq-retrieval)" strokeWidth={0.9} strokeDasharray="1.5 1.5" opacity={0.9} />}
             </g>
