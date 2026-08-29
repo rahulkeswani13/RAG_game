@@ -37,6 +37,23 @@ describe('glossary.json', () => {
     }
   })
 
+  it('World 4/5 terms unlock at the naming altitude', () => {
+    const arr = (Array.isArray(data) ? data : (data as { terms: Array<Record<string, unknown>> }).terms) as Array<Record<string, unknown>>
+    const byTag = Object.fromEntries(arr.map((e) => [e.tag, e]))
+    expect(byTag.ann.firstIntroduced).toEqual({ worldId: 'vector-search', depth: 3 })
+    expect(byTag.hnsw.firstIntroduced).toEqual({ worldId: 'vector-search', depth: 5 })
+    expect(byTag.hybrid.firstIntroduced).toEqual({ worldId: 'hybrid-rrf', depth: 1 })
+    expect(byTag.rrf.firstIntroduced).toEqual({ worldId: 'hybrid-rrf', depth: 2 })
+    expect(byTag.bm25.firstIntroduced).toEqual({ worldId: 'hybrid-rrf', depth: 3 })
+  })
+
+  it('the early index definition does not name ANN, HNSW, or IVF', () => {
+    const arr = (Array.isArray(data) ? data : (data as { terms: Array<Record<string, unknown>> }).terms) as Array<Record<string, unknown>>
+    const index = arr.find((e) => e.tag === 'index')
+    expect(index).toBeDefined()
+    expect(`${index!.shortDef} ${index!.longDef}`).not.toMatch(/\bann\b|hnsw|\bivf\b/i)
+  })
+
   it('duplicate tag fails schema via prerequisites checker (sanity)', async () => {
     const dup = [...(data as Array<Record<string, unknown>>), (data as Array<Record<string, unknown>>)[0]]
     const parsed = glossaryFileSchema.safeParse(dup)

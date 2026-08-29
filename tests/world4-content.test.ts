@@ -40,6 +40,11 @@ describe('World 4 play items stay adult and altitude-scoped', () => {
     expect(world?.world.objective).toMatch(/index|filter|scale/i)
   })
 
+  it('map chrome does not name ANN, HNSW, or IVF', () => {
+    const chrome = `${world?.world.title} ${world?.world.blurb} ${world?.world.objective}`
+    expect(chrome).not.toMatch(/\bann\b|hnsw|\bivf\b/i)
+  })
+
   it('has no kid register, next-world junk, or unverifiable slogans', () => {
     expect(world).toBeDefined()
     for (const item of world!.items) {

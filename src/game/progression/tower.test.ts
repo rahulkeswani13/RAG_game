@@ -66,6 +66,15 @@ describe('levelTitle', () => {
     expect(levelTitle('hybrid-rrf', 5)).toBe('Level 5 Measure mix')
   })
 
+  it('World 4 L1–L2 tower chrome does not name ANN, HNSW, or IVF', () => {
+    expect(levelTitle('vector-search', 1)).not.toMatch(/\bann\b|hnsw|\bivf\b/i)
+    expect(levelTitle('vector-search', 2)).not.toMatch(/\bann\b|hnsw|\bivf\b/i)
+  })
+
+  it('World 5 L1 tower chrome does not name RRF or BM25', () => {
+    expect(levelTitle('hybrid-rrf', 1)).not.toMatch(/\brrf\b|bm25/i)
+  })
+
   it('uses short adult placeholders on later worlds, not age grades', () => {
     expect(levelTitle('chunking', 1)).not.toMatch(/like you.?re five/i)
     expect(levelTitle('production', 5)).toMatch(/^Level 5 /)

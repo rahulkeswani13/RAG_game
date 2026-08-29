@@ -331,7 +331,7 @@ test('world 5 L1 teach-first: explain, starting scores, no lab chrome', async ({
   await page.goto('/world/hybrid-rrf/play/1')
   await expect(page.getByText(/one list always misses/i)).toBeVisible({ timeout: 5000 })
   await expect(page.getByText('Keyword list', { exact: true })).toBeVisible()
-  await expect(page.getByText(/512t|idea-shaped|tune the pipeline|nomic|bm25|watch the meters|hnsw/i)).toHaveCount(0)
+  await expect(page.getByText(/512t|idea-shaped|tune the pipeline|nomic|bm25|watch the meters|hnsw|\brrf\b/i)).toHaveCount(0)
   await page.getByRole('button', { name: /Continue →/ }).click()
   await expect(page.getByText(/name the pair hybrid/i)).toBeVisible()
   await expect(page.getByText('Hybrid', { exact: true }).first()).toBeVisible()

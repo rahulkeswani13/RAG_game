@@ -2,7 +2,7 @@
   "world": {
     "id": "hybrid-rrf",
     "order": 5,
-    "title": "Hybrid Search & RRF",
+    "title": "Hybrid Search",
     "blurb": "Keyword lookup and meaning lookup, fused into one ranking.",
     "hue": "medal",
     "objective": "Run both lookups, fuse by rank, then weight and measure the mix."

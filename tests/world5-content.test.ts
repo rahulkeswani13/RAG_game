@@ -34,8 +34,14 @@ describe('World 5 play items stay adult and altitude-scoped', () => {
 
   it('loads the hybrid-rrf world', () => {
     expect(world?.world.id).toBe('hybrid-rrf')
+    expect(world?.world.title).toBe('Hybrid Search')
     expect(world?.world.blurb).toMatch(/keyword|meaning|rank/i)
     expect(world?.world.objective).toMatch(/fuse|rank|mix/i)
+  })
+
+  it('map chrome does not name RRF or BM25 before those altitudes', () => {
+    const chrome = `${world?.world.title} ${world?.world.blurb} ${world?.world.objective}`
+    expect(chrome).not.toMatch(/\brrf\b|bm25/i)
   })
 
   it('has no kid register, next-world junk, or unverifiable slogans', () => {

@@ -101,7 +101,7 @@
     "shortDef": "Nearest-neighbor search over embeddings.",
     "longDef": "Find the stored pages whose meaning points sit closest to the question. Keep the nearest k. A full scan is exact; an index skips most pages.",
     "firstIntroduced": { "worldId": "vector-search", "depth": 1 },
-    "related": ["ann", "hnsw"]
+    "related": ["embedding"]
   },
   {
     "tag": "hnsw",
@@ -117,7 +117,7 @@
     "shortDef": "Approximate nearest neighbors — fast, not exact.",
     "longDef": "ANN trades a little recall for much less wait. Exact search is the ground truth. Widen how far the index looks until your questions clear, then pin it.",
     "firstIntroduced": { "worldId": "vector-search", "depth": 3 },
-    "related": ["hnsw"]
+    "related": ["vector-search"]
   },
   {
     "tag": "bm25",
@@ -132,8 +132,7 @@
     "term": "Hybrid search",
     "shortDef": "Keyword lookup and meaning lookup, merged into one ranking.",
     "longDef": "Hybrid runs both lookups and merges the lists. Often covers more than either alone, but a bad fuse or bad weights can still hide the page.",
-    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 1 },
-    "related": ["bm25", "rrf"]
+    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 1 }
   },
   {
     "tag": "rrf",
@@ -235,7 +234,7 @@
     "tag": "index",
     "term": "Index",
     "shortDef": "Prebuilt map so queries don’t scan every doc.",
-    "longDef": "An index precomputes where content lives. HNSW/ANN graphs make a linear scan a sub-second hop search.",
+    "longDef": "An index precomputes where content lives so a query does not walk every page. Exact scan is the slow baseline. How the map skips pages is a later lesson.",
     "firstIntroduced": { "worldId": "rag-basics", "depth": 3 },
     "related": ["vector-search"]
   }
