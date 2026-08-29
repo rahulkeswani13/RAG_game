@@ -156,6 +156,23 @@ export function HeaderPathVisual() {
   )
 }
 
+export function TableIntactVisual() {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <div className="rounded-sm border border-danger/40 bg-base p-3">
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Shredded row</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">“Q3 4.1 —” with no product name and no column title.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">The writer cannot use the number.</p>
+      </div>
+      <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Row stays whole</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Widget A · Q3 revenue · 4.1. The header travels with the cells.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Same rule for a code block: one unit.</p>
+      </div>
+    </div>
+  )
+}
+
 export function StartDefaultVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-3">
@@ -170,6 +187,23 @@ export function StartDefaultVisual() {
       <div className="rounded-sm border border-line bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Then measure</p>
         <p className="mt-1 font-ui text-sm leading-snug text-hi">Change the default only after your own questions score it.</p>
+      </div>
+    </div>
+  )
+}
+
+export function WhenToDeviateVisual() {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <div className="rounded-sm border border-danger/40 bg-base p-3">
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Meaning shards</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Cuts that chase meaning alone can emit one-sentence scraps. Lookup finds a scrap. The writer cannot answer.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Too small to stand alone.</p>
+      </div>
+      <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
+        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">When to change</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Use heading cuts when the file has them. Keep a floor so scraps cannot ship. Score your own questions before you drop the default.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Measure, then change.</p>
       </div>
     </div>
   )

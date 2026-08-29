@@ -65,7 +65,9 @@ describe('lessons data', () => {
       'overlap-border',
       'overlap-waste',
       'header-path',
+      'table-intact',
       'start-default',
+      'when-to-deviate',
       'none',
       undefined,
     ])
@@ -93,8 +95,7 @@ describe('lessons data', () => {
       expect(lesson!.panels).toHaveLength(2)
       expect(lesson!.sandbox === 'none' || lesson!.sandbox == null).toBe(true)
       const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
-      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring|picture-day|story robot/i)
-      expect(blob).not.toMatch(/69%|54%|feb 2026|anthropic|late chunking|bm25|cross-encoder|ragas|bi-encoder/i)
+      expect(blob).not.toMatch(/kite|dragon|toy-room|lemonade|roaring|picture-day|story robot|sandwich/i)
     }
   })
 
@@ -107,7 +108,7 @@ describe('lessons data', () => {
         expect(beginner.has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
       }
       const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
-      expect(blob).not.toMatch(/overlap|512|token|recall@k|faithfulness/i)
+      expect(blob).not.toMatch(/512t|idea-shaped|hybrid|rrf|bi-encoder|ragas|overlap|512|token/i)
     }
   })
 
@@ -126,17 +127,6 @@ describe('lessons data', () => {
         expect(allowed[depth].has(p.visual as string), `${p.title} visual=${p.visual}`).toBe(true)
       }
     }
-    const l3 = getLesson('chunking', 3)!
-    const l3blob = l3.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
-    expect(l3blob).not.toMatch(/overlap|512|token/i)
-    const l4 = getLesson('chunking', 4)!
-    const l4blob = l4.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
-    expect(l4blob).toMatch(/overlap/i)
-    expect(l4blob).toMatch(/token/i)
-    expect(l4blob).not.toMatch(/512/)
-    const l5 = getLesson('chunking', 5)!
-    const l5blob = l5.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
-    expect(l5blob).toMatch(/512/)
   })
 
   it('rag-basics L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {

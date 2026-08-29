@@ -34,7 +34,9 @@ import {
   OverlapBorderVisual,
   OverlapWasteVisual,
   StartDefaultVisual,
+  TableIntactVisual,
   TooBigSmallVisual,
+  WhenToDeviateVisual,
   WhyCutVisual,
 } from '../design/visuals/World2Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
@@ -72,7 +74,9 @@ function VisualFor({
   worldId?: string
   depth?: number
 }) {
+  if (visual === 'none') return null
   if (worldId === 'rag-basics') {
+    if (visual === 'look-first') return <LookFirstVisual />
     if (visual === 'closed-open') return <ClosedOpenVisual />
     if (visual === 'few-pages') return <FewPagesVisual />
     if (visual === 'two-jobs') return <TwoJobsVisual />
@@ -96,8 +100,13 @@ function VisualFor({
     if (visual === 'overlap-border') return <OverlapBorderVisual />
     if (visual === 'overlap-waste') return <OverlapWasteVisual />
     if (visual === 'header-path') return <HeaderPathVisual />
+    if (visual === 'table-intact') return <TableIntactVisual />
     if (visual === 'start-default') return <StartDefaultVisual />
-    return null
+    if (visual === 'when-to-deviate') return <WhenToDeviateVisual />
+    if (depth != null && depth <= 2) return <WhyCutVisual />
+    if (depth === 3) return <TooBigSmallVisual />
+    if (depth === 4) return <OverlapBorderVisual />
+    return <HeaderPathVisual />
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />
