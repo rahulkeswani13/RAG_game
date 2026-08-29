@@ -79,4 +79,13 @@ describe('stages grading', () => {
     expect(isCorrect(stages, ['retrieve', 'ingest', 'embed', 'rerank', 'generate', 'eval'])).toBe(false)
     expect(isCorrect(stages, 'ingest')).toBe(false)
   })
+  it('grades optional custom steps instead of the canonical six', () => {
+    const queryTime: StagesItem = {
+      ...stages,
+      id: 'x.b3.q2',
+      steps: ['embed', 'retrieve', 'rerank', 'generate', 'eval'],
+    }
+    expect(isCorrect(queryTime, ['embed', 'retrieve', 'rerank', 'generate', 'eval'])).toBe(true)
+    expect(isCorrect(queryTime, ['ingest', 'embed', 'retrieve', 'rerank', 'generate', 'eval'])).toBe(false)
+  })
 })

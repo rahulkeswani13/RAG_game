@@ -465,10 +465,31 @@ Depends on Epic 5 + 6 persist fields.
 
 ## Epic 10 — Variant packs
 
-- [ ] Do not add formats. Clone the eight one-off widgets (numeric, scatter,
+### Grill locks (Epic 10)
+
+- Clone twice means **two new items per format** (16). Keep the existing
+  numeric trio (precision, recall, P@k slice) and add two more formulas.
+  Do not add formats. Progress schema unchanged.
+- Append clones on the world that owns the decision, at a neighboring depth.
+  Never insert ahead of existing quizzes — attempt-0 bursts and e2e first-N
+  MCQs stay put. Variants show up on replay rotation, Review, and Weekly.
+- Screen / Practice / boss pools stay mcq | multi | ordering | matching (Epic 5)
+  and boss mcq/multi. Variants play in Learn, Review, Weekly only.
+- Stages keeps one format. Optional `steps` (3–6 unique labels) is the clone
+  payload; omitted `steps` still grades the canonical six. Clones: query-time
+  (no ingest) and an agentic retrieve→check→retrieve loop.
+- One-leap lives in `tests/variant-packs.test.ts`: ≥3 items per format (numeric
+  ≥5), unique decision slugs per format, unique payload fingerprints, prompt
+  Jaccard < 0.5 inside a format. Noun-swaps fail the fingerprint/Jaccard gates.
+- Hire-set worlds still need authored hint1/hint2/reveal. Everyone else uses
+  generic `format-hints`. No Screen hints. Copy caps unchanged.
+- Run vs Ship / live-until-green / grade() unchanged. Only stages scoring/editor
+  read optional `steps`.
+
+- [x] Do not add formats. Clone the eight one-off widgets (numeric, scatter,
       buckets, hunt, judge, querylab, stages, cloze) **twice** each with a
       **different decision**. `npx tsx scripts/validate-content.ts`.
-- [ ] One-leap check: clones must change the decision, not just the nouns.
+- [x] One-leap check: clones must change the decision, not just the nouns.
 
 ## Backlog (deliberately not built)
 - counterfactual tinkerer beyond ParamLab ·

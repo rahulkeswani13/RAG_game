@@ -24,6 +24,7 @@ progress lives in your own browser.
 - **ParamLab**: live sliders for chunk size, top-k, overlap, hybrid mix, and rerank.
   Run is free; Ship when every goal chip is green.
 - **Hints + spellbook**: optional three-rung ladder (free hint, then 75% XP, then 50% reveal). Screen has no hints. 30 concept cards unlock on world clear or a miss, and auto-open on a second miss.
+- **Variant packs**: each of the eight interactive widgets (numeric, scatter, buckets, hunt, judge, querylab, stages, cloze) ships three or more different decisions — not noun-swaps.
 
 ## Stack
 

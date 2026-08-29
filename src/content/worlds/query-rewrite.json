@@ -1084,6 +1084,32 @@
       "xpBase": 24
     },
     {
+      "id": "query-rewrite.d3.q11",
+      "worldId": "query-rewrite",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "querylab",
+      "prompt": "Follow-up in a Team vs Pro thread: \"what about the other one??\". Rewrite so retrieval finds Team plan SSO.",
+      "goldTerms": [
+        "team",
+        "sso",
+        "plan"
+      ],
+      "minCoverage": 2,
+      "antiTerms": [
+        "??",
+        "other"
+      ],
+      "explanation": "Replace \"the other one\" with Team and the attribute SSO. Follow-ups are invisible to the index.",
+      "tags": [
+        "query-rewrite"
+      ],
+      "xpBase": 26,
+      "hint1": "Name the plan and the feature. Drop the pointing phrase.",
+      "hint2": "Retrieval cannot see \"the other one\". Put Team and SSO in the query.",
+      "reveal": "Write a standalone query with team and SSO. Skip ?? and other."
+    },
+    {
       "id": "query-rewrite.d4.s1",
       "worldId": "query-rewrite",
       "depth": 4,
@@ -1432,6 +1458,31 @@
       "hint2": "Narrow it: rewrites are a means; judge them by downstream retrieval, not elegance.",
       "reveal": "Rewrites are a means; judge them by downstream retrieval, not elegance.",
       "xpBase": 32
+    },
+    {
+      "id": "query-rewrite.d4.q11",
+      "worldId": "query-rewrite",
+      "depth": 4,
+      "kind": "quiz",
+      "format": "querylab",
+      "prompt": "User: \"it crashed again lol\". The ticket is error E-4471 on the checkout service. Rewrite for retrieval.",
+      "goldTerms": [
+        "e-4471",
+        "checkout",
+        "crash"
+      ],
+      "minCoverage": 2,
+      "antiTerms": [
+        "lol"
+      ],
+      "explanation": "Put the error code and the service name in the query. Frustration tokens never match the runbook.",
+      "tags": [
+        "query-rewrite"
+      ],
+      "xpBase": 36,
+      "hint1": "Name the error code and the service. Drop the slang.",
+      "hint2": "Retrieval matches identifiers, not lol or it.",
+      "reveal": "Put E-4471 and checkout in the rewrite. Skip lol."
     },
     {
       "id": "query-rewrite.d5.s1",

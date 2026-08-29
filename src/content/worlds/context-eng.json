@@ -596,6 +596,29 @@
       "xpBase": 18
     },
     {
+      "id": "context-eng.d2.q11",
+      "worldId": "context-eng",
+      "depth": 2,
+      "kind": "quiz",
+      "format": "cloze",
+      "prompt": "Complete the packing rule.",
+      "template": "Every claim needs a ___. Extra tokens with no source are ___.",
+      "options": [
+        "citation",
+        "stuffing",
+        "rerank"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Cite every claim. Dumping extra tokens without a source is stuffing, not grounding.",
+      "tags": [
+        "citation"
+      ],
+      "xpBase": 18
+    },
+    {
       "id": "context-eng.d3.s1",
       "worldId": "context-eng",
       "depth": 3,
@@ -889,6 +912,48 @@
       "answerIndex": 0,
       "explanation": "Trim redundancy before touching instructions or evidence integrity.",
       "xpBase": 24
+    },
+    {
+      "id": "context-eng.d3.q11",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "hunt",
+      "prompt": "Two plans are in context. One claim steals an add-on from the other plan — click it.",
+      "context": [
+        "Pro includes priority support.",
+        "Enterprise includes a custom domain.",
+        "Plans do not share add-ons."
+      ],
+      "claims": [
+        "Pro includes priority support",
+        "Enterprise includes a custom domain",
+        "Pro includes a custom domain"
+      ],
+      "badIndex": 2,
+      "explanation": "Custom domain is true for Enterprise, not Pro. The bot transferred an add-on across plans.",
+      "tags": [
+        "context-eng"
+      ],
+      "xpBase": 26
+    },
+    {
+      "id": "context-eng.d3.q12",
+      "worldId": "context-eng",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "judge",
+      "prompt": "Two true sentences can still make a false bundle. Which answer should ship?",
+      "context": "Pro includes priority support. Enterprise includes a custom domain. Plans do not share add-ons.",
+      "answerA": "Pro includes priority support. Custom domains are listed on Enterprise, not Pro.",
+      "answerB": "Pro includes priority support and a custom domain.",
+      "better": "A",
+      "why": "A keeps add-ons on the plans that name them. B merges two true sentences into a false Pro bundle.",
+      "explanation": "Two true sentences can still make a false claim when you stitch them. Keep add-ons on their own plans.",
+      "tags": [
+        "context-eng"
+      ],
+      "xpBase": 26
     },
     {
       "id": "context-eng.d4.s1",

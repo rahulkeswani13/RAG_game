@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { CANONICAL_PIPELINE_STAGES, pipelineOrder } from '../../content/schema'
 import { hashString, lcgNext } from '../../game/engine/hash'
 
 /**
@@ -7,7 +8,7 @@ import { hashString, lcgNext } from '../../game/engine/hash'
  * tokens only, ≥44px targets, fully keyboard-operable.
  */
 
-export const PIPELINE_STAGES = ['ingest', 'embed', 'retrieve', 'rerank', 'generate', 'eval'] as const
+export const PIPELINE_STAGES = CANONICAL_PIPELINE_STAGES
 
 /** Sort chips into 2-3 named buckets. Value: Record<chipIndex, bucketIndex>. */
 export function BucketsEditor({ item, locked, value, onChange }: { item: { buckets: { label: string }[]; chips: { label: string; to: number }[] }; locked: boolean; value: Record<number, number> | null; onChange: (v: Record<number, number>) => void }) {
@@ -122,9 +123,20 @@ export function ClozeEditor({ item, locked, value, onChange }: { item: { templat
  * Drag-and-drop with the same splice semantics as OrderingEditor.
  * Shuffles once on mount via useState initializer (pure during render).
  */
-export function StagesEditor({ locked, value, onChange }: { locked: boolean; value: string[] | null; onChange: (v: string[]) => void }) {
+export function StagesEditor({
+  item,
+  locked,
+  value,
+  onChange,
+}: {
+  item?: { steps?: string[] }
+  locked: boolean
+  value: string[] | null
+  onChange: (v: string[]) => void
+}) {
+  const canonical = pipelineOrder(item)
   const [initialOrder] = useState(() => {
-    const arr = [...PIPELINE_STAGES]
+    const arr = [...canonical]
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]]
@@ -132,8 +144,9 @@ export function StagesEditor({ locked, value, onChange }: { locked: boolean; val
     return arr
   })
   const order = value ?? initialOrder
-  const safeOrder = order.filter((s) => PIPELINE_STAGES.includes(s as never))
-  const displayOrder = safeOrder.length === PIPELINE_STAGES.length ? safeOrder : [...PIPELINE_STAGES]
+  const allowed = new Set(canonical)
+  const safeOrder = order.filter((s) => allowed.has(s))
+  const displayOrder = safeOrder.length === canonical.length ? safeOrder : [...canonical]
   const move = (pos: number, dir: -1 | 1) => {
     if (locked) return
     const j = pos + dir
@@ -161,7 +174,7 @@ export function StagesEditor({ locked, value, onChange }: { locked: boolean; val
             }
           }}
           data-testid="pipeline-stage"
-          className={`flex items-center gap-2 rounded-sm border bg-base p-2 font-code text-sm ${locked ? '' : 'cursor-grab active:cursor-grabbing'} ${displayOrder[pos] === PIPELINE_STAGES[pos] ? 'border-evalmint/60' : 'border-line'}`}
+          className={`flex items-center gap-2 rounded-sm border bg-base p-2 font-code text-sm ${locked ? '' : 'cursor-grab active:cursor-grabbing'} ${displayOrder[pos] === canonical[pos] ? 'border-evalmint/60' : 'border-line'}`}
         >
           {!locked && <span aria-hidden className="select-none font-bold text-mid">⠿</span>}
           <span className="text-mid">{pos + 1}.</span>
