@@ -3,8 +3,9 @@
     "id": "hybrid-rrf",
     "order": 5,
     "title": "Hybrid Search & RRF",
-    "blurb": "Keywords and vectors, fused into one ranking.",
-    "hue": "medal"
+    "blurb": "Keyword lookup and meaning lookup, fused into one ranking.",
+    "hue": "medal",
+    "objective": "Run both lookups, fuse by rank, then weight and measure the mix."
   },
   "items": [
     {
@@ -12,41 +13,26 @@
       "worldId": "hybrid-rrf",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "You remember the exact title 'The Purple Kite'. Who finds it fastest?",
-      "situation": "Two friends help you find library books. Mia remembers titles word for word. Zoe remembers how stories felt. You know the exact title you want.",
+      "prompt": "Meaning lookup misses the page that names the exact part.",
+      "situation": "A buyer pastes AXL-2200X. The catalog page uses that code once. Meaning lookup returns nearby adapters. Keyword lookup would have put the part page first.",
       "options": [
         {
-          "label": "Ask Mia and say the title exactly",
-          "metrics": {
-            "recallAtK": 0.3,
-            "faithfulness": 0.1,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.1
-          },
+          "label": "Run keyword lookup beside meaning lookup, then merge the two lists",
+          "metrics": { "recallAtK": 0.25, "faithfulness": 0.2, "latencyMs": 80, "costUsdPer1k": 0.2 },
           "best": true
         },
         {
-          "label": "Describe a purple feeling to Zoe",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0,
-            "latencyMs": 30,
-            "costUsdPer1k": 0
-          },
+          "label": "Tell buyers they must describe the part in everyday words",
+          "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -40, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Shout random titles until one sticks",
-          "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.1,
-            "latencyMs": -20,
-            "costUsdPer1k": 0
-          },
+          "label": "Delete the part number so meaning lookup can generalize",
+          "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": -0.1 },
           "best": false
         }
       ],
-      "explanation": "Mia matches exact words, so give her exact words. Right finder for the clue.",
+      "explanation": "Exact codes live on the keyword list. Keep both lists, then merge.",
       "xpBase": 20
     },
     {
@@ -54,41 +40,26 @@
       "worldId": "hybrid-rrf",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "No title comes back — only a snowy, hopeful feeling.",
-      "situation": "You loved a book with deep snow and a fox who waits, but the title is gone. Mia shrugs without exact words. Zoe listens for moods.",
+      "prompt": "Keyword lookup misses the page that says the same thing in other words.",
+      "situation": "A traveler asks how to keep plants alive on vacation. The best guide is titled Holiday watering tips. Shared words are almost none, so it never arrives.",
       "options": [
         {
-          "label": "Tell Zoe the mood: quiet, snowy, hopeful",
-          "metrics": {
-            "recallAtK": 0.28,
-            "faithfulness": 0.05,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
-          },
+          "label": "Add meaning lookup beside keyword lookup so the paraphrase can surface",
+          "metrics": { "recallAtK": 0.28, "faithfulness": 0.15, "latencyMs": 70, "costUsdPer1k": 0.2 },
           "best": true
         },
         {
-          "label": "Repeat the word 'book' louder at Mia",
-          "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.05,
-            "latencyMs": 10,
-            "costUsdPer1k": 0
-          },
+          "label": "Force users to quote the guide title before they search",
+          "metrics": { "recallAtK": -0.1, "faithfulness": 0, "latencyMs": -30, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Grab any book with a blue spine",
-          "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.1,
-            "latencyMs": 5,
-            "costUsdPer1k": 0
-          },
+          "label": "Pad every page with every synonym anyone might type",
+          "metrics": { "recallAtK": 0.05, "faithfulness": -0.1, "latencyMs": 180, "costUsdPer1k": 0.6 },
           "best": false
         }
       ],
-      "explanation": "When only the feeling survives, the feeling-finder takes the lead.",
+      "explanation": "Rewording breaks keyword lookup. Meaning lookup catches the same idea.",
       "xpBase": 20
     },
     {
@@ -96,41 +67,26 @@
       "worldId": "hybrid-rrf",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Mia and Zoe each hand you one book. Pick smart.",
-      "situation": "Mia's pick matches your exact words. Zoe's pick feels right but reads differently. You may borrow only one book today.",
+      "prompt": "Both lookups run, but users see two stacked result lists.",
+      "situation": "Keyword hits sit on top. Meaning hits sit below. Duplicates repeat. A strong page hides at the bottom of list two, and people stop scrolling.",
       "options": [
         {
-          "label": "Peek inside both, then keep the better fit",
-          "metrics": {
-            "recallAtK": 0.22,
-            "faithfulness": 0.15,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.15
-          },
+          "label": "Merge both lists into one ranking before you show a page",
+          "metrics": { "recallAtK": 0.22, "faithfulness": 0.12, "latencyMs": 40, "costUsdPer1k": 0.15 },
           "best": true
         },
         {
-          "label": "Take Mia's pick without a glance",
-          "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0,
-            "latencyMs": 20,
-            "costUsdPer1k": 0
-          },
+          "label": "Print every hit twice so neither list feels ignored",
+          "metrics": { "recallAtK": -0.05, "faithfulness": -0.1, "latencyMs": 120, "costUsdPer1k": 0.3 },
           "best": false
         },
         {
-          "label": "Stack them and grab whichever sits on top",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.05,
-            "latencyMs": 15,
-            "costUsdPer1k": 0
-          },
+          "label": "Swap which list leads every midnight",
+          "metrics": { "recallAtK": 0.02, "faithfulness": -0.05, "latencyMs": 10, "costUsdPer1k": 0.05 },
           "best": false
         }
       ],
-      "explanation": "Combining both lists beats trusting either friend alone. That is the team trick.",
+      "explanation": "Hybrid means one ranking, not two piles the user has to reconcile.",
       "xpBase": 20
     },
     {
@@ -139,15 +95,10 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What should you hand Mia so she nails the right book?",
-      "choices": [
-        "The exact title words",
-        "A snack for the road",
-        "A map of the town",
-        "A random page number"
-      ],
+      "prompt": "Keyword lookup finds a page when…",
+      "choices": ["The page shares the typed words", "The page feels similar", "The filename is short"],
       "answerIndex": 0,
-      "explanation": "Mia's memory keys on exact titles, so exact words unlock it.",
+      "explanation": "Keyword lookup checks overlapping terms, not the idea.",
       "xpBase": 10
     },
     {
@@ -156,15 +107,10 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What helps Zoe find the story you half-remember?",
-      "choices": [
-        "Its page count",
-        "How the story felt",
-        "The printer's name",
-        "Today's weather"
-      ],
-      "answerIndex": 1,
-      "explanation": "Zoe files stories by mood, so describe the feeling.",
+      "prompt": "Meaning lookup finds a page when…",
+      "choices": ["The idea matches in other words", "The title is alphabetically first", "The page is the newest file"],
+      "answerIndex": 0,
+      "explanation": "Meaning lookup survives rewording. Shared strings are optional.",
       "xpBase": 10
     },
     {
@@ -173,15 +119,10 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why do two finders beat one?",
-      "choices": [
-        "They take turns resting",
-        "Two lists look fancier",
-        "Each catches books the other misses",
-        "Libraries require pairs"
-      ],
-      "answerIndex": 2,
-      "explanation": "Exact-word memory and mood memory miss different things; together they cover more.",
+      "prompt": "Why run both lookups?",
+      "choices": ["Each list misses pages the other finds", "Two lists look more official", "Servers require a pair"],
+      "answerIndex": 0,
+      "explanation": "Codes and paraphrases fail on opposite lists. Together they cover more.",
       "xpBase": 10
     },
     {
@@ -190,15 +131,10 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Searching by exact title is most like…",
-      "choices": [
-        "Looking up a name on a class list",
-        "Humming a made-up song",
-        "Guessing a secret code",
-        "Drawing from memory"
-      ],
+      "prompt": "A pasted error code is most like…",
+      "choices": ["A keyword-list job", "A mood-matching job", "A coin flip"],
       "answerIndex": 0,
-      "explanation": "Exact-word finding checks whether the very same words appear.",
+      "explanation": "Exact strings belong on the keyword list.",
       "xpBase": 12
     },
     {
@@ -207,15 +143,14 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Searching by mood is most like…",
+      "prompt": "What is hybrid search at this altitude?",
       "choices": [
-        "Counting shelf inches",
-        "Asking for 'something cozy like that bear tale'",
-        "Copying the alphabet",
-        "Weighing a backpack"
+        "Both lookups, then one merged ranking",
+        "Deleting the keyword list",
+        "Showing two result pages forever"
       ],
-      "answerIndex": 1,
-      "explanation": "Feeling-finding compares the vibe of your ask with the vibe of stories.",
+      "answerIndex": 0,
+      "explanation": "Hybrid keeps both doors open and shows one ranking.",
       "xpBase": 12
     },
     {
@@ -224,19 +159,16 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO jobs where Mia shines.",
+      "prompt": "Pick TWO asks where keyword lookup should lead.",
       "choices": [
-        "Fetching 'Green Eggs and Ham' by name",
-        "Finding a tale that feels spooky",
-        "Pulling the sheet titled 'Homework Plan'",
-        "Choosing any book about being brave"
+        "ERR_SAVE_404",
+        "Something cozy like that cabin story",
+        "PS5 firmware 7.01 patch notes",
+        "Music that feels like late afternoon"
       ],
-      "answerIndices": [
-        0,
-        2
-      ],
-      "explanation": "Exact names are Mia's lane; moods belong to Zoe.",
-      "xpBase": 14
+      "answerIndices": [0, 2],
+      "explanation": "Codes and version tags live and die by exact characters.",
+      "xpBase": 12
     },
     {
       "id": "hybrid-rrf.d1.q7",
@@ -244,20 +176,15 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the team search in order.",
+      "prompt": "Put a hybrid lookup in order.",
       "steps": [
-        "Mix both lists into one pile",
-        "You ask both friends",
-        "Pick the best book from the pile",
-        "Each friend brings a short list"
+        "Show one merged ranking",
+        "Run keyword lookup",
+        "Merge the two lists",
+        "Run meaning lookup"
       ],
-      "correctOrder": [
-        1,
-        3,
-        0,
-        2
-      ],
-      "explanation": "Ask both, merge their finds, then choose together.",
+      "correctOrder": [1, 3, 2, 0],
+      "explanation": "Both lists run, then merge, then one page renders.",
       "xpBase": 14
     },
     {
@@ -266,22 +193,13 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each finder to its strength.",
+      "prompt": "Match each list to its strength.",
       "pairs": [
-        {
-          "left": "Mia",
-          "right": "Finds exact titles"
-        },
-        {
-          "left": "Zoe",
-          "right": "Finds matching moods"
-        },
-        {
-          "left": "The duo",
-          "right": "Covers both kinds of clues"
-        }
+        { "left": "Keyword list", "right": "Exact titles and codes" },
+        { "left": "Meaning list", "right": "The same idea in other words" },
+        { "left": "The pair", "right": "Covers both kinds of clue" }
       ],
-      "explanation": "Two memories, two strengths — the pair catches what either alone drops.",
+      "explanation": "Two lists, two strengths. The pair catches what either alone drops.",
       "xpBase": 12
     },
     {
@@ -290,15 +208,10 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Both friends rank the SAME book first. What does that tell you?",
-      "choices": [
-        "It must be misplaced",
-        "Skip it to be safe",
-        "Likely a great match — show it proudly",
-        "Read it upside down"
-      ],
-      "answerIndex": 2,
-      "explanation": "Agreement from both kinds of finding is strong evidence.",
+      "prompt": "Both lists rank the same page first. Treat it as…",
+      "choices": ["A strong candidate for the top slot", "A bug to hide", "A reason to restart"],
+      "answerIndex": 0,
+      "explanation": "Agreement from both kinds of lookup is useful evidence.",
       "xpBase": 10
     },
     {
@@ -307,15 +220,10 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Zoe's pick feels right though its words don't match yours. Best move?",
-      "choices": [
-        "Trash it unseen",
-        "Ban Zoe from suggesting",
-        "Demand the exact title exist somewhere else",
-        "Keep it in the running and peek inside"
-      ],
-      "answerIndex": 3,
-      "explanation": "Different wording can still hide the right story; check before dropping.",
+      "prompt": "Meaning lookup likes a page whose words do not match. Best move?",
+      "choices": ["Keep it in the running and merge the lists", "Trash it unseen", "Ban meaning lookup"],
+      "answerIndex": 0,
+      "explanation": "Different wording can still hide the right page. Merge, then read.",
       "xpBase": 10
     },
     {
@@ -323,41 +231,26 @@
       "worldId": "hybrid-rrf",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Players type 'boss won't die' and your guide app returns nothing.",
-      "situation": "Search matches exact words only. Your guide says 'defeating the final boss', so reworded player questions hit zero results and support floods up.",
+      "prompt": "The team adds keyword scores to meaning scores and the ranking flips daily.",
+      "situation": "Keyword scores sit near 12. Meaning scores sit near 0.8. Yesterday’s top page is gone. The scales never matched, so the sum is noise.",
       "options": [
         {
-          "label": "Add meaning-based search beside word matching",
-          "metrics": {
-            "recallAtK": 0.25,
-            "faithfulness": 0.02,
-            "latencyMs": 140,
-            "costUsdPer1k": 0.3
-          },
+          "label": "Fuse by each page’s place on each list, not by adding the raw scores",
+          "metrics": { "recallAtK": 0.26, "faithfulness": 0.1, "latencyMs": 20, "costUsdPer1k": 0.05 },
           "best": true
         },
         {
-          "label": "Post a rule telling players to quote the guide",
-          "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": 0,
-            "latencyMs": -20,
-            "costUsdPer1k": 0
-          },
+          "label": "Multiply the two scores so the bigger number wins harder",
+          "metrics": { "recallAtK": -0.1, "faithfulness": -0.08, "latencyMs": 10, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Pad the guide with hundreds of repeated phrases",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.15,
-            "latencyMs": 90,
-            "costUsdPer1k": 0.4
-          },
+          "label": "Keep only the meaning list and raise its cutoff",
+          "metrics": { "recallAtK": -0.15, "faithfulness": -0.05, "latencyMs": -40, "costUsdPer1k": -0.1 },
           "best": false
         }
       ],
-      "explanation": "Rewording breaks exact matching; a meaning channel catches paraphrases.",
+      "explanation": "The two scores do not share units. Place on each list is the fair vote.",
       "xpBase": 36
     },
     {
@@ -365,41 +258,26 @@
       "worldId": "hybrid-rrf",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "After switching fully to meaning search, exact error codes fetch wrong pages.",
-      "situation": "A player pastes ERR_SAVE_404. Meaning search surfaces friendly articles about saving games generally; the one page naming that exact code sinks.",
+      "prompt": "A page is first on one list and missing on the other. The fuse invents a win.",
+      "situation": "Keyword lookup never returned the page. The merge treats the gap as rank 1 and the page jumps the queue. On-call sees junk at the top.",
       "options": [
         {
-          "label": "Keep exact-word matching next to meaning search for code-like asks",
-          "metrics": {
-            "recallAtK": 0.26,
-            "faithfulness": 0.05,
-            "latencyMs": 110,
-            "costUsdPer1k": 0.25
-          },
+          "label": "A missing list adds nothing. Only real places vote.",
+          "metrics": { "recallAtK": 0.2, "faithfulness": 0.08, "latencyMs": 10, "costUsdPer1k": 0 },
           "best": true
         },
         {
-          "label": "Delete the error page so nothing distracts",
-          "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.1,
-            "latencyMs": 30,
-            "costUsdPer1k": -0.1
-          },
+          "label": "Fill every gap with rank 1 so no page feels left out",
+          "metrics": { "recallAtK": -0.15, "faithfulness": -0.1, "latencyMs": 0, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Ask players to describe codes by their vibes",
-          "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.15,
-            "latencyMs": 10,
-            "costUsdPer1k": -0.05
-          },
+          "label": "Drop any page that is missing from either list",
+          "metrics": { "recallAtK": -0.2, "faithfulness": -0.05, "latencyMs": -20, "costUsdPer1k": -0.05 },
           "best": false
         }
       ],
-      "explanation": "Exact codes deserve exact matching; running both ways keeps both doors open.",
+      "explanation": "Reciprocal rank fusion adds a vote only when the page appears. Absence is zero.",
       "xpBase": 36
     },
     {
@@ -407,41 +285,26 @@
       "worldId": "hybrid-rrf",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Both searches now run, but users face two stacked lists.",
-      "situation": "Word results sit on top, meaning results below. Duplicates repeat, strong pages hide at the bottom of list two, and players stop scrolling.",
+      "prompt": "Both lists like the same page, but a raw-score mix still buries it.",
+      "situation": "The refund page is second on keywords and third on meaning. A one-list first place with a huge keyword score still wins the sum.",
       "options": [
         {
-          "label": "Fuse both lists into one fair merged ranking",
-          "metrics": {
-            "recallAtK": 0.24,
-            "faithfulness": 0.06,
-            "latencyMs": 70,
-            "costUsdPer1k": 0.2
-          },
+          "label": "Sum reciprocal ranks so agreement from both lists can beat one lucky first place",
+          "metrics": { "recallAtK": 0.24, "faithfulness": 0.1, "latencyMs": 15, "costUsdPer1k": 0.05 },
           "best": true
         },
         {
-          "label": "Render every result twice for emphasis",
-          "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.1,
-            "latencyMs": 150,
-            "costUsdPer1k": 0.3
-          },
+          "label": "Always keep the page with the single biggest raw score",
+          "metrics": { "recallAtK": -0.08, "faithfulness": -0.05, "latencyMs": 0, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Swap which list leads every midnight",
-          "metrics": {
-            "recallAtK": 0.03,
-            "faithfulness": -0.05,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.05
-          },
+          "label": "Show the two lists side by side and hope users pick",
+          "metrics": { "recallAtK": 0.02, "faithfulness": -0.08, "latencyMs": 40, "costUsdPer1k": 0.1 },
           "best": false
         }
       ],
-      "explanation": "One merged ranking ends duplicate clutter and rescues buried gems.",
+      "explanation": "Reciprocal rank fusion rewards pages both lists liked, not the loudest single score.",
       "xpBase": 36
     },
     {
@@ -450,15 +313,10 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Word-matching search rewards pages that…",
-      "choices": [
-        "Feel warm and cozy",
-        "Share the exact words you typed",
-        "Load the fastest",
-        "Own the longest title"
-      ],
-      "answerIndex": 1,
-      "explanation": "It counts overlapping terms, not meanings.",
+      "prompt": "Why not add a keyword score of 12 to a meaning score of 0.8?",
+      "choices": ["The scales do not share units", "Addition is illegal in search", "Floats expire overnight"],
+      "answerIndex": 0,
+      "explanation": "Incomparable magnitudes make a raw sum meaningless.",
       "xpBase": 18
     },
     {
@@ -467,15 +325,10 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Meaning search rewards pages that…",
-      "choices": [
-        "Spell your query letter for letter",
-        "Carry the biggest font",
-        "Discuss the same idea in other words",
-        "Were edited most recently"
-      ],
-      "answerIndex": 2,
-      "explanation": "Similarity of sense survives rewording.",
+      "prompt": "Reciprocal rank fusion votes with…",
+      "choices": ["Each page’s place on each list", "The raw keyword score only", "How long the title is"],
+      "answerIndex": 0,
+      "explanation": "Place is comparable across lists. Raw scores are not.",
       "xpBase": 18
     },
     {
@@ -484,15 +337,10 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Word-only search flops when…",
-      "choices": [
-        "Users reword or swap synonyms",
-        "Queries arrive inside quotation marks",
-        "Documents stay short",
-        "Servers hum softly"
-      ],
+      "prompt": "A page missing from one list should add…",
+      "choices": ["Nothing from that list", "A fake first-place vote", "Half of the other list’s score"],
       "answerIndex": 0,
-      "explanation": "No shared words means no match, even for the right page.",
+      "explanation": "Absence is zero. Do not invent a rank.",
       "xpBase": 18
     },
     {
@@ -501,15 +349,10 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Meaning-only search wobbles on…",
-      "choices": [
-        "Questions about feelings",
-        "Exact codes and rare product names",
-        "Everyday chit-chat",
-        "Long sentences"
-      ],
-      "answerIndex": 1,
-      "explanation": "Unusual strings sit far from anything the model learned to neighbor.",
+      "prompt": "The usual smoother in 1 / (smoother + rank) is…",
+      "choices": ["Sixty", "Zero", "One million"],
+      "answerIndex": 0,
+      "explanation": "Sixty flattens lucky first places so agreement can still win.",
       "xpBase": 18
     },
     {
@@ -518,18 +361,15 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO asks where exact-word matching should lead.",
+      "prompt": "Pick TWO honest properties of rank fusion.",
       "choices": [
-        "ERR_BATTERY_DRAIN",
-        "'a film like summer camp'",
-        "PS5 firmware 7.01 patch notes",
-        "'music that feels golden-hour'"
+        "Needs no shared score scale",
+        "Stays usable when the two scores clash",
+        "Guarantees a win over any other mix",
+        "Removes the need to read the pages"
       ],
-      "answerIndices": [
-        0,
-        2
-      ],
-      "explanation": "Codes and version tags live and die by exact characters.",
+      "answerIndices": [0, 1],
+      "explanation": "Ranks dodge calibration. Promises of guaranteed superiority are myths.",
       "xpBase": 20
     },
     {
@@ -538,20 +378,15 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a combined search from click to screen.",
+      "prompt": "Assemble a rank fuse from click to screen.",
       "steps": [
-        "Show one merged results page",
-        "Run the word-match lane",
-        "Blend both lanes fairly",
-        "Run the meaning lane"
+        "Cut the fused list to the pages you will read",
+        "Run both lookups",
+        "Turn each result into a place vote",
+        "Sum the place votes per page"
       ],
-      "correctOrder": [
-        1,
-        3,
-        2,
-        0
-      ],
-      "explanation": "Both lanes run, ranks blend, one page renders.",
+      "correctOrder": [1, 2, 3, 0],
+      "explanation": "Retrieve, convert to ranks, sum, then cut.",
       "xpBase": 22
     },
     {
@@ -560,22 +395,13 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Send each question down the right lane.",
+      "prompt": "Match each fuse idea to its meaning.",
       "pairs": [
-        {
-          "left": "Pasted serial number",
-          "right": "Exact-word search"
-        },
-        {
-          "left": "'Something like that heist flick'",
-          "right": "Meaning search"
-        },
-        {
-          "left": "Question phrased unlike any doc",
-          "right": "Meaning search"
-        }
+        { "left": "Rank", "right": "Place on one list" },
+        { "left": "Raw score", "right": "A number that does not travel" },
+        { "left": "Missing list", "right": "Adds zero" }
       ],
-      "explanation": "Match the lane to the shape of the question.",
+      "explanation": "Fuse by place. Ignore raw magnitudes. Absence is not a win.",
       "xpBase": 20
     },
     {
@@ -584,15 +410,10 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Both lanes rank the same page first. Treat it as…",
-      "choices": [
-        "A bug to file",
-        "Noise to auto-filter",
-        "A reason to restart the app",
-        "A strong candidate worth the top slot"
-      ],
-      "answerIndex": 3,
-      "explanation": "Independent agreement signals quality — a core payoff of running both.",
+      "prompt": "A page appears on both lists. Fusion will…",
+      "choices": ["Add a contribution per list", "Keep only the louder score", "Flag it as spam"],
+      "answerIndex": 0,
+      "explanation": "Evidence from both lists compounds.",
       "xpBase": 18
     },
     {
@@ -601,15 +422,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What fixes duplicate clutter between two lists?",
+      "prompt": "What does the 60 in 1 / (60 + rank) do?",
       "choices": [
-        "Print both lists twice",
-        "Hide the second list forever",
-        "Merge and dedupe into one ranking",
-        "Sort lists by color"
+        "Softens a single lucky first place",
+        "Turns off the weaker list",
+        "Converts ranks back into raw scores"
       ],
-      "answerIndex": 2,
-      "explanation": "Blending merges lanes, collapses repeats, and lifts buried hits.",
+      "answerIndex": 0,
+      "explanation": "The smoother stops one first-place vote from dominating the fuse.",
       "xpBase": 18
     },
     {
@@ -618,15 +438,14 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Words failed, meaning succeeded. What did pairing lanes buy you?",
+      "prompt": "Rank fusion trades away…",
       "choices": [
-        "Twice the server bills for nothing",
-        "A miss either lane alone would have dropped",
-        "A slower dead end",
-        "One lane switched off"
+        "How confident each list was, in exchange for a fair merge",
+        "The ability to run two lookups",
+        "The need to store pages"
       ],
-      "answerIndex": 1,
-      "explanation": "Covering complementary weaknesses is exactly why teams run both.",
+      "answerIndex": 0,
+      "explanation": "Place votes ignore score magnitude. That is the point.",
       "xpBase": 18
     },
     {
@@ -634,41 +453,26 @@
       "worldId": "hybrid-rrf",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Dense-only retrieval whiffs on SKUs like AXL-2200X.",
-      "situation": "Catalog queries for exact SKUs return near-neighbors instead of the item. Embeddings blur token identity; customers add the wrong part to carts.",
+      "prompt": "Equal votes let a noisy keyword list bury the paraphrase page.",
+      "situation": "Support asks are reworded. The keyword list is full of generic hits. Meaning lookup already had the right page in the top three. Equal fusion drops it.",
       "options": [
         {
-          "label": "Add a lexical channel such as BM25 and fuse its ranking with dense",
-          "metrics": {
-            "recallAtK": 0.28,
-            "faithfulness": 0,
-            "latencyMs": 55,
-            "costUsdPer1k": 0.15
-          },
+          "label": "Give more weight to the meaning list on reworded support asks",
+          "metrics": { "recallAtK": 0.28, "faithfulness": 0.12, "latencyMs": 10, "costUsdPer1k": 0.05 },
           "best": true
         },
         {
-          "label": "Grow dense top-k to 500 and sort client-side",
-          "metrics": {
-            "recallAtK": 0.04,
-            "faithfulness": -0.05,
-            "latencyMs": 320,
-            "costUsdPer1k": 0.6
-          },
+          "label": "Mute the meaning list so keywords can clean up",
+          "metrics": { "recallAtK": -0.15, "faithfulness": -0.08, "latencyMs": -20, "costUsdPer1k": -0.05 },
           "best": false
         },
         {
-          "label": "Strip SKU fields from the documents",
-          "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": -0.05,
-            "latencyMs": -30,
-            "costUsdPer1k": -0.1
-          },
+          "label": "Hand-write a synonym into every support article",
+          "metrics": { "recallAtK": 0.06, "faithfulness": 0, "latencyMs": 300, "costUsdPer1k": 0.5 },
           "best": false
         }
       ],
-      "explanation": "Rare tokens need lexical precision; fusion restores exact-hit recall.",
+      "explanation": "Weight the list that fits the ask. Do not mute the other list.",
       "xpBase": 40
     },
     {
@@ -676,41 +480,26 @@
       "worldId": "hybrid-rrf",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Lexical-only search can't bridge 'turn light into food' to photosynthesis.",
-      "situation": "Support docs say 'photosynthesis'; users ask in everyday words. BM25 shares no terms with the gold passage, so recall on conceptual questions craters.",
+      "prompt": "SKU queries still miss after an equal fuse with BM25 in the mix.",
+      "situation": "Catalog asks are exact codes. Meaning lookup returns look-alikes. BM25 had the part page first, but equal weight lets neighbors crowd it.",
       "options": [
         {
-          "label": "Fuse dense scores with lexical ranks so paraphrases resurface",
-          "metrics": {
-            "recallAtK": 0.27,
-            "faithfulness": 0.02,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.2
-          },
+          "label": "Raise the BM25 weight on code-shaped asks and keep meaning as a backup",
+          "metrics": { "recallAtK": 0.3, "faithfulness": 0.1, "latencyMs": 15, "costUsdPer1k": 0.05 },
           "best": true
         },
         {
-          "label": "Hand-enumerate synonyms into every document",
-          "metrics": {
-            "recallAtK": 0.06,
-            "faithfulness": 0,
-            "latencyMs": 400,
-            "costUsdPer1k": 0.5
-          },
+          "label": "Strip SKU fields so meaning lookup can generalize",
+          "metrics": { "recallAtK": -0.25, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": -0.1 },
           "best": false
         },
         {
-          "label": "Force users to pick from canned question forms",
-          "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": 0,
-            "latencyMs": -80,
-            "costUsdPer1k": -0.2
-          },
+          "label": "Grow meaning top-k to 500 and hope the code appears",
+          "metrics": { "recallAtK": 0.04, "faithfulness": -0.05, "latencyMs": 280, "costUsdPer1k": 0.6 },
           "best": false
         }
       ],
-      "explanation": "Dense retrieval carries synonymy; fused with lexical, coverage widens.",
+      "explanation": "BM25 is the keyword ranker. Codes want more of its vote, not a muted meaning list.",
       "xpBase": 40
     },
     {
@@ -718,41 +507,26 @@
       "worldId": "hybrid-rrf",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "k=0 in reciprocal rank fusion makes tomorrow's top-10 flip daily.",
-      "situation": "With score 1/(k+rank) and k=0, rank 1 earns double the weight of rank 2. Minor crawl reshuffles swing the fused head badly between deploys.",
+      "prompt": "The fused list looks busy, but you cannot tell which job broke.",
+      "situation": "Some asks miss the page. Some find it and the write still invents. Leadership wants one blended score so the dashboard stays tidy.",
       "options": [
         {
-          "label": "Raise k toward common defaults (for example 60) and re-validate offline",
-          "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
+          "label": "Track Recall@k and Faithfulness separately after the fuse",
+          "metrics": { "recallAtK": 0.18, "faithfulness": 0.16, "latencyMs": 20, "costUsdPer1k": 0.1 },
           "best": true
         },
         {
-          "label": "Push k negative to punish top ranks",
-          "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
+          "label": "Publish one blended score and stop inspecting misses",
+          "metrics": { "recallAtK": -0.05, "faithfulness": -0.1, "latencyMs": -10, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Rotate retrievers on odd days only",
-          "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
+          "label": "Raise both weights until the dashboard turns green",
+          "metrics": { "recallAtK": 0.02, "faithfulness": -0.08, "latencyMs": 80, "costUsdPer1k": 0.3 },
           "best": false
         }
       ],
-      "explanation": "k controls decay steepness; moderate values damp rank jitter without flattening signal.",
+      "explanation": "Recall@k asks if the page arrived. Faithfulness asks if the write stayed on it.",
       "xpBase": 40
     },
     {
@@ -761,15 +535,10 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A sparse representation is…",
-      "choices": [
-        "Nonzero in every dimension",
-        "A compressed model checkpoint",
-        "Zero everywhere except matched term weights",
-        "A thumbnail image of the doc"
-      ],
-      "answerIndex": 2,
-      "explanation": "Sparse vectors activate only on present terms; dense ones light every dimension.",
+      "prompt": "What is BM25 in this mix?",
+      "choices": ["The keyword ranker that loves rare exact terms", "A meaning map of every page", "A writer style guide"],
+      "answerIndex": 0,
+      "explanation": "BM25 scores overlapping terms, with rare tokens counting more.",
       "xpBase": 24
     },
     {
@@ -778,15 +547,10 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "State the core argument for hybrid retrieval.",
-      "choices": [
-        "Two indexes halve storage costs",
-        "Sparse and dense fail in different places",
-        "It removes ranking entirely",
-        "Embeddings violate privacy"
-      ],
-      "answerIndex": 1,
-      "explanation": "Complementary failure modes are the whole pitch.",
+      "prompt": "Weighted rank fusion multiplies…",
+      "choices": ["Each list’s 1 / (60 + rank) by that list’s weight", "Raw BM25 by cosine", "Page length by recency"],
+      "answerIndex": 0,
+      "explanation": "Weights scale place-votes. They do not make raw scores comparable.",
       "xpBase": 24
     },
     {
@@ -795,15 +559,10 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Reciprocal rank fusion computes…",
-      "choices": [
-        "A sum of 1/(k+rank) over contributing systems",
-        "Mean cosine multiplied by IDF",
-        "Median document age",
-        "Maximum term frequency"
-      ],
+      "prompt": "Recall@k after a hybrid fuse asks…",
+      "choices": ["Whether the needed page made the cut", "Whether the write stayed on the pages", "Whether the bill dropped"],
       "answerIndex": 0,
-      "explanation": "Each system contributes 1/(k+rank); totals fuse the lists.",
+      "explanation": "Recall@k is a find-it score. Faithfulness is a stuck-to-it score.",
       "xpBase": 26
     },
     {
@@ -812,15 +571,10 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Raising k in 1/(k+rank)…",
-      "choices": [
-        "Steepens the drop after rank 1",
-        "Disables the weaker retriever",
-        "Flattens the falloff across ranks",
-        "Rescales corpus statistics"
-      ],
-      "answerIndex": 2,
-      "explanation": "Larger k softens rank dominance; smaller k concentrates it.",
+      "prompt": "Faithfulness after a hybrid fuse asks…",
+      "choices": ["Whether the write stayed on the fused pages", "Whether BM25 found a code", "Whether wait went down"],
+      "answerIndex": 0,
+      "explanation": "A better mix can still fail if the writer invents.",
       "xpBase": 26
     },
     {
@@ -829,18 +583,15 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO honest properties of rank-based fusion.",
+      "prompt": "Pick TWO honest weight moves.",
       "choices": [
-        "Needs no score calibration across systems",
-        "Stays robust when similarity scales clash",
-        "Beats linear fusion by guarantee",
-        "Eliminates the need for rerankers"
+        "Raise BM25 weight on SKU asks",
+        "Raise meaning weight on paraphrases",
+        "Mute the other list entirely",
+        "Copy a vendor default and stop measuring"
       ],
-      "answerIndices": [
-        0,
-        1
-      ],
-      "explanation": "Ranks dodge calibration; promises of guaranteed superiority are myths.",
+      "answerIndices": [0, 1],
+      "explanation": "Lean on the useful list. Keep the other list as a vote.",
       "xpBase": 28
     },
     {
@@ -849,20 +600,15 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Assemble hybrid retrieval end to end.",
+      "prompt": "Order a weighted fuse.",
       "steps": [
-        "Retrieve from both channels",
-        "Index terms and vectors side by side",
-        "Turn each result list into rank scores",
-        "Sum per document, truncate at k"
+        "Cut the fused ranking and score Recall@k",
+        "Run BM25 and meaning lookup",
+        "Turn each list into place votes",
+        "Multiply each vote by that list’s weight and sum"
       ],
-      "correctOrder": [
-        1,
-        0,
-        2,
-        3
-      ],
-      "explanation": "Dual index, dual retrieval, rank transform, fuse and cut.",
+      "correctOrder": [1, 2, 3, 0],
+      "explanation": "Retrieve, rank, weight, then measure whether the page arrived.",
       "xpBase": 28
     },
     {
@@ -871,22 +617,13 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each primitive to its role.",
+      "prompt": "Match each knob to its job.",
       "pairs": [
-        {
-          "left": "Sparse vector",
-          "right": "Mostly zeros, term-weighted"
-        },
-        {
-          "left": "Dense vector",
-          "right": "Signal in every dimension"
-        },
-        {
-          "left": "k in RRF",
-          "right": "Rank-decay smoother"
-        }
+        { "left": "BM25 weight", "right": "Helps codes and cites" },
+        { "left": "Meaning weight", "right": "Helps reworded asks" },
+        { "left": "Recall@k", "right": "Did the needed page arrive?" }
       ],
-      "explanation": "Three primitives of hybrid retrieval, one line each.",
+      "explanation": "Weights steer the fuse. Recall@k checks the cut.",
       "xpBase": 26
     },
     {
@@ -895,15 +632,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "One document appears in both systems' lists. Fusion will…",
+      "prompt": "Equal weights hurt when…",
       "choices": [
-        "Keep only the stronger rank",
-        "Add a contribution per appearance",
-        "Flag it as duplicate spam",
-        "Halve its fused score"
+        "One list is much noisier on this kind of ask",
+        "Both lists are empty",
+        "The writer uses short sentences"
       ],
-      "answerIndex": 1,
-      "explanation": "Evidence from both lists compounds; dedupe belongs at presentation time.",
+      "answerIndex": 0,
+      "explanation": "A noisy list’s first place gets the same vote as a sharp list’s first place.",
       "xpBase": 24
     },
     {
@@ -912,15 +648,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Dense-only is often sufficient when…",
+      "prompt": "A blended dashboard score hides…",
       "choices": [
-        "Queries are mostly part numbers",
-        "Users paraphrase and vocabulary stays ordinary",
-        "Every document is a statute cite",
-        "Grep-style logs rule the corpus"
+        "Whether lookup missed or the write invented",
+        "The color of the map",
+        "Whether filenames are short"
       ],
-      "answerIndex": 1,
-      "explanation": "Without rare-token pressure, semantic search alone holds up.",
+      "answerIndex": 0,
+      "explanation": "Track Recall@k and Faithfulness as two jobs.",
       "xpBase": 24
     },
     {
@@ -929,15 +664,14 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Cosine 0.83 versus BM25 12.4 — why not sum the raw scores?",
+      "prompt": "Weights on rank fusion are not the same as…",
       "choices": [
-        "Floats overflow past 1.0",
-        "BM25 rejects addition",
-        "Cosine scores expire weekly",
-        "Scales differ — calibrate or fuse by rank instead"
+        "Adding raw BM25 to cosine as if they share units",
+        "Leaning on the list that fits the ask",
+        "Keeping both lists in the mix"
       ],
-      "answerIndex": 3,
-      "explanation": "Incomparable magnitudes make naive linear sums meaningless.",
+      "answerIndex": 0,
+      "explanation": "Weighted place-votes stay ranks. Raw-score sums stay invalid.",
       "xpBase": 26
     },
     {
@@ -945,41 +679,29 @@
       "worldId": "hybrid-rrf",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "E-discovery hinges on cites like 14 CFR 121.5; semantics smears them.",
-      "situation": "Queries pivot on citations and defined terms. Dense neighbors pull related-but-wrong sections. Both channels show stable score distributions across your labeled set.",
+      "prompt": "A missing keyword list is treated as rank 1, and the fuse buries the hit.",
+      "situation": "Keyword lookup timed out and returned nothing. The merge invents a first-place vote for every meaning hit. The needed page drops.",
       "options": [
         {
-          "label": "Weighted linear fusion with calibrated normalization, sparse weight dominant",
-          "metrics": {
-            "recallAtK": 0.26,
-            "faithfulness": 0.04,
-            "latencyMs": 65,
-            "costUsdPer1k": 0.2
-          },
+          "label": "A missing list must add zero. Do not invent a first-place vote.",
+          "metrics": { "recallAtK": 0.22, "faithfulness": 0.08, "latencyMs": -20, "costUsdPer1k": 0 },
           "best": true
         },
         {
-          "label": "Sum raw cosine and raw term scores untouched",
-          "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.05,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.05
-          },
+          "label": "Fill the empty list with rank 1 for every page you still have",
+          "metrics": { "recallAtK": -0.18, "faithfulness": -0.1, "latencyMs": 0, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Dense-only with tripled top-k",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.02,
-            "latencyMs": 300,
-            "costUsdPer1k": 0.7
-          },
+          "label": "Add the last raw scores you cached and hope the units match",
+          "metrics": { "recallAtK": -0.1, "faithfulness": -0.08, "latencyMs": 10, "costUsdPer1k": 0.05 },
           "best": false
         }
       ],
-      "explanation": "Calibrated distributions justify learned weights; raw sums mix incompatible units.",
+      "explanation": "An empty list is no vote. Invented ranks and raw-score patches hide the page.",
+      "hint1": "Timeout is not a first-place finish.",
+      "hint2": "Absence adds zero. Do not mint ranks or mix leftover scores.",
+      "reveal": "Treat the empty list as zero. Keep rank fusion. Do not invent winners.",
       "xpBase": 46
     },
     {
@@ -987,41 +709,29 @@
       "worldId": "hybrid-rrf",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "On-call pastes K8S_OOMKILLED; semantic hits bury the exact-code runbook.",
-      "situation": "Hybrid runs, but code-shaped queries drown in conceptual neighbors. You own channel weights and can boost exact field matches per query shape.",
+      "prompt": "The smoother is 0, so tomorrow’s top ten flips after a tiny crawl.",
+      "situation": "With 1 / (0 + rank), rank 1 is worth twice rank 2. A one-slot shuffle on one list swings the fused head between deploys.",
       "options": [
         {
-          "label": "Raise sparse weight on code-like queries and boost exact fields",
-          "metrics": {
-            "recallAtK": 0.29,
-            "faithfulness": 0.03,
-            "latencyMs": 35,
-            "costUsdPer1k": 0.1
-          },
+          "label": "Restore a smoother near 60 and re-check on your labeled asks",
+          "metrics": { "recallAtK": 0.12, "faithfulness": 0.06, "latencyMs": 0, "costUsdPer1k": 0 },
           "best": true
         },
         {
-          "label": "Fine-tune the embedding model on raw logs",
-          "metrics": {
-            "recallAtK": 0.07,
-            "faithfulness": 0,
-            "latencyMs": 2400,
-            "costUsdPer1k": 6
-          },
+          "label": "Push the smoother negative to punish top ranks",
+          "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": 0, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Cap results at three to hide the noise",
-          "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": 0,
-            "latencyMs": -60,
-            "costUsdPer1k": -0.15
-          },
+          "label": "Rotate which list leads on odd days",
+          "metrics": { "recallAtK": -0.05, "faithfulness": -0.08, "latencyMs": 0, "costUsdPer1k": 0 },
           "best": false
         }
       ],
-      "explanation": "Route query shape to the channel that respects exact strings.",
+      "explanation": "A smoother near 60 stops one lucky first place from dominating.",
+      "hint1": "Zero smoother makes rank 1 twice rank 2.",
+      "hint2": "The usual default is near 60, then measure.",
+      "reveal": "Put the smoother near 60. Re-score your labeled asks. Do not go negative.",
       "xpBase": 46
     },
     {
@@ -1029,41 +739,29 @@
       "worldId": "hybrid-rrf",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Equal-rank fusion lets a weak retriever tie its junk to the strong one's #1.",
-      "situation": "Eval shows retriever B's precision at the top lags far behind A while its tail results help. Vanilla RRF hands B's top slot the same 1/(k+1) credit.",
+      "prompt": "Two lookups now run, and the first word is late and the bill jumped.",
+      "situation": "Hybrid is live. Wait to first word rose. Cost rose. The write did not get more honest. Leadership asks if the second lookup is free.",
       "options": [
         {
-          "label": "Shift to weighted fusion, downweighting B after checking calibration",
-          "metrics": {
-            "recallAtK": 0.16,
-            "faithfulness": 0.06,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
-          },
+          "label": "Keep both lookups if Recall@k moved. Treat wait and bill as the price.",
+          "metrics": { "recallAtK": 0.1, "faithfulness": 0.04, "latencyMs": -40, "costUsdPer1k": -0.1 },
           "best": true
         },
         {
-          "label": "Leave equal ranks untouched",
-          "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": 0.01,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
+          "label": "Assume the second lookup is free because it runs in parallel",
+          "metrics": { "recallAtK": 0, "faithfulness": 0, "latencyMs": 80, "costUsdPer1k": 0.2 },
           "best": false
         },
         {
-          "label": "Cut B entirely",
-          "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": 0,
-            "latencyMs": -30,
-            "costUsdPer1k": -0.12
-          },
+          "label": "Stuff twenty extra pages so the wait feels earned",
+          "metrics": { "recallAtK": 0.02, "faithfulness": -0.12, "latencyMs": 220, "costUsdPer1k": 0.8 },
           "best": false
         }
       ],
-      "explanation": "RRF discards score confidence; weighted schemes reclaim it when distributions behave.",
+      "explanation": "Two lookups raise wait and cost. Parallel helps; the slower list still sets the floor.",
+      "hint1": "Lower is better on wait and bill.",
+      "hint2": "Parallel is not free. You still pay both indexes.",
+      "reveal": "Keep the mix if the page arrives more often. Speed and cost are the bill for two lookups.",
       "xpBase": 46
     },
     {
@@ -1072,15 +770,13 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Exact-string intents favor the lexical channel because…",
-      "choices": [
-        "Embeddings preserve punctuation best",
-        "Semantic search bans symbols",
-        "SKU, error-code, and acronym identity survives indexing verbatim",
-        "Lexical search lowercases everything away"
-      ],
-      "answerIndex": 2,
-      "explanation": "Sublexical fidelity is the lexical channel's home turf.",
+      "prompt": "An empty list should contribute…",
+      "choices": ["Zero", "Rank 1 for every leftover page", "Yesterday’s raw scores"],
+      "answerIndex": 0,
+      "explanation": "No results means no vote. Invented ranks bury the hit.",
+      "hint1": "Missing is not first place.",
+      "hint2": "Do not recycle raw scores to fill a hole.",
+      "reveal": "Empty list = 0. That is the honest fuse.",
       "xpBase": 30
     },
     {
@@ -1089,15 +785,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "α·sparse + (1−α)·dense only means something when…",
+      "prompt": "A smoother of 0 in 1 / (smoother + rank)…",
       "choices": [
-        "Channel scores share a calibrated scale",
-        "α stays fixed at 0.5",
-        "Both models share a tokenizer",
-        "Latency budgets align"
+        "Lets one lucky first place dominate",
+        "Turns off both lookups",
+        "Makes raw scores comparable"
       ],
       "answerIndex": 0,
-      "explanation": "Weights multiply meaningless units unless normalization precedes them.",
+      "explanation": "Rank 1 becomes twice rank 2. Small shuffles swing the head.",
+      "hint1": "Think 1/1 versus 1/2.",
+      "hint2": "Sixty flattens that cliff.",
+      "reveal": "Zero smoother over-rewards rank 1. Restore a smoother near 60.",
       "xpBase": 32
     },
     {
@@ -1106,15 +804,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "RRF trades away…",
+      "prompt": "Speed in this altitude tracks…",
       "choices": [
-        "Tokenization consistency",
-        "Query understanding",
-        "Index size",
-        "Score magnitude info, in exchange for rank robustness"
+        "Wait before the first word, raised by two lookups",
+        "How colorful the ranking looks",
+        "Whether the filename is short"
       ],
-      "answerIndex": 3,
-      "explanation": "Ranks discard how confident each system was.",
+      "answerIndex": 0,
+      "explanation": "The slower list sets the floor even when both run together.",
+      "hint1": "Lower is better.",
+      "hint2": "Think first-word wait, not decoration.",
+      "reveal": "Speed is wait. Two lookups raise it. Parallel does not erase the slower list.",
       "xpBase": 32
     },
     {
@@ -1123,16 +823,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Per-query min-max normalization collapses when…",
+      "prompt": "Cost in this altitude tracks…",
       "choices": [
-        "Queries exceed 512 tokens",
-        "One outlier stretches the range, crushing every peer",
-        "Documents arrive pre-chunked",
-        "k surpasses corpus size"
+        "What you paid to query both indexes and read the merged pages",
+        "How many synonyms you invented",
+        "Whether the map uses gold ink"
       ],
-      "answerIndex": 1,
-      "explanation": "A single extreme score flattens all other normalized values toward zero.",
-      "xpBase": 34
+      "answerIndex": 0,
+      "explanation": "You pay for both lookups and for the pages the writer reads.",
+      "hint1": "Lower is better.",
+      "hint2": "Two indexes are not a free extra.",
+      "reveal": "Cost is both lookups plus the merged pages. Lower is better.",
+      "xpBase": 32
     },
     {
       "id": "hybrid-rrf.d4.q5",
@@ -1140,18 +842,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO red flags that your fusion weight α is mis-set.",
+      "prompt": "Pick TWO fuse failures that hide the needed page.",
       "choices": [
-        "p99 latency moves 3 ms",
-        "Exact-term queries slip past page one",
-        "Disk usage dips overnight",
-        "String-match noise crowns conceptual queries"
+        "Adding raw keyword scores to meaning scores",
+        "Inventing rank 1 for an empty list",
+        "Labeling your own asks",
+        "Keeping a smoother near 60"
       ],
-      "answerIndices": [
-        1,
-        3
-      ],
-      "explanation": "Wrong α pushes each intent toward the channel that serves it worst.",
+      "answerIndices": [0, 1],
+      "explanation": "Raw sums and fake first places bury hits. A normal smoother does not.",
+      "hint1": "Think units and empty lists.",
+      "hint2": "Sixty is the usual fix, not the bug.",
+      "reveal": "Raw-score add and invented ranks fail. A smoother near 60 is the default.",
       "xpBase": 34
     },
     {
@@ -1160,20 +862,18 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Sequence an eval-driven weight tune.",
+      "prompt": "Order a fuse-failure debug.",
       "steps": [
-        "Sweep α on a frozen holdout",
-        "Freeze labeled queries per intent",
-        "Ship behind slice-level monitors",
-        "Compare ranking metrics per slice"
+        "Re-score Recall@k, wait, and bill",
+        "Check whether a list was empty or scores were added raw",
+        "Restore rank votes and a smoother near 60",
+        "Reproduce the buried page"
       ],
-      "correctOrder": [
-        1,
-        0,
-        3,
-        2
-      ],
-      "explanation": "Labels, sweep, sliced read-out, then a guarded ship.",
+      "correctOrder": [3, 1, 2, 0],
+      "explanation": "See the miss, find the bad mix, restore an honest fuse, then measure.",
+      "hint1": "Start from the buried page, not from a new model.",
+      "hint2": "Empty list and raw add are the usual culprits.",
+      "reveal": "Reproduce, diagnose empty/raw, restore ranks plus 60, then re-score.",
       "xpBase": 36
     },
     {
@@ -1182,22 +882,16 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Prescribe the fix for each symptom.",
+      "prompt": "Match each failure to its fix.",
       "pairs": [
-        {
-          "left": "Acronym asks tanking",
-          "right": "Raise sparse weight"
-        },
-        {
-          "left": "Paraphrase recall sagging",
-          "right": "Raise dense weight"
-        },
-        {
-          "left": "Channels fight over scale",
-          "right": "Normalize or fuse by rank"
-        }
+        { "left": "Empty list", "right": "Add zero, not rank 1" },
+        { "left": "Raw score sum", "right": "Fuse by place instead" },
+        { "left": "Smoother of 0", "right": "Restore a value near 60" }
       ],
-      "explanation": "Diagnose the slice, then steer the weight — not the corpus.",
+      "explanation": "Three common wrecks, three honest repairs.",
+      "hint1": "Each symptom has a matching repair.",
+      "hint2": "Zero, raw add, and no smoother are the trio.",
+      "reveal": "Empty → 0. Raw → ranks. Smoother 0 → near 60.",
       "xpBase": 34
     },
     {
@@ -1206,15 +900,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Embeddings may pull 'RAG' toward fleece blankets because…",
+      "prompt": "Parallel lookups do not make the second list free because…",
       "choices": [
-        "Acronyms lack legal vectors",
-        "Uppercase breaks encoders",
-        "Co-occurrence tugs the token toward fabric senses",
-        "Vectors cap at 26 letters"
+        "You still wait for the slower list and pay both indexes",
+        "Parallelism is banned in search",
+        "Meaning lookup cannot run beside keywords"
       ],
-      "answerIndex": 2,
-      "explanation": "Distributional neighbors mirror co-occurrence, not intended expansions.",
+      "answerIndex": 0,
+      "explanation": "The floor is the slower list. The bill is both queries plus the pages you read.",
+      "hint1": "Floor, not sum of waits, plus two bills.",
+      "hint2": "Lower wait and lower cost are the goals.",
+      "reveal": "You wait for the slower lookup and pay both. Parallel is not free.",
       "xpBase": 32
     },
     {
@@ -1223,15 +919,13 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Novel part codes favor lexical search since…",
-      "choices": [
-        "Unseen rare tokens still carry decisive IDF through the index",
-        "Embeddings interpolate any string perfectly",
-        "Codes arrive pre-embedded",
-        "IDF saturates at zero"
-      ],
+      "prompt": "A fuse that does not move Recall@k but raises wait is…",
+      "choices": ["A bill you can measure and drop", "Required for Faithfulness", "Proof one list is broken"],
       "answerIndex": 0,
-      "explanation": "Lexical lookup needs no prior exposure to the exact string.",
+      "explanation": "If the page does not arrive more often, extra wait is waste.",
+      "hint1": "Unmoved find-it bar plus slower first word is the tell.",
+      "hint2": "Faithfulness is not a gift of a second index.",
+      "reveal": "Keep the cheaper mix that still finds the page.",
       "xpBase": 32
     },
     {
@@ -1240,15 +934,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A new product line shifts the corpus; static α rots. First response?",
+      "prompt": "Which way is good on the new dials?",
       "choices": [
-        "Pin α higher on principle",
-        "Re-tune weights on freshly labeled traffic",
-        "Freeze ingestion pipelines",
-        "Delete stale slices"
+        "Higher Recall@k and Faithfulness. Lower wait and cost.",
+        "Higher wait proves the mix is serious",
+        "Higher cost means the writer will stay honest"
       ],
-      "answerIndex": 1,
-      "explanation": "Fusion parameters are living config tied to distribution health.",
+      "answerIndex": 0,
+      "explanation": "The two percent bars want up. Speed and cost want down.",
+      "hint1": "Percent bars up. Wait and bill down.",
+      "hint2": "These are the bot, not your grade.",
+      "reveal": "Find-it and stuck-to-it go up. Wait and bill go down.",
       "xpBase": 34
     },
     {
@@ -1256,41 +952,29 @@
       "worldId": "hybrid-rrf",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Swap hand-tuned BM25 for SPLADE in the hybrid path?",
-      "situation": "Offline, SPLADE's learned expansion lifts tail recall six points. Expansion terms balloon candidate sets; retriever p99 sits at 74 ms against an 80 ms SLO.",
+      "prompt": "A vendor’s default mix flopped on your catalog and support corpus.",
+      "situation": "You shipped the blog’s 50/50 weights. On 200 labeled internal queries the mix loses to keyword-only on SKUs and to meaning-only on paraphrases. Leadership wants to know why the default lied.",
       "options": [
         {
-          "label": "Canary SPLADE with budgeted top-k and a latency kill-switch",
-          "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.3
-          },
+          "label": "Score keyword-only, meaning-only, and the fused mix on your labeled asks",
+          "metrics": { "recallAtK": 0.24, "faithfulness": 0.12, "latencyMs": 40, "costUsdPer1k": 0.2 },
           "best": true
         },
         {
-          "label": "Enable maximum expansion fleet-wide at once",
-          "metrics": {
-            "recallAtK": 0.16,
-            "faithfulness": -0.02,
-            "latencyMs": 260,
-            "costUsdPer1k": 0.9
-          },
+          "label": "Trust the vendor average and ship anyway",
+          "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -10, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Fall back to dense-only to defend the SLO",
-          "metrics": {
-            "recallAtK": -0.12,
-            "faithfulness": 0.01,
-            "latencyMs": -40,
-            "costUsdPer1k": -0.2
-          },
+          "label": "Retune from one complaint and skip a hold-out",
+          "metrics": { "recallAtK": -0.05, "faithfulness": -0.08, "latencyMs": 20, "costUsdPer1k": 0.1 },
           "best": false
         }
       ],
-      "explanation": "Learned sparse pays when budgeted; guardrails keep p99 honest.",
+      "explanation": "Someone else’s weights are a guess. Your labeled asks pick the mix.",
+      "hint1": "The blog used other people’s traffic.",
+      "hint2": "Do not ship a default, and do not tune on one ticket.",
+      "reveal": "Build a labeled set. Score all three systems there. That score is the decision.",
       "xpBase": 52
     },
     {
@@ -1298,41 +982,29 @@
       "worldId": "hybrid-rrf",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Aggregate nDCG held flat after the dense upgrade, yet tail queries regressed.",
-      "situation": "A tokenizer change silently crippled the sparse channel mid-sprint. Fusion absorbed the loss, hiding a seven-point slice drop from every dashboard.",
+      "prompt": "Catalog traffic wants codes. Support traffic wants paraphrases. One static mix is losing both.",
+      "situation": "You can lean keyword on SKU-shaped asks and meaning on reworded tickets. Product wants one frozen number for the year.",
       "options": [
         {
-          "label": "Stand up per-channel evals with slice-level alerting on fusion inputs",
-          "metrics": {
-            "recallAtK": 0.14,
-            "faithfulness": 0.05,
-            "latencyMs": 25,
-            "costUsdPer1k": 0.15
-          },
+          "label": "Lean keyword on codes and meaning on rewords, then freeze until the next measured change",
+          "metrics": { "recallAtK": 0.26, "faithfulness": 0.1, "latencyMs": 20, "costUsdPer1k": 0.1 },
           "best": true
         },
         {
-          "label": "Watch the aggregate metric harder",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
+          "label": "Pick one global weight and ignore query shape",
+          "metrics": { "recallAtK": -0.08, "faithfulness": -0.04, "latencyMs": 0, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Expose raw failures to users as a detector",
-          "metrics": {
-            "recallAtK": -0.2,
-            "faithfulness": -0.1,
-            "latencyMs": -10,
-            "costUsdPer1k": -0.05
-          },
+          "label": "Retune the mix after every ticket",
+          "metrics": { "recallAtK": -0.06, "faithfulness": -0.06, "latencyMs": 40, "costUsdPer1k": 0.15 },
           "best": false
         }
       ],
-      "explanation": "Fusion masks component rot; only channel-isolated evals catch it early.",
+      "explanation": "Lean on purpose, then freeze. One complaint is not a new eval.",
+      "hint1": "Codes and paraphrases want different leans.",
+      "hint2": "Freeze after you measure. Do not chase tickets.",
+      "reveal": "Route the lean by ask shape. Freeze the mix until the next labeled check.",
       "xpBase": 52
     },
     {
@@ -1340,41 +1012,29 @@
       "worldId": "hybrid-rrf",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "k=10 spikes rank-1 noise; k=200 flattens fused separation. Now what?",
-      "situation": "Your sweep traces a U curve: tiny k overweights jitter at the head, huge k washes out the gap between good and great. A weighted-RRF variant is available.",
+      "prompt": "The corpus grew a new product line and last quarter’s weights quietly rotted.",
+      "situation": "New SKUs and new help articles landed. Recall@k sagged. Wait and cost held. Someone proposes pinning the old weights forever so the dashboard stays calm.",
       "options": [
         {
-          "label": "Grid k and per-retriever weights against holdout nDCG@10, then freeze",
-          "metrics": {
-            "recallAtK": 0.12,
-            "faithfulness": 0.04,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.05
-          },
+          "label": "Re-label fresh traffic and re-score the mix before you change weights",
+          "metrics": { "recallAtK": 0.2, "faithfulness": 0.08, "latencyMs": 30, "costUsdPer1k": 0.15 },
           "best": true
         },
         {
-          "label": "Adopt the library default permanently",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": 0,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
+          "label": "Pin last quarter’s weights on principle",
+          "metrics": { "recallAtK": -0.12, "faithfulness": -0.04, "latencyMs": 0, "costUsdPer1k": 0 },
           "best": false
         },
         {
-          "label": "Tie k to nightly corpus size for adaptivity",
-          "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.02,
-            "latencyMs": 5,
-            "costUsdPer1k": 0
-          },
+          "label": "Delete the new pages so the old mix looks fine",
+          "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": -0.1 },
           "best": false
         }
       ],
-      "explanation": "Treat k as a tuned hyperparameter validated on held-out ranking data.",
+      "explanation": "Weights are living config. Fresh labels come before a new mix.",
+      "hint1": "The corpus moved. The old mix did not.",
+      "hint2": "Measure first. Do not hide new pages.",
+      "reveal": "Label new traffic, re-score, then change weights. Do not freeze a rotting mix.",
       "xpBase": 52
     },
     {
@@ -1383,16 +1043,14 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "SPLADE improves on BM25 chiefly via…",
-      "choices": [
-        "GPU-exclusive execution",
-        "Learned, context-aware term-expansion weights",
-        "Abandoning inverted indexes",
-        "Needing no training data"
-      ],
-      "answerIndex": 1,
-      "explanation": "Neural expansion stays sparse and index-friendly while learning what terms matter.",
-      "xpBase": 38
+      "prompt": "A vendor default mix is…",
+      "choices": ["A starting guess on other people’s traffic", "Proof your corpus is solved", "Required by rank fusion"],
+      "answerIndex": 0,
+      "explanation": "Defaults shortlist. Your labeled asks decide.",
+      "hint1": "Other people’s queries are not yours.",
+      "hint2": "Rank fusion does not lock a 50/50 mix.",
+      "reveal": "Use a default to start. Score it on your questions before you ship.",
+      "xpBase": 36
     },
     {
       "id": "hybrid-rrf.d5.q2",
@@ -1400,16 +1058,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "'Correlated channel failure' describes…",
+      "prompt": "Before you change weights you should…",
       "choices": [
-        "Shared preprocessing bugs hiding inside fusion",
-        "One channel lagging the other",
-        "Tie-breaking disagreements",
-        "Cost doubling per query"
+        "Score keyword-only, meaning-only, and the fused mix on the same labeled set",
+        "Copy the loudest blog post",
+        "Mute a list so the dashboard moves"
       ],
       "answerIndex": 0,
-      "explanation": "If both eyes share the same cataract, averaging changes nothing.",
-      "xpBase": 40
+      "explanation": "Three systems, one question set. That comparison is the decision.",
+      "hint1": "You need a baseline for each lane.",
+      "hint2": "Same asks, three rankings.",
+      "reveal": "Label, score all three, then pick. Do not mute a list to chase a chart.",
+      "xpBase": 38
     },
     {
       "id": "hybrid-rrf.d5.q3",
@@ -1417,16 +1077,14 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Very low k in RRF invites…",
-      "choices": [
-        "Underflow exceptions",
-        "Embedding cache thrash",
-        "Head-heavy scores that amplify rank jitter",
-        "Corpus truncation"
-      ],
-      "answerIndex": 2,
-      "explanation": "Small k concentrates weight at rank 1, so tiny reshuffles rock the fused head.",
-      "xpBase": 42
+      "prompt": "Catalog codes should lean…",
+      "choices": ["More keyword weight, with meaning still voting", "Meaning only", "A weekly random mix"],
+      "answerIndex": 0,
+      "explanation": "Codes want BM25. Keep a meaning vote so paraphrases still land.",
+      "hint1": "Lean, do not mute.",
+      "hint2": "SKUs are keyword-shaped.",
+      "reveal": "Raise keyword weight on codes. Keep meaning in the mix.",
+      "xpBase": 36
     },
     {
       "id": "hybrid-rrf.d5.q4",
@@ -1434,16 +1092,14 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Weighted RRF augments the sum of 1/(k+rank) with…",
-      "choices": [
-        "A learned scalar per document",
-        "Position-free constants",
-        "Token-frequency priors",
-        "A per-retriever weight on each rank term"
-      ],
-      "answerIndex": 3,
-      "explanation": "Weights restore eval-driven channel steering while keeping rank robustness.",
-      "xpBase": 42
+      "prompt": "Reworded support asks should lean…",
+      "choices": ["More meaning weight, with keywords still voting", "Keyword only", "Whatever the last ticket demanded"],
+      "answerIndex": 0,
+      "explanation": "Paraphrases want meaning. Keep keywords for the code hiding in the ticket.",
+      "hint1": "Lean, do not mute.",
+      "hint2": "One ticket is not an eval.",
+      "reveal": "Raise meaning weight on paraphrases. Freeze after you measure.",
+      "xpBase": 36
     },
     {
       "id": "hybrid-rrf.d5.q5",
@@ -1451,19 +1107,19 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO defensible reasons to choose rank fusion over linear score fusion.",
+      "prompt": "Pick TWO production-mix habits.",
       "choices": [
-        "It strictly dominates linear fusion in accuracy",
-        "Scorers are heterogeneous and uncalibrated",
-        "It obviates reranking stages",
-        "Retriever swaps land often; recalibration tax is real"
+        "Freeze the mix until the next measured change",
+        "Re-label when the corpus shifts",
+        "Retune from a single complaint",
+        "Ship a vendor 50/50 with no hold-out"
       ],
-      "answerIndices": [
-        1,
-        3
-      ],
-      "explanation": "Rank fusion buys robustness under churn, not guaranteed superiority.",
-      "xpBase": 44
+      "answerIndices": [0, 1],
+      "explanation": "Measure, then freeze. Fresh labels when the corpus moves.",
+      "hint1": "Tickets are not a golden set.",
+      "hint2": "Defaults need your questions.",
+      "reveal": "Freeze after a labeled check. Relabel when the corpus moves.",
+      "xpBase": 40
     },
     {
       "id": "hybrid-rrf.d5.q6",
@@ -1471,21 +1127,19 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Stage an expert-grade hybrid rollout.",
+      "prompt": "Order a production mix change.",
       "steps": [
-        "Shadow the candidate channel on live traffic",
-        "Report per-channel metrics offline",
-        "Canary with interleaving before widening",
-        "Sweep fusion parameters on holdout slices"
+        "Ship the winning mix and freeze it",
+        "Label a fresh hold-out of real asks",
+        "Score keyword-only, meaning-only, and the fuse",
+        "Compare Recall@k, wait, and bill"
       ],
-      "correctOrder": [
-        0,
-        1,
-        3,
-        2
-      ],
-      "explanation": "Shadow, isolate channels, sweep parameters, then interleave in canary.",
-      "xpBase": 44
+      "correctOrder": [1, 2, 3, 0],
+      "explanation": "Labels, three-way score, trade-off read, then a frozen ship.",
+      "hint1": "You cannot compare without labels.",
+      "hint2": "Wait and bill sit beside Recall@k.",
+      "reveal": "Label, score three ways, read the bars, ship and freeze.",
+      "xpBase": 40
     },
     {
       "id": "hybrid-rrf.d5.q7",
@@ -1493,23 +1147,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each artifact to its role.",
+      "prompt": "Match each production move to its result.",
       "pairs": [
-        {
-          "left": "SPLADE",
-          "right": "Learned sparse expansion"
-        },
-        {
-          "left": "Interleaving",
-          "right": "Online preference signal"
-        },
-        {
-          "left": "Fusion k",
-          "right": "Rank smoothing dial"
-        }
+        { "left": "Copied default", "right": "A guess on someone else’s traffic" },
+        { "left": "Labeled three-way score", "right": "Your mix, with a reason" },
+        { "left": "Ticket chasing", "right": "A rotting, noisy weight" }
       ],
-      "explanation": "Model, measurement method, hyperparameter — three levers, one stack.",
-      "xpBase": 42
+      "explanation": "Measure on your asks. Defaults and tickets are not evals.",
+      "hint1": "Only one of these is evidence.",
+      "hint2": "Ticket chasing overfits.",
+      "reveal": "Defaults guess. Labels decide. Tickets rot the mix.",
+      "xpBase": 38
     },
     {
       "id": "hybrid-rrf.d5.q8",
@@ -1517,16 +1165,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Ablations show hybrid gains evaporate under your cross-encoder. Honest call?",
+      "prompt": "When the corpus shifts, first response is…",
       "choices": [
-        "Keep the simpler dense-plus-rerank path if quality holds",
-        "Ship every channel for resume value",
-        "Retire the evaluation harness",
-        "Randomize routing per user"
+        "Re-label fresh traffic, then consider new weights",
+        "Pin the old mix so charts stay calm",
+        "Delete the new pages"
       ],
       "answerIndex": 0,
-      "explanation": "Architectural simplicity is a feature when measured parity exists.",
-      "xpBase": 40
+      "explanation": "Fresh labels come before a new mix. Hiding pages is not a fix.",
+      "hint1": "The documents moved.",
+      "hint2": "Calm charts are not the goal.",
+      "reveal": "Relabel, re-score, then change weights if the bars say so.",
+      "xpBase": 36
     },
     {
       "id": "hybrid-rrf.d5.q9",
@@ -1534,16 +1184,18 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Tuning k on the same queries you report on yields…",
+      "prompt": "Wait and cost belong in the production read because…",
       "choices": [
-        "Slower grid sweeps",
-        "Leaked, optimistic quality estimates",
-        "Smaller serving indexes",
-        "Higher reported faithfulness"
+        "Two lookups are a bill, even when Recall@k rises",
+        "Lower bars prove the writer is honest",
+        "Vendors invoice only for meaning lookup"
       ],
-      "answerIndex": 1,
-      "explanation": "Hyperparameters must meet data they have never seen.",
-      "xpBase": 40
+      "answerIndex": 0,
+      "explanation": "A mix that finds the page can still miss an SLO. Read all four dials.",
+      "hint1": "Higher find-it is not a blank check.",
+      "hint2": "Lower wait and bill still matter.",
+      "reveal": "Score Recall@k beside wait and cost. Ship the mix that holds the budget.",
+      "xpBase": 38
     },
     {
       "id": "hybrid-rrf.d5.q10",
@@ -1551,15 +1203,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Strongest structural defense against fusion masking regressions?",
+      "prompt": "Hybrid is often better than one list, but you still measure because…",
       "choices": [
-        "Isolated per-channel eval gates in CI",
-        "A larger k",
-        "Quarterly manual reviews only",
-        "Disabling canaries"
+        "A bad fuse or bad weight can hide the page",
+        "Rank fusion is illegal without a vendor stamp",
+        "Meaning lookup cannot run in production"
       ],
       "answerIndex": 0,
-      "explanation": "Component visibility is the antidote to blended-metric blindness.",
+      "explanation": "Complementary lists help until the mix is wrong. Your asks are the proof.",
+      "hint1": "Often is not always.",
+      "hint2": "Failures from the last altitude still apply.",
+      "reveal": "Measure. Hybrid is a tool, not a guarantee.",
       "xpBase": 38
     }
   ]

@@ -381,6 +381,101 @@ export const lessons: Lesson[] = [
     ],
     sandbox: 'none',
   },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 1,
+    panels: [
+      {
+        title: 'One list always misses',
+        body: 'Keyword lookup needs the same words. Meaning lookup needs the same idea. A part number and a paraphrase fail on opposite lists. Run both, then merge into one ranking.',
+        visual: 'two-lists',
+        caption: 'Keyword list and meaning list. Each misses what the other finds.',
+      },
+      {
+        title: 'Name the pair hybrid',
+        body: 'Running both lookups and merging into one ranking is hybrid search. Neither list is the whole system. How you merge is a later lesson. First, keep both doors open.',
+        visual: 'name-hybrid',
+        caption: 'Hybrid = both lists, then one ranking.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 2,
+    panels: [
+      {
+        title: 'Do not add the two scores',
+        body: 'Keyword scores and meaning scores live on different scales. Adding them is noise. Use each page’s place on each list, then add those place-votes.',
+        visual: 'rank-not-score',
+        caption: 'Place on the list counts. Raw scores do not mix.',
+      },
+      {
+        title: 'Name the fuse RRF',
+        body: 'Reciprocal rank fusion scores a page as 1 over (60 plus its rank), once per list, then sums. A page missing a list adds nothing. Agreement from both lists rises.',
+        visual: 'name-rrf',
+        caption: 'RRF = sum of 1 / (60 + rank) from each list.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 3,
+    panels: [
+      {
+        title: 'Lean on the list that fits',
+        body: 'Equal votes treat a noisy list like a sharp one. Give more weight to the list that usually finds the page. Keyword weight helps codes. Meaning weight helps reworded asks.',
+        visual: 'weight-knobs',
+        caption: 'Weight the useful list. Do not mute the other.',
+      },
+      {
+        title: 'Name BM25 and the two scores',
+        body: 'The keyword scorer is BM25. Then track two jobs: Recall@k — did the needed page make the cut? Faithfulness — did the write stay on those pages?',
+        visual: 'named-scores-hybrid',
+        caption: 'BM25 = keyword ranker. Recall@k = found it. Faithfulness = stuck to it.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 4,
+    panels: [
+      {
+        title: 'A bad fuse hides the page',
+        body: 'Adding raw scores, inventing a rank for an empty list, or using no smoother can bury the hit. A missing list must add zero. A smoother near 60 stops one lucky first place from dominating.',
+        visual: 'fuse-fail',
+        caption: 'Bad mix: raw scores, empty list, or no smoother.',
+      },
+      {
+        title: 'Two lookups wait and bill',
+        body: 'You run two lookups before the write. Wait is time to the first word. Cost is what you paid to query both indexes and read the merged pages. Parallel helps; the slower list still sets the floor.',
+        visual: 'dual-retrieve',
+        caption: 'Speed = wait. Cost = both lookups plus the pages you read.',
+      },
+    ],
+    sandbox: 'none',
+  },
+  {
+    worldId: 'hybrid-rrf',
+    depth: 5,
+    panels: [
+      {
+        title: 'Ship the mix you measured',
+        body: 'Copying someone else’s weights is a guess. Label real queries. Score keyword-only, meaning-only, and the fused mix. Keep the mix that moves your bars.',
+        visual: 'measure-mix',
+        caption: 'Your labeled asks pick the weights.',
+      },
+      {
+        title: 'Lean lexical or meaning on purpose',
+        body: 'Catalog codes want more keyword weight. Support paraphrases want more meaning weight. Freeze the mix until the next measured change. Do not retune from one complaint.',
+        visual: 'lean-mix',
+        caption: 'Codes lean keyword. Rewords lean meaning. Then freeze.',
+      },
+    ],
+    sandbox: 'none',
+  },
 ]
 
 export function getLesson(worldId: string, depth: number): Lesson | undefined {

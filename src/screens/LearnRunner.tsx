@@ -63,6 +63,18 @@ import {
   SkipCanMissVisual,
   TwoIndexesVisual,
 } from '../design/visuals/World4Visuals'
+import {
+  DualRetrieveVisual,
+  FuseFailVisual,
+  LeanMixVisual,
+  MeasureMixVisual,
+  NameHybridVisual,
+  NameRrfVisual,
+  NamedScoresHybridVisual,
+  RankNotScoreVisual,
+  TwoListsVisual,
+  WeightKnobsVisual,
+} from '../design/visuals/World5Visuals'
 import { ChunksVisual, MetricsRadar, PipelineDiagram, RerankBars } from '../design/visuals/PipelineDiagram'
 import { LinkifiedText } from '../design/GlossaryTip'
 import { getGlossary } from '../design/GlossaryTip'
@@ -84,7 +96,13 @@ import {
 type Step = PlayStep
 
 function hideTeachChrome(worldId: string | undefined): boolean {
-  return worldId === 'rag-basics' || worldId === 'chunking' || worldId === 'embeddings' || worldId === 'vector-search'
+  return (
+    worldId === 'rag-basics' ||
+    worldId === 'chunking' ||
+    worldId === 'embeddings' ||
+    worldId === 'vector-search' ||
+    worldId === 'hybrid-rrf'
+  )
 }
 
 function VisualFor({
@@ -163,6 +181,22 @@ function VisualFor({
     if (depth === 3) return <SkipCanMissVisual />
     if (depth === 4) return <FilterFirstVisual />
     return <ScaleChoiceVisual />
+  }
+  if (worldId === 'hybrid-rrf') {
+    if (visual === 'two-lists') return <TwoListsVisual />
+    if (visual === 'name-hybrid') return <NameHybridVisual />
+    if (visual === 'rank-not-score') return <RankNotScoreVisual />
+    if (visual === 'name-rrf') return <NameRrfVisual />
+    if (visual === 'weight-knobs') return <WeightKnobsVisual />
+    if (visual === 'named-scores-hybrid') return <NamedScoresHybridVisual />
+    if (visual === 'fuse-fail') return <FuseFailVisual />
+    if (visual === 'dual-retrieve') return <DualRetrieveVisual />
+    if (visual === 'measure-mix') return <MeasureMixVisual />
+    if (visual === 'lean-mix') return <LeanMixVisual />
+    if (depth != null && depth <= 2) return <TwoListsVisual />
+    if (depth === 3) return <WeightKnobsVisual />
+    if (depth === 4) return <FuseFailVisual />
+    return <MeasureMixVisual />
   }
   if (visual === 'look-first') return <LookFirstVisual />
   if (visual === 'closed-open') return <ClosedOpenVisual />

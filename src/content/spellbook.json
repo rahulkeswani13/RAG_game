@@ -122,26 +122,26 @@
   {
     "id": "bm25",
     "glossaryTerm": "bm25",
-    "worldId": "embeddings",
+    "worldId": "hybrid-rrf",
     "definition": "Keyword scorer that loves exact codes and rare terms.",
-    "example": "E-4471 hits the sparse index even when the vector blurs it.",
-    "antiPattern": "Dense-only search on SKUs, error codes, and legal tokens."
+    "example": "E-4471 hits the keyword index even when meaning lookup blurs it.",
+    "antiPattern": "Meaning-only search on SKUs, error codes, and legal tokens."
   },
   {
     "id": "hybrid",
     "glossaryTerm": "hybrid",
     "worldId": "hybrid-rrf",
-    "definition": "Vector plus BM25 in parallel, fused into one ranking.",
-    "example": "Paraphrase from dense, part numbers from sparse, merged.",
-    "antiPattern": "Picking only one retriever because the demo looked clean."
+    "definition": "Keyword lookup and meaning lookup, merged into one ranking.",
+    "example": "Paraphrase from meaning, part numbers from keywords, then one list.",
+    "antiPattern": "Picking only one lookup because the demo looked clean."
   },
   {
     "id": "rrf",
     "glossaryTerm": "rrf",
     "worldId": "hybrid-rrf",
     "definition": "Reciprocal rank fusion — merge lists without comparing raw scores.",
-    "example": "1/(k+rank) from dense and sparse, then cut top-k.",
-    "antiPattern": "Adding BM25 scores to cosine as if they share units."
+    "example": "1/(60+rank) from each list, then cut top-k.",
+    "antiPattern": "Adding keyword scores to meaning scores as if they share units."
   },
   {
     "id": "rerank",
