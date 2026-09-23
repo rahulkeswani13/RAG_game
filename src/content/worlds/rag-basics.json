@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "The assistant invented a policy that does not exist.",
       "situation": "A customer asks about returns. The bot says “free returns for a year.” The handbook was never opened. The bot answered from memory.",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Customer question",
+        "inputText": "What is the return window?"
+      },
       "options": [
         {
           "label": "Make the voice sound more confident",
@@ -24,7 +29,16 @@
             "latencyMs": -100,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Free returns for a year."
+              }
+            ],
+            "consequence": "The handbook stays closed. A surer voice does not add the policy."
+          }
         },
         {
           "label": "Look up the handbook, then answer from those pages",
@@ -34,7 +48,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "Returns: 30 days, receipt required."
+              },
+              {
+                "label": "Reply",
+                "text": "Returns are 30 days with a receipt."
+              }
+            ],
+            "consequence": "The reply quotes the page that was opened."
+          }
         },
         {
           "label": "Answer even faster without looking",
@@ -44,7 +71,16 @@
             "latencyMs": -300,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Free returns for a year."
+              }
+            ],
+            "consequence": "The reply is faster, and the handbook is still closed."
+          }
         }
       ],
       "explanation": "Look up first, then write. Confident guessing is still guessing.",
@@ -57,6 +93,11 @@
       "kind": "scenario",
       "prompt": "The handbook is a month out of date. Answers come out wrong.",
       "situation": "The published return window changed Monday. The assistant still quotes last month because it never opened the current page.",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Customer question",
+        "inputText": "How long do I have to return this?"
+      },
       "options": [
         {
           "label": "Open the current handbook page and answer from it",
@@ -66,7 +107,20 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "Returns: 14 days. Updated Monday."
+              },
+              {
+                "label": "Reply",
+                "text": "You have 14 days."
+              }
+            ],
+            "consequence": "The reply follows the page that is current."
+          }
         },
         {
           "label": "Stop answering questions about returns",
@@ -76,7 +130,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "I cannot help with returns."
+              }
+            ],
+            "consequence": "The current page exists. The customer gets no answer."
+          }
         },
         {
           "label": "Guess harder from last month’s memory",
@@ -86,7 +149,16 @@
             "latencyMs": -100,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "You have 30 days."
+              }
+            ],
+            "consequence": "Last month’s memory misses the page that changed Monday."
+          }
         }
       ],
       "explanation": "Update the source you look at. Fresh pages, right answers.",
@@ -99,6 +171,11 @@
       "kind": "scenario",
       "prompt": "You pasted the whole manual for one question.",
       "situation": "To answer one returns question, you dump every policy PDF into the prompt. The answer is slow, muddy, and mixes unrelated pages.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "What is the return window?"
+      },
       "options": [
         {
           "label": "Hand over just the few pages that mention returns",
@@ -108,7 +185,16 @@
             "latencyMs": -400,
             "costUsdPer1k": -0.5
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Handed over",
+                "text": "Returns: 30 days."
+              }
+            ],
+            "consequence": "One relevant page. The reply stays on returns."
+          }
         },
         {
           "label": "Paste every PDF twice to be safe",
@@ -118,7 +204,16 @@
             "latencyMs": 900,
             "costUsdPer1k": 1.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Handed over",
+                "text": "Returns, travel, dress code, then the same PDFs again."
+              }
+            ],
+            "consequence": "The pile doubles. The reply mixes unrelated pages."
+          }
         },
         {
           "label": "Delete random half-pages to make the pile smaller",
@@ -128,7 +223,16 @@
             "latencyMs": -200,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Handed over",
+                "text": "A torn returns page. The window is missing."
+              }
+            ],
+            "consequence": "A random cut drops the line that answers."
+          }
         }
       ],
       "explanation": "A few relevant pages beat a pile of paper. Look up, then trim.",
@@ -345,6 +449,11 @@
       "kind": "scenario",
       "prompt": "A support bot invents a return policy that does not exist.",
       "situation": "The chatbot tells customers returns are free for a year. The real policy is 30 days. The bot was never given the policy document.",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Customer question",
+        "inputText": "Are returns free for a year?"
+      },
       "options": [
         {
           "label": "Add the real policy doc to the index and answer from it",
@@ -354,7 +463,20 @@
             "latencyMs": 150,
             "costUsdPer1k": 0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "Returns: 30 days."
+              },
+              {
+                "label": "Reply",
+                "text": "No. Returns are 30 days."
+              }
+            ],
+            "consequence": "The policy page is in the index. The reply uses it."
+          }
         },
         {
           "label": "Prompt it harder: never make things up",
@@ -364,7 +486,20 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "No policy page in the index."
+              },
+              {
+                "label": "Reply",
+                "text": "Returns are free for a year."
+              }
+            ],
+            "consequence": "A stricter prompt does not insert the missing page."
+          }
         },
         {
           "label": "Fine the model for every wrong answer",
@@ -374,7 +509,20 @@
             "latencyMs": 50,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "No policy page in the index."
+              },
+              {
+                "label": "Reply",
+                "text": "Returns are free for a year."
+              }
+            ],
+            "consequence": "A penalty does not add the page the index lacks."
+          }
         }
       ],
       "explanation": "Give it the source to look up. Pleading with a prompt does not add missing pages.",
@@ -387,6 +535,11 @@
       "kind": "scenario",
       "prompt": "Prices changed last week; the bot still quotes last month.",
       "situation": "The pricing page updated Monday. The assistant still answers with old prices because nothing was re-indexed.",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Question",
+        "inputText": "What does the Pro plan cost?"
+      },
       "options": [
         {
           "label": "Refresh the index so it holds the current pages",
@@ -396,7 +549,20 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "Pro plan: $40. Updated Monday."
+              },
+              {
+                "label": "Reply",
+                "text": "$40 a month."
+              }
+            ],
+            "consequence": "The index holds the current price page."
+          }
         },
         {
           "label": "Retrain the whole model on new prices",
@@ -406,7 +572,20 @@
             "latencyMs": 3000,
             "costUsdPer1k": 8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "Pro plan: $49. Last month."
+              },
+              {
+                "label": "Reply",
+                "text": "$49 a month, after a long retrain."
+              }
+            ],
+            "consequence": "The model changes. The index still holds last month."
+          }
         },
         {
           "label": "Apologize to users about stale answers",
@@ -416,7 +595,16 @@
             "latencyMs": -100,
             "costUsdPer1k": -0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Sorry, prices may be stale. Pro is $49."
+              }
+            ],
+            "consequence": "The apology still quotes the old page."
+          }
         }
       ],
       "explanation": "Update the index, not the model. Fresh pages without a retraining cycle.",
@@ -429,6 +617,11 @@
       "kind": "scenario",
       "prompt": "You paste the entire wiki into the prompt as context.",
       "situation": "A teammate includes all 4,000 wiki pages with every question. Answers get slower and worse — key facts drown in noise.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "Where is the parental-leave rule?"
+      },
       "options": [
         {
           "label": "Look up only the few relevant pages per question",
@@ -438,7 +631,20 @@
             "latencyMs": -2500,
             "costUsdPer1k": -6
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "1",
+                "text": "Leave: 14 days."
+              },
+              {
+                "label": "2",
+                "text": "Leave: who qualifies."
+              }
+            ],
+            "consequence": "Two relevant pages. The leave rule is readable."
+          }
         },
         {
           "label": "Paste even more pages for extra safety",
@@ -448,7 +654,16 @@
             "latencyMs": 2000,
             "costUsdPer1k": 5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Handed over",
+                "text": "All 4,000 wiki pages, plus more."
+              }
+            ],
+            "consequence": "The leave line is still in the pile, and harder to find."
+          }
         },
         {
           "label": "Delete half of every page at random",
@@ -458,7 +673,16 @@
             "latencyMs": -500,
             "costUsdPer1k": -1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Handed over",
+                "text": "Random halves. The leave sentence is cut off."
+              }
+            ],
+            "consequence": "Shrinking at random drops the sentence that answers."
+          }
         }
       ],
       "explanation": "Relevant beats exhaustive. Lookup exists to pick the few pages that matter.",
@@ -698,6 +922,11 @@
       "kind": "scenario",
       "prompt": "The right page never reached the writer. Which job broke?",
       "situation": "Users ask about financial aid and get fluent answers that never mention aid. The aid page exists, but lookup never returned it.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "How do I apply for financial aid?"
+      },
       "options": [
         {
           "label": "Fix lookup so the aid page makes the cut",
@@ -707,7 +936,16 @@
             "latencyMs": -1800,
             "costUsdPer1k": -2.5
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "Aid: apply by March 1."
+              }
+            ],
+            "consequence": "Lookup returns the aid page, so the reply can mention aid."
+          }
         },
         {
           "label": "Tell the writer to sound more confident",
@@ -717,7 +955,20 @@
             "latencyMs": 2200,
             "costUsdPer1k": 4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "Dining hours. The aid page is absent."
+              },
+              {
+                "label": "Reply",
+                "text": "Aid is automatic for every student."
+              }
+            ],
+            "consequence": "The writer sounds sure. The aid page still never arrived."
+          }
         },
         {
           "label": "Delete the writer and answer from memory",
@@ -727,7 +978,16 @@
             "latencyMs": -400,
             "costUsdPer1k": -1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Aid is automatic for every student."
+              }
+            ],
+            "consequence": "Memory replaces lookup. The aid page is still missing."
+          }
         }
       ],
       "explanation": "If the needed page never arrived, recall@k failed. Fix lookup, not the prose.",
@@ -740,6 +1000,11 @@
       "kind": "scenario",
       "prompt": "The right pages arrived; the answer still invents a clause.",
       "situation": "The policy page is in the prompt. The bot still adds a “free for a year” line the page never said.",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Page in the prompt",
+        "inputText": "Returns: 30 days. No fee."
+      },
       "options": [
         {
           "label": "Tighten the write: stay inside the pages or say you do not know",
@@ -749,7 +1014,16 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Returns are 30 days. No fee."
+              }
+            ],
+            "consequence": "The reply stays inside the page."
+          }
         },
         {
           "label": "Fetch twenty more unrelated pages",
@@ -759,7 +1033,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Returns are 30 days, and free for a year."
+              }
+            ],
+            "consequence": "Extra pages arrive. The reply still adds a clause the page never said."
+          }
         },
         {
           "label": "Remove the policy page from the index",
@@ -769,7 +1052,16 @@
             "latencyMs": -50,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Free returns for a year."
+              }
+            ],
+            "consequence": "The policy page is gone. The invented window remains."
+          }
         }
       ],
       "explanation": "Pages present, invented claim: faithfulness failed. That is a writing job.",
@@ -782,6 +1074,11 @@
       "kind": "scenario",
       "prompt": "Course times changed overnight. What do you update?",
       "situation": "Two seminar slots swapped. The catalog assistant uses a frozen model and an index built last month. Leadership wants a fix today.",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Question",
+        "inputText": "When is seminar B?"
+      },
       "options": [
         {
           "label": "Refresh the catalog pages in the index; leave the weights alone",
@@ -791,7 +1088,20 @@
             "latencyMs": 120,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "Seminar B: Tuesday 10:00. Swapped overnight."
+              },
+              {
+                "label": "Reply",
+                "text": "Tuesday at 10:00."
+              }
+            ],
+            "consequence": "The index has the new slot. The weights stay as they were."
+          }
         },
         {
           "label": "Retrain the base model on the new schedule",
@@ -801,7 +1111,20 @@
             "latencyMs": 5000,
             "costUsdPer1k": 12
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "Seminar B: Monday 9:00. Last month."
+              },
+              {
+                "label": "Reply",
+                "text": "Monday at 9:00, after a long retrain."
+              }
+            ],
+            "consequence": "The weights change. Today’s catalog page is still old."
+          }
         },
         {
           "label": "Add a banner warning that times may be wrong",
@@ -811,7 +1134,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Times may be wrong. Seminar B is Monday at 9:00."
+              }
+            ],
+            "consequence": "The warning still quotes last month’s slot."
+          }
         }
       ],
       "explanation": "Knowledge updates belong in the index, not the weights: minutes instead of weeks.",
@@ -1015,6 +1347,11 @@
       "kind": "scenario",
       "prompt": "First token takes 2.5 seconds. Budget allows 800ms.",
       "situation": "The prompt holds twenty retrieved pages. Prefill chews through them before generation begins. The useful line sits near the top.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Question",
+        "inputText": "What is the return window?"
+      },
       "options": [
         {
           "label": "Cut from 20 pages to 5, then re-measure the wait",
@@ -1024,7 +1361,20 @@
             "latencyMs": -1400,
             "costUsdPer1k": -3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pages",
+                "text": "5 pages. The return line is near the top."
+              },
+              {
+                "label": "First token",
+                "text": "Inside the 800ms budget."
+              }
+            ],
+            "consequence": "Less to read before the first token. The useful line remains."
+          }
         },
         {
           "label": "Swap in a larger flagship model for smarter reading",
@@ -1034,7 +1384,20 @@
             "latencyMs": 600,
             "costUsdPer1k": 5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pages",
+                "text": "20 pages still in the prompt."
+              },
+              {
+                "label": "First token",
+                "text": "Later than 2.5 seconds."
+              }
+            ],
+            "consequence": "A larger model reads the same stuffed prompt more slowly."
+          }
         },
         {
           "label": "Precompute cached answers for every likely question",
@@ -1044,7 +1407,20 @@
             "latencyMs": -2000,
             "costUsdPer1k": 2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "A stored answer from last month."
+              },
+              {
+                "label": "First token",
+                "text": "Fast, and wrong after the policy change."
+              }
+            ],
+            "consequence": "The cached reply skips the wait and skips the current page."
+          }
         }
       ],
       "explanation": "Prefill over stuffed pages dominates first-token wait. Retrieve less, retrieve better.",
@@ -1060,6 +1436,11 @@
       "kind": "scenario",
       "prompt": "Eval says recall@k is 0.92 but faithfulness is only 0.55.",
       "situation": "The right pages usually reach the prompt, yet the writer keeps adding fluent claims the pages never support. Which job do you invest in?",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Pages in the prompt",
+        "inputText": "Returns: 30 days. The page states no fee."
+      },
       "options": [
         {
           "label": "Tighten the write: stay inside the pages, require citations",
@@ -1069,7 +1450,16 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Returns are 30 days. [Returns page]"
+              }
+            ],
+            "consequence": "The reply adds nothing the page did not say."
+          }
         },
         {
           "label": "Double the page pile so even more evidence arrives",
@@ -1079,7 +1469,16 @@
             "latencyMs": 900,
             "costUsdPer1k": 4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Returns are 30 days, plus free for a year."
+              }
+            ],
+            "consequence": "More pages arrive. The extra clause is still unsupported."
+          }
         },
         {
           "label": "Replace the embedding model immediately",
@@ -1089,7 +1488,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reply",
+                "text": "Returns are 30 days, plus free for a year."
+              }
+            ],
+            "consequence": "The pages were already arriving. The invented clause remains."
+          }
         }
       ],
       "explanation": "High recall with low faithfulness attributes the failure to the write, not lookup.",
@@ -1105,6 +1513,11 @@
       "kind": "scenario",
       "prompt": "The useful line is buried under nineteen extra pages.",
       "situation": "Lookup found the right page in the first few hits, then padded the prompt with the rest. Answers got slower, costlier, and less faithful.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "What is the return window?"
+      },
       "options": [
         {
           "label": "Keep the top ranked pages and drop the rest",
@@ -1114,7 +1527,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Kept",
+                "text": "1. Returns: 30 days."
+              },
+              {
+                "label": "Dropped",
+                "text": "The other nineteen pages."
+              }
+            ],
+            "consequence": "The useful page stays. The extra pages stop padding the prompt."
+          }
         },
         {
           "label": "Purge the useful page from the index as noise",
@@ -1124,7 +1550,16 @@
             "latencyMs": -50,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Kept",
+                "text": "Travel, dress code, and other pages."
+              }
+            ],
+            "consequence": "The return page is gone, so the reply cannot cite it."
+          }
         },
         {
           "label": "Require users to describe the topic in flowing prose",
@@ -1134,7 +1569,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Kept",
+                "text": "The same twenty pages. The question is longer."
+              }
+            ],
+            "consequence": "A longer question does not drop the nineteen extra pages."
+          }
         }
       ],
       "explanation": "Rank, then trim. Extra pages cost wait and tokens and invite invented extras.",
@@ -1369,6 +1813,11 @@
       "kind": "scenario",
       "prompt": "Vendor demo says a long window replaces lookup. Agree?",
       "situation": "Pitch: load the whole corpus into a million-token window, delete the index. Reality: 2M documents, growing daily, about 40k queries per day.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Each question",
+        "inputText": "One lookup against 2M documents, about 40k questions a day."
+      },
       "options": [
         {
           "label": "Keep lookup; pay per-query retrieval instead of full-corpus context",
@@ -1378,7 +1827,20 @@
             "latencyMs": -2500,
             "costUsdPer1k": -18
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Per question",
+                "text": "A few looked-up pages."
+              },
+              {
+                "label": "Bill",
+                "text": "Pay for lookup, not for resending the corpus."
+              }
+            ],
+            "consequence": "The index is reused. The corpus does not ride in every request."
+          }
         },
         {
           "label": "Adopt the long-context approach corpus-wide",
@@ -1388,7 +1850,20 @@
             "latencyMs": 4000,
             "costUsdPer1k": 40
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Per question",
+                "text": "The whole corpus in the window."
+              },
+              {
+                "label": "Bill",
+                "text": "Full-corpus context on every question."
+              }
+            ],
+            "consequence": "Every request ships the corpus again. Wait and cost jump."
+          }
         },
         {
           "label": "Schedule weekly fine-tunes on corpus snapshots",
@@ -1398,7 +1873,20 @@
             "latencyMs": 30000,
             "costUsdPer1k": 60
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Change",
+                "text": "Weekly retrains on snapshots."
+              },
+              {
+                "label": "Bill",
+                "text": "Retrain cost, while yesterday’s docs still lag."
+              }
+            ],
+            "consequence": "The weights move weekly. Lookup is still gone."
+          }
         }
       ],
       "explanation": "At query volume, an amortized index beats re-shipping the whole corpus in every request.",
@@ -1414,6 +1902,11 @@
       "kind": "scenario",
       "prompt": "An intern just saw executive compensation data. How?",
       "situation": "The assistant looks across all spaces regardless of reader permissions. A routine intern question surfaced a restricted document. Access rules exist in the source, not in your index.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Intern question",
+        "inputText": "What did leadership earn last year?"
+      },
       "options": [
         {
           "label": "Filter candidates by per-user permissions during lookup, before ranking",
@@ -1423,7 +1916,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Allowed",
+                "text": "Public compensation policy."
+              },
+              {
+                "label": "Blocked",
+                "text": "Executive pay sheet. The intern cannot read it."
+              }
+            ],
+            "consequence": "The restricted document never reaches ranking."
+          }
         },
         {
           "label": "Append a system prompt asking the model to respect confidentiality",
@@ -1433,7 +1939,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "Executive pay sheet, plus a note to be careful."
+              }
+            ],
+            "consequence": "The restricted document is already in the prompt."
+          }
         },
         {
           "label": "Evacuate all sensitive docs from every search system",
@@ -1443,7 +1958,16 @@
             "latencyMs": -30,
             "costUsdPer1k": -0.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "No sensitive docs, and nothing useful either."
+              }
+            ],
+            "consequence": "People who are allowed to read the sheet lose it too."
+          }
         }
       ],
       "explanation": "Permissions-aware lookup enforces access at query time; prompts are not access control.",
@@ -1459,6 +1983,11 @@
       "kind": "scenario",
       "prompt": "A teammate wants to swap the lookup model before Friday’s demo.",
       "situation": "The candidate tops a public leaderboard. You froze no evaluation set; the last intuition-driven change silently regressed two product-doc families for six weeks.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Frozen questions",
+        "inputText": "The same labeled questions, for current lookup and the candidate."
+      },
       "options": [
         {
           "label": "Freeze a golden Q&A set, score baseline versus candidate, ship only on a win",
@@ -1468,7 +1997,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Current",
+                "text": "Holds on both product-doc families."
+              },
+              {
+                "label": "Candidate",
+                "text": "Loses those families. Do not ship."
+              }
+            ],
+            "consequence": "Both are scored on the frozen set before Friday."
+          }
         },
         {
           "label": "Ship Friday and let user complaints serve as the evaluation",
@@ -1478,7 +2020,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Check",
+                "text": "No frozen set. Complaints arrive after the demo."
+              }
+            ],
+            "consequence": "The candidate ships with no score against current lookup."
+          }
         },
         {
           "label": "Freeze all future lookup changes indefinitely",
@@ -1488,7 +2039,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Check",
+                "text": "No candidate is scored."
+              }
+            ],
+            "consequence": "A real win cannot ship, because nothing is compared."
+          }
         }
       ],
       "explanation": "Eval-gated iteration turns lookup swaps into measured decisions instead of gambles.",

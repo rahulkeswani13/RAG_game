@@ -15,21 +15,53 @@
       "kind": "scenario",
       "prompt": "Keyword lookup misses the page that says the same thing in other words.",
       "situation": "A traveler asks how to keep plants alive on vacation. The best guide is titled Holiday watering tips for houseplants. No shared keywords, so it never arrives.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "How do I keep plants alive on vacation?"
+      },
       "options": [
         {
           "label": "Place each page by what it is about, then take the nearest points",
           "metrics": { "recallAtK": 0.25, "faithfulness": 0.2, "latencyMs": -200, "costUsdPer1k": -0.2 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Nearest",
+                "text": "Holiday watering tips for houseplants."
+              }
+            ],
+            "consequence": "The guide arrives even though it shares no keywords with the question."
+          }
         },
         {
           "label": "Tell users they must guess your exact keywords",
           "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -80, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Nearest",
+                "text": "No page. The traveler must guess the title words."
+              }
+            ],
+            "consequence": "The right guide stays hidden until the question uses its words."
+          }
         },
         {
           "label": "Hand-write a synonym list for every phrase anyone might type",
           "metrics": { "recallAtK": 0.05, "faithfulness": 0, "latencyMs": 200, "costUsdPer1k": 0.8 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "List",
+                "text": "Hand-written swaps for vacation, holiday, plants."
+              }
+            ],
+            "consequence": "The list covers this phrase. It does not cover the next one."
+          }
         }
       ],
       "explanation": "Meaning lookup finds the same idea in other words. Hand-built synonym lists do not scale.",
@@ -42,21 +74,53 @@
       "kind": "scenario",
       "prompt": "The bot ranks refund pages by how often they say refund.",
       "situation": "A chargeback FAQ repeats refund twenty times and wins. The actual window lives on a page titled Money-back timeline, which barely uses that word.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "How long is the money-back window?"
+      },
       "options": [
         {
           "label": "Count the word refund even harder and trust the biggest number",
           "metrics": { "recallAtK": -0.05, "faithfulness": -0.15, "latencyMs": -40, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "1",
+                "text": "Chargeback FAQ. The word refund, twenty times."
+              }
+            ],
+            "consequence": "Repetition wins. The window page barely uses that word."
+          }
         },
         {
           "label": "Place each page by topic, then pick the nearest to the question",
           "metrics": { "recallAtK": 0.3, "faithfulness": 0.15, "latencyMs": 80, "costUsdPer1k": 0.3 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Nearest",
+                "text": "Money-back timeline."
+              }
+            ],
+            "consequence": "The page about the question ranks above the repeated word."
+          }
         },
         {
           "label": "Always return the shortest page to stay fast",
           "metrics": { "recallAtK": -0.2, "faithfulness": -0.05, "latencyMs": -200, "costUsdPer1k": -0.2 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "The shortest page, whatever it is about."
+              }
+            ],
+            "consequence": "Speed picks a short page. Topic never gets a vote."
+          }
         }
       ],
       "explanation": "Word counts reward repetition. Nearby meaning finds the page that is actually about the question.",
@@ -69,21 +133,53 @@
       "kind": "scenario",
       "prompt": "Support tickets are filed by the first letter of the subject line.",
       "situation": "Refund-policy and money-back tickets land in different letter bins. Agents hunting similar issues never see both. The first letter is not the topic.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "Tickets like this refund-policy issue."
+      },
       "options": [
         {
           "label": "Group tickets by what they are about so similar issues sit together",
           "metrics": { "recallAtK": 0.25, "faithfulness": 0.2, "latencyMs": 60, "costUsdPer1k": 0.2 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Together",
+                "text": "Refund-policy and money-back tickets."
+              }
+            ],
+            "consequence": "Similar issues sit together because they are about the same thing."
+          }
         },
         {
           "label": "Sort twice as fast using the same letter rule",
           "metrics": { "recallAtK": -0.1, "faithfulness": 0, "latencyMs": -300, "costUsdPer1k": -0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Bins",
+                "text": "Same first-letter bins, sorted faster."
+              }
+            ],
+            "consequence": "Speed does not put money-back next to refund-policy."
+          }
         },
         {
           "label": "Give every ticket a random bin so it feels fair",
           "metrics": { "recallAtK": -0.3, "faithfulness": -0.2, "latencyMs": 40, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Bins",
+                "text": "Each ticket in a random bin."
+              }
+            ],
+            "consequence": "Fair-looking bins scatter the tickets that belong together."
+          }
         }
       ],
       "explanation": "Letters and filenames are not topics. Group by what the text is about.",
@@ -241,21 +337,53 @@
       "kind": "scenario",
       "prompt": "Queries and stored pages were placed by two different embedders.",
       "situation": "Half the library was scored by tool A, the live question by tool B. Nearby looks plausible and is wrong. Nobody can say which tool won.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "Where is the refund window?"
+      },
       "options": [
         {
           "label": "Place every page again with one embedder so both sides share a map",
           "metrics": { "recallAtK": 0.3, "faithfulness": 0.15, "latencyMs": 280, "costUsdPer1k": 1.0 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Map",
+                "text": "Question and pages placed by the same embedder."
+              }
+            ],
+            "consequence": "Nearby means the same tool drew both points."
+          }
         },
         {
           "label": "Add 3 to tool B’s numbers until results look plausible",
           "metrics": { "recallAtK": -0.15, "faithfulness": -0.1, "latencyMs": -80, "costUsdPer1k": -0.2 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Map",
+                "text": "Tool B’s numbers, each plus 3."
+              }
+            ],
+            "consequence": "A constant shift does not put tool B on tool A’s map."
+          }
         },
         {
           "label": "Compare fewer pages so mismatches show up less often",
           "metrics": { "recallAtK": -0.2, "faithfulness": -0.05, "latencyMs": -160, "costUsdPer1k": -0.4 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Map",
+                "text": "Fewer pages compared. The two tools remain."
+              }
+            ],
+            "consequence": "Mismatches show up less often only because you look at less."
+          }
         }
       ],
       "explanation": "Two embedders draw two maps. Rebuild with one tool. Do not translate by adding a constant.",
@@ -268,21 +396,57 @@
       "kind": "scenario",
       "prompt": "You upgraded the question embedder and left the old index in place.",
       "situation": "Dashboards stay green. Answers quietly miss. The new question points sit on a new map. The stored pages still sit on the old one.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "Where is the refund window?"
+      },
       "options": [
         {
           "label": "Roll the question tool back, or rebuild the whole index on the new one",
           "metrics": { "recallAtK": 0.28, "faithfulness": 0.12, "latencyMs": 200, "costUsdPer1k": 0.8 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Question",
+                "text": "On the new map."
+              },
+              {
+                "label": "Pages",
+                "text": "Still on the old map, unless you rebuild."
+              }
+            ],
+            "consequence": "Both sides share one embedder, or you undo the one-sided upgrade."
+          }
         },
         {
           "label": "Keep both and average the two scores",
           "metrics": { "recallAtK": -0.1, "faithfulness": -0.08, "latencyMs": 80, "costUsdPer1k": 0.3 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "The average of two different maps."
+              }
+            ],
+            "consequence": "Averaging two maps does not make one map."
+          }
         },
         {
           "label": "Raise the number of pages you return and hope one is right",
           "metrics": { "recallAtK": -0.05, "faithfulness": -0.12, "latencyMs": 300, "costUsdPer1k": 0.6 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pages",
+                "text": "More pages from the old map."
+              }
+            ],
+            "consequence": "A longer list from the wrong map still misses."
+          }
         }
       ],
       "explanation": "A one-sided upgrade is two maps. Upgrade both sides, or upgrade neither.",
@@ -295,21 +459,53 @@
       "kind": "scenario",
       "prompt": "A teammate wants to mix last quarter’s leftover points with today’s embedder.",
       "situation": "Rebuilding takes a night. Someone proposes keeping old points that “look close enough” and only placing new files with the current tool.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Stored pages",
+        "inputText": "Last quarter’s points plus files added today."
+      },
       "options": [
         {
           "label": "Refuse the mix. Place every stored page with the current embedder",
           "metrics": { "recallAtK": 0.25, "faithfulness": 0.18, "latencyMs": 240, "costUsdPer1k": 0.9 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Stored pages",
+                "text": "All placed with today’s embedder."
+              }
+            ],
+            "consequence": "One tool owns the map, including last quarter’s files."
+          }
         },
         {
           "label": "Keep the leftovers and only place the new files",
           "metrics": { "recallAtK": -0.2, "faithfulness": -0.12, "latencyMs": -40, "costUsdPer1k": -0.2 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Stored pages",
+                "text": "Old points kept. Only new files use today’s tool."
+              }
+            ],
+            "consequence": "The mix keeps two maps in one index."
+          }
         },
         {
           "label": "Delete whichever half currently has fewer entries",
           "metrics": { "recallAtK": -0.25, "faithfulness": -0.15, "latencyMs": -60, "costUsdPer1k": -0.3 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Stored pages",
+                "text": "The smaller half is deleted."
+              }
+            ],
+            "consequence": "You lose pages. The leftover points are still from the other tool."
+          }
         }
       ],
       "explanation": "Leftover points from another embedder do not sit on today’s map. Rebuild once.",
@@ -500,21 +696,57 @@
       "kind": "scenario",
       "prompt": "Straight-line distance keeps promoting long pages over relevant ones.",
       "situation": "A short question is compared to long manuals by raw length. Huge pages drift outward and still win. The needed short section never ranks.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Comparison",
+        "inputText": "A short question against a long manual."
+      },
       "options": [
         {
           "label": "Compare the angle between the lists, or make every list the same length first",
           "metrics": { "recallAtK": 0.28, "faithfulness": 0.12, "latencyMs": 0, "costUsdPer1k": 0.05 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Question",
+                "text": "Short vector aimed at refunds."
+              },
+              {
+                "label": "Long manual",
+                "text": "Same direction, larger raw length."
+              }
+            ],
+            "consequence": "Raw length promotes the long page. The angle does not."
+          }
         },
         {
           "label": "Boost pages in proportion to how long they are",
           "metrics": { "recallAtK": -0.15, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rank",
+                "text": "The longest manual wins by length."
+              }
+            ],
+            "consequence": "Boosting length makes the miss worse."
+          }
         },
         {
           "label": "Cut every page down to the question’s word count before placing it",
           "metrics": { "recallAtK": -0.2, "faithfulness": -0.15, "latencyMs": -50, "costUsdPer1k": -0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "Every page chopped to the question’s word count."
+              }
+            ],
+            "consequence": "The short section you needed is cut apart before ranking."
+          }
         }
       ],
       "explanation": "Cosine compares direction. Raw length is not meaning. Normalization makes length a non-issue.",
@@ -527,21 +759,57 @@
       "kind": "scenario",
       "prompt": "The ranker treats a longer vector as a better match.",
       "situation": "Unnormalized lists from long chunks have bigger magnitudes. Relevant short chunks lose. Faithfulness drops because the write reads the wrong pile.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Rank",
+        "inputText": "Long chunks against a short relevant section."
+      },
       "options": [
         {
           "label": "Scale each vector to the same length, then rank by cosine",
           "metrics": { "recallAtK": 0.26, "faithfulness": 0.14, "latencyMs": 10, "costUsdPer1k": 0.04 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Before",
+                "text": "Long vectors win on raw size."
+              },
+              {
+                "label": "After",
+                "text": "Each vector is the same length, then cosine ranks."
+              }
+            ],
+            "consequence": "Length stops deciding the rank."
+          }
         },
         {
           "label": "Prefer whichever vector has the largest raw values",
           "metrics": { "recallAtK": -0.18, "faithfulness": -0.12, "latencyMs": -10, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rank",
+                "text": "Whichever vector has the largest raw values."
+              }
+            ],
+            "consequence": "The long chunk wins because it is long."
+          }
         },
         {
           "label": "Drop short chunks from the index so length cannot lose",
           "metrics": { "recallAtK": -0.22, "faithfulness": -0.1, "latencyMs": -30, "costUsdPer1k": -0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "Short chunks removed."
+              }
+            ],
+            "consequence": "The relevant short section is gone, so length cannot lose."
+          }
         }
       ],
       "explanation": "After every vector has the same length, cosine and the plain dot product rank alike.",
@@ -554,21 +822,53 @@
       "kind": "scenario",
       "prompt": "A teammate wants to keep Euclidean ranking “because the engine defaulted to it.”",
       "situation": "The embedder was trained to care about direction. The index compares straight-line distance on unnormalized lists. Long pages keep winning.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Comparison",
+        "inputText": "The embedder was built to care about direction."
+      },
       "options": [
         {
           "label": "Match the comparison to the embedder: cosine, or normalize then compare",
           "metrics": { "recallAtK": 0.24, "faithfulness": 0.1, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Match",
+                "text": "Cosine, or the same length and then compare."
+              }
+            ],
+            "consequence": "The comparison follows the direction the embedder was built for."
+          }
         },
         {
           "label": "Leave the default. Defaults are usually right",
           "metrics": { "recallAtK": -0.12, "faithfulness": -0.08, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Default",
+                "text": "Straight-line distance on lists of uneven length."
+              }
+            ],
+            "consequence": "The engine default keeps promoting long pages."
+          }
         },
         {
           "label": "Double every value so distance looks more dramatic",
           "metrics": { "recallAtK": -0.1, "faithfulness": -0.06, "latencyMs": 20, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Values",
+                "text": "Every number doubled."
+              }
+            ],
+            "consequence": "A louder distance is still the same wrong comparison."
+          }
         }
       ],
       "explanation": "Use the comparison the embedder was built for. On normalized lists, cosine and Euclidean rank the same.",
@@ -744,21 +1044,61 @@
       "kind": "scenario",
       "prompt": "Quality stopped rising, but you still store a much longer vector.",
       "situation": "Offline checks flattened after a shorter list. You still scan the long list on every question. Wait and the bill keep climbing.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Stored list",
+        "inputText": "Offline checks flattened, and the long list is still scanned."
+      },
       "options": [
         {
           "label": "Switch to the shorter list after confirming your questions still score",
           "metrics": { "recallAtK": 0.02, "faithfulness": 0.02, "latencyMs": -80, "costUsdPer1k": -0.5 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shorter list",
+                "text": "Your questions still match."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Both drop versus the long list."
+              }
+            ],
+            "consequence": "Extra dimensions were not moving the bars."
+          }
         },
         {
           "label": "Keep the longest list everywhere, just in case",
           "metrics": { "recallAtK": 0.01, "faithfulness": 0, "latencyMs": 140, "costUsdPer1k": 0.8 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Long list",
+                "text": "Kept everywhere, just in case."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Both keep climbing."
+              }
+            ],
+            "consequence": "You pay for numbers that no longer change the match."
+          }
         },
         {
           "label": "Delete every other number in the list and ship",
           "metrics": { "recallAtK": -0.22, "faithfulness": -0.12, "latencyMs": -40, "costUsdPer1k": -0.3 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "List",
+                "text": "Every other number deleted, then shipped."
+              }
+            ],
+            "consequence": "The list is shorter, and the match was not re-checked."
+          }
         }
       ],
       "explanation": "Extra dimensions are not free. Measure, then pay only for numbers that still move the bars.",
@@ -774,21 +1114,53 @@
       "kind": "scenario",
       "prompt": "RAM is tight, so someone deletes random columns from every vector.",
       "situation": "The index now fits. Recall collapses. The remaining numbers were never trained to stand alone.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Stored list",
+        "inputText": "Random columns were deleted so the index would fit."
+      },
       "options": [
         {
           "label": "Restore the trained list. If you must shrink, pick a model built for a shorter vector",
           "metrics": { "recallAtK": 0.2, "faithfulness": 0.1, "latencyMs": 40, "costUsdPer1k": 0.2 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Fix",
+                "text": "Restore the trained list, or pick a model built shorter."
+              }
+            ],
+            "consequence": "A dimension is a trained axis. Dropping random ones is not compression."
+          }
         },
         {
           "label": "Delete more columns until it fits again",
           "metrics": { "recallAtK": -0.28, "faithfulness": -0.18, "latencyMs": -80, "costUsdPer1k": -0.6 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "List",
+                "text": "More columns deleted until it fits again."
+              }
+            ],
+            "consequence": "The fit gets easier. The match gets worse."
+          }
         },
         {
           "label": "Leave the broken lists and add more machines",
           "metrics": { "recallAtK": -0.2, "faithfulness": -0.12, "latencyMs": -20, "costUsdPer1k": 1.4 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Machines",
+                "text": "More machines on the broken lists."
+              }
+            ],
+            "consequence": "Extra machines repeat a list that no longer means the text."
+          }
         }
       ],
       "explanation": "A dimension is a trained axis. Dropping random ones is not compression. Choose a shorter model, then measure.",
@@ -804,21 +1176,57 @@
       "kind": "scenario",
       "prompt": "Leadership wants the longest list “for quality,” with no budget cap.",
       "situation": "You already know a mid-length list matches the long one on your questions. The long list doubles wait and storage. Nobody has a target.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Two lists",
+        "inputText": "A mid-length list already matches the long one on your questions."
+      },
       "options": [
         {
           "label": "Show the two lists on the same labeled questions, then pick the cheaper one that holds",
           "metrics": { "recallAtK": 0.04, "faithfulness": 0.03, "latencyMs": -60, "costUsdPer1k": -0.4 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Mid-length",
+                "text": "Matches the long list on your questions."
+              },
+              {
+                "label": "Long list",
+                "text": "Doubles wait and storage."
+              }
+            ],
+            "consequence": "The cheaper list that still holds is the one you can defend."
+          }
         },
         {
           "label": "Ship the longest list and hide the bill",
           "metrics": { "recallAtK": 0.01, "faithfulness": 0, "latencyMs": 160, "costUsdPer1k": 1.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Long list",
+                "text": "Shipped. The bill is hidden."
+              }
+            ],
+            "consequence": "Quality was already flat. The bill was not."
+          }
         },
         {
           "label": "Cut to the shortest list with no re-score",
           "metrics": { "recallAtK": -0.15, "faithfulness": -0.08, "latencyMs": -70, "costUsdPer1k": -0.5 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shortest",
+                "text": "Cut with no re-score."
+              }
+            ],
+            "consequence": "The bill drops, and nobody checked that the questions still match."
+          }
         }
       ],
       "explanation": "Dimensions buy possible quality at a sure cost. Your questions decide where the exchange rate stops paying.",
@@ -1025,21 +1433,57 @@
       "kind": "scenario",
       "prompt": "The public leader flopped on your case-law corpus.",
       "situation": "You shipped the board’s top embedder for statute search. On 200 labeled internal queries it loses to a smaller generalist. Leadership wants to know why the board lied.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Your questions",
+        "inputText": "200 labeled internal queries, plus a public board."
+      },
       "options": [
         {
           "label": "Trust the public average and ship anyway",
           "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -20, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Public board",
+                "text": "This embedder ranked first."
+              },
+              {
+                "label": "Your questions",
+                "text": "It loses. Ship anyway."
+              }
+            ],
+            "consequence": "The board average ships. Your labeled questions lose."
+          }
         },
         {
           "label": "Fine-tune blind with no held-out questions",
           "metrics": { "recallAtK": -0.05, "faithfulness": -0.1, "latencyMs": 180, "costUsdPer1k": 1.4 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Train",
+                "text": "No held-out questions."
+              }
+            ],
+            "consequence": "Nothing frozen can tell you the train helped."
+          }
         },
         {
           "label": "Keep a golden set of real queries and score candidate embedders on it",
           "metrics": { "recallAtK": 0.25, "faithfulness": 0.15, "latencyMs": 160, "costUsdPer1k": 0.5 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Your questions",
+                "text": "The same 200 queries score every candidate."
+              }
+            ],
+            "consequence": "The labeled set picks the embedder. The public board is only a guess."
+          }
         }
       ],
       "explanation": "A public board is a starting guess. Your labeled queries pick the winner.",
@@ -1055,21 +1499,53 @@
       "kind": "scenario",
       "prompt": "Clinic abbreviations sit far from the charts they belong with.",
       "situation": "Notes read “pt c/o sob.” The general embedder places them nowhere near cardiology charts. Infrastructure is fine. The points themselves are wrong.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Note",
+        "inputText": "pt c/o sob, next to a cardiology chart."
+      },
       "options": [
         {
           "label": "Lower the cutoff until something always matches",
           "metrics": { "recallAtK": -0.18, "faithfulness": -0.14, "latencyMs": -20, "costUsdPer1k": -0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Match",
+                "text": "A distant chart is forced through."
+              }
+            ],
+            "consequence": "Something always matches. It is not the cardiology note."
+          }
         },
         {
           "label": "Train on domain pairs — referral questions matched to the right notes — or pick a model that saw that language",
           "metrics": { "recallAtK": 0.28, "faithfulness": 0.18, "latencyMs": 360, "costUsdPer1k": 2.2 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Note",
+                "text": "“pt c/o sob” sits next to the cardiology chart."
+              }
+            ],
+            "consequence": "A model that saw this language, or pairs you labeled, closes the gap."
+          }
         },
         {
           "label": "Add index replicas while quality stays poor",
           "metrics": { "recallAtK": -0.04, "faithfulness": -0.04, "latencyMs": -60, "costUsdPer1k": 1.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Machines",
+                "text": "More copies of the same wrong neighborhood."
+              }
+            ],
+            "consequence": "Extra machines repeat the miss."
+          }
         }
       ],
       "explanation": "Unseen jargon sits in the wrong neighborhood. A domain model or a labeled-pair train closes that gap. More machines do not.",
@@ -1085,21 +1561,53 @@
       "kind": "scenario",
       "prompt": "You swapped embedders mid-week and left yesterday’s points in the index.",
       "situation": "New questions sit on the new map. Yesterday’s pages still sit on the old one. p95 looks fine. Answers quietly miss.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Index",
+        "inputText": "New questions on the new map. Yesterday’s pages on the old one."
+      },
       "options": [
         {
           "label": "Scale old points by 0.9 to blend the families",
           "metrics": { "recallAtK": -0.18, "faithfulness": -0.12, "latencyMs": -10, "costUsdPer1k": -0.05 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Old points",
+                "text": "Scaled by 0.9, still on yesterday’s map."
+              }
+            ],
+            "consequence": "A scale factor does not move old points onto the new map."
+          }
         },
         {
           "label": "Delete whichever half currently has fewer entries",
           "metrics": { "recallAtK": -0.28, "faithfulness": -0.18, "latencyMs": -40, "costUsdPer1k": -0.2 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "The smaller half is deleted."
+              }
+            ],
+            "consequence": "You lose pages. The two maps remain."
+          }
         },
         {
           "label": "Re-embed the entire corpus with the current model and freeze that version",
           "metrics": { "recallAtK": 0.3, "faithfulness": 0.2, "latencyMs": 240, "costUsdPer1k": 1.0 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "Every page placed again with the current model."
+              }
+            ],
+            "consequence": "One map, then that version stays frozen."
+          }
         }
       ],
       "explanation": "A swap without a rebuild is two spaces. Place every page again, then lock the version.",

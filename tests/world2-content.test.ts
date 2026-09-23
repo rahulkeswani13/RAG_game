@@ -13,7 +13,8 @@ function blobOf(item: {
   reveal?: string
   choices?: string[]
   steps?: string[]
-  options?: { label: string }[]
+  options?: { label: string; evidence?: { consequence: string; lines: { label: string; text: string }[] } }[]
+  evidence?: { inputLabel: string; inputText: string }
 }): string {
   return [
     item.prompt,
@@ -22,9 +23,15 @@ function blobOf(item: {
     item.hint1 ?? '',
     item.hint2 ?? '',
     item.reveal ?? '',
+    item.evidence?.inputLabel ?? '',
+    item.evidence?.inputText ?? '',
     ...(item.choices ?? []),
     ...(item.steps ?? []),
-    ...(item.options?.map((o) => o.label) ?? []),
+    ...(item.options?.flatMap((o) => [
+      o.label,
+      o.evidence?.consequence ?? '',
+      ...(o.evidence?.lines.flatMap((line) => [line.label, line.text]) ?? []),
+    ]) ?? []),
   ].join(' ')
 }
 

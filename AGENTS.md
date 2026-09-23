@@ -3,10 +3,15 @@
 A free, addictive browser game teaching Retrieval-Augmented Generation (RAG).
 **The full product plan, locked decisions, and ordered TODO live in `PLAN.md` —
 read it before doing any work and check off tasks as you complete them.**
-Upcoming work is the **Hire-bar quarter (epics 0–10)** section in `PLAN.md`.
-Do not skip ahead: finish the next unchecked epic on a new branch + PR from
-latest `main`. Grill locks in that section override older copy in §§1–4 when
-they conflict (example: readiness weights, one play path, no 54-lesson studio).
+Upcoming work is **Scenario evidence v2** in `PLAN.md`. Hire-bar epics 0–10
+are done. Do not skip ahead: finish the next unchecked slice on its named
+branch (`issue-26/comparison`, then `issue-26/vector-search`, and so on in
+`PLAN.md`), opened from `issue-26-scenario-evidence`, with a PR back into
+that hold branch and `Refs #26` in the body. The current uncommitted
+evidence files belong on the hold branch, not on `main`. Do not commit to
+`main` or merge to `main`. Grill locks in `PLAN.md` override older copy in
+§§1–4 when they conflict (example: readiness weights, one play path, no
+54-lesson studio).
 
 **Learning locks below override PLAN.md when they conflict on copy or topic
 introduction** (example: adult voice, not ELI5 kites; teach before ParamLab
