@@ -25,8 +25,8 @@ describe('scenario evidence content', () => {
     expect(worlds.map((world) => world.world.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
   })
 
-  it('authors three outcomes for every scenario in worlds 1–4', () => {
-    for (const worldId of ['rag-basics', 'chunking', 'embeddings', 'vector-search']) {
+  it('authors three outcomes for every scenario in worlds 1–6', () => {
+    for (const worldId of ['rag-basics', 'chunking', 'embeddings', 'vector-search', 'hybrid-rrf', 'reranking']) {
       const world = getWorld(worldId)!
       const items = scenarios(worldId)
       expect(items, worldId).toHaveLength(15)
@@ -41,8 +41,8 @@ describe('scenario evidence content', () => {
     }
   })
 
-  it('leaves worlds 5–12 on the explanation-only path', () => {
-    for (const world of worlds.filter((entry) => entry.world.order > 4)) {
+  it('leaves worlds 7–12 on the explanation-only path', () => {
+    for (const world of worlds.filter((entry) => entry.world.order > 6)) {
       for (const item of world.items) {
         if (item.kind !== 'scenario') continue
         expect(item.evidence, item.id).toBeUndefined()
@@ -51,8 +51,8 @@ describe('scenario evidence content', () => {
     }
   })
 
-  it('keeps teach-moment words out of worlds 1–3 evidence', () => {
-    for (const worldId of ['rag-basics', 'chunking', 'embeddings', 'vector-search']) {
+  it('keeps teach-moment words out until that world has taught them', () => {
+    for (const worldId of ['rag-basics', 'chunking', 'embeddings', 'vector-search', 'hybrid-rrf', 'reranking']) {
       for (const item of scenarios(worldId)) {
         expect(earlyTeachMomentTerms(worldId, item.depth, evidenceTextBlob(item)), item.id).toEqual([])
       }
@@ -81,6 +81,26 @@ describe('scenario evidence content', () => {
     }
     for (const item of items.filter((entry) => entry.depth === 4)) {
       expect(evidenceBlob(item), item.id).not.toMatch(/HNSW|IVF/)
+    }
+  })
+
+  it('keeps hybrid evidence inside the depth that taught those words', () => {
+    const items = scenarios('hybrid-rrf')
+    for (const item of items.filter((entry) => entry.depth === 1)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/\bRRF\b|BM25|Recall@k|Faithfulness/)
+    }
+    for (const item of items.filter((entry) => entry.depth === 2)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/BM25|Recall@k|Faithfulness/)
+    }
+  })
+
+  it('keeps rerank evidence inside the depth that taught those words', () => {
+    const items = scenarios('reranking')
+    for (const item of items.filter((entry) => entry.depth === 1)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/cross-encoder|bi-encoder|Recall@k|Faithfulness/)
+    }
+    for (const item of items.filter((entry) => entry.depth <= 2)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/Recall@k|Faithfulness/)
     }
   })
 })
