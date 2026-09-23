@@ -648,7 +648,7 @@ session.
       edit. Validator set stays 1–3. Unit tests and `npm run validate` green.
       Then lint, build, and Playwright, because this slice changes the shared
       UI.
-- [ ] **vector-search (Sep 25–28).** Branch `issue-26/vector-search`. Author
+- [x] **vector-search (Sep 25–28).** Branch `issue-26/vector-search`. Author
       all 15 vector-search scenarios. Add world 4 to the validator set. Unit
       tests and the validator green. Editorial check done for those 15 before
       hybrid-rerank.
