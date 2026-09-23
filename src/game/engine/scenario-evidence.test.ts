@@ -115,7 +115,7 @@ describe('scenario evidence after Ship', () => {
 })
 
 describe('scenario evidence requirements', () => {
-  it('requires evidence on every option in worlds 1–3', () => {
+  it('requires evidence on every option in worlds 1–4', () => {
     const bare = item({ evidence: undefined, options: item().options.map(({ evidence: _e, ...option }) => option) })
     expect(missingScenarioEvidence(1, bare)).toEqual([
       'missing scenario evidence',
@@ -123,7 +123,13 @@ describe('scenario evidence requirements', () => {
       'option 2 missing evidence',
       'option 3 missing evidence',
     ])
-    expect(missingScenarioEvidence(4, bare)).toEqual([])
+    expect(missingScenarioEvidence(4, bare)).toEqual([
+      'missing scenario evidence',
+      'option 1 missing evidence',
+      'option 2 missing evidence',
+      'option 3 missing evidence',
+    ])
+    expect(missingScenarioEvidence(5, bare)).toEqual([])
   })
 
   it('accepts a complete world 1–3 scenario', () => {
