@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "The launch thread is ready. Last night\u2019s twelve-ask sample looks fine.",
       "situation": "Live users will hit asks you never labeled. The two jobs were not replayed on the frozen set. Someone wants to flip everyone over at noon.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Launch",
+        "inputText": "The thread is ready. Twelve asks looked fine last night."
+      },
       "options": [
         {
           "label": "Hold the ship. Replay the two jobs on the frozen set first",
@@ -24,7 +29,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Replay",
+                "text": "The two jobs on the frozen set, before anyone else."
+              },
+              {
+                "label": "Ship",
+                "text": "Held."
+              }
+            ],
+            "consequence": "The thread waits until the two jobs are replayed."
+          }
         },
         {
           "label": "Flip everyone now; the thread is already written",
@@ -34,7 +52,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ship",
+                "text": "Everyone, because the thread is written."
+              },
+              {
+                "label": "Replay",
+                "text": "Not the gate."
+              }
+            ],
+            "consequence": "The written thread sends the change to everyone."
+          }
         },
         {
           "label": "Ship to everyone, then sample three chats after lunch",
@@ -44,7 +75,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ship",
+                "text": "Everyone."
+              },
+              {
+                "label": "Sample",
+                "text": "Three chats after lunch."
+              }
+            ],
+            "consequence": "The sample starts after everyone already has the change."
+          }
         }
       ],
       "explanation": "Ship safely means the two jobs hold before everyone gets the change. A thread is not a gate.",
@@ -60,6 +104,11 @@
       "kind": "scenario",
       "prompt": "A teammate wants to ship because the demo write sounded confident.",
       "situation": "No official asks were replayed. The demo used one happy-path question. Tickets from last week are still open.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Demo",
+        "inputText": "The demo write sounded confident."
+      },
       "options": [
         {
           "label": "Refuse. Confidence is not a ship check",
@@ -69,7 +118,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gate",
+                "text": "Confidence is not a check."
+              },
+              {
+                "label": "Replay",
+                "text": "Still required."
+              }
+            ],
+            "consequence": "The confident demo does not open the ship."
+          }
         },
         {
           "label": "Ship; fluency is what users notice",
@@ -79,7 +141,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ship",
+                "text": "Because the demo sounded fluent."
+              },
+              {
+                "label": "Replay",
+                "text": "Skipped."
+              }
+            ],
+            "consequence": "Users notice the tone, and the two jobs were not replayed."
+          }
         },
         {
           "label": "Ship and watch thumbs for an hour",
@@ -89,7 +164,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Watch",
+                "text": "Thumbs for an hour."
+              },
+              {
+                "label": "Replay",
+                "text": "Skipped."
+              }
+            ],
+            "consequence": "An hour of thumbs replaces the replay."
+          }
         }
       ],
       "explanation": "A confident demo is not evidence. Replay, then ship a slice.",
@@ -105,6 +193,11 @@
       "kind": "scenario",
       "prompt": "The frozen set is flat. Someone still wants 100% of traffic at once.",
       "situation": "The two jobs held on the labeled asks. Live traffic includes asks you never labeled.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Gold",
+        "inputText": "Flat. Someone wants all traffic at once."
+      },
       "options": [
         {
           "label": "Canary a slice, keep a rollback, then grow",
@@ -114,7 +207,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Slice",
+                "text": "A canary."
+              },
+              {
+                "label": "Rollback",
+                "text": "Kept, then the slice can grow."
+              }
+            ],
+            "consequence": "Flat gold opens a slice with a rollback, not everyone."
+          }
         },
         {
           "label": "Flip 100% because the suite was green",
@@ -124,7 +230,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ship",
+                "text": "All traffic, because the suite was green."
+              },
+              {
+                "label": "Canary",
+                "text": "Skipped."
+              }
+            ],
+            "consequence": "A green suite sends the change to everyone."
+          }
         },
         {
           "label": "Skip the canary; rollback is enough later",
@@ -134,7 +253,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Canary",
+                "text": "Skipped."
+              },
+              {
+                "label": "Rollback",
+                "text": "Saved for later."
+              }
+            ],
+            "consequence": "There is no slice, and the rollback is not ready."
+          }
         }
       ],
       "explanation": "Flat gold is necessary, not sufficient. A slice plus a rollback is how you ship.",
@@ -358,6 +490,11 @@
       "kind": "scenario",
       "prompt": "The write is on the pages. The pages are last month\u2019s price list.",
       "situation": "Every citation resolves. The live catalog changed yesterday. Buyers get a grounded wrong price.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Pages",
+        "inputText": "The write stays on them. They are last month’s price list."
+      },
       "options": [
         {
           "label": "Block the ship until the index matches the live catalog",
@@ -367,7 +504,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "Last month’s prices."
+              },
+              {
+                "label": "Ship",
+                "text": "Blocked until the live catalog is what gets retrieved."
+              }
+            ],
+            "consequence": "A write that sticks to last month’s list stays unshipped."
+          }
         },
         {
           "label": "Ship; grounded writes are always safe",
@@ -377,7 +527,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Write",
+                "text": "Grounded on last month’s list."
+              },
+              {
+                "label": "Ship",
+                "text": "Sent, because it stuck to the pages."
+              }
+            ],
+            "consequence": "Sticking to the stale list is treated as safe."
+          }
         },
         {
           "label": "Tell the writer to ignore dates in the pages",
@@ -387,7 +550,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Writer",
+                "text": "Told to ignore dates."
+              },
+              {
+                "label": "Page",
+                "text": "Still last month’s prices."
+              }
+            ],
+            "consequence": "Ignoring the date leaves last month’s number in the reply."
+          }
         }
       ],
       "explanation": "Freshness is a ship check. A grounded write on a stale pile is still wrong for the user.",
@@ -403,6 +579,11 @@
       "kind": "scenario",
       "prompt": "Nightly crawl is the only refresh. A policy changed at 9:00. Users ask at 10:00.",
       "situation": "The SLA says policy pages must be current within an hour. The next crawl is at 02:00.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Clock",
+        "inputText": "Policy changed at 9:00. Users ask at 10:00. Refresh is nightly."
+      },
       "options": [
         {
           "label": "Add an on-change refresh so policy pages meet the hour line",
@@ -412,7 +593,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Line",
+                "text": "An hour."
+              },
+              {
+                "label": "Refresh",
+                "text": "On change, so the 9:00 policy is there at 10:00."
+              }
+            ],
+            "consequence": "The hour line has a refresh that can meet it."
+          }
         },
         {
           "label": "Keep nightly; most pages barely move",
@@ -422,7 +616,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Refresh",
+                "text": "Nightly."
+              },
+              {
+                "label": "Page",
+                "text": "Still the pre-9:00 policy at 10:00."
+              }
+            ],
+            "consequence": "The nightly crawl misses the hour line."
+          }
         },
         {
           "label": "Leave the old page and add \u201cprices may vary\u201d to the write",
@@ -432,7 +639,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Write",
+                "text": "Adds “prices may vary.”"
+              },
+              {
+                "label": "Page",
+                "text": "Still the old policy."
+              }
+            ],
+            "consequence": "A hedge in the write does not refresh the page."
+          }
         }
       ],
       "explanation": "A freshness SLA is a time line for how old a page may be. Nightly cannot meet an hour line.",
@@ -448,6 +668,11 @@
       "kind": "scenario",
       "prompt": "Permissions changed this morning. Content did not. The old grant is still on the chunk.",
       "situation": "A leftover grant still retrieves a page the user lost. The write is grounded on that page.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Grant",
+        "inputText": "Access changed this morning. The words on the page did not."
+      },
       "options": [
         {
           "label": "Refresh permission metadata on the same chunks, then retrieve",
@@ -457,7 +682,20 @@
             "latencyMs": 50,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Grant",
+                "text": "Refreshed on the same pages."
+              },
+              {
+                "label": "Retrieve",
+                "text": "After that refresh."
+              }
+            ],
+            "consequence": "The morning access change is on the page before the next look."
+          }
         },
         {
           "label": "Wait for the next content crawl; the words did not change",
@@ -467,7 +705,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Refresh",
+                "text": "Waits for the next content crawl."
+              },
+              {
+                "label": "Grant",
+                "text": "Still yesterday’s access."
+              }
+            ],
+            "consequence": "Unchanged words keep yesterday’s access on the page."
+          }
         },
         {
           "label": "Prompt the writer not to mention hidden pages",
@@ -477,7 +728,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Writer",
+                "text": "Told not to mention hidden pages."
+              },
+              {
+                "label": "Grant",
+                "text": "The old access is still retrieved."
+              }
+            ],
+            "consequence": "The warning arrives after the old access is already in the pile."
+          }
         }
       ],
       "explanation": "Stale permissions are a freshness miss. Content unchanged does not mean access is current.",
@@ -740,6 +1004,11 @@
       "kind": "scenario",
       "prompt": "The bot retrieved a finance page the user cannot open, then wrote from it.",
       "situation": "Recall@k looks fine on a global grab. Faithfulness to a forbidden page is still a leak. The prompt said \u201cdo not mention hidden pages.\u201d",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Page",
+        "inputText": "A finance page this user cannot open was retrieved, then written from."
+      },
       "options": [
         {
           "label": "Filter allowed pages at retrieve, before the writer sees them",
@@ -749,7 +1018,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Retrieve",
+                "text": "Only pages this user may open."
+              },
+              {
+                "label": "Writer",
+                "text": "Sees that allowed set, not the finance page."
+              }
+            ],
+            "consequence": "The forbidden page never reaches the writer."
+          }
         },
         {
           "label": "Keep the prompt rule; the writer will obey it",
@@ -759,7 +1041,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Retrieve",
+                "text": "The finance page is in the pile."
+              },
+              {
+                "label": "Prompt",
+                "text": "Tells the writer not to leak it."
+              }
+            ],
+            "consequence": "The writer has already read the page the prompt forbids."
+          }
         },
         {
           "label": "Retrieve globally, then drop forbidden pages after the write",
@@ -769,7 +1064,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Write",
+                "text": "From the finance page."
+              },
+              {
+                "label": "Drop",
+                "text": "The forbidden page, after the write."
+              }
+            ],
+            "consequence": "Dropping the page after the write does not unwrite it."
+          }
         }
       ],
       "explanation": "ACL filters belong at retrieve. A prompt cannot unsay a page the writer already read.",
@@ -785,6 +1093,11 @@
       "kind": "scenario",
       "prompt": "Retrieve 50, then drop 45 the user cannot see. Five weak pages remain.",
       "situation": "Recall@k on the authorized set collapses. The write now sits on leftovers. Someone wants to over-fetch to 500.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Grab",
+        "inputText": "Fifty pages retrieved. Forty-five dropped. Five weak pages left."
+      },
       "options": [
         {
           "label": "Filter first so the grab is only authorized pages",
@@ -794,7 +1107,24 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Filter",
+                "text": "Before the grab."
+              },
+              {
+                "label": "Grab",
+                "text": "Only pages this user may see."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Counted on that allowed set."
+              }
+            ],
+            "consequence": "The five leftovers are not the whole allowed set."
+          }
         },
         {
           "label": "Over-fetch 500, then drop the forbidden ones",
@@ -804,7 +1134,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Grab",
+                "text": "500, then the forbidden ones drop."
+              },
+              {
+                "label": "Left",
+                "text": "A thin allowed set."
+              }
+            ],
+            "consequence": "A bigger grab still starves the pages this user may see."
+          }
         },
         {
           "label": "Leave the five leftovers; at least something arrived",
@@ -814,7 +1157,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Left",
+                "text": "The five weak pages."
+              },
+              {
+                "label": "Allowed set",
+                "text": "Mostly never grabbed."
+              }
+            ],
+            "consequence": "Something arrived, and the allowed pages did not."
+          }
         }
       ],
       "explanation": "Post-filter starves the authorized set. Filter first so Recall@k is measured on pages the user may see.",
@@ -830,6 +1186,11 @@
       "kind": "scenario",
       "prompt": "Two tenants share an index. Tenant A\u2019s exception appears in Tenant B\u2019s pack.",
       "situation": "The write for B cites A\u2019s page. Faithfulness to A is a leak, not a quality win.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Pack",
+        "inputText": "Account A’s exception is in account B’s pack."
+      },
       "options": [
         {
           "label": "Scope retrieve to Tenant B before ranking",
@@ -839,7 +1200,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Retrieve",
+                "text": "Scoped to account B before ranking."
+              },
+              {
+                "label": "Claim",
+                "text": "Nothing from account A’s pages."
+              }
+            ],
+            "consequence": "Account B’s writer never sees account A’s exception."
+          }
         },
         {
           "label": "Ask the writer to ignore other tenants",
@@ -849,7 +1223,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "Account A’s exception is present."
+              },
+              {
+                "label": "Writer",
+                "text": "Told to ignore other accounts."
+              }
+            ],
+            "consequence": "The other account’s page is already in the pack."
+          }
         },
         {
           "label": "Average Recall@k across both tenants so the leak disappears",
@@ -859,7 +1246,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scores",
+                "text": "Recall@k averaged across both accounts."
+              },
+              {
+                "label": "Leak",
+                "text": "Hidden."
+              }
+            ],
+            "consequence": "The average hides a page the other account was not allowed."
+          }
         }
       ],
       "explanation": "Tenant scope is an ACL filter. The writer must never see the other tenant\u2019s pages.",
@@ -1103,6 +1503,11 @@
       "kind": "scenario",
       "prompt": "The bill doubled after someone turned on 100% judging and k=40.",
       "situation": "Speed starts at 0.9s. Cost starts at $1.00. The two jobs did not improve. The ACL filter is still on.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Bill",
+        "inputText": "Doubled after judging every answer and a grab of 40."
+      },
       "options": [
         {
           "label": "Cap wait and bill. Sample the judge. Keep the ACL filter",
@@ -1112,7 +1517,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Wait and bill",
+                "text": "Capped."
+              },
+              {
+                "label": "Judge",
+                "text": "Sampled."
+              },
+              {
+                "label": "ACL filter",
+                "text": "Kept."
+              }
+            ],
+            "consequence": "The cap cuts the judge and the wide grab. The filter stays."
+          }
         },
         {
           "label": "Drop the ACL filter to save retrieve time",
@@ -1122,7 +1544,24 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "ACL filter",
+                "text": "Dropped to save retrieve time."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              },
+              {
+                "label": "Leak",
+                "text": "A forbidden page can enter."
+              }
+            ],
+            "consequence": "Saving retrieve time removes the filter."
+          }
         },
         {
           "label": "Remove the cap so quality can \u201cuse what it needs\u201d",
@@ -1132,7 +1571,20 @@
             "latencyMs": 280,
             "costUsdPer1k": 1.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cap",
+                "text": "Removed."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "Letting quality spend what it needs blows the wait and the bill."
+          }
         }
       ],
       "explanation": "A cost budget is a cap on wait and bill. It does not waive the ACL filter.",
@@ -1148,6 +1600,11 @@
       "kind": "scenario",
       "prompt": "A cache returns a near-miss refund policy from another ask.",
       "situation": "Wait and bill drop. The write is confident and wrong. The ACL filter passed because both pages were allowed.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Cache",
+        "inputText": "A near-miss refund policy from another ask."
+      },
       "options": [
         {
           "label": "Tighten the cache match and keep the cost cap",
@@ -1157,7 +1614,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.0
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Match",
+                "text": "Tightened to the same ask."
+              },
+              {
+                "label": "Cap",
+                "text": "Kept."
+              }
+            ],
+            "consequence": "A different ask’s policy no longer counts as a hit."
+          }
         },
         {
           "label": "Widen the cache so more asks hit and the bill falls",
@@ -1167,7 +1637,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cache",
+                "text": "Widened so more asks hit."
+              },
+              {
+                "label": "Bill",
+                "text": "Lower."
+              },
+              {
+                "label": "Policy",
+                "text": "The other ask’s refund page."
+              }
+            ],
+            "consequence": "The bill falls because the wrong policy is served."
+          }
         },
         {
           "label": "Disable the cache; budgets forbid caching",
@@ -1177,7 +1664,20 @@
             "latencyMs": 160,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cache",
+                "text": "Off."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "Turning the cache off raises the wait and the bill."
+          }
         }
       ],
       "explanation": "Caches save bill only when the match is the same ask. A near-miss is a quality miss.",
@@ -1193,6 +1693,11 @@
       "kind": "scenario",
       "prompt": "The cost cap is hit mid-month. Someone wants to skip replay to ship a cheaper model.",
       "situation": "The cheaper model has not passed the two jobs. The launch thread says the bill cannot wait.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Cap",
+        "inputText": "Hit mid-month. Someone wants to skip replay for a cheaper model."
+      },
       "options": [
         {
           "label": "Hold. Replay the two jobs on the cheaper model, then canary",
@@ -1202,7 +1707,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Replay",
+                "text": "The two jobs, on the cheaper model."
+              },
+              {
+                "label": "Then",
+                "text": "A canary."
+              }
+            ],
+            "consequence": "The cheaper model still has to pass the two jobs."
+          }
         },
         {
           "label": "Ship the cheaper model to 100% to save the month",
@@ -1212,7 +1730,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ship",
+                "text": "The cheaper model, to everyone, to save the month."
+              },
+              {
+                "label": "Replay",
+                "text": "Skipped."
+              }
+            ],
+            "consequence": "The month’s bill is the reason the replay is skipped."
+          }
         },
         {
           "label": "Drop freshness refresh this week to save ingest bill",
@@ -1222,7 +1753,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Refresh",
+                "text": "Dropped this week to save the ingest bill."
+              },
+              {
+                "label": "Pages",
+                "text": "Last week’s copies stay."
+              }
+            ],
+            "consequence": "The ingest bill falls by keeping stale pages."
+          }
         }
       ],
       "explanation": "A cost cap does not waive replay or freshness. Cut spend that does not remove a gate.",
@@ -1446,6 +1990,11 @@
       "kind": "scenario",
       "prompt": "Freshness broke at 09:12. Nobody knows who pages, who rolls back, or who tells users.",
       "situation": "The index is an hour past the SLA. Writes are grounded on yesterday\u2019s policy. Slack is three threads of guesses.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Break",
+        "inputText": "Freshness failed at 09:12. No owner, no rollback, no user line."
+      },
       "options": [
         {
           "label": "Open the playbook: page the owner, roll back, post the user line",
@@ -1455,7 +2004,24 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "The owner."
+              },
+              {
+                "label": "Rollback",
+                "text": "Run."
+              },
+              {
+                "label": "Users",
+                "text": "The written line goes out."
+              }
+            ],
+            "consequence": "The break has an owner, a rollback, and a line for users."
+          }
         },
         {
           "label": "Wait for a volunteer to appear in Slack",
@@ -1465,7 +2031,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chat",
+                "text": "Waiting for a volunteer."
+              },
+              {
+                "label": "Playbook",
+                "text": "None."
+              }
+            ],
+            "consequence": "The break waits on whoever happens to see the chat."
+          }
         },
         {
           "label": "Ship a new prompt that says prices may vary",
@@ -1475,7 +2054,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Prompt",
+                "text": "Adds “prices may vary.”"
+              },
+              {
+                "label": "Rollback",
+                "text": "Not run."
+              }
+            ],
+            "consequence": "A hedge in the prompt replaces the rollback."
+          }
         }
       ],
       "explanation": "An ops playbook names who pages, who rolls back, and what users hear. Slack guesses are not a playbook.",
@@ -1491,6 +2083,11 @@
       "kind": "scenario",
       "prompt": "An ACL leak shipped. The playbook says roll back. A launch thread says keep the new ranker.",
       "situation": "Forbidden pages reached Tenant B. The two jobs on B\u2019s authorized set are worse.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Leak",
+        "inputText": "A forbidden page shipped. The playbook says roll back. The thread says keep the ranker."
+      },
       "options": [
         {
           "label": "Follow the playbook: roll back, then patch the filter",
@@ -1500,7 +2097,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Playbook",
+                "text": "Roll back, then patch the filter."
+              },
+              {
+                "label": "Ranker",
+                "text": "The new one does not stay up."
+              }
+            ],
+            "consequence": "The filter failure comes down before the patch."
+          }
         },
         {
           "label": "Keep the ranker; patch the filter later this week",
@@ -1510,7 +2120,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ranker",
+                "text": "Kept."
+              },
+              {
+                "label": "Filter",
+                "text": "Patched later this week."
+              }
+            ],
+            "consequence": "The new ranker stays up with the filter still open."
+          }
         },
         {
           "label": "Prompt Tenant B\u2019s writer not to cite other tenants",
@@ -1520,7 +2143,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Writer",
+                "text": "Told not to cite the other account."
+              },
+              {
+                "label": "Rollback",
+                "text": "Not run."
+              }
+            ],
+            "consequence": "A prompt warning leaves the leaking ranker in place."
+          }
         }
       ],
       "explanation": "A playbook overrides a thread. Rollback first when the filter failed.",
@@ -1536,6 +2172,11 @@
       "kind": "scenario",
       "prompt": "The bill cap tripped. The playbook is silent on what to cut first.",
       "situation": "People disable freshness and the ACL filter because those look expensive. Tickets will follow.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Cap",
+        "inputText": "The bill cap tripped. The playbook does not say what to cut."
+      },
       "options": [
         {
           "label": "Amend the playbook: cut extras first; never cut ACL or freshness",
@@ -1545,7 +2186,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.0
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cut first",
+                "text": "Extras."
+              },
+              {
+                "label": "Never cut",
+                "text": "ACL and freshness."
+              }
+            ],
+            "consequence": "The cap cuts extras. The filter and the clock stay."
+          }
         },
         {
           "label": "Leave it silent so on-call can choose",
@@ -1555,7 +2209,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Playbook",
+                "text": "Silent."
+              },
+              {
+                "label": "On-call",
+                "text": "Chooses what to cut."
+              }
+            ],
+            "consequence": "The person on call invents the cut list during the break."
+          }
         },
         {
           "label": "Write \u201cuse judgment\u201d and close the doc",
@@ -1565,7 +2232,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Clause",
+                "text": "Use judgment."
+              },
+              {
+                "label": "Never-cut list",
+                "text": "None."
+              }
+            ],
+            "consequence": "Judgment stands where the never-cut list should be."
+          }
         }
       ],
       "explanation": "A playbook must name the never-cut list. Judgment is not a clause.",

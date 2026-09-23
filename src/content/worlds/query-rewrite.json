@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "The refund cap sits in a policy the user never named.",
       "situation": "A buyer types 'that fee thing from last week.' Lookup sees a dangling phrase and returns shipping FAQs. The cap lives in the refund policy.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Ask",
+        "inputText": "that fee thing from last week"
+      },
       "options": [
         {
           "label": "Rewrite it as a standalone ask: refund fee cap for last week's order",
@@ -24,7 +29,20 @@
             "latencyMs": 140,
             "costUsdPer1k": 0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "Refund fee cap for last week’s order."
+              },
+              {
+                "label": "Lookup",
+                "text": "The refund policy arrives."
+              }
+            ],
+            "consequence": "The refund policy arrives because the search string names the cap."
+          }
         },
         {
           "label": "Search the raw phrase and hope the index guesses the policy",
@@ -34,7 +52,20 @@
             "latencyMs": -20,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "None. The raw phrase is sent."
+              },
+              {
+                "label": "Lookup",
+                "text": "Shipping FAQs. The refund policy stays out."
+              }
+            ],
+            "consequence": "The dangling phrase never names the policy."
+          }
         },
         {
           "label": "Paste the whole chat log into the prompt and skip lookup",
@@ -44,7 +75,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.9
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Lookup",
+                "text": "Skipped."
+              },
+              {
+                "label": "Prompt",
+                "text": "The whole chat log, and no policy page."
+              }
+            ],
+            "consequence": "Skipping lookup leaves the cap page out of the reply."
+          }
         }
       ],
       "explanation": "Lookup matches the words you send. Restate the ask so the policy name is in the query.",
@@ -60,6 +104,11 @@
       "kind": "scenario",
       "prompt": "Ticket ERR-2041 is already exact. The rewrite dropped the code.",
       "situation": "A user pastes ERR-2041 refund status. A helper paraphrases it to 'why is my money late' and keyword lookup loses the ticket page.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Ticket",
+        "inputText": "ERR-2041 refund status"
+      },
       "options": [
         {
           "label": "Keep ERR-2041 in the search string. Add refund status next to it",
@@ -69,7 +118,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "ERR-2041 stays, with refund status beside it."
+              },
+              {
+                "label": "Lookup",
+                "text": "The ticket page arrives."
+              }
+            ],
+            "consequence": "The code stays in the search string, so the ticket page arrives."
+          }
         },
         {
           "label": "Drop the code so the ask sounds more natural",
@@ -79,7 +141,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "Why is my money late. The code is gone."
+              },
+              {
+                "label": "Lookup",
+                "text": "The ticket page stays out."
+              }
+            ],
+            "consequence": "A natural sentence hides the ticket page."
+          }
         },
         {
           "label": "Replace the ticket id with a longer story about the purchase",
@@ -89,7 +164,20 @@
             "latencyMs": 120,
             "costUsdPer1k": 0.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "A longer purchase story. The code is gone."
+              },
+              {
+                "label": "Lookup",
+                "text": "The ticket page stays out."
+              }
+            ],
+            "consequence": "A longer story still drops the only exact code."
+          }
         }
       ],
       "explanation": "Identifiers already match a page. A rewrite that deletes them hides the hit.",
@@ -105,6 +193,11 @@
       "kind": "scenario",
       "prompt": "The ask is vague. The rewrite invents a constraint the user never said.",
       "situation": "A user asks for the return window. The helper rewrites it as '30-day return window for Prime members' and lookup misses the standard policy.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Ask",
+        "inputText": "What is the return window?"
+      },
       "options": [
         {
           "label": "Restate only what they asked: return window for this order type",
@@ -114,7 +207,20 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "Return window for this order type. No extra constraint."
+              },
+              {
+                "label": "Lookup",
+                "text": "The standard policy arrives."
+              }
+            ],
+            "consequence": "The restatement stays inside what they asked."
+          }
         },
         {
           "label": "Add a membership tier so the query looks more complete",
@@ -124,7 +230,20 @@
             "latencyMs": 90,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "30-day window for Prime members."
+              },
+              {
+                "label": "Lookup",
+                "text": "The standard policy stays out."
+              }
+            ],
+            "consequence": "A membership the user never said hides the real policy."
+          }
         },
         {
           "label": "Leave the vague ask unchanged and fetch twenty extra pages",
@@ -134,7 +253,20 @@
             "latencyMs": 280,
             "costUsdPer1k": 1.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "None. The vague ask stays."
+              },
+              {
+                "label": "Lookup",
+                "text": "Twenty extra pages. The standard policy is still easy to miss."
+              }
+            ],
+            "consequence": "Extra pages do not name the policy the user meant."
+          }
         }
       ],
       "explanation": "A rewrite must stay faithful to the ask. Extra constraints hide the real page.",
@@ -358,6 +490,11 @@
       "kind": "scenario",
       "prompt": "The question uses 'heat pump'. The pages say 'vapor-compression'.",
       "situation": "Short questions and long policy pages do not share words. Embedding the question lands in the wrong neighborhood.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Question",
+        "inputText": "Heat pump"
+      },
       "options": [
         {
           "label": "Write a short fake passage about how the system works, embed that, retrieve real neighbors",
@@ -367,7 +504,24 @@
             "latencyMs": 220,
             "costUsdPer1k": 0.8
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Probe",
+                "text": "A short fake passage about how the system works."
+              },
+              {
+                "label": "Lookup",
+                "text": "Real vapor-compression pages."
+              },
+              {
+                "label": "Cite",
+                "text": "Those real pages, not the probe."
+              }
+            ],
+            "consequence": "The fake passage finds the real pages. It is not the answer."
+          }
         },
         {
           "label": "Answer from the fake passage and skip retrieval",
@@ -377,7 +531,24 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Probe",
+                "text": "Used as the answer."
+              },
+              {
+                "label": "Lookup",
+                "text": "Skipped."
+              },
+              {
+                "label": "Cite",
+                "text": "The invented passage."
+              }
+            ],
+            "consequence": "The reply cites a passage that was never a source."
+          }
         },
         {
           "label": "Repeat the two-word question and fetch more of the same misses",
@@ -387,7 +558,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Probe",
+                "text": "None. The two-word question is sent again."
+              },
+              {
+                "label": "Lookup",
+                "text": "More of the same misses."
+              }
+            ],
+            "consequence": "Repeating the short question stays in the wrong neighborhood."
+          }
         }
       ],
       "explanation": "A fake passage sits nearer real pages than a short question. Then retrieve the real pages.",
@@ -403,6 +587,11 @@
       "kind": "scenario",
       "prompt": "The fake passage invents clause 14-B. The writer almost cited it.",
       "situation": "HyDE wrote a fluent policy with a fake clause number. That text is a search probe, not a source.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Probe",
+        "inputText": "A fluent policy that invents clause 14-B."
+      },
       "options": [
         {
           "label": "Use the fake passage only to find real pages. Cite those pages, never the probe",
@@ -412,7 +601,20 @@
             "latencyMs": 180,
             "costUsdPer1k": 0.7
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Probe",
+                "text": "Used only to find neighbors."
+              },
+              {
+                "label": "Cite",
+                "text": "Real pages. Clause 14-B is not among them."
+              }
+            ],
+            "consequence": "The invented clause stays out of the reply."
+          }
         },
         {
           "label": "Cite clause 14-B because the probe sounded sure",
@@ -422,7 +624,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cite",
+                "text": "Clause 14-B, because the probe sounded sure."
+              },
+              {
+                "label": "Source",
+                "text": "The probe, not a stored page."
+              }
+            ],
+            "consequence": "A sure-sounding clause is still not a source."
+          }
         },
         {
           "label": "Disable lookup and let the probe become the answer",
@@ -432,7 +647,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Lookup",
+                "text": "Off."
+              },
+              {
+                "label": "Answer",
+                "text": "The probe, including clause 14-B."
+              }
+            ],
+            "consequence": "With lookup off, the invented clause becomes the reply."
+          }
         }
       ],
       "explanation": "The probe can invent details. Grounding is the real neighbors you retrieve.",
@@ -448,6 +676,11 @@
       "kind": "scenario",
       "prompt": "The user pasted part number P-9901. HyDE rewrote it into a product essay.",
       "situation": "The part page title is P-9901. A long fake passage buries the code and meaning search drifts.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Part",
+        "inputText": "P-9901"
+      },
       "options": [
         {
           "label": "Skip the fake passage. Search P-9901 as written",
@@ -457,7 +690,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "HyDE",
+                "text": "Skipped."
+              },
+              {
+                "label": "Lookup",
+                "text": "P-9901 as written. The part page arrives."
+              }
+            ],
+            "consequence": "P-9901 is searched as written. The part page leads."
+          }
         },
         {
           "label": "Always run HyDE; the essay will mention the part somewhere",
@@ -467,7 +713,20 @@
             "latencyMs": 240,
             "costUsdPer1k": 0.9
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "HyDE",
+                "text": "A product essay. The code is buried."
+              },
+              {
+                "label": "Lookup",
+                "text": "Drifts off the part page."
+              }
+            ],
+            "consequence": "The essay sends search away from the exact code."
+          }
         },
         {
           "label": "Replace P-9901 with a guessed product name",
@@ -477,7 +736,20 @@
             "latencyMs": 160,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "A guessed product name. P-9901 is gone."
+              },
+              {
+                "label": "Lookup",
+                "text": "The part page stays out."
+              }
+            ],
+            "consequence": "A guessed name is not the part number."
+          }
         }
       ],
       "explanation": "Exact codes already match. A fake passage is delay and drift.",
@@ -727,6 +999,11 @@
       "kind": "scenario",
       "prompt": "One rewrite picks 'cheap laptop' and misses the 'light laptop' pages.",
       "situation": "The ask is ambiguous. A single restatement commits to one reading. Half the useful pages never enter the pile.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Ask",
+        "inputText": "Best laptop for school"
+      },
       "options": [
         {
           "label": "Issue a few rewritten asks, look each up, and merge the pages",
@@ -736,7 +1013,20 @@
             "latencyMs": 320,
             "costUsdPer1k": 0.9
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Asks",
+                "text": "One for cheap, one for light."
+              },
+              {
+                "label": "Merge",
+                "text": "Both piles. The light-laptop pages arrive."
+              }
+            ],
+            "consequence": "Both readings arrive. The extra lookups add wait."
+          }
         },
         {
           "label": "Commit to the cheapest reading and ignore the others",
@@ -746,7 +1036,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ask",
+                "text": "Only the cheap reading."
+              },
+              {
+                "label": "Merge",
+                "text": "None. Light-laptop pages stay out."
+              }
+            ],
+            "consequence": "One reading leaves the other pages out."
+          }
         },
         {
           "label": "Paste every catalog page so you cannot miss",
@@ -756,7 +1059,20 @@
             "latencyMs": 400,
             "costUsdPer1k": 1.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Asks",
+                "text": "None."
+              },
+              {
+                "label": "Pile",
+                "text": "Every catalog page. The useful ones are buried."
+              }
+            ],
+            "consequence": "The whole catalog is not a merged set of asks."
+          }
         }
       ],
       "explanation": "Several asks cover rival readings. Merge what they find. One guess cannot.",
@@ -772,6 +1088,11 @@
       "kind": "scenario",
       "prompt": "Twenty paraphrases now run on every question.",
       "situation": "Recall@k already flattened after three diverse asks. Extra paraphrases repeat the same pages and raise the bill.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Paraphrases",
+        "inputText": "Twenty asks. Recall@k already flattened after three."
+      },
       "options": [
         {
           "label": "Keep a small diverse set. Stop once Recall@k stops moving",
@@ -781,7 +1102,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Asks",
+                "text": "A small diverse set."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Stops moving, so the extra asks stop."
+              },
+              {
+                "label": "Wait",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "The extra paraphrases stop once the same pages repeat."
+          }
         },
         {
           "label": "Scale to forty paraphrases so coverage feels safer",
@@ -791,7 +1129,24 @@
             "latencyMs": 500,
             "costUsdPer1k": 1.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Asks",
+                "text": "Forty paraphrases."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Almost flat."
+              },
+              {
+                "label": "Wait",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "Extra paraphrases repeat the same pages and add wait."
+          }
         },
         {
           "label": "Drop lookup and answer from the paraphrases themselves",
@@ -801,7 +1156,24 @@
             "latencyMs": -40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Lookup",
+                "text": "Off."
+              },
+              {
+                "label": "Answer",
+                "text": "The paraphrases themselves."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "The write leaves the pages."
+              }
+            ],
+            "consequence": "Answering from the paraphrases drops the write off any real page."
+          }
         }
       ],
       "explanation": "Recall@k is the coverage bar. More asks after a plateau are wait and cost, not quality.",
@@ -817,6 +1189,11 @@
       "kind": "scenario",
       "prompt": "Heat-pump and vapor-compression pages both exist. One string never hits both.",
       "situation": "Faithfulness later dies because the writer only saw one wording. The other half of the mechanism never arrived.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Wordings",
+        "inputText": "Heat pump and vapor-compression."
+      },
       "options": [
         {
           "label": "Search both wordings as separate asks and hand the merged pile to the writer",
@@ -826,7 +1203,24 @@
             "latencyMs": 280,
             "costUsdPer1k": 0.8
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ask",
+                "text": "Heat pump."
+              },
+              {
+                "label": "Ask",
+                "text": "Vapor-compression."
+              },
+              {
+                "label": "Writer",
+                "text": "Sees the merged pile."
+              }
+            ],
+            "consequence": "Both wordings arrive, and the second lookup adds wait."
+          }
         },
         {
           "label": "Pick the user's wording and tell the writer to improvise the rest",
@@ -836,7 +1230,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ask",
+                "text": "The user’s wording only."
+              },
+              {
+                "label": "Writer",
+                "text": "Told to improvise the other half."
+              }
+            ],
+            "consequence": "The missing wording never arrives, and the write leaves the page."
+          }
         },
         {
           "label": "Rewrite once into slang so neither heading matches",
@@ -846,7 +1253,20 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "Slang that matches neither heading."
+              },
+              {
+                "label": "Lookup",
+                "text": "Both mechanism pages stay out."
+              }
+            ],
+            "consequence": "A slang rewrite misses both headings."
+          }
         }
       ],
       "explanation": "Multi-query is several lookups. Faithfulness needs the pages that actually state the mechanism.",
@@ -1096,6 +1516,11 @@
       "kind": "scenario",
       "prompt": "Turn two is 'Does that apply to annual plans?' Lookup searches the word that.",
       "situation": "The last turn named the refund SLA. The follow-up is not a standalone ask. The index has no idea what that is.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Follow-up",
+        "inputText": "Does that apply to annual plans?"
+      },
       "options": [
         {
           "label": "Rewrite the follow-up with last turn: refund SLA on annual plans",
@@ -1105,7 +1530,20 @@
             "latencyMs": 160,
             "costUsdPer1k": 0.5
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "Refund SLA on annual plans."
+              },
+              {
+                "label": "Lookup",
+                "text": "The SLA page arrives."
+              }
+            ],
+            "consequence": "The follow-up names last turn’s topic, and wait and the bill rise."
+          }
         },
         {
           "label": "Search the raw word that and hope chat memory leaks into the index",
@@ -1115,7 +1553,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "None. The word that is searched."
+              },
+              {
+                "label": "Lookup",
+                "text": "No SLA page."
+              }
+            ],
+            "consequence": "The search string never says what that points at."
+          }
         },
         {
           "label": "Skip lookup and answer annual plans from model memory",
@@ -1125,7 +1576,20 @@
             "latencyMs": -30,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Lookup",
+                "text": "Skipped."
+              },
+              {
+                "label": "Answer",
+                "text": "Annual plans from model memory."
+              }
+            ],
+            "consequence": "Skipping lookup is faster and leaves the SLA page out."
+          }
         }
       ],
       "explanation": "Follow-ups need a standalone rewrite that names the thing from last turn.",
@@ -1141,6 +1605,11 @@
       "kind": "scenario",
       "prompt": "The user said 'the second option'. The rewrite picked the first SKU.",
       "situation": "History had two plans. A sloppy rewrite attached the wrong noun. Lookup then fetched the wrong page.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Follow-up",
+        "inputText": "the second option"
+      },
       "options": [
         {
           "label": "Copy the second plan's actual name into the standalone ask",
@@ -1150,7 +1619,20 @@
             "latencyMs": 140,
             "costUsdPer1k": 0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "The second plan’s actual name."
+              },
+              {
+                "label": "Lookup",
+                "text": "That plan’s page."
+              }
+            ],
+            "consequence": "The earlier noun is the one the user pointed at."
+          }
         },
         {
           "label": "Guess the popular plan so the sentence is fluent",
@@ -1160,7 +1642,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "The popular plan, fluent and wrong."
+              },
+              {
+                "label": "Lookup",
+                "text": "The wrong page."
+              }
+            ],
+            "consequence": "A fluent sentence attached the wrong plan."
+          }
         },
         {
           "label": "Search only the word second and fetch generic ranking pages",
@@ -1170,7 +1665,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "The word second only."
+              },
+              {
+                "label": "Lookup",
+                "text": "Generic ranking pages."
+              }
+            ],
+            "consequence": "Second is not the plan’s name."
+          }
         }
       ],
       "explanation": "A follow-up rewrite must attach the correct earlier noun. Fluency is not correctness.",
@@ -1186,6 +1694,11 @@
       "kind": "scenario",
       "prompt": "Every chit-chat line now pays a full rewrite model.",
       "situation": "Speed starts at 0.9s. Cost starts at $1.00. Thanks and ok do not need a standalone search string.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Lines",
+        "inputText": "Thanks and ok sit next to real follow-ups."
+      },
       "options": [
         {
           "label": "Rewrite only when the line is a real ask that depends on earlier turns",
@@ -1195,7 +1708,24 @@
             "latencyMs": -120,
             "costUsdPer1k": -0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "Only a real ask that depends on earlier turns."
+              },
+              {
+                "label": "Wait",
+                "text": "Lower."
+              },
+              {
+                "label": "Bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "Chit-chat skips the rewrite, so wait and the bill fall."
+          }
         },
         {
           "label": "Run the rewrite model on every utterance including thanks",
@@ -1205,7 +1735,24 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "Every utterance, including thanks."
+              },
+              {
+                "label": "Wait",
+                "text": "Higher."
+              },
+              {
+                "label": "Bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "Thanks pays for a rewrite it does not need."
+          }
         },
         {
           "label": "Disable rewrite on all follow-ups to save the bill",
@@ -1215,7 +1762,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "Off on every follow-up."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              },
+              {
+                "label": "Pages",
+                "text": "Real follow-ups miss the earlier noun."
+              }
+            ],
+            "consequence": "Saving the bill on every follow-up drops the pages those asks needed."
+          }
         }
       ],
       "explanation": "Speed is wait before the first word. Cost is the rewrite-and-search bill. Spend both on real asks.",
@@ -1465,6 +2029,11 @@
       "kind": "scenario",
       "prompt": "The new rewriter sounds clearer. Labeled asks lost their gold pages.",
       "situation": "Reviewers like the prose. On the labeled set, raw lookup still finds the page. The rewrite drops identifiers and Recall@k falls.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Labeled asks",
+        "inputText": "The new rewriter sounds clearer. Gold pages disappeared."
+      },
       "options": [
         {
           "label": "Keep the raw path. The rewrite failed the labeled asks",
@@ -1474,7 +2043,24 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Path",
+                "text": "Raw lookup kept."
+              },
+              {
+                "label": "Recall@k",
+                "text": "The gold pages stay."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "The fluent rewriter lost the labeled pages, so the raw path stays."
+          }
         },
         {
           "label": "Ship the fluent rewriter because the sentences look finished",
@@ -1484,7 +2070,24 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Path",
+                "text": "Fluent rewriter shipped."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Gold pages disappear."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "Finished sentences are not a found page."
+          }
         },
         {
           "label": "Raise ask count to twenty so the bad rewrite can hide",
@@ -1494,7 +2097,24 @@
             "latencyMs": 360,
             "costUsdPer1k": 1.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Asks",
+                "text": "Twenty, to hide the bad rewrite."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Still flat."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "More asks do not put the gold page back."
+          }
         }
       ],
       "explanation": "Judge a rewrite by pages found on labeled asks, not by how finished it sounds.",
@@ -1510,6 +2130,11 @@
       "kind": "scenario",
       "prompt": "ERR-2041 rewrites now say 'the late payment case' and miss the ticket page.",
       "situation": "A class of id-shaped asks was fine on raw lookup. The rewriter paraphrases the code away.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Ticket",
+        "inputText": "ERR-2041 rewritten as the late payment case"
+      },
       "options": [
         {
           "label": "Bypass the rewriter for id-shaped asks. Keep the code verbatim",
@@ -1519,7 +2144,24 @@
             "latencyMs": -60,
             "costUsdPer1k": -0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gate",
+                "text": "Id-shaped asks bypass the rewriter."
+              },
+              {
+                "label": "Search",
+                "text": "ERR-2041 verbatim."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "The code stays intact, and the rewrite call is skipped."
+          }
         },
         {
           "label": "Lower temperature so the paraphrase is slightly shorter",
@@ -1529,7 +2171,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewrite",
+                "text": "A slightly shorter paraphrase. The code is still gone."
+              },
+              {
+                "label": "Lookup",
+                "text": "The ticket page stays out."
+              }
+            ],
+            "consequence": "A shorter paraphrase still deletes the identifier."
+          }
         },
         {
           "label": "Add HyDE on top so a fake passage can mention the code",
@@ -1539,7 +2194,24 @@
             "latencyMs": 240,
             "costUsdPer1k": 0.9
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "HyDE",
+                "text": "A fake passage that might mention the code."
+              },
+              {
+                "label": "Lookup",
+                "text": "The ticket page still misses."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "A fake passage is not a verbatim ticket code, and the wait rises."
+          }
         }
       ],
       "explanation": "Identifiers must survive. Gate the rewriter on that class and re-measure.",
@@ -1555,6 +2227,11 @@
       "kind": "scenario",
       "prompt": "You want to know if a rewriter change is safe before everyone gets it.",
       "situation": "Shipping on vibes already burned a week. You have labeled asks and a live shadow slot.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Change",
+        "inputText": "A rewriter change, with labeled asks and a shadow slot."
+      },
       "options": [
         {
           "label": "Compare rewrite-vs-raw retrieval on labeled asks, then shadow the winner",
@@ -1564,7 +2241,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Compare",
+                "text": "Rewrite versus raw on labeled asks."
+              },
+              {
+                "label": "Shadow",
+                "text": "The winner, before everyone."
+              }
+            ],
+            "consequence": "The labeled pages pick the path. Measuring adds a little wait and bill."
+          }
         },
         {
           "label": "Ship to everyone if two teammates like the new sentences",
@@ -1574,7 +2264,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gate",
+                "text": "Two teammates like the sentences."
+              },
+              {
+                "label": "Ship",
+                "text": "Everyone."
+              }
+            ],
+            "consequence": "Taste ships a rewrite the labeled asks did not check."
+          }
         },
         {
           "label": "Turn the rewriter off globally so you never have to measure",
@@ -1584,7 +2287,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rewriter",
+                "text": "Off for everyone."
+              },
+              {
+                "label": "Measure",
+                "text": "None."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "Turning it off everywhere is cheaper and drops pages the rewrite was finding."
+          }
         }
       ],
       "explanation": "Measure first. Shadow the winner. Do not ship a rewrite on taste.",

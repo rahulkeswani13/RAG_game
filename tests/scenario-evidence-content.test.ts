@@ -25,8 +25,8 @@ describe('scenario evidence content', () => {
     expect(worlds.map((world) => world.world.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
   })
 
-  it('authors three outcomes for every scenario in worlds 1–6', () => {
-    for (const worldId of ['rag-basics', 'chunking', 'embeddings', 'vector-search', 'hybrid-rrf', 'reranking']) {
+  it('authors three outcomes for every scenario in worlds 1–12', () => {
+    for (const worldId of ['rag-basics', 'chunking', 'embeddings', 'vector-search', 'hybrid-rrf', 'reranking', 'query-rewrite', 'eval-metrics', 'faithfulness', 'context-eng', 'agentic-rag', 'production']) {
       const world = getWorld(worldId)!
       const items = scenarios(worldId)
       expect(items, worldId).toHaveLength(15)
@@ -41,18 +41,18 @@ describe('scenario evidence content', () => {
     }
   })
 
-  it('leaves worlds 7–12 on the explanation-only path', () => {
-    for (const world of worlds.filter((entry) => entry.world.order > 6)) {
+  it('requires evidence for every scenario once all 12 worlds are in the set', () => {
+    for (const world of worlds) {
       for (const item of world.items) {
         if (item.kind !== 'scenario') continue
-        expect(item.evidence, item.id).toBeUndefined()
+        expect(item.evidence, item.id).toBeDefined()
         expect(missingScenarioEvidence(world.world.order, item), item.id).toEqual([])
       }
     }
   })
 
   it('keeps teach-moment words out until that world has taught them', () => {
-    for (const worldId of ['rag-basics', 'chunking', 'embeddings', 'vector-search', 'hybrid-rrf', 'reranking']) {
+    for (const worldId of ['rag-basics', 'chunking', 'embeddings', 'vector-search', 'hybrid-rrf', 'reranking', 'query-rewrite', 'eval-metrics', 'faithfulness', 'context-eng', 'agentic-rag', 'production']) {
       for (const item of scenarios(worldId)) {
         expect(earlyTeachMomentTerms(worldId, item.depth, evidenceTextBlob(item)), item.id).toEqual([])
       }
@@ -101,6 +101,78 @@ describe('scenario evidence content', () => {
     }
     for (const item of items.filter((entry) => entry.depth <= 2)) {
       expect(evidenceBlob(item), item.id).not.toMatch(/Recall@k|Faithfulness/)
+    }
+  })
+
+  it('keeps query-rewrite evidence inside the depth that taught those words', () => {
+    const items = scenarios('query-rewrite')
+    for (const item of items.filter((entry) => entry.depth === 1)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/\bHyDE\b|Recall@k|Faithfulness/)
+    }
+    for (const item of items.filter((entry) => entry.depth === 2)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/Recall@k|Faithfulness/)
+    }
+    for (const item of items.filter((entry) => entry.depth <= 3)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/\bbill\b/i)
+    }
+  })
+
+  it('keeps eval evidence inside the depth that taught those words', () => {
+    const items = scenarios('eval-metrics')
+    for (const item of items.filter((entry) => entry.depth <= 2)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/Recall@k|Faithfulness|RAGAS/)
+    }
+    for (const item of items.filter((entry) => entry.depth <= 3)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/\bbill\b/i)
+    }
+  })
+
+  it('keeps faithfulness evidence inside the depth that taught those words', () => {
+    const items = scenarios('faithfulness')
+    for (const item of items.filter((entry) => entry.depth <= 2)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/Recall@k|Faithfulness|RAGAS/)
+    }
+    for (const item of items.filter((entry) => entry.depth <= 3)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/RAGAS|\bbill\b/i)
+    }
+  })
+
+  it('keeps context-pack evidence inside the depth that taught those words', () => {
+    const items = scenarios('context-eng')
+    for (const item of items.filter((entry) => entry.depth === 1)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/lost in the middle|Recall@k|Faithfulness|\btoken\b|\bbill\b/i)
+    }
+    for (const item of items.filter((entry) => entry.depth === 2)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/Recall@k|Faithfulness|\btoken\b|\bbill\b/i)
+    }
+    for (const item of items.filter((entry) => entry.depth <= 3)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/\bbill\b/i)
+    }
+  })
+
+  it('keeps agentic evidence inside the depth that taught those words', () => {
+    const items = scenarios('agentic-rag')
+    for (const item of items.filter((entry) => entry.depth <= 2)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/Recall@k|Faithfulness|\bbill\b/i)
+    }
+    for (const item of items.filter((entry) => entry.depth <= 3)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/\bbill\b/i)
+    }
+  })
+
+  it('keeps production evidence inside the depth that taught those words', () => {
+    const items = scenarios('production')
+    for (const item of items) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/\btenants?\b/i)
+    }
+    for (const item of items.filter((entry) => entry.depth === 1)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/freshness|Recall@k|Faithfulness|\bACL\b|\bbill\b/i)
+    }
+    for (const item of items.filter((entry) => entry.depth <= 2)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/Recall@k|Faithfulness|\bACL\b|\bbill\b/i)
+    }
+    for (const item of items.filter((entry) => entry.depth <= 3)) {
+      expect(evidenceBlob(item), item.id).not.toMatch(/\bbill\b/i)
     }
   })
 })
