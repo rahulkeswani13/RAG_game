@@ -522,17 +522,17 @@ stays underneath. Help the player see the changed result. Do not claim a
 measured learning gain.
 
 Targets below are one implementer, weekdays, about one world a day after the
-renderer. If a review runs long, slip the date. Do not reorder slices or
-author a later world early.
+renderer. If a review runs long, slip the date. Do not reorder the finished
+slices. The remaining worlds are one slice, authored in order from world 7
+through world 12. Add each world to the validator only after its 15 scenarios
+exist.
 
 | Slice | Branch | Target | Player-visible when the slice is green |
 | --- | --- | --- | --- |
 | comparison | `issue-26/comparison` | Wed Sep 23 – Thu Sep 24 | Worlds 1–3 comparison upgrade |
 | vector-search | `issue-26/vector-search` | Fri Sep 25 – Mon Sep 28 | Vector search |
 | hybrid-rerank | `issue-26/hybrid-rerank` | Tue Sep 29 – Wed Sep 30 | Hybrid search, reranking |
-| rewrite-eval | `issue-26/rewrite-eval` | Thu Oct 1 – Fri Oct 2 | Query rewriting, eval metrics |
-| faithfulness | `issue-26/faithfulness` | Mon Oct 5 | Faithfulness |
-| context-through-production | `issue-26/context-through-production` | Tue Oct 6 – Thu Oct 8 | Context engineering, agentic RAG, production RAG |
+| rewrite-through-production | `issue-26/rewrite-through-production` | Wed Sep 23 – Thu Oct 8 | Query rewriting through production RAG |
 
 Done Thu Oct 8, 2026: 180 scenarios, 540 option outcomes, validator requires
 all 12 worlds.
@@ -656,22 +656,16 @@ session.
       hybrid search and reranking (30 scenarios). Validator set adds 5 and 6.
       Unit tests and the validator after each world. Editorial check done.
       Then lint, build, and Playwright.
-- [ ] **rewrite-eval (Oct 1–2).** Branch `issue-26/rewrite-eval`. Author query
-      rewriting and eval metrics (30 scenarios). First real `step-trace` and
-      `scorecard` copy; layouts already exist from comparison. Validator set
-      adds 7 and 8. Unit tests and the validator after each world. Editorial
-      check done.
-- [ ] **faithfulness (Oct 5).** Branch `issue-26/faithfulness`. Author all 15
-      faithfulness scenarios on the `claim-support` layout the fixture locked.
-      Validator set adds 9. Unit tests and the validator green. Editorial
-      check done.
-- [ ] **context-through-production (Oct 6–8).** Branch
-      `issue-26/context-through-production`. Author context engineering,
-      agentic RAG, and production RAG (45 scenarios). `context-pack` here;
-      reuse claim, scorecard, and trace. Validator requires all 12 worlds.
-      Editorial check done for every scenario. `npm run validate`, `npm test`,
-      `npm run lint`, `npm run build`, and `npm run test:e2e` green. Check
-      this box only then.
+- [x] **rewrite-through-production (through Oct 8).** Branch
+      `issue-26/rewrite-through-production`. Author query rewriting, eval
+      metrics, faithfulness, context engineering, agentic RAG, and production
+      RAG (90 scenarios). First real `step-trace` in world 7, `scorecard` in
+      world 8, `claim-support` in world 9, and `context-pack` in world 10.
+      Reuse those kinds in worlds 11–12 as the kind lock specifies. Validator
+      set adds worlds 7 through 12 one world at a time. Unit tests and the
+      validator after each world. Editorial check of all 90. Then
+      `npm run validate`, `npm test`, `npm run lint`, `npm run build`, and
+      `npm run test:e2e`. Check this box only then.
 
 ## Backlog (deliberately not built)
 - counterfactual tinkerer beyond ParamLab ·

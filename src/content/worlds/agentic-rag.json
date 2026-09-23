@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "The first lookup missed the exception. The write shipped anyway.",
       "situation": "The ask is the fee cap. The first grab returned a generic refund page. The write invented the cap instead of looking again.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Draft",
+        "inputText": "The first lookup missed the exception. The write shipped."
+      },
       "options": [
         {
           "label": "Check the draft, then look again for the exception page",
@@ -24,7 +29,20 @@
             "latencyMs": 120,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Check",
+                "text": "The draft is missing the exception."
+              },
+              {
+                "label": "Look again",
+                "text": "The exception page."
+              }
+            ],
+            "consequence": "The second look happens only because the check found a gap."
+          }
         },
         {
           "label": "Ship the first write so the user is not kept waiting",
@@ -34,7 +52,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Check",
+                "text": "Skipped."
+              },
+              {
+                "label": "Write",
+                "text": "The first draft ships."
+              }
+            ],
+            "consequence": "The user gets a write that never saw the exception."
+          }
         },
         {
           "label": "Look twenty more times with no check in between",
@@ -44,7 +75,20 @@
             "latencyMs": 400,
             "costUsdPer1k": 1.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Looks",
+                "text": "Twenty more, with no check between them."
+              },
+              {
+                "label": "Exception",
+                "text": "Still not the reason for the next look."
+              }
+            ],
+            "consequence": "Extra looks without a check add pages that were not a gap."
+          }
         }
       ],
       "explanation": "A tool loop is look, write, check, and look again only if a gap remains.",
@@ -60,6 +104,11 @@
       "kind": "scenario",
       "prompt": "The first grab already holds the cap. The bot looks five more times.",
       "situation": "The needed page is in the tray. Extra lookups pull neighbor SKUs. The write mixes products.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Grab",
+        "inputText": "The first grab already holds the cap."
+      },
       "options": [
         {
           "label": "Stop. The check passed. Write from the first grab",
@@ -69,7 +118,20 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Check",
+                "text": "Passed. The pages hold the cap."
+              },
+              {
+                "label": "Stop",
+                "text": "No further looks. The write uses the first grab."
+              }
+            ],
+            "consequence": "The loop ends when the check already passed."
+          }
         },
         {
           "label": "Keep looking so the loop looks busy",
@@ -79,7 +141,20 @@
             "latencyMs": 280,
             "costUsdPer1k": 1.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Looks",
+                "text": "Five more, so the loop looks busy."
+              },
+              {
+                "label": "Cap",
+                "text": "Already in the first grab."
+              }
+            ],
+            "consequence": "The extra looks run after the pages already hold the cap."
+          }
         },
         {
           "label": "Throw away the first grab and start over",
@@ -89,7 +164,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "First grab",
+                "text": "Thrown away."
+              },
+              {
+                "label": "Start",
+                "text": "A new look, without the cap page."
+              }
+            ],
+            "consequence": "Starting over drops the grab that already held the cap."
+          }
         }
       ],
       "explanation": "A loop is optional. If the check says the pages hold it, stop looking.",
@@ -105,6 +193,11 @@
       "kind": "scenario",
       "prompt": "The bot writes first from memory, then looks up to decorate the draft.",
       "situation": "The write already promised a 14-day credit. Lookup later finds a 30-day window. The credit stays in the answer.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Order",
+        "inputText": "A memory draft, then a lookup for footnotes."
+      },
       "options": [
         {
           "label": "Look first, write from those pages, then check",
@@ -114,7 +207,24 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Look",
+                "text": "First."
+              },
+              {
+                "label": "Write",
+                "text": "From those pages."
+              },
+              {
+                "label": "Check",
+                "text": "After the write."
+              }
+            ],
+            "consequence": "The draft starts from pages, not from memory."
+          }
         },
         {
           "label": "Keep write-first; lookup is only for footnotes",
@@ -124,7 +234,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Write",
+                "text": "From memory first."
+              },
+              {
+                "label": "Lookup",
+                "text": "Only to decorate footnotes."
+              }
+            ],
+            "consequence": "The footnotes sit on a draft the pages did not write."
+          }
         },
         {
           "label": "Skip lookup entirely so the loop is faster",
@@ -134,7 +257,20 @@
             "latencyMs": -20,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Lookup",
+                "text": "Skipped."
+              },
+              {
+                "label": "Write",
+                "text": "From memory."
+              }
+            ],
+            "consequence": "The loop never looks, so the write stays on memory."
+          }
         }
       ],
       "explanation": "The loop starts with a look. A decorated memory draft is still ungrounded.",
@@ -358,6 +494,11 @@
       "kind": "scenario",
       "prompt": "The bot calls lookup twice with the same vague string.",
       "situation": "The ask is who owned the studio that shipped the console. Both grabs return the console page. The owner page never arrives.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Calls",
+        "inputText": "Two lookups, both the same vague string."
+      },
       "options": [
         {
           "label": "Plan the next look: first the studio name, then the owner",
@@ -367,7 +508,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Next look",
+                "text": "The studio name."
+              },
+              {
+                "label": "Then",
+                "text": "The owner of that studio."
+              }
+            ],
+            "consequence": "The second call is a different string, written before it runs."
+          }
         },
         {
           "label": "Repeat the same string; a loop will get lucky",
@@ -377,7 +531,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.7
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "String",
+                "text": "The same vague string, again."
+              },
+              {
+                "label": "Plan",
+                "text": "Luck."
+              }
+            ],
+            "consequence": "The second call searches the same words as the first."
+          }
         },
         {
           "label": "Skip the plan and write from the console page",
@@ -387,7 +554,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Plan",
+                "text": "Skipped."
+              },
+              {
+                "label": "Write",
+                "text": "From the console page."
+              }
+            ],
+            "consequence": "The write uses the console page instead of a planned look."
+          }
         }
       ],
       "explanation": "Plan the next look before you call it. A repeated vague string is not a plan.",
@@ -403,6 +583,11 @@
       "kind": "scenario",
       "prompt": "The bot plans three lookups, then calls none of them and writes.",
       "situation": "The plan looks careful. The write still comes from memory. The loop never ran.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Plan",
+        "inputText": "Three lookups written. None of them called."
+      },
       "options": [
         {
           "label": "Act on the plan: run hop 1, then hop 2, then write",
@@ -412,7 +597,24 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Hop 1",
+                "text": "Run."
+              },
+              {
+                "label": "Hop 2",
+                "text": "Run."
+              },
+              {
+                "label": "Write",
+                "text": "After those looks."
+              }
+            ],
+            "consequence": "The written looks actually run before the write."
+          }
         },
         {
           "label": "Keep the written plan as the answer",
@@ -422,7 +624,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Plan",
+                "text": "Kept as the answer."
+              },
+              {
+                "label": "Tools",
+                "text": "None called."
+              }
+            ],
+            "consequence": "The user gets the plan, and no page from a look."
+          }
         },
         {
           "label": "Call ten extra tools not on the plan",
@@ -432,7 +647,20 @@
             "latencyMs": 360,
             "costUsdPer1k": 1.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Tools",
+                "text": "Ten calls that are not on the plan."
+              },
+              {
+                "label": "Plan",
+                "text": "Unused."
+              }
+            ],
+            "consequence": "The extra calls are not the looks the plan named."
+          }
         }
       ],
       "explanation": "A plan that never calls a tool is theater. Plan, then act.",
@@ -448,6 +676,11 @@
       "kind": "scenario",
       "prompt": "Mid-loop the bot invents a new tool call that was not in the plan.",
       "situation": "Hop 1 found the studio. Hop 2 should be the owner. The bot instead searches weather. The owner never arrives.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Mid-loop",
+        "inputText": "A new tool call that was not in the plan."
+      },
       "options": [
         {
           "label": "Stay on the plan: look up the owner next",
@@ -457,7 +690,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Plan",
+                "text": "The next look is the owner."
+              },
+              {
+                "label": "Call",
+                "text": "That look, not a new one."
+              }
+            ],
+            "consequence": "The loop stays on the look it already named."
+          }
         },
         {
           "label": "Follow the new curiosity; the plan was only a sketch",
@@ -467,7 +713,20 @@
             "latencyMs": 180,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Call",
+                "text": "The new curiosity."
+              },
+              {
+                "label": "Plan",
+                "text": "Left as a sketch."
+              }
+            ],
+            "consequence": "The loop follows a call the plan never named."
+          }
         },
         {
           "label": "Stop the loop and invent the owner",
@@ -477,7 +736,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Loop",
+                "text": "Stopped."
+              },
+              {
+                "label": "Owner",
+                "text": "Invented."
+              }
+            ],
+            "consequence": "The owner is written with no look."
+          }
         }
       ],
       "explanation": "The plan is the next look. Do not wander to an unrelated tool.",
@@ -724,6 +996,11 @@
       "kind": "scenario",
       "prompt": "The ask needs the studio, then the owner. One grab cannot do both.",
       "situation": "Recall@k on a single grab looks fine for the console page. Faithfulness dies because the owner never arrived. Hop 2 depends on hop 1.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Ask",
+        "inputText": "The studio, then the owner. One grab cannot do both."
+      },
       "options": [
         {
           "label": "Hop 1: studio name. Hop 2: owner of that studio. Then write",
@@ -733,7 +1010,24 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Hop 1",
+                "text": "The studio name."
+              },
+              {
+                "label": "Hop 2",
+                "text": "The owner of that studio."
+              },
+              {
+                "label": "Write",
+                "text": "After both pages arrive."
+              }
+            ],
+            "consequence": "The second look uses the name the first look returned."
+          }
         },
         {
           "label": "One grab for the whole ask so wait stays low",
@@ -743,7 +1037,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Grab",
+                "text": "One, for the whole ask."
+              },
+              {
+                "label": "Hop 2",
+                "text": "Never written."
+              }
+            ],
+            "consequence": "One grab never gets a name to look up next."
+          }
         },
         {
           "label": "Average Recall@k and Faithfulness so the missing hop disappears",
@@ -753,7 +1060,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scores",
+                "text": "Recall@k and Faithfulness averaged."
+              },
+              {
+                "label": "Missing hop",
+                "text": "Hidden."
+              }
+            ],
+            "consequence": "The average hides a hop that never ran."
+          }
         }
       ],
       "explanation": "Multi-hop means hop 2 needs a fact hop 1 must find. One grab cannot replace that chain.",
@@ -769,6 +1089,11 @@
       "kind": "scenario",
       "prompt": "Hop 1 found the studio. Hop 2 used the original ask instead of that name.",
       "situation": "The second grab still returns console pages. The owner page is in the index under the studio name.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Hops",
+        "inputText": "Hop 1 found the studio. Hop 2 reused the original ask."
+      },
       "options": [
         {
           "label": "Rewrite hop 2 using the studio name hop 1 just found",
@@ -778,7 +1103,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Hop 2",
+                "text": "Rewritten with the studio name hop 1 found."
+              },
+              {
+                "label": "Lookup",
+                "text": "That name."
+              }
+            ],
+            "consequence": "The second string is the entity the first hop returned."
+          }
         },
         {
           "label": "Repeat the original ask; multi-hop will sort itself out",
@@ -788,7 +1126,20 @@
             "latencyMs": 160,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Hop 2",
+                "text": "The original ask again."
+              },
+              {
+                "label": "Chain",
+                "text": "Still one hop."
+              }
+            ],
+            "consequence": "Hop 2 searches the original words and never uses the studio name."
+          }
         },
         {
           "label": "Stop and invent the owner so the chain ends",
@@ -798,7 +1149,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Stop",
+                "text": "Before hop 2."
+              },
+              {
+                "label": "Owner",
+                "text": "Invented."
+              }
+            ],
+            "consequence": "The chain ends on an owner no hop retrieved."
+          }
         }
       ],
       "explanation": "Hop 2\u2019s string is the entity hop 1 returned. Reusing the original ask is still one hop.",
@@ -814,6 +1178,11 @@
       "kind": "scenario",
       "prompt": "Two hops returned two true lines. The write stitched them into a false bundle.",
       "situation": "Hop 1: Pro has support. Hop 2: Enterprise has a domain. The write said Pro has a domain. Recall@k is fine. Faithfulness should fall.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Hops",
+        "inputText": "Two true lines. The write bundles them into one false claim."
+      },
       "options": [
         {
           "label": "Keep each hop on its own plan; do not stitch add-ons",
@@ -823,7 +1192,24 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Hop 1",
+                "text": "Kept on its own page."
+              },
+              {
+                "label": "Hop 2",
+                "text": "Kept on its own page."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "The stitch does not happen."
+              }
+            ],
+            "consequence": "Each hop stays on the page that returned it."
+          }
         },
         {
           "label": "Lower Recall@k because a second hop ran",
@@ -833,7 +1219,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Lowered because a second hop ran."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "The stitch is not scored there."
+              }
+            ],
+            "consequence": "The find score moves for a bundle the write made."
+          }
         },
         {
           "label": "Drop hop 2 so a stitch cannot happen",
@@ -843,7 +1242,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Hop 2",
+                "text": "Dropped."
+              },
+              {
+                "label": "Stitch",
+                "text": "Cannot happen, and that page is gone."
+              }
+            ],
+            "consequence": "Dropping the second hop removes a true page."
+          }
         }
       ],
       "explanation": "Multi-hop still has to stay on each page. Stitching two true hops can fail Faithfulness.",
@@ -1067,6 +1479,11 @@
       "kind": "scenario",
       "prompt": "The bot has looked six times. The owner page is still missing.",
       "situation": "Speed starts at 0.9s. Cost starts at $1.00. Each extra look raises both. The pages still cannot support an owner.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Loop",
+        "inputText": "Six looks. The owner page is still missing."
+      },
       "options": [
         {
           "label": "Stop and say the pages do not name an owner",
@@ -1076,7 +1493,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Stop",
+                "text": "The pages do not name an owner."
+              },
+              {
+                "label": "Exit",
+                "text": "Nothing is invented to end the loop."
+              }
+            ],
+            "consequence": "The loop ends on the gap instead of a made-up owner."
+          }
         },
         {
           "label": "Keep looping until wait hits ten seconds",
@@ -1086,7 +1516,24 @@
             "latencyMs": 400,
             "costUsdPer1k": 1.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Loop",
+                "text": "Continues until wait hits ten seconds."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              },
+              {
+                "label": "Owner",
+                "text": "Still missing."
+              }
+            ],
+            "consequence": "Waiting out the clock does not name an owner."
+          }
         },
         {
           "label": "Invent the owner so the loop can end cleanly",
@@ -1096,7 +1543,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Owner",
+                "text": "Invented, so the loop can end."
+              },
+              {
+                "label": "Page",
+                "text": "None that names them."
+              }
+            ],
+            "consequence": "A clean ending writes an owner the pages do not hold."
+          }
         }
       ],
       "explanation": "A stop rule ends the loop when pages still cannot help. Do not invent to exit.",
@@ -1112,6 +1572,11 @@
       "kind": "scenario",
       "prompt": "The check already passed on hop 2. The bot schedules hop 3 \u201cfor coverage.\u201d",
       "situation": "Both needed pages are in the tray. Hop 3 will pull ads. Wait and bill will rise for no new support.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Check",
+        "inputText": "Passed on hop 2. Hop 3 is scheduled for coverage."
+      },
       "options": [
         {
           "label": "Fire the stop: the check passed, write the answer",
@@ -1121,7 +1586,24 @@
             "latencyMs": -60,
             "costUsdPer1k": -0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Check",
+                "text": "Passed."
+              },
+              {
+                "label": "Stop",
+                "text": "Fired. The write uses hop 2."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "The extra coverage hop never runs, so wait and the bill fall."
+          }
         },
         {
           "label": "Run hop 3 so the trace looks thorough",
@@ -1131,7 +1613,20 @@
             "latencyMs": 180,
             "costUsdPer1k": 0.7
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Hop 3",
+                "text": "Runs so the trace looks thorough."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "The coverage hop adds wait and bill after the check already passed."
+          }
         },
         {
           "label": "Delete hop 2 so the pack is shorter",
@@ -1141,7 +1636,20 @@
             "latencyMs": -20,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Hop 2",
+                "text": "Deleted to shorten the pack."
+              },
+              {
+                "label": "Check",
+                "text": "The passing page is gone."
+              }
+            ],
+            "consequence": "Shortening the pack removes the hop the check passed on."
+          }
         }
       ],
       "explanation": "Enough support is a stop. Extra hops after a pass add junk and bill.",
@@ -1157,6 +1665,11 @@
       "kind": "scenario",
       "prompt": "There is no max-hop cap. A bad first string loops until the budget dies.",
       "situation": "Hop 1 keeps missing. The bot restates the same vague ask. Cost climbs. No owner ever arrives.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Loop",
+        "inputText": "No max-hop cap. A bad first string keeps going."
+      },
       "options": [
         {
           "label": "Cap the hops. After the cap, stop and report the gap",
@@ -1166,7 +1679,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cap",
+                "text": "The hops stop."
+              },
+              {
+                "label": "After the cap",
+                "text": "The gap is reported."
+              }
+            ],
+            "consequence": "The cap ends the loop and says what is still missing."
+          }
         },
         {
           "label": "Remove the cap so the loop can eventually luck out",
@@ -1176,7 +1702,24 @@
             "latencyMs": 360,
             "costUsdPer1k": 1.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cap",
+                "text": "Removed."
+              },
+              {
+                "label": "Loop",
+                "text": "Keeps going, hoping to luck out."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "An open loop spends the wait and the bill on luck."
+          }
         },
         {
           "label": "Disable the check so the loop writes sooner",
@@ -1186,7 +1729,20 @@
             "latencyMs": -10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Check",
+                "text": "Disabled."
+              },
+              {
+                "label": "Write",
+                "text": "Sooner, from the bad first string."
+              }
+            ],
+            "consequence": "Writing sooner skips the check that would have stopped the loop."
+          }
         }
       ],
       "explanation": "A hop cap is a stop rule. Luck is not a stop rule.",
@@ -1410,6 +1966,11 @@
       "kind": "scenario",
       "prompt": "The final sentence is grounded. The trace shows four useless extra hops.",
       "situation": "Users saw a fine answer. The bill is 4\u00d7. You need a score for the path, not only the last sentence.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Trace",
+        "inputText": "The last sentence is grounded. Four extra hops did nothing."
+      },
       "options": [
         {
           "label": "Score the trace: needed hops only, then the grounded write",
@@ -1419,7 +1980,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Hops",
+                "text": "Only the ones the ask needed."
+              },
+              {
+                "label": "Stop",
+                "text": "On time."
+              },
+              {
+                "label": "Write",
+                "text": "Grounded, after that path."
+              }
+            ],
+            "consequence": "The extra hops are scored as waste, and wait and the bill fall."
+          }
         },
         {
           "label": "Score only the final sentence; the path is private",
@@ -1429,7 +2007,24 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "The final sentence only."
+              },
+              {
+                "label": "Path",
+                "text": "Four useless hops, uncounted."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "A grounded last line hides the hops that did not help."
+          }
         },
         {
           "label": "Reward any trace that ends in a fluent sentence",
@@ -1439,7 +2034,20 @@
             "latencyMs": 160,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "Any fluent ending."
+              },
+              {
+                "label": "Path",
+                "text": "Unchecked."
+              }
+            ],
+            "consequence": "Fluency stands in for a path that had a reason."
+          }
         }
       ],
       "explanation": "Agent eval scores the path: did each look have a reason, and did it stop on time?",
@@ -1455,6 +2063,11 @@
       "kind": "scenario",
       "prompt": "A nightly score loves long traces. Short correct loops look \u201cthin.\u201d",
       "situation": "The scorer counts hops as effort. Teams add dummy looks to raise the score. Wait and bill climb.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Score",
+        "inputText": "Long traces win. Short correct loops look thin."
+      },
       "options": [
         {
           "label": "Score useful hops and a correct stop, not hop count",
@@ -1464,7 +2077,24 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "Useful hops and a lawful stop."
+              },
+              {
+                "label": "Hop count",
+                "text": "Not the score."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "A short loop that stopped on time outscores a long one."
+          }
         },
         {
           "label": "Keep rewarding hop count so traces look serious",
@@ -1474,7 +2104,24 @@
             "latencyMs": 240,
             "costUsdPer1k": 0.9
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "Hop count."
+              },
+              {
+                "label": "Traces",
+                "text": "Longer ones win."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "Looking serious costs more wait and bill than a useful stop."
+          }
         },
         {
           "label": "Ban all second looks so traces stay short",
@@ -1484,7 +2131,24 @@
             "latencyMs": -60,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Second looks",
+                "text": "Banned."
+              },
+              {
+                "label": "Needed hop",
+                "text": "Also banned when the first look missed."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "Banning every second look is cheaper and drops the page the first look missed."
+          }
         }
       ],
       "explanation": "Hop count is not a quality score. Count useful looks and lawful stops.",
@@ -1500,6 +2164,11 @@
       "kind": "scenario",
       "prompt": "Two traces end with the same grounded sentence. Trace A wandered. Trace B followed the plan.",
       "situation": "A final-only score ties them. You must pick a winner for the next ship.",
+      "evidence": {
+        "kind": "step-trace",
+        "inputLabel": "Traces",
+        "inputText": "Same grounded sentence. A wandered. B followed the plan."
+      },
       "options": [
         {
           "label": "Prefer B: planned hops, on-time stop, same grounded write",
@@ -1509,7 +2178,24 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Trace",
+                "text": "B. Planned hops, stop on time."
+              },
+              {
+                "label": "Write",
+                "text": "The same grounded sentence."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower than the wander."
+              }
+            ],
+            "consequence": "The planned path wins when the last sentences match."
+          }
         },
         {
           "label": "Prefer A: longer traces must have tried harder",
@@ -1519,7 +2205,24 @@
             "latencyMs": 180,
             "costUsdPer1k": 0.7
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Trace",
+                "text": "A, because it is longer."
+              },
+              {
+                "label": "Write",
+                "text": "The same sentence."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "Length picks the wander over the plan."
+          }
         },
         {
           "label": "Flip a coin; path scores are theater",
@@ -1529,7 +2232,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pick",
+                "text": "A coin flip."
+              },
+              {
+                "label": "Path",
+                "text": "Unscored."
+              }
+            ],
+            "consequence": "The two paths are treated as the same because the last line matches."
+          }
         }
       ],
       "explanation": "Same ending, worse path. Agent eval picks the planned trace.",

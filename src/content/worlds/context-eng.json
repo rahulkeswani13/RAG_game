@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "The pack dumps twenty pages. The needed refund line is buried.",
       "situation": "Lookup already found the exception page. The write tray also got nineteen neighbor pages. The writer never uses the exception.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Ask",
+        "inputText": "The refund exception, inside a twenty-page dump."
+      },
       "options": [
         {
           "label": "Pack only the few pages this ask needs, including the exception",
@@ -24,7 +29,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "The exception and the few pages this ask needs."
+              },
+              {
+                "label": "Left out",
+                "text": "The rest of the neighbor pile."
+              }
+            ],
+            "consequence": "The writer sees the exception, not a buried line."
+          }
         },
         {
           "label": "Pour the whole neighbor pile in so nothing can be missing",
@@ -34,7 +52,20 @@
             "latencyMs": 280,
             "costUsdPer1k": 1.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "The whole neighbor pile."
+              },
+              {
+                "label": "Exception",
+                "text": "Still buried."
+              }
+            ],
+            "consequence": "Nothing is missing, and the exception is still hard to use."
+          }
         },
         {
           "label": "Pack one title page and hope the writer remembers the rest",
@@ -44,7 +75,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "One title page."
+              },
+              {
+                "label": "Exception",
+                "text": "Left for the writer to remember."
+              }
+            ],
+            "consequence": "The title page is in the tray. The exception is not."
+          }
         }
       ],
       "explanation": "Pack the few pages this ask needs. A bigger pile is not a safer pile.",
@@ -60,6 +104,11 @@
       "kind": "scenario",
       "prompt": "The pack is a clean recitation of warehouse hours. The ask is the fee cap.",
       "situation": "The pages include hours and the cap. The pack kept hours and dropped the cap page.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Ask",
+        "inputText": "The fee cap. The pack recites warehouse hours."
+      },
       "options": [
         {
           "label": "Swap the pack: keep the cap page, drop the unused hours",
@@ -69,7 +118,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Kept",
+                "text": "The cap page."
+              },
+              {
+                "label": "Dropped",
+                "text": "The unused hours."
+              }
+            ],
+            "consequence": "The tray matches the fee-cap ask."
+          }
         },
         {
           "label": "Keep hours; a full recitation looks thorough",
@@ -79,7 +141,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Kept",
+                "text": "Warehouse hours."
+              },
+              {
+                "label": "Ask",
+                "text": "The fee cap, with no page for it."
+              }
+            ],
+            "consequence": "A thorough recitation still answers the wrong ask."
+          }
         },
         {
           "label": "Invent the cap from memory so the pack stays short",
@@ -89,7 +164,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "Short, with no cap page."
+              },
+              {
+                "label": "Cap",
+                "text": "Written from memory."
+              }
+            ],
+            "consequence": "The short tray never held the cap."
+          }
         }
       ],
       "explanation": "Pack for this ask. A clean unused page still fails the user.",
@@ -105,6 +193,11 @@
       "kind": "scenario",
       "prompt": "Two copies of the same policy fill half the pack.",
       "situation": "The exception appears twice. Three other products fill the rest. The writer mixes SKUs.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Pack",
+        "inputText": "Two copies of the same policy, and an exception."
+      },
       "options": [
         {
           "label": "Deduplicate, then keep one exception and the pages this SKU needs",
@@ -114,7 +207,20 @@
             "latencyMs": 50,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Copy",
+                "text": "One policy."
+              },
+              {
+                "label": "Also kept",
+                "text": "The exception and the pages this SKU needs."
+              }
+            ],
+            "consequence": "One policy copy remains, and the freed slot holds the exception."
+          }
         },
         {
           "label": "Keep both copies so the exception is louder",
@@ -124,7 +230,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Copies",
+                "text": "Both kept, so the exception is louder."
+              },
+              {
+                "label": "Slots",
+                "text": "Half the tray is the same policy."
+              }
+            ],
+            "consequence": "The second copy crowds the tray without a new fact."
+          }
         },
         {
           "label": "Drop the exception to make room for more products",
@@ -134,7 +253,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Dropped",
+                "text": "The exception."
+              },
+              {
+                "label": "Kept",
+                "text": "More product pages."
+              }
+            ],
+            "consequence": "Room for more products removes the page this ask needed."
+          }
         }
       ],
       "explanation": "Duplicates steal slots. One good copy plus the pages this ask needs.",
@@ -358,6 +490,11 @@
       "kind": "scenario",
       "prompt": "The exception is in the pack, sitting between eighteen other pages.",
       "situation": "The needed line is present. It sits in the middle of a long tray. The writer answers from the first and last pages and misses the exception.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Pack",
+        "inputText": "The exception sits between eighteen other pages."
+      },
       "options": [
         {
           "label": "Move the exception to an edge of the pack",
@@ -367,7 +504,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Edge",
+                "text": "The exception."
+              },
+              {
+                "label": "Middle",
+                "text": "The other pages."
+              }
+            ],
+            "consequence": "The page that must be used sits where the writer looks."
+          }
         },
         {
           "label": "Add ten more pages so the exception has company",
@@ -377,7 +527,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Added",
+                "text": "Ten more pages beside the exception."
+              },
+              {
+                "label": "Exception",
+                "text": "Still in a long middle."
+              }
+            ],
+            "consequence": "Company in the middle does not move the exception to an edge."
+          }
         },
         {
           "label": "Leave it in the middle; presence is enough",
@@ -387,7 +550,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Seat",
+                "text": "Middle of eighteen pages."
+              },
+              {
+                "label": "Use",
+                "text": "Presence is treated as enough."
+              }
+            ],
+            "consequence": "The exception stays in the pack and stays in the middle."
+          }
         }
       ],
       "explanation": "Present is not used. A needed page in the middle of a long pack is often skipped.",
@@ -403,6 +579,11 @@
       "kind": "scenario",
       "prompt": "A short pack of three pages puts the cap in the middle. The writer still uses it.",
       "situation": "Three pages: hours, cap, SKU. The writer cites the cap. Someone wants to pad to twenty \u201cfor coverage.\u201d",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Pack",
+        "inputText": "Three pages. The cap is in the middle, and the writer uses it."
+      },
       "options": [
         {
           "label": "Keep the short pack. Do not bury a working middle",
@@ -412,7 +593,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.0
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "The three pages, unchanged."
+              },
+              {
+                "label": "Middle",
+                "text": "Left alone. No padding."
+              }
+            ],
+            "consequence": "The short pack already works, so nothing is added around the cap."
+          }
         },
         {
           "label": "Pad to twenty pages so coverage looks serious",
@@ -422,7 +616,20 @@
             "latencyMs": 220,
             "costUsdPer1k": 0.9
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "Padded to twenty pages."
+              },
+              {
+                "label": "Cap",
+                "text": "Now in a long middle."
+              }
+            ],
+            "consequence": "Padding creates a middle the short pack did not have."
+          }
         },
         {
           "label": "Drop the cap so the middle cannot be a risk",
@@ -432,7 +639,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cap",
+                "text": "Dropped."
+              },
+              {
+                "label": "Middle",
+                "text": "Empty of the cap."
+              }
+            ],
+            "consequence": "Removing the cap removes the page the writer was using."
+          }
         }
       ],
       "explanation": "Lost in the middle shows up on long packs. Do not create a middle you then have to rescue.",
@@ -448,6 +668,11 @@
       "kind": "scenario",
       "prompt": "Two needed pages exist. Both were placed in the center of a long pack.",
       "situation": "Fee cap and exception both sit mid-tray. Open and close pages are ads. The write misses both rules.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Pages",
+        "inputText": "Two needed pages, both in the center of a long pack."
+      },
       "options": [
         {
           "label": "Put both needed pages at the start and end edges",
@@ -457,7 +682,20 @@
             "latencyMs": 50,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Start",
+                "text": "One needed page."
+              },
+              {
+                "label": "End",
+                "text": "The other needed page."
+              }
+            ],
+            "consequence": "Both pages that must be used sit on an edge."
+          }
         },
         {
           "label": "Keep ads on the edges so the pack looks branded",
@@ -467,7 +705,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Edges",
+                "text": "Ads."
+              },
+              {
+                "label": "Needed pages",
+                "text": "Still in the center."
+              }
+            ],
+            "consequence": "The branded edges push the needed pages into the middle."
+          }
         },
         {
           "label": "Repeat the ads in the middle too",
@@ -477,7 +728,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Middle",
+                "text": "The ads, repeated."
+              },
+              {
+                "label": "Needed pages",
+                "text": "Still not on an edge."
+              }
+            ],
+            "consequence": "Repeating the ads does not seat the needed pages."
+          }
         }
       ],
       "explanation": "Edges get used. Put the pages that must be used there. Ads do not need the edges.",
@@ -727,6 +991,11 @@
       "kind": "scenario",
       "prompt": "The pack is over the token budget. The writer never reaches the exception.",
       "situation": "Recall@k looks fine \u2014 the exception arrived. Faithfulness dies because the tray was truncated before that page.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Budget",
+        "inputText": "The pack is past the token cut. The exception is past it."
+      },
       "options": [
         {
           "label": "Cut duplicates and off-ask pages so the exception stays inside the budget",
@@ -736,7 +1005,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cut",
+                "text": "Duplicates and off-ask pages."
+              },
+              {
+                "label": "Kept",
+                "text": "The exception, inside the token budget."
+              },
+              {
+                "label": "Recall@k",
+                "text": "The exception still arrives."
+              }
+            ],
+            "consequence": "The cut leaves the exception where the writer can see it."
+          }
         },
         {
           "label": "Keep every page and hope the window stretches",
@@ -746,7 +1032,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "Every page."
+              },
+              {
+                "label": "Exception",
+                "text": "Past the token cut, so unread."
+              }
+            ],
+            "consequence": "Hoping the window stretches still cuts the exception off."
+          }
         },
         {
           "label": "Average Recall@k and Faithfulness so the cut disappears",
@@ -756,7 +1055,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scores",
+                "text": "Recall@k and Faithfulness averaged."
+              },
+              {
+                "label": "Cut",
+                "text": "Hidden."
+              }
+            ],
+            "consequence": "The average hides an exception the writer never saw."
+          }
         }
       ],
       "explanation": "A token budget is a hard cut. If the exception sits past the cut, it might as well be missing.",
@@ -772,6 +1084,11 @@
       "kind": "scenario",
       "prompt": "Someone wants a 200-page pack \u201cbecause the window is large.\u201d",
       "situation": "The product window can hold it. The write skips mid-tray rules. Recall@k is unchanged. Faithfulness drops.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Window",
+        "inputText": "A 200-page pack, because the window is large."
+      },
       "options": [
         {
           "label": "Keep a short pack that fits the budget and still answers",
@@ -781,7 +1098,20 @@
             "latencyMs": -120,
             "costUsdPer1k": -0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "Short, inside the token budget, and it answers."
+              },
+              {
+                "label": "Window",
+                "text": "Not filled."
+              }
+            ],
+            "consequence": "The unused window stays empty. The answering pages stay in."
+          }
         },
         {
           "label": "Fill the whole window so no page is left behind",
@@ -791,7 +1121,20 @@
             "latencyMs": 320,
             "costUsdPer1k": 1.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pack",
+                "text": "The whole window."
+              },
+              {
+                "label": "Answer",
+                "text": "Buried."
+              }
+            ],
+            "consequence": "Filling the window leaves the answering pages behind the rest."
+          }
         },
         {
           "label": "Drop the exception to save tokens",
@@ -801,7 +1144,24 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Tokens",
+                "text": "Saved."
+              },
+              {
+                "label": "Exception",
+                "text": "Cut."
+              },
+              {
+                "label": "Recall@k",
+                "text": "The needed page is gone."
+              }
+            ],
+            "consequence": "Saving tokens by dropping the exception drops the page."
+          }
         }
       ],
       "explanation": "A large window is not a reason to fill it. Budget the tokens you actually use.",
@@ -817,6 +1177,11 @@
       "kind": "scenario",
       "prompt": "Two true plan lines are both in budget. The write stitches them into one false bundle.",
       "situation": "Pro has support. Enterprise has a domain. The pack listed both. The write said Pro includes a domain. Faithfulness should fall. Recall@k should not.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Lines",
+        "inputText": "Two true plan lines, both inside the budget. The write merges them."
+      },
       "options": [
         {
           "label": "Keep both lines and tell the writer not to merge add-ons across plans",
@@ -826,7 +1191,24 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Line",
+                "text": "Each plan stays on its own page."
+              },
+              {
+                "label": "Write",
+                "text": "Told not to merge add-ons across plans."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "The stitch does not happen."
+              }
+            ],
+            "consequence": "Both lines stay, and they stay separate."
+          }
         },
         {
           "label": "Lower Recall@k because a quote was added",
@@ -836,7 +1218,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Lowered because a quote was added."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "The stitch is not scored there."
+              }
+            ],
+            "consequence": "The find score moves for a stitch the write made."
+          }
         },
         {
           "label": "Drop the Enterprise line so the stitch cannot happen",
@@ -846,7 +1241,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Enterprise line",
+                "text": "Dropped."
+              },
+              {
+                "label": "Stitch",
+                "text": "Cannot happen, and that plan is gone."
+              }
+            ],
+            "consequence": "Dropping the line prevents the stitch by removing a true plan."
+          }
         }
       ],
       "explanation": "Budgeting is not the same as keeping claims on their own pages. Stitching two true lines can still fail Faithfulness.",
@@ -1118,6 +1526,11 @@
       "kind": "scenario",
       "prompt": "The needed page is last in a 20-page pack. The ask is first. The write misses it.",
       "situation": "Order is the lever now. Speed starts at 0.9s. Cost starts at $1.00. Moving the page to the end edge, next to the ask, is cheaper than adding pages.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Order",
+        "inputText": "Needed page last in twenty. The ask is first."
+      },
       "options": [
         {
           "label": "Place the needed page at the end, next to the ask",
@@ -1127,7 +1540,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "End",
+                "text": "The needed page, next to the ask."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "A little higher."
+              }
+            ],
+            "consequence": "The page that must be used sits beside the ask."
+          }
         },
         {
           "label": "Add another twenty pages so order will not matter",
@@ -1137,7 +1563,24 @@
             "latencyMs": 280,
             "costUsdPer1k": 1.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Added",
+                "text": "Another twenty pages."
+              },
+              {
+                "label": "Order",
+                "text": "Still not pinned."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "More pages do not pin the seat, and the bill jumps."
+          }
         },
         {
           "label": "Move the ask to the middle so it sits on the page",
@@ -1147,7 +1590,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ask",
+                "text": "Moved to the middle, onto the page."
+              },
+              {
+                "label": "Needed page",
+                "text": "Still last."
+              }
+            ],
+            "consequence": "Sitting the ask in the middle does not put the page on an edge."
+          }
         }
       ],
       "explanation": "Order matters. Put the page you must use on an edge, close to the ask.",
@@ -1163,6 +1619,11 @@
       "kind": "scenario",
       "prompt": "A template always appends retrieved pages in index order, oldest first.",
       "situation": "The exception is page 14 of 16. The writer uses page 1. Re-ranking never runs. Wait and bill are already high.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Template",
+        "inputText": "Retrieved pages appended oldest first."
+      },
       "options": [
         {
           "label": "Reorder: needed pages on the edges, ask at the end",
@@ -1172,7 +1633,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Edges",
+                "text": "Needed pages."
+              },
+              {
+                "label": "End",
+                "text": "The ask."
+              }
+            ],
+            "consequence": "The seats follow what must be used, not the file order."
+          }
         },
         {
           "label": "Keep index order so the pack is reproducible",
@@ -1182,7 +1656,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Order",
+                "text": "Oldest first, every time."
+              },
+              {
+                "label": "Needed page",
+                "text": "Wherever the file put it."
+              }
+            ],
+            "consequence": "A repeatable file order still leaves the needed page in the middle."
+          }
         },
         {
           "label": "Delete page numbers so order cannot bias the writer",
@@ -1192,7 +1679,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page numbers",
+                "text": "Deleted."
+              },
+              {
+                "label": "Seats",
+                "text": "Unchanged."
+              }
+            ],
+            "consequence": "Removing the numbers does not move the needed page."
+          }
         }
       ],
       "explanation": "Index order is not use order. Re-seat what must be used.",
@@ -1208,6 +1708,11 @@
       "kind": "scenario",
       "prompt": "Someone shuffles the pack at random each request \u201cto be fair.\u201d",
       "situation": "The same exception sometimes sits first, sometimes mid-tray. Scores bounce. Cost is unchanged.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Shuffle",
+        "inputText": "A new order on every request."
+      },
       "options": [
         {
           "label": "Stop the shuffle. Pin needed pages to the edges every time",
@@ -1217,7 +1722,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.0
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shuffle",
+                "text": "Stopped."
+              },
+              {
+                "label": "Edges",
+                "text": "Needed pages, pinned every time."
+              }
+            ],
+            "consequence": "The seats that matter stay put."
+          }
         },
         {
           "label": "Shuffle more so the average seat is fair",
@@ -1227,7 +1745,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shuffle",
+                "text": "More often, so the average seat looks fair."
+              },
+              {
+                "label": "Needed page",
+                "text": "Sometimes in the middle."
+              }
+            ],
+            "consequence": "A fair average still loses the page on the requests that bury it."
+          }
         },
         {
           "label": "Fill the window so shuffle noise drowns",
@@ -1237,7 +1768,20 @@
             "latencyMs": 240,
             "costUsdPer1k": 0.9
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Window",
+                "text": "Filled, to drown the shuffle."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "A full window costs more and still shuffles the needed page."
+          }
         }
       ],
       "explanation": "Random order makes lost-in-the-middle a lottery. Pin the seats that matter.",
@@ -1461,6 +2005,11 @@
       "kind": "scenario",
       "prompt": "Every team packs differently. One pads. One shuffles. One drops the exception when over budget.",
       "situation": "Tickets bounce by team. You need one written rule for what to keep, where to seat it, and what to cut.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Teams",
+        "inputText": "One pads. One shuffles. One drops the exception when over budget."
+      },
       "options": [
         {
           "label": "Write a pack policy: keep the answering pages, seat them on edges, cut junk first",
@@ -1470,7 +2019,24 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keep",
+                "text": "The answering pages."
+              },
+              {
+                "label": "Seat",
+                "text": "On the edges."
+              },
+              {
+                "label": "Cut",
+                "text": "Junk first."
+              }
+            ],
+            "consequence": "The same written rule replaces the three habits."
+          }
         },
         {
           "label": "Let each team keep its habit so ownership stays local",
@@ -1480,7 +2046,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rule",
+                "text": "Each team habit."
+              },
+              {
+                "label": "Exception",
+                "text": "Still dropped by the team that cuts it."
+              }
+            ],
+            "consequence": "Local habits keep dropping or shuffling the answering page."
+          }
         },
         {
           "label": "Fill every window and skip a written rule",
@@ -1490,7 +2069,24 @@
             "latencyMs": 240,
             "costUsdPer1k": 0.9
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Window",
+                "text": "Filled."
+              },
+              {
+                "label": "Rule",
+                "text": "None."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "Filling every window skips the written rule and raises the bill."
+          }
         }
       ],
       "explanation": "A context policy is a written rule for pack, seat, and cut. Habits are not a policy.",
@@ -1506,6 +2102,11 @@
       "kind": "scenario",
       "prompt": "The policy says cut junk first. A launch thread says keep all twenty pages for the demo.",
       "situation": "The exception will sit mid-tray again. Speed starts at 0.9s. Cost starts at $1.00.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Demo",
+        "inputText": "The policy says cut junk. The launch thread says keep all twenty."
+      },
       "options": [
         {
           "label": "Keep the policy. Cut junk. Seat the exception. Demo the short pack",
@@ -1515,7 +2116,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Policy",
+                "text": "Kept."
+              },
+              {
+                "label": "Pack",
+                "text": "Junk cut. Exception seated. The short pack is the demo."
+              }
+            ],
+            "consequence": "The demo shows the short pack the policy already requires."
+          }
         },
         {
           "label": "Override the policy for the demo, restore it later",
@@ -1525,7 +2139,24 @@
             "latencyMs": 180,
             "costUsdPer1k": 0.7
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Policy",
+                "text": "Overridden for the demo."
+              },
+              {
+                "label": "Pack",
+                "text": "All twenty, restored later."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "The demo ships the long pack, and the policy waits."
+          }
         },
         {
           "label": "Invent a twenty-first summary page so the demo looks complete",
@@ -1535,7 +2166,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Page",
+                "text": "A twenty-first summary, invented to look complete."
+              },
+              {
+                "label": "Policy",
+                "text": "That page was never retrieved."
+              }
+            ],
+            "consequence": "The filler page was never in the retrieved pile."
+          }
         }
       ],
       "explanation": "A demo does not waive the policy. Do not invent a page to fill the tray.",
@@ -1551,6 +2195,11 @@
       "kind": "scenario",
       "prompt": "Over budget, the policy is silent on what to drop. Someone drops the citation rule.",
       "situation": "The pack still fits. Writes lose pointers. Faithfulness looks fine until users cannot check a claim.",
+      "evidence": {
+        "kind": "context-pack",
+        "inputLabel": "Budget",
+        "inputText": "Over budget. The citation rule is the thing that got dropped."
+      },
       "options": [
         {
           "label": "Amend the policy: never cut the citation rule; cut junk and extras first",
@@ -1560,7 +2209,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.0
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Never cut",
+                "text": "The citation rule."
+              },
+              {
+                "label": "Cut first",
+                "text": "Junk and extras."
+              }
+            ],
+            "consequence": "The citation rule stays in the pack. Junk and extras are what get cut."
+          }
         },
         {
           "label": "Keep dropping the citation rule when the budget is tight",
@@ -1570,7 +2232,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Citation rule",
+                "text": "Dropped when the budget is tight."
+              },
+              {
+                "label": "Pointers",
+                "text": "Gone from the pack."
+              }
+            ],
+            "consequence": "The tight budget removes the rule that says where a claim came from."
+          }
         },
         {
           "label": "Drop the ask so more pages fit",
@@ -1580,7 +2255,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ask",
+                "text": "Dropped so more pages fit."
+              },
+              {
+                "label": "Pages",
+                "text": "More of them, and no question."
+              }
+            ],
+            "consequence": "Extra pages fit because the ask was removed."
+          }
         }
       ],
       "explanation": "A policy must name what is never cut. Pointers stay. Junk goes.",

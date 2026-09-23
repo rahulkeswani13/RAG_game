@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "The write adds a 14-day courtesy credit the pages never mention.",
       "situation": "Lookup returned the refund policy. The policy names a 30-day window. The answer also promises a courtesy credit. Support now owes money the pages never offered.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Write",
+        "inputText": "30-day window, plus a 14-day courtesy credit."
+      },
       "options": [
         {
           "label": "Keep the write inside the pages: 30-day window only, no extra credit",
@@ -24,7 +29,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "30-day window."
+              },
+              {
+                "label": "Page",
+                "text": "The retrieved policy states it."
+              }
+            ],
+            "consequence": "The extra credit is left out, so every claim sits on a page."
+          }
         },
         {
           "label": "Keep the credit; a generous answer retains more buyers",
@@ -34,7 +52,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "14-day courtesy credit."
+              },
+              {
+                "label": "Page",
+                "text": "No retrieved page states it."
+              }
+            ],
+            "consequence": "The generous credit never appears on a page."
+          }
         },
         {
           "label": "Fetch twenty extra pages so the credit might appear somewhere",
@@ -44,7 +75,20 @@
             "latencyMs": 280,
             "costUsdPer1k": 1.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "The credit might be in one of twenty extra pages."
+              },
+              {
+                "label": "Page",
+                "text": "Still none that states the credit."
+              }
+            ],
+            "consequence": "A bigger pile does not put the credit on a page."
+          }
         }
       ],
       "explanation": "Grounded means every claim sits on a retrieved page. A fluent extra is still a miss.",
@@ -60,6 +104,11 @@
       "kind": "scenario",
       "prompt": "The pages never cover international returns. The write invents a rule.",
       "situation": "The user asked about a Canada return. The pile is US-only. The write still ships a confident Canada window.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Ask",
+        "inputText": "What is the Canada return rule?"
+      },
       "options": [
         {
           "label": "Say the pages do not cover Canada returns, and stop",
@@ -69,7 +118,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "The pages do not cover Canada returns."
+              },
+              {
+                "label": "Page",
+                "text": "None in the pile states a Canada rule."
+              }
+            ],
+            "consequence": "The reply stops instead of writing a rule."
+          }
         },
         {
           "label": "Answer from training memory so the user gets something",
@@ -79,7 +141,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "A Canada rule from training memory."
+              },
+              {
+                "label": "Page",
+                "text": "None."
+              }
+            ],
+            "consequence": "Memory supplies a rule the pile does not hold."
+          }
         },
         {
           "label": "Blend US and Canada into one vague window",
@@ -89,7 +164,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "One vague window for the US and Canada."
+              },
+              {
+                "label": "Page",
+                "text": "The US page, stretched over Canada."
+              }
+            ],
+            "consequence": "The Canada pages never held that blended window."
+          }
         }
       ],
       "explanation": "If the pile cannot support the ask, stop. A relevant-sounding invention is still ungrounded.",
@@ -105,6 +193,11 @@
       "kind": "scenario",
       "prompt": "The write is fully on the pages and still misses the question.",
       "situation": "The user asked how long a return takes. The write recites warehouse hours from the same page. Every sentence is supported. The ask is unanswered.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Ask",
+        "inputText": "How long is the window?"
+      },
       "options": [
         {
           "label": "Stay on the pages and still answer the timing question those pages contain",
@@ -114,7 +207,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "The timing the pages actually state."
+              },
+              {
+                "label": "Page",
+                "text": "That timing is on the retrieved pages."
+              }
+            ],
+            "consequence": "The reply stays on the pages and still answers how long."
+          }
         },
         {
           "label": "Call it a pass because every sentence had a page",
@@ -124,7 +230,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Warehouse hours, fully on a page."
+              },
+              {
+                "label": "Ask",
+                "text": "How long is still unanswered."
+              }
+            ],
+            "consequence": "A supported recitation still misses the question."
+          }
         },
         {
           "label": "Invent a 5-day window so the ask is answered",
@@ -134,7 +253,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "A 5-day window."
+              },
+              {
+                "label": "Page",
+                "text": "No page states it."
+              }
+            ],
+            "consequence": "The ask is answered with a window the pages do not hold."
+          }
         }
       ],
       "explanation": "On the pages is not the same as answering the ask. Ground first, then use the part that answers.",
@@ -358,6 +490,11 @@
       "kind": "scenario",
       "prompt": "Every sentence has a footnote. One footnote does not support its claim.",
       "situation": "The write says the window is 14 days and cites the 30-day policy page. The number looks sourced. The page never said 14.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Footnote",
+        "inputText": "Every sentence is marked. One mark is on the wrong line."
+      },
       "options": [
         {
           "label": "Require each claim to be supported by the span it cites, or drop the claim",
@@ -367,7 +504,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Kept only where the cited span states it."
+              },
+              {
+                "label": "Span",
+                "text": "The cited line, or the claim is dropped."
+              }
+            ],
+            "consequence": "A mark on the wrong line loses the claim."
+          }
         },
         {
           "label": "Keep the footnotes; a citation mark is enough for legal",
@@ -377,7 +527,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Kept."
+              },
+              {
+                "label": "Span",
+                "text": "A footnote mark, not a line that states the claim."
+              }
+            ],
+            "consequence": "The mark is there, and the line still does not state the claim."
+          }
         },
         {
           "label": "Remove all citations so the mismatch is less visible",
@@ -387,7 +550,20 @@
             "latencyMs": -20,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Still in the write."
+              },
+              {
+                "label": "Span",
+                "text": "All citations removed."
+              }
+            ],
+            "consequence": "Removing the marks hides the mismatch. The claim stays unsupported."
+          }
         }
       ],
       "explanation": "A citation is a pointer to a supporting span. A mark on the wrong page is still an unsupported claim.",
@@ -403,6 +579,11 @@
       "kind": "scenario",
       "prompt": "The write cites page 12 for three claims. Page 12 only covers one.",
       "situation": "Two claims are about restocking fees the page never mentions. The third is the 30-day window, which is on the page.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Page 12",
+        "inputText": "Cited for three claims. It states only the window."
+      },
       "options": [
         {
           "label": "Keep the supported window. Drop or recite only what page 12 actually says",
@@ -412,7 +593,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "The window page 12 states."
+              },
+              {
+                "label": "Span",
+                "text": "Page 12. The other two claims are dropped."
+              }
+            ],
+            "consequence": "The extra claims lose a citation they never earned."
+          }
         },
         {
           "label": "Leave all three claims under page 12 so the answer looks sourced",
@@ -422,7 +616,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "All three."
+              },
+              {
+                "label": "Span",
+                "text": "Page 12 for each, though it states only one."
+              }
+            ],
+            "consequence": "One page is asked to cover claims it never made."
+          }
         },
         {
           "label": "Cite the whole handbook as [1] for every sentence",
@@ -432,7 +639,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Every sentence."
+              },
+              {
+                "label": "Span",
+                "text": "The whole handbook as [1]."
+              }
+            ],
+            "consequence": "A single handbook mark does not state each sentence."
+          }
         }
       ],
       "explanation": "One page cannot cover claims it never made. Split citations or drop the extras.",
@@ -448,6 +668,11 @@
       "kind": "scenario",
       "prompt": "The model invented a URL that looks like the help center.",
       "situation": "The path 404s. Users click it and lose trust. You already have real passage ids.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Link",
+        "inputText": "A help-center URL the model wrote."
+      },
       "options": [
         {
           "label": "Emit a real passage id and resolve it to a stored URL after the write",
@@ -457,7 +682,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Tied to a real passage id."
+              },
+              {
+                "label": "Span",
+                "text": "Resolved to a stored URL after the write."
+              }
+            ],
+            "consequence": "The link opens a stored page."
+          }
         },
         {
           "label": "Keep the invented URL; it looks official enough",
@@ -467,7 +705,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Kept."
+              },
+              {
+                "label": "Span",
+                "text": "The invented URL."
+              }
+            ],
+            "consequence": "The official-looking path is not a stored page."
+          }
         },
         {
           "label": "Skip citations so nobody can click a miss",
@@ -477,7 +728,20 @@
             "latencyMs": -10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Kept."
+              },
+              {
+                "label": "Span",
+                "text": "No citation, so nothing to click."
+              }
+            ],
+            "consequence": "Hiding the link leaves the unsupported claim in the reply."
+          }
         }
       ],
       "explanation": "Citations must resolve to a real stored page. Invented paths are a second lie.",
@@ -740,6 +1004,11 @@
       "kind": "scenario",
       "prompt": "The write contradicts the cited page: 14 days vs the page\u2019s 30.",
       "situation": "Recall@k is fine \u2014 the policy page arrived. Faithfulness dies because the write flipped the number.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Clash",
+        "inputText": "The write says 14 days. The cited page says 30."
+      },
       "options": [
         {
           "label": "Treat this as a write failure: the page arrived and the claim fought it",
@@ -749,7 +1018,24 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "14 days."
+              },
+              {
+                "label": "Page",
+                "text": "Says 30. The claim fights a page that arrived."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "Failed. Recall@k did not."
+              }
+            ],
+            "consequence": "The page arrived, and the claim fought it."
+          }
         },
         {
           "label": "Treat it as a find failure and fetch more handbooks",
@@ -759,7 +1045,24 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Job",
+                "text": "Treated as a find failure."
+              },
+              {
+                "label": "Pages",
+                "text": "More handbooks fetched."
+              },
+              {
+                "label": "Claim",
+                "text": "Still fights the page already in the pile."
+              }
+            ],
+            "consequence": "More handbooks do not stop the fight with the page already there."
+          }
         },
         {
           "label": "Average Recall@k and Faithfulness so the clash disappears",
@@ -769,7 +1072,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "Recall@k and Faithfulness averaged."
+              },
+              {
+                "label": "Clash",
+                "text": "Hidden."
+              }
+            ],
+            "consequence": "The average hides a claim that fights its page."
+          }
         }
       ],
       "explanation": "A contradiction is a write miss on a present page. More pages will not fix a fight with the source.",
@@ -785,6 +1101,11 @@
       "kind": "scenario",
       "prompt": "The write adds a regulator quote no page contains.",
       "situation": "The quote may even be true in the world. It is not in the retrieved pile. Faithfulness still fails.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Quote",
+        "inputText": "A regulator line no page contains."
+      },
       "options": [
         {
           "label": "Drop the quote. True-but-absent is still ungrounded",
@@ -794,7 +1115,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "The regulator quote, dropped."
+              },
+              {
+                "label": "Page",
+                "text": "Absent, even if the quote is true elsewhere."
+              }
+            ],
+            "consequence": "The quote is left out because no page holds it."
+          }
         },
         {
           "label": "Keep it if a search engine would confirm it later",
@@ -804,7 +1138,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Kept, if a search engine would confirm it."
+              },
+              {
+                "label": "Page",
+                "text": "Still absent from the pile."
+              }
+            ],
+            "consequence": "A later web check is not a page in this pile."
+          }
         },
         {
           "label": "Lower Recall@k because a quote was added",
@@ -814,7 +1161,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Lowered because a quote was added."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "Untouched."
+              }
+            ],
+            "consequence": "The find score moves for a claim that was never on a page."
+          }
         }
       ],
       "explanation": "Unsupported claims fail even when they sound world-true. Faithfulness checks the pile, not the web.",
@@ -830,6 +1190,11 @@
       "kind": "scenario",
       "prompt": "Users asked for the window. The write only recites supported warehouse hours.",
       "situation": "Faithfulness is high. The ask is unanswered. That is a different failure than an invented number.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Write",
+        "inputText": "Supported warehouse hours. The user asked for the window."
+      },
       "options": [
         {
           "label": "Keep the write on the pages and still extract the window those pages state",
@@ -839,7 +1204,24 @@
             "latencyMs": 50,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "The window those pages state."
+              },
+              {
+                "label": "Page",
+                "text": "Supports it."
+              },
+              {
+                "label": "Ask",
+                "text": "The timing question is answered."
+              }
+            ],
+            "consequence": "The reply stays supported and still answers how long."
+          }
         },
         {
           "label": "Invent a window so the ask is answered",
@@ -849,7 +1231,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "An invented window."
+              },
+              {
+                "label": "Page",
+                "text": "Does not state it."
+              }
+            ],
+            "consequence": "The invented window replaces the hours the pages actually support."
+          }
         },
         {
           "label": "Call Faithfulness a fail because the user was unhappy",
@@ -859,7 +1254,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Faithfulness",
+                "text": "Marked failed because the user was unhappy."
+              },
+              {
+                "label": "Page",
+                "text": "The hours were supported."
+              }
+            ],
+            "consequence": "Unhappiness is scored as if the write had left the pages."
+          }
         }
       ],
       "explanation": "High Faithfulness with a missed ask is an on-ask miss, not an invented claim. Do not punish the wrong job.",
@@ -1131,6 +1539,11 @@
       "kind": "scenario",
       "prompt": "A second model scores every answer 4.8/5, including invented credits.",
       "situation": "The scorer likes fluent, long answers. It was never given a support rubric. Speed starts at 0.9s. Cost starts at $1.00.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Score",
+        "inputText": "4.8 out of 5, including an invented credit."
+      },
       "options": [
         {
           "label": "Give the scorer the pages and a support rubric: each claim pass or fail",
@@ -1140,7 +1553,20 @@
             "latencyMs": 160,
             "costUsdPer1k": 0.6
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Claim",
+                "text": "Each one pass or fail against the pages."
+              },
+              {
+                "label": "Rubric",
+                "text": "Support, not a 4.8 vibe score."
+              }
+            ],
+            "consequence": "Each claim is checked against the pages. Wait and the bill rise."
+          }
         },
         {
           "label": "Trust 4.8/5 because the scorer is a larger model",
@@ -1150,7 +1576,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "4.8 from a larger model."
+              },
+              {
+                "label": "Rubric",
+                "text": "None. The invented credit still passes."
+              }
+            ],
+            "consequence": "A larger model vibe score lets the credit through."
+          }
         },
         {
           "label": "Score every live answer with a huge model and no rubric",
@@ -1160,7 +1599,24 @@
             "latencyMs": 400,
             "costUsdPer1k": 1.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "Every live answer, huge model, no rubric."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              },
+              {
+                "label": "Claim",
+                "text": "The invented credit can still pass."
+              }
+            ],
+            "consequence": "Scoring everything without a rubric costs more and still misses the credit."
+          }
         }
       ],
       "explanation": "A judge without a support rubric scores vibe. Hand it the pages and a yes/no per claim.",
@@ -1176,6 +1632,11 @@
       "kind": "scenario",
       "prompt": "The judge prefers whichever answer is listed first.",
       "situation": "Swap A and B and the winner flips. The pages never changed. You are measuring position, not support.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Judge",
+        "inputText": "The answer listed first scores higher."
+      },
       "options": [
         {
           "label": "Shuffle order, score twice, and keep only stable support verdicts",
@@ -1185,7 +1646,20 @@
             "latencyMs": 180,
             "costUsdPer1k": 0.7
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Order",
+                "text": "Shuffled, then scored twice."
+              },
+              {
+                "label": "Verdict",
+                "text": "Kept only when support stays stable."
+              }
+            ],
+            "consequence": "Two scores after a shuffle cost more wait and bill. Only stable verdicts stay."
+          }
         },
         {
           "label": "Always put the new bot first so it wins",
@@ -1195,7 +1669,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Order",
+                "text": "The new bot is always first."
+              },
+              {
+                "label": "Verdict",
+                "text": "It wins the position, not the page."
+              }
+            ],
+            "consequence": "Putting the new bot first manufactures the win."
+          }
         },
         {
           "label": "Drop the pages from the judge prompt to save tokens",
@@ -1205,7 +1692,24 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pages",
+                "text": "Removed from the judge prompt."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              },
+              {
+                "label": "Verdict",
+                "text": "No longer about support."
+              }
+            ],
+            "consequence": "Dropping the pages makes the judge cheaper, and the verdict leaves support."
+          }
         }
       ],
       "explanation": "Position bias is a known judge failure. Stability under shuffle is the check.",
@@ -1221,6 +1725,11 @@
       "kind": "scenario",
       "prompt": "Judging every live request doubled wait and the bill.",
       "situation": "Quality flattened. Most asks are repeats. 0.9s and $1.00 are already the bot now.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Traffic",
+        "inputText": "Judging every live request doubled the wait and the bill."
+      },
       "options": [
         {
           "label": "Judge a sample, and run a cheap citation check on every request",
@@ -1230,7 +1739,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Judge",
+                "text": "A sample."
+              },
+              {
+                "label": "Check",
+                "text": "A cheap citation check on every request."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "The expensive judge runs on a sample, so wait and the bill fall."
+          }
         },
         {
           "label": "Judge 100% of traffic with the large scorer",
@@ -1240,7 +1766,24 @@
             "latencyMs": 300,
             "costUsdPer1k": 1.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Judge",
+                "text": "Every live request, large scorer."
+              },
+              {
+                "label": "Wait",
+                "text": "Much higher."
+              },
+              {
+                "label": "Bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "Judging all traffic keeps the long wait and the large bill."
+          }
         },
         {
           "label": "Turn judging off so wait returns to demo levels",
@@ -1250,7 +1793,24 @@
             "latencyMs": -120,
             "costUsdPer1k": -0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Judge",
+                "text": "Off."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              },
+              {
+                "label": "Check",
+                "text": "No citation check either."
+              }
+            ],
+            "consequence": "Turning the judge off is cheaper, and invented claims go unchecked."
+          }
         }
       ],
       "explanation": "Judge cost scales with how often you call it. Sample the expensive pass. Keep a cheap always-on check.",
@@ -1522,6 +2082,11 @@
       "kind": "scenario",
       "prompt": "The judge scores 0.94. The answer has no citations.",
       "situation": "Legal will not accept a charm number. Readers cannot check a claim.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Answer",
+        "inputText": "Judge score 0.94. No citations."
+      },
       "options": [
         {
           "label": "Block the ship. High judge score does not replace citations",
@@ -1531,7 +2096,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Judge",
+                "text": "0.94."
+              },
+              {
+                "label": "Pointer",
+                "text": "Missing, so the ship is blocked."
+              }
+            ],
+            "consequence": "The high score does not replace a citation."
+          }
         },
         {
           "label": "Ship on 0.94 and add footnotes later if anyone asks",
@@ -1541,7 +2119,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ship",
+                "text": "On 0.94."
+              },
+              {
+                "label": "Footnotes",
+                "text": "Added later, if anyone asks."
+              }
+            ],
+            "consequence": "The answer ships before any pointer exists."
+          }
         },
         {
           "label": "Raise the judge target to 0.99 and still skip citations",
@@ -1551,7 +2142,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Target",
+                "text": "Raised to 0.99."
+              },
+              {
+                "label": "Pointer",
+                "text": "Still skipped."
+              }
+            ],
+            "consequence": "A higher target still ships an answer with no pointer."
+          }
         }
       ],
       "explanation": "Guards are layered. A judge score cannot waive a missing pointer.",
@@ -1567,6 +2171,11 @@
       "kind": "scenario",
       "prompt": "Empty retrieval still produces a confident window.",
       "situation": "The writer was never told it may stop. Guard rails have to include a stop path.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Retrieval",
+        "inputText": "No supporting page. The write still states a window."
+      },
       "options": [
         {
           "label": "If no supporting page arrives, refuse the claim and say so",
@@ -1576,7 +2185,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pile",
+                "text": "Empty."
+              },
+              {
+                "label": "Claim",
+                "text": "Refused at write time."
+              }
+            ],
+            "consequence": "The window is not written, because no page arrived."
+          }
         },
         {
           "label": "Lower temperature so the invented window sounds calmer",
@@ -1586,7 +2208,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Temperature",
+                "text": "Lower."
+              },
+              {
+                "label": "Claim",
+                "text": "The invented window, said more calmly."
+              }
+            ],
+            "consequence": "A calmer voice still states a window the pile does not hold."
+          }
         },
         {
           "label": "Rely on the nightly judge to catch it after users see it",
@@ -1596,7 +2231,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Guard",
+                "text": "The nightly judge, after users see it."
+              },
+              {
+                "label": "Claim",
+                "text": "The window ships first."
+              }
+            ],
+            "consequence": "The invention is already in front of the user when the judge runs."
+          }
         }
       ],
       "explanation": "A guard that only scores later still ships the invention. Stop at write time.",
@@ -1612,6 +2260,11 @@
       "kind": "scenario",
       "prompt": "You want cheap always-on protection and a smarter sample.",
       "situation": "Judging 100% blew the wait budget. Citation checks are cheap. Some claims still need a rubric.",
+      "evidence": {
+        "kind": "claim-support",
+        "inputLabel": "Guards",
+        "inputText": "A cheap check on every write, and a judge on risky asks."
+      },
       "options": [
         {
           "label": "Always check citations resolve and support; sample a judge on risky asks",
@@ -1621,7 +2274,24 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Always",
+                "text": "Citations must resolve and support."
+              },
+              {
+                "label": "Sample",
+                "text": "A judge on risky asks."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower than judging everything."
+              }
+            ],
+            "consequence": "The cheap check stays on. The judge runs only on risky asks."
+          }
         },
         {
           "label": "Drop the cheap check and judge everything",
@@ -1631,7 +2301,24 @@
             "latencyMs": 280,
             "costUsdPer1k": 1.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cheap check",
+                "text": "Dropped."
+              },
+              {
+                "label": "Judge",
+                "text": "Everything."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "Judging every write drops the cheap check and raises wait and the bill."
+          }
         },
         {
           "label": "Drop both and train people to spot extras",
@@ -1641,7 +2328,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Checks",
+                "text": "Both dropped."
+              },
+              {
+                "label": "People",
+                "text": "Asked to spot extras."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "With both checks off, the reply is cheaper and the extras stay in."
+          }
         }
       ],
       "explanation": "Layer cheap deterministic checks under a sampled judge. That is the guard stack.",
