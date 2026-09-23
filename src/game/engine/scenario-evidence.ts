@@ -84,7 +84,7 @@ function lineTexts(lines: EvidenceLine[]): string {
 }
 
 /** Worlds that must author evidence. Later worlds may omit it until their slice lands. */
-export const EVIDENCE_REQUIRED_ORDERS = new Set([1, 2, 3, 4])
+export const EVIDENCE_REQUIRED_ORDERS = new Set([1, 2, 3, 4, 5, 6])
 
 /** Worlds in the required set must author evidence. Others may omit it. */
 export function missingScenarioEvidence(worldOrder: number, item: ScenarioItem): string[] {

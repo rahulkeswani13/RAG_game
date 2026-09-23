@@ -15,21 +15,69 @@
       "kind": "scenario",
       "prompt": "Meaning lookup misses the page that names the exact part.",
       "situation": "A buyer pastes AXL-2200X. The catalog page uses that code once. Meaning lookup returns nearby adapters. Keyword lookup would have put the part page first.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Part code",
+        "inputText": "AXL-2200X"
+      },
       "options": [
         {
           "label": "Run keyword lookup beside meaning lookup, then merge the two lists",
           "metrics": { "recallAtK": 0.25, "faithfulness": 0.2, "latencyMs": 80, "costUsdPer1k": 0.2 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keyword list",
+                "text": "AXL-2200X catalog page is first."
+              },
+              {
+                "label": "Meaning list",
+                "text": "Nearby adapters."
+              },
+              {
+                "label": "Merged",
+                "text": "The part page leads."
+              }
+            ],
+            "consequence": "The code page survives the merge."
+          }
         },
         {
           "label": "Tell buyers they must describe the part in everyday words",
           "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -40, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keyword list",
+                "text": "No code was typed."
+              },
+              {
+                "label": "Meaning list",
+                "text": "Nearby adapters."
+              }
+            ],
+            "consequence": "The part page never enters either list."
+          }
         },
         {
           "label": "Delete the part number so meaning lookup can generalize",
           "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": -0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keyword list",
+                "text": "The code was deleted."
+              },
+              {
+                "label": "Meaning list",
+                "text": "Nearby adapters."
+              }
+            ],
+            "consequence": "Stripping the code removes the only exact hit."
+          }
         }
       ],
       "explanation": "Exact codes live on the keyword list. Keep both lists, then merge.",
@@ -42,21 +90,69 @@
       "kind": "scenario",
       "prompt": "Keyword lookup misses the page that says the same thing in other words.",
       "situation": "A traveler asks how to keep plants alive on vacation. The best guide is titled Holiday watering tips. Shared words are almost none, so it never arrives.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "How do I keep plants alive on vacation?"
+      },
       "options": [
         {
           "label": "Add meaning lookup beside keyword lookup so the paraphrase can surface",
           "metrics": { "recallAtK": 0.28, "faithfulness": 0.15, "latencyMs": 70, "costUsdPer1k": 0.2 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keyword list",
+                "text": "Almost no shared words with the guide."
+              },
+              {
+                "label": "Meaning list",
+                "text": "Holiday watering tips."
+              },
+              {
+                "label": "Merged",
+                "text": "That guide leads."
+              }
+            ],
+            "consequence": "The same idea arrives from the meaning list."
+          }
         },
         {
           "label": "Force users to quote the guide title before they search",
           "metrics": { "recallAtK": -0.1, "faithfulness": 0, "latencyMs": -30, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keyword list",
+                "text": "Only a pasted title would match."
+              },
+              {
+                "label": "Meaning list",
+                "text": "Unused."
+              }
+            ],
+            "consequence": "The guide stays hidden unless the user quotes it."
+          }
         },
         {
           "label": "Pad every page with every synonym anyone might type",
           "metrics": { "recallAtK": 0.05, "faithfulness": -0.1, "latencyMs": 180, "costUsdPer1k": 0.6 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pages",
+                "text": "Every page padded with extra synonyms."
+              },
+              {
+                "label": "Rank",
+                "text": "The guide is harder to see."
+              }
+            ],
+            "consequence": "Stuffing synonyms muddies the keyword list."
+          }
         }
       ],
       "explanation": "Rewording breaks keyword lookup. Meaning lookup catches the same idea.",
@@ -69,21 +165,61 @@
       "kind": "scenario",
       "prompt": "Both lookups run, but users see two stacked result lists.",
       "situation": "Keyword hits sit on top. Meaning hits sit below. Duplicates repeat. A strong page hides at the bottom of list two, and people stop scrolling.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Lookups",
+        "inputText": "Keyword hits and meaning hits, still in two piles."
+      },
       "options": [
         {
           "label": "Merge both lists into one ranking before you show a page",
           "metrics": { "recallAtK": 0.22, "faithfulness": 0.12, "latencyMs": 40, "costUsdPer1k": 0.15 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Merged",
+                "text": "One ranking. The strong page is near the top."
+              }
+            ],
+            "consequence": "The user sees one list."
+          }
         },
         {
           "label": "Print every hit twice so neither list feels ignored",
           "metrics": { "recallAtK": -0.05, "faithfulness": -0.1, "latencyMs": 120, "costUsdPer1k": 0.3 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shown",
+                "text": "Keyword hits, then the same hits again."
+              },
+              {
+                "label": "Buried",
+                "text": "The strong meaning page stays at the bottom."
+              }
+            ],
+            "consequence": "Printing twice does not merge the piles."
+          }
         },
         {
           "label": "Swap which list leads every midnight",
           "metrics": { "recallAtK": 0.02, "faithfulness": -0.05, "latencyMs": 10, "costUsdPer1k": 0.05 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Today",
+                "text": "Meaning list leads."
+              },
+              {
+                "label": "Tomorrow",
+                "text": "Keyword list leads."
+              }
+            ],
+            "consequence": "The strong page moves when the piles swap."
+          }
         }
       ],
       "explanation": "Hybrid means one ranking, not two piles the user has to reconcile.",
@@ -233,21 +369,61 @@
       "kind": "scenario",
       "prompt": "The team adds keyword scores to meaning scores and the ranking flips daily.",
       "situation": "Keyword scores sit near 12. Meaning scores sit near 0.8. Yesterday’s top page is gone. The scales never matched, so the sum is noise.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Scores",
+        "inputText": "Keyword scores near 12. Meaning scores near 0.8."
+      },
       "options": [
         {
           "label": "Fuse by each page’s place on each list, not by adding the raw scores",
           "metrics": { "recallAtK": 0.26, "faithfulness": 0.1, "latencyMs": 20, "costUsdPer1k": 0.05 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Vote",
+                "text": "Each page’s place on each list."
+              },
+              {
+                "label": "RRF",
+                "text": "Those places are added. Raw scores are not."
+              }
+            ],
+            "consequence": "The ranking stops flipping with the louder scale."
+          }
         },
         {
           "label": "Multiply the two scores so the bigger number wins harder",
           "metrics": { "recallAtK": -0.1, "faithfulness": -0.08, "latencyMs": 10, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Mix",
+                "text": "12 times 0.8. The keyword number still dominates."
+              }
+            ],
+            "consequence": "Multiplication keeps the mismatched units."
+          }
         },
         {
           "label": "Keep only the meaning list and raise its cutoff",
           "metrics": { "recallAtK": -0.15, "faithfulness": -0.05, "latencyMs": -40, "costUsdPer1k": -0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Kept",
+                "text": "Meaning list only."
+              },
+              {
+                "label": "Dropped",
+                "text": "The keyword place, including an exact code."
+              }
+            ],
+            "consequence": "Raising a cutoff does not replace the missing list."
+          }
         }
       ],
       "explanation": "The two scores do not share units. Place on each list is the fair vote.",
@@ -260,21 +436,61 @@
       "kind": "scenario",
       "prompt": "A page is first on one list and missing on the other. The fuse invents a win.",
       "situation": "Keyword lookup never returned the page. The merge treats the gap as rank 1 and the page jumps the queue. On-call sees junk at the top.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Page",
+        "inputText": "First on the keyword list. Missing on the meaning list."
+      },
       "options": [
         {
           "label": "A missing list adds nothing. Only real places vote.",
           "metrics": { "recallAtK": 0.2, "faithfulness": 0.08, "latencyMs": 10, "costUsdPer1k": 0 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keyword vote",
+                "text": "Its real place."
+              },
+              {
+                "label": "Meaning vote",
+                "text": "Zero. The gap is not a rank."
+              }
+            ],
+            "consequence": "Only a list that returned the page gets a vote."
+          }
         },
         {
           "label": "Fill every gap with rank 1 so no page feels left out",
           "metrics": { "recallAtK": -0.15, "faithfulness": -0.1, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Meaning vote",
+                "text": "Filled in as first place."
+              },
+              {
+                "label": "Result",
+                "text": "The missing page jumps the queue."
+              }
+            ],
+            "consequence": "A made-up first place is not a real hit."
+          }
         },
         {
           "label": "Drop any page that is missing from either list",
           "metrics": { "recallAtK": -0.2, "faithfulness": -0.05, "latencyMs": -20, "costUsdPer1k": -0.05 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Result",
+                "text": "The page is removed because one list lacked it."
+              }
+            ],
+            "consequence": "Requiring both lists drops a real keyword hit."
+          }
         }
       ],
       "explanation": "Reciprocal rank fusion adds a vote only when the page appears. Absence is zero.",
@@ -287,21 +503,61 @@
       "kind": "scenario",
       "prompt": "Both lists like the same page, but a raw-score mix still buries it.",
       "situation": "The refund page is second on keywords and third on meaning. A one-list first place with a huge keyword score still wins the sum.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Refund page",
+        "inputText": "Second on keywords. Third on meaning."
+      },
       "options": [
         {
           "label": "Sum reciprocal ranks so agreement from both lists can beat one lucky first place",
           "metrics": { "recallAtK": 0.24, "faithfulness": 0.1, "latencyMs": 15, "costUsdPer1k": 0.05 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "RRF",
+                "text": "Both places vote."
+              },
+              {
+                "label": "Head",
+                "text": "Agreement beats one loud first place."
+              }
+            ],
+            "consequence": "A page both lists liked can lead."
+          }
         },
         {
           "label": "Always keep the page with the single biggest raw score",
           "metrics": { "recallAtK": -0.08, "faithfulness": -0.05, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Head",
+                "text": "The single biggest raw score, from one list."
+              }
+            ],
+            "consequence": "One huge keyword score still buries the refund page."
+          }
         },
         {
           "label": "Show the two lists side by side and hope users pick",
           "metrics": { "recallAtK": 0.02, "faithfulness": -0.08, "latencyMs": 40, "costUsdPer1k": 0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shown",
+                "text": "Two lists, side by side."
+              },
+              {
+                "label": "Refund page",
+                "text": "Still third on the meaning pile."
+              }
+            ],
+            "consequence": "The user is left to merge the piles."
+          }
         }
       ],
       "explanation": "Reciprocal rank fusion rewards pages both lists liked, not the loudest single score.",
@@ -455,21 +711,65 @@
       "kind": "scenario",
       "prompt": "Equal votes let a noisy keyword list bury the paraphrase page.",
       "situation": "Support asks are reworded. The keyword list is full of generic hits. Meaning lookup already had the right page in the top three. Equal fusion drops it.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Ask",
+        "inputText": "A reworded support question."
+      },
       "options": [
         {
           "label": "Give more weight to the meaning list on reworded support asks",
           "metrics": { "recallAtK": 0.28, "faithfulness": 0.12, "latencyMs": 10, "costUsdPer1k": 0.05 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Meaning weight",
+                "text": "Higher."
+              },
+              {
+                "label": "Keyword weight",
+                "text": "Still on, smaller."
+              },
+              {
+                "label": "Result",
+                "text": "The paraphrase page stays in the top three."
+              }
+            ],
+            "consequence": "The useful list gets more vote. The other list stays open."
+          }
         },
         {
           "label": "Mute the meaning list so keywords can clean up",
           "metrics": { "recallAtK": -0.15, "faithfulness": -0.08, "latencyMs": -20, "costUsdPer1k": -0.05 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Meaning list",
+                "text": "Muted."
+              },
+              {
+                "label": "Result",
+                "text": "Generic keyword hits lead."
+              }
+            ],
+            "consequence": "The paraphrase page drops when its list is closed."
+          }
         },
         {
           "label": "Hand-write a synonym into every support article",
           "metrics": { "recallAtK": 0.06, "faithfulness": 0, "latencyMs": 300, "costUsdPer1k": 0.5 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Articles",
+                "text": "A handwritten synonym on every support page."
+              }
+            ],
+            "consequence": "The right page is still a meaning hit, now harder to read."
+          }
         }
       ],
       "explanation": "Weight the list that fits the ask. Do not mute the other list.",
@@ -482,21 +782,69 @@
       "kind": "scenario",
       "prompt": "SKU queries still miss after an equal fuse with BM25 in the mix.",
       "situation": "Catalog asks are exact codes. Meaning lookup returns look-alikes. BM25 had the part page first, but equal weight lets neighbors crowd it.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Ask",
+        "inputText": "An exact catalog code."
+      },
       "options": [
         {
           "label": "Raise the BM25 weight on code-shaped asks and keep meaning as a backup",
           "metrics": { "recallAtK": 0.3, "faithfulness": 0.1, "latencyMs": 15, "costUsdPer1k": 0.05 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "BM25 weight",
+                "text": "Higher on the code."
+              },
+              {
+                "label": "Meaning list",
+                "text": "Still a backup."
+              },
+              {
+                "label": "Result",
+                "text": "The part page stays first."
+              }
+            ],
+            "consequence": "The keyword ranker keeps the code. Meaning stays available."
+          }
         },
         {
           "label": "Strip SKU fields so meaning lookup can generalize",
           "metrics": { "recallAtK": -0.25, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": -0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "BM25",
+                "text": "No code left to match."
+              },
+              {
+                "label": "Meaning list",
+                "text": "Look-alikes."
+              }
+            ],
+            "consequence": "Stripping the code removes the exact hit."
+          }
         },
         {
           "label": "Grow meaning top-k to 500 and hope the code appears",
           "metrics": { "recallAtK": 0.04, "faithfulness": -0.05, "latencyMs": 280, "costUsdPer1k": 0.6 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Meaning list",
+                "text": "500 look-alikes."
+              },
+              {
+                "label": "Part page",
+                "text": "Crowded off the top."
+              }
+            ],
+            "consequence": "A longer meaning list does not restore the code match."
+          }
         }
       ],
       "explanation": "BM25 is the keyword ranker. Codes want more of its vote, not a muted meaning list.",
@@ -509,21 +857,65 @@
       "kind": "scenario",
       "prompt": "The fused list looks busy, but you cannot tell which job broke.",
       "situation": "Some asks miss the page. Some find it and the write still invents. Leadership wants one blended score so the dashboard stays tidy.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Fused list",
+        "inputText": "Some asks miss the page. Some find it and the write still invents."
+      },
       "options": [
         {
           "label": "Track Recall@k and Faithfulness separately after the fuse",
           "metrics": { "recallAtK": 0.18, "faithfulness": 0.16, "latencyMs": 20, "costUsdPer1k": 0.1 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+              "label": "Recall@k",
+              "text": "The missed page is visible on its own."
+            },
+            {
+              "label": "Faithfulness",
+              "text": "The invented write is visible on its own."
+              }
+            ],
+            "consequence": "A miss and an invention stay separate jobs."
+          }
         },
         {
           "label": "Publish one blended score and stop inspecting misses",
           "metrics": { "recallAtK": -0.05, "faithfulness": -0.1, "latencyMs": -10, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "One blended number."
+              },
+              {
+                "label": "Misses",
+                "text": "Look the same as inventions."
+              }
+            ],
+            "consequence": "The tidy dashboard hides which job broke."
+          }
         },
         {
           "label": "Raise both weights until the dashboard turns green",
           "metrics": { "recallAtK": 0.02, "faithfulness": -0.08, "latencyMs": 80, "costUsdPer1k": 0.3 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Weights",
+                "text": "Both turned up."
+              },
+              {
+                "label": "Recall@k",
+                "text": "The missed page is still missed."
+              }
+            ],
+            "consequence": "Greener weights are not a found page."
+          }
         }
       ],
       "explanation": "Recall@k asks if the page arrived. Faithfulness asks if the write stayed on it.",
@@ -681,21 +1073,65 @@
       "kind": "scenario",
       "prompt": "A missing keyword list is treated as rank 1, and the fuse buries the hit.",
       "situation": "Keyword lookup timed out and returned nothing. The merge invents a first-place vote for every meaning hit. The needed page drops.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Keyword lookup",
+        "inputText": "Timed out. Returned nothing."
+      },
       "options": [
         {
           "label": "A missing list must add zero. Do not invent a first-place vote.",
           "metrics": { "recallAtK": 0.22, "faithfulness": 0.08, "latencyMs": -20, "costUsdPer1k": 0 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keyword vote",
+                "text": "Zero."
+              },
+              {
+                "label": "Meaning vote",
+                "text": "Real places only."
+              },
+              {
+                "label": "Needed page",
+                "text": "Stays in the ranking."
+              }
+            ],
+            "consequence": "An empty list does not invent a first place."
+          }
         },
         {
           "label": "Fill the empty list with rank 1 for every page you still have",
           "metrics": { "recallAtK": -0.18, "faithfulness": -0.1, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keyword vote",
+                "text": "First place, invented for every meaning hit."
+              },
+              {
+                "label": "Needed page",
+                "text": "Drops."
+              }
+            ],
+            "consequence": "A fake first place buries the hit."
+          }
         },
         {
           "label": "Add the last raw scores you cached and hope the units match",
           "metrics": { "recallAtK": -0.1, "faithfulness": -0.08, "latencyMs": 10, "costUsdPer1k": 0.05 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Mix",
+                "text": "Cached keyword scores added to meaning scores."
+              }
+            ],
+            "consequence": "The old units still do not match."
+          }
         }
       ],
       "explanation": "An empty list is no vote. Invented ranks and raw-score patches hide the page.",
@@ -711,21 +1147,65 @@
       "kind": "scenario",
       "prompt": "The smoother is 0, so tomorrow’s top ten flips after a tiny crawl.",
       "situation": "With 1 / (0 + rank), rank 1 is worth twice rank 2. A one-slot shuffle on one list swings the fused head between deploys.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Smoother",
+        "inputText": "Set to 0, so first place is worth twice second place."
+      },
       "options": [
         {
           "label": "Restore a smoother near 60 and re-check on your labeled asks",
           "metrics": { "recallAtK": 0.12, "faithfulness": 0.06, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Smoother",
+                "text": "Near 60."
+              },
+              {
+                "label": "Head",
+                "text": "A one-slot shuffle no longer flips the top ten."
+              }
+            ],
+            "consequence": "The top ten stays put after a one-slot shuffle."
+          }
         },
         {
           "label": "Push the smoother negative to punish top ranks",
           "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Smoother",
+                "text": "Negative."
+              },
+              {
+                "label": "Head",
+                "text": "Top ranks are punished and the list flips."
+              }
+            ],
+            "consequence": "Punishing the top is not a smoother."
+          }
         },
         {
           "label": "Rotate which list leads on odd days",
           "metrics": { "recallAtK": -0.05, "faithfulness": -0.08, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Odd days",
+                "text": "Keyword list leads."
+              },
+              {
+                "label": "Even days",
+                "text": "Meaning list leads."
+              }
+            ],
+            "consequence": "Rotating the lead is not a stable fuse."
+          }
         }
       ],
       "explanation": "A smoother near 60 stops one lucky first place from dominating.",
@@ -741,21 +1221,73 @@
       "kind": "scenario",
       "prompt": "Two lookups now run, and the first word is late and the bill jumped.",
       "situation": "Hybrid is live. Wait to first word rose. Cost rose. The write did not get more honest. Leadership asks if the second lookup is free.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Lookups",
+        "inputText": "Keyword lookup and meaning lookup, both before the first word."
+      },
       "options": [
         {
           "label": "Keep both lookups if Recall@k moved. Treat wait and bill as the price.",
           "metrics": { "recallAtK": 0.1, "faithfulness": 0.04, "latencyMs": -40, "costUsdPer1k": -0.1 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "More needed pages arrive."
+              },
+              {
+                "label": "Wait",
+                "text": "Lower. The slower lookup still sets the floor."
+              },
+              {
+                "label": "Bill",
+                "text": "Lower than stuffing pages to hide the wait."
+              }
+            ],
+            "consequence": "Both lookups stay, and this path is faster and cheaper."
+          }
         },
         {
           "label": "Assume the second lookup is free because it runs in parallel",
           "metrics": { "recallAtK": 0, "faithfulness": 0, "latencyMs": 80, "costUsdPer1k": 0.2 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Wait",
+                "text": "Higher. The second lookup is still on the clock."
+              },
+              {
+                "label": "Bill",
+                "text": "Higher. Parallel does not make it free."
+              }
+            ],
+            "consequence": "Calling the second lookup free makes the wait and the bill worse."
+          }
         },
         {
           "label": "Stuff twenty extra pages so the wait feels earned",
           "metrics": { "recallAtK": 0.02, "faithfulness": -0.12, "latencyMs": 220, "costUsdPer1k": 0.8 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pages",
+                "text": "Twenty extra pages in the prompt."
+              },
+              {
+                "label": "Wait",
+                "text": "Much later."
+              },
+              {
+                "label": "Bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "Extra pages buy a slower reply and a larger bill."
+          }
         }
       ],
       "explanation": "Two lookups raise wait and cost. Parallel helps; the slower list still sets the floor.",
@@ -954,21 +1486,69 @@
       "kind": "scenario",
       "prompt": "A vendor’s default mix flopped on your catalog and support corpus.",
       "situation": "You shipped the blog’s 50/50 weights. On 200 labeled internal queries the mix loses to keyword-only on SKUs and to meaning-only on paraphrases. Leadership wants to know why the default lied.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Labeled asks",
+        "inputText": "200 internal queries. Vendor weights are half and half."
+      },
       "options": [
         {
           "label": "Score keyword-only, meaning-only, and the fused mix on your labeled asks",
           "metrics": { "recallAtK": 0.24, "faithfulness": 0.12, "latencyMs": 40, "costUsdPer1k": 0.2 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Keyword-only",
+                "text": "Holds on codes."
+              },
+              {
+                "label": "Meaning-only",
+                "text": "Holds on reworded asks."
+              },
+              {
+                "label": "Vendor mix",
+                "text": "Loses both on your asks."
+              }
+            ],
+            "consequence": "Your labels show the miss. Measuring three mixes raises wait and the bill."
+          }
         },
         {
           "label": "Trust the vendor average and ship anyway",
           "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -10, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Vendor mix",
+                "text": "Shipped."
+              },
+              {
+                "label": "Your asks",
+                "text": "Codes and rewords both lose."
+              }
+            ],
+            "consequence": "The average ships over your own score."
+          }
         },
         {
           "label": "Retune from one complaint and skip a hold-out",
           "metrics": { "recallAtK": -0.05, "faithfulness": -0.08, "latencyMs": 20, "costUsdPer1k": 0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Weights",
+                "text": "Moved after one ticket."
+              },
+              {
+                "label": "Hold-out",
+                "text": "None."
+              }
+            ],
+            "consequence": "One complaint is not a measured mix."
+          }
         }
       ],
       "explanation": "Someone else’s weights are a guess. Your labeled asks pick the mix.",
@@ -984,21 +1564,69 @@
       "kind": "scenario",
       "prompt": "Catalog traffic wants codes. Support traffic wants paraphrases. One static mix is losing both.",
       "situation": "You can lean keyword on SKU-shaped asks and meaning on reworded tickets. Product wants one frozen number for the year.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Traffic",
+        "inputText": "Catalog codes and support paraphrases."
+      },
       "options": [
         {
           "label": "Lean keyword on codes and meaning on rewords, then freeze until the next measured change",
           "metrics": { "recallAtK": 0.26, "faithfulness": 0.1, "latencyMs": 20, "costUsdPer1k": 0.1 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Codes",
+                "text": "More keyword weight."
+              },
+              {
+                "label": "Rewords",
+                "text": "More meaning weight."
+              },
+              {
+                "label": "Mix",
+                "text": "Frozen until the next measure."
+              }
+            ],
+            "consequence": "Each ask shape leans on purpose, then stays put."
+          }
         },
         {
           "label": "Pick one global weight and ignore query shape",
           "metrics": { "recallAtK": -0.08, "faithfulness": -0.04, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Weight",
+                "text": "One number for codes and rewords."
+              },
+              {
+                "label": "Result",
+                "text": "One of the two shapes loses."
+              }
+            ],
+            "consequence": "A single weight cannot serve both asks."
+          }
         },
         {
           "label": "Retune the mix after every ticket",
           "metrics": { "recallAtK": -0.06, "faithfulness": -0.06, "latencyMs": 40, "costUsdPer1k": 0.15 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Mix",
+                "text": "Moves after every ticket."
+              },
+              {
+                "label": "Frozen",
+                "text": "Nothing."
+              }
+            ],
+            "consequence": "The mix moves after every ticket, with nothing frozen."
+          }
         }
       ],
       "explanation": "Lean on purpose, then freeze. One complaint is not a new eval.",
@@ -1014,21 +1642,65 @@
       "kind": "scenario",
       "prompt": "The corpus grew a new product line and last quarter’s weights quietly rotted.",
       "situation": "New SKUs and new help articles landed. Recall@k sagged. Wait and cost held. Someone proposes pinning the old weights forever so the dashboard stays calm.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Corpus",
+        "inputText": "New product line. Recall@k sagged. Wait and cost held."
+      },
       "options": [
         {
           "label": "Re-label fresh traffic and re-score the mix before you change weights",
           "metrics": { "recallAtK": 0.2, "faithfulness": 0.08, "latencyMs": 30, "costUsdPer1k": 0.15 },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Fresh labels",
+                "text": "New traffic scored."
+              },
+              {
+                "label": "Mix",
+                "text": "Unchanged until that score lands."
+              }
+            ],
+            "consequence": "The new line is measured before the weights move."
+          }
         },
         {
           "label": "Pin last quarter’s weights on principle",
           "metrics": { "recallAtK": -0.12, "faithfulness": -0.04, "latencyMs": 0, "costUsdPer1k": 0 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Weights",
+                "text": "Last quarter, pinned."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Still sagging on the new line."
+              }
+            ],
+            "consequence": "A calm dashboard keeps the rotten mix."
+          }
         },
         {
           "label": "Delete the new pages so the old mix looks fine",
           "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": -0.1 },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Corpus",
+                "text": "New pages deleted."
+              },
+              {
+                "label": "Old mix",
+                "text": "Looks fine again."
+              }
+            ],
+            "consequence": "The score recovers because the new line is gone, so wait and the bill fall too."
+          }
         }
       ],
       "explanation": "Weights are living config. Fresh labels come before a new mix.",

@@ -652,7 +652,7 @@ session.
       all 15 vector-search scenarios. Add world 4 to the validator set. Unit
       tests and the validator green. Editorial check done for those 15 before
       hybrid-rerank.
-- [ ] **hybrid-rerank (Sep 29–30).** Branch `issue-26/hybrid-rerank`. Author
+- [x] **hybrid-rerank (Sep 29–30).** Branch `issue-26/hybrid-rerank`. Author
       hybrid search and reranking (30 scenarios). Validator set adds 5 and 6.
       Unit tests and the validator after each world. Editorial check done.
       Then lint, build, and Playwright.
