@@ -33,11 +33,15 @@
           "evidence": {
             "lines": [
               {
+                "label": "Page",
+                "text": "Handbook was not opened."
+              },
+              {
                 "label": "Reply",
                 "text": "Free returns for a year."
               }
             ],
-            "consequence": "The handbook stays closed. A surer voice does not add the policy."
+            "consequence": "A surer voice does not add the policy."
           }
         },
         {
@@ -75,15 +79,19 @@
           "evidence": {
             "lines": [
               {
+                "label": "Page",
+                "text": "Handbook was not opened."
+              },
+              {
                 "label": "Reply",
                 "text": "Free returns for a year."
               }
             ],
-            "consequence": "The reply is faster, and the handbook is still closed."
+            "consequence": "A faster reply is still that invented policy."
           }
         }
       ],
-      "explanation": "Look up first, then write. Confident guessing is still guessing.",
+      "explanation": "Look up first, then write.",
       "xpBase": 20
     },
     {
@@ -134,11 +142,15 @@
           "evidence": {
             "lines": [
               {
+                "label": "Page",
+                "text": "Current handbook page was not opened."
+              },
+              {
                 "label": "Reply",
                 "text": "I cannot help with returns."
               }
             ],
-            "consequence": "The current page exists. The customer gets no answer."
+            "consequence": "The customer gets no answer."
           }
         },
         {
@@ -153,11 +165,15 @@
           "evidence": {
             "lines": [
               {
+                "label": "Page",
+                "text": "Last month said 30 days. The current page was not opened."
+              },
+              {
                 "label": "Reply",
                 "text": "You have 30 days."
               }
             ],
-            "consequence": "Last month’s memory misses the page that changed Monday."
+            "consequence": "Last month’s window is not this week’s page."
           }
         }
       ],
@@ -599,6 +615,10 @@
           "evidence": {
             "lines": [
               {
+                "label": "Page",
+                "text": "Pro plan: $49. Last month."
+              },
+              {
                 "label": "Reply",
                 "text": "Sorry, prices may be stale. Pro is $49."
               }
@@ -982,11 +1002,15 @@
           "evidence": {
             "lines": [
               {
+                "label": "Returned",
+                "text": "The aid page is absent."
+              },
+              {
                 "label": "Reply",
                 "text": "Aid is automatic for every student."
               }
             ],
-            "consequence": "Memory replaces lookup. The aid page is still missing."
+            "consequence": "Memory replaces lookup."
           }
         }
       ],
@@ -1037,11 +1061,15 @@
           "evidence": {
             "lines": [
               {
+                "label": "Page",
+                "text": "Returns: 30 days. No fee."
+              },
+              {
                 "label": "Reply",
                 "text": "Returns are 30 days, and free for a year."
               }
             ],
-            "consequence": "Extra pages arrive. The reply still adds a clause the page never said."
+            "consequence": "The reply still adds a clause the page never said."
           }
         },
         {
@@ -1056,11 +1084,15 @@
           "evidence": {
             "lines": [
               {
+                "label": "Page",
+                "text": "The policy page is not in the index."
+              },
+              {
                 "label": "Reply",
                 "text": "Free returns for a year."
               }
             ],
-            "consequence": "The policy page is gone. The invented window remains."
+            "consequence": "The invented window remains."
           }
         }
       ],
@@ -1137,6 +1169,10 @@
           "best": false,
           "evidence": {
             "lines": [
+              {
+                "label": "Page",
+                "text": "Seminar B: Monday 9:00. Last month."
+              },
               {
                 "label": "Reply",
                 "text": "Times may be wrong. Seminar B is Monday at 9:00."
@@ -1473,11 +1509,15 @@
           "evidence": {
             "lines": [
               {
+                "label": "Pages",
+                "text": "Twenty more unrelated pages, plus the return page."
+              },
+              {
                 "label": "Reply",
                 "text": "Returns are 30 days, plus free for a year."
               }
             ],
-            "consequence": "More pages arrive. The extra clause is still unsupported."
+            "consequence": "The extra clause is still unsupported."
           }
         },
         {
@@ -1492,11 +1532,15 @@
           "evidence": {
             "lines": [
               {
+                "label": "Page",
+                "text": "Returns: 30 days. The page states no fee."
+              },
+              {
                 "label": "Reply",
                 "text": "Returns are 30 days, plus free for a year."
               }
             ],
-            "consequence": "The pages were already arriving. The invented clause remains."
+            "consequence": "The invented clause remains."
           }
         }
       ],

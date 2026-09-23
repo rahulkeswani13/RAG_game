@@ -105,6 +105,51 @@ describe('scenario evidence schema', () => {
     expect(result.success).toBe(false)
   })
 
+  it('accepts claim-support, scorecard, context-pack, and step-trace', () => {
+    for (const kind of ['claim-support', 'scorecard', 'context-pack', 'step-trace']) {
+      const parsed = itemSchema.parse(
+        scenario({
+          evidence: { kind, inputLabel: 'Ask', inputText: 'Where is the exception?' },
+          options: [
+            {
+              label: 'Guess',
+              metrics,
+              best: false,
+              evidence: {
+                lines: [{ label: 'Claim', text: 'Free for a year.' }],
+                consequence: 'The span does not say that.',
+              },
+            },
+            {
+              label: 'Cite the span',
+              metrics,
+              best: true,
+              evidence: {
+                lines: [
+                  { label: 'Claim', text: '30 days.' },
+                  { label: 'Span', text: 'Returns: 30 days.' },
+                ],
+                consequence: 'The span states the claim.',
+              },
+            },
+            {
+              label: 'Skip the page',
+              metrics,
+              best: false,
+              evidence: {
+                lines: [{ label: 'Claim', text: 'No span checked.' }],
+                consequence: 'The claim was never checked.',
+              },
+            },
+          ],
+        }),
+      )
+      expect(parsed.kind).toBe('scenario')
+      if (parsed.kind !== 'scenario') return
+      expect(parsed.evidence?.kind).toBe(kind)
+    }
+  })
+
   it('still parses a scenario with no evidence', () => {
     const parsed = itemSchema.parse(scenario())
     expect(parsed.kind).toBe('scenario')

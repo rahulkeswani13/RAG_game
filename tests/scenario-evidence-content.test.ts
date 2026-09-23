@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { worlds, getWorld } from '../src/content'
 import type { ScenarioItem } from '../src/content/schema'
-import { missingScenarioEvidence } from '../src/game/engine/scenario-evidence'
+import { earlyTeachMomentTerms, evidenceTextBlob, missingScenarioEvidence } from '../src/game/engine/scenario-evidence'
 
 function scenarios(worldId: string): ScenarioItem[] {
   const world = getWorld(worldId)
@@ -47,6 +47,14 @@ describe('scenario evidence content', () => {
         if (item.kind !== 'scenario') continue
         expect(item.evidence, item.id).toBeUndefined()
         expect(missingScenarioEvidence(world.world.order, item), item.id).toEqual([])
+      }
+    }
+  })
+
+  it('keeps teach-moment words out of worlds 1–3 evidence', () => {
+    for (const worldId of ['rag-basics', 'chunking', 'embeddings']) {
+      for (const item of scenarios(worldId)) {
+        expect(earlyTeachMomentTerms(worldId, item.depth, evidenceTextBlob(item)), item.id).toEqual([])
       }
     }
   })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ScenarioItem } from '../../content/schema'
-import { missingScenarioEvidence, scenarioEvidenceView } from './scenario-evidence'
+import { earlyTeachMomentTerms, missingScenarioEvidence, scenarioEvidenceView } from './scenario-evidence'
 
 const metrics = { recallAtK: 0.1, faithfulness: 0.1, latencyMs: 0, costUsdPer1k: 0 }
 
@@ -60,22 +60,45 @@ describe('scenario evidence after Ship', () => {
     expect(scenarioEvidenceView(item(), 0, false)).toBeNull()
   })
 
-  it('shows the selected artifact after a correct Ship', () => {
+  it('shows the chosen artifact after a correct Ship', () => {
     const view = scenarioEvidenceView(item(), 1, true)
     expect(view?.label).toBe('Illustrative example')
-    expect(view?.lines.map((line) => line.text)).toEqual(['Returns: 30 days.', 'Returns are 30 days.'])
-    expect(view?.consequence).toBe('The reply quotes the page.')
-    expect(view?.comparison).toBeNull()
-  })
-
-  it('adds only the best option label and consequence after a wrong Ship', () => {
-    const view = scenarioEvidenceView(item(), 0, true)
-    expect(view?.lines).toEqual([{ label: 'Reply', text: 'Free returns for a year.' }])
-    expect(view?.consequence).toBe('The handbook stays closed.')
-    expect(view?.comparison).toEqual({
+    expect(view?.inputText).toBe('What is the return window?')
+    expect(view?.chosen).toEqual({
       optionLabel: 'Look up the handbook',
+      lines: [
+        { label: 'Page', text: 'Returns: 30 days.' },
+        { label: 'Reply', text: 'Returns are 30 days.' },
+      ],
       consequence: 'The reply quotes the page.',
     })
+    expect(view?.better).toBeNull()
+  })
+
+  it('shows the chosen artifact and the best artifact after a wrong Ship', () => {
+    const view = scenarioEvidenceView(item(), 0, true)
+    expect(view?.inputText).toBe('What is the return window?')
+    expect(view?.chosen).toEqual({
+      optionLabel: 'Guess from memory',
+      lines: [{ label: 'Reply', text: 'Free returns for a year.' }],
+      consequence: 'The handbook stays closed.',
+    })
+    expect(view?.better).toEqual({
+      optionLabel: 'Look up the handbook',
+      lines: [
+        { label: 'Page', text: 'Returns: 30 days.' },
+        { label: 'Reply', text: 'Returns are 30 days.' },
+      ],
+      consequence: 'The reply quotes the page.',
+    })
+  })
+
+  it('returns nothing for a missing selection or an incomplete option', () => {
+    expect(scenarioEvidenceView(item(), null, true)).toBeNull()
+    expect(scenarioEvidenceView(item(), 9, true)).toBeNull()
+    const partial = item()
+    partial.options[0] = { label: 'Guess from memory', metrics, best: false }
+    expect(scenarioEvidenceView(partial, 0, true)).toBeNull()
   })
 
   it('keeps the old explanation path when a scenario has no evidence', () => {
@@ -105,5 +128,27 @@ describe('scenario evidence requirements', () => {
 
   it('accepts a complete world 1–3 scenario', () => {
     expect(missingScenarioEvidence(2, item())).toEqual([])
+  })
+
+  it('rejects a wrong option whose artifact lines match the best option', () => {
+    const copied = item()
+    copied.options[0] = {
+      ...copied.options[0]!,
+      evidence: copied.options[1]!.evidence,
+    }
+    expect(missingScenarioEvidence(1, copied)).toEqual(['option 1 artifact lines match the best option'])
+  })
+})
+
+describe('teach-moment words in evidence', () => {
+  it('flags a term before that world has taught it', () => {
+    expect(earlyTeachMomentTerms('rag-basics', 5, 'Use ANN here.')).toEqual(['ANN'])
+    expect(earlyTeachMomentTerms('vector-search', 2, 'Use ANN here.')).toEqual(['ANN'])
+    expect(earlyTeachMomentTerms('vector-search', 3, 'Use ANN here.')).toEqual([])
+    expect(earlyTeachMomentTerms('vector-search', 3, 'Filter by tenant.')).toEqual(['tenant'])
+    expect(earlyTeachMomentTerms('vector-search', 4, 'Filter by tenant.')).toEqual([])
+    expect(earlyTeachMomentTerms('hybrid-rrf', 1, 'Fuse with RRF.')).toEqual(['RRF'])
+    expect(earlyTeachMomentTerms('hybrid-rrf', 2, 'Fuse with RRF.')).toEqual([])
+    expect(earlyTeachMomentTerms('rag-basics', 1, 'Open the page.')).toEqual([])
   })
 })
