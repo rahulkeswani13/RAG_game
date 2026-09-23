@@ -640,7 +640,7 @@ session.
 
 ### Slices
 
-- [ ] **comparison (Sep 23–24).** Branch `issue-26/comparison`. Add the four
+- [x] **comparison (Sep 23–24).** Branch `issue-26/comparison`. Add the four
       kinds and the `chosen` / `better` view. Structural layouts. Short status,
       card not live. `claim-support` fixture in tests only — do not author
       world 9. Rewrite the worlds 1–3 scenarios that fail the editorial check,

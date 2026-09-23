@@ -1163,7 +1163,7 @@
           }
         }
       ],
-      "explanation": "A dimension is a trained axis. Dropping random ones is not compression. Choose a shorter model, then measure.",
+      "explanation": "Choose a shorter model, then measure.",
       "hint1": "Random columns are not a shrink tool. The geometry was learned as a whole list.",
       "hint2": "Restore the trained vector. If RAM is the constraint, switch models and re-score.",
       "reveal": "Use a model that emits a shorter list. Do not punch holes in the one you have.",

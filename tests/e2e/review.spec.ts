@@ -85,7 +85,7 @@ test('review drill plays a due scenario miss', async ({ page }) => {
   const submit = page.getByRole('button', { name: /^Ship$/ })
   await expect(submit).toBeEnabled()
   await submit.click()
-  await expect(page.getByText(/illustrative example/i)).toBeVisible()
+  await expect(page.getByText('Illustrative example', { exact: true })).toBeVisible()
   await expect(page.getByText('The reply quotes the page that was opened.')).toBeVisible()
   await expect(page.getByText(/^Better/)).toHaveCount(0)
   const next = page.getByRole('button', { name: /Next|See results/ })
@@ -94,7 +94,7 @@ test('review drill plays a due scenario miss', async ({ page }) => {
   await expect(page.getByText(/recalled/)).toBeVisible()
 })
 
-test('a wrong scenario review shows the best-option line only after Ship', async ({ page }) => {
+test('a wrong scenario review shows both artifacts after Ship', async ({ page }) => {
   await page.goto('/')
   const today = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -126,15 +126,24 @@ test('a wrong scenario review shows the best-option line only after Ship', async
   await page.getByRole('button', { name: /precompute cached answers/i }).click()
   await expect(page.getByText(/illustrative example/i)).toHaveCount(0)
   await page.getByRole('button', { name: /^Ship$/ }).click()
-  await expect(page.getByText(/illustrative example/i)).toBeVisible()
+  await expect(page.getByText('Illustrative example', { exact: true })).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText(
+    'Illustrative example available below the choices. Your result and a better result.',
+  )
+  await expect(page.getByRole('heading', { name: 'Your result' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Better result' })).toBeVisible()
   await expect(page.getByText('The cached reply skips the wait and skips the current page.')).toBeVisible()
-  await expect(page.locator('[role="status"]').getByText('Cut from 20 pages to 5, then re-measure the wait.')).toBeVisible()
+  await expect(page.getByText('5 pages. The return line is near the top.')).toBeVisible()
   await expect(page.getByText('Less to read before the first token. The useful line remains.')).toBeVisible()
-  await expect(page.getByText('5 pages. The return line is near the top.')).toHaveCount(0)
-  const columns = await page.locator('[role="status"] .grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns)
-  expect(columns.trim().split(/\s+/)).toHaveLength(1)
+  const outcomes = page.locator('[data-evidence-outcomes]')
+  const columnsAt360 = await outcomes.evaluate((el) => getComputedStyle(el).gridTemplateColumns)
+  expect(columnsAt360.trim().split(/\s+/).filter(Boolean)).toHaveLength(1)
+  await page.setViewportSize({ width: 1024, height: 800 })
+  const columnsAt1024 = await outcomes.evaluate((el) => getComputedStyle(el).gridTemplateColumns)
+  expect(columnsAt1024.trim().split(/\s+/).filter(Boolean)).toHaveLength(2)
   const focused = await page.evaluate(() => document.activeElement?.tagName ?? '')
   expect(focused).not.toBe('DIV')
+  await expect(page.getByRole('status')).toHaveCount(1)
 })
 
 test('empty review queue shows the calm empty state', async ({ page }) => {

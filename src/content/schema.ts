@@ -12,7 +12,16 @@ export const metricsDeltaSchema = z.object({
 export type Metrics = z.infer<typeof metricsDeltaSchema>
 export type MetricsDelta = Metrics
 
-export const EVIDENCE_KINDS = ['source-answer', 'chunk-split', 'ranked-matches', 'tradeoff'] as const
+export const EVIDENCE_KINDS = [
+  'source-answer',
+  'chunk-split',
+  'ranked-matches',
+  'tradeoff',
+  'claim-support',
+  'scorecard',
+  'context-pack',
+  'step-trace',
+] as const
 export type EvidenceKind = (typeof EVIDENCE_KINDS)[number]
 
 /** Non-blank copy with a hard cap. Whitespace-only artifacts fail. */

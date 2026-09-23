@@ -51,7 +51,7 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
     }
     await expect(ship).toBeEnabled({ timeout: 2000 }).catch(() => {})
     await ship.click()
-    if (step === 0) await expect(page.getByText(/illustrative example/i)).toBeVisible()
+    if (step === 0) await expect(page.getByText('Illustrative example', { exact: true })).toBeVisible()
     const next = page.getByRole('button', { name: /Next|See results/ })
     await expect(next).toBeVisible({ timeout: 5000 })
     await next.click()
