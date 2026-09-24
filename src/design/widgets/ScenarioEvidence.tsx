@@ -3,18 +3,6 @@ import { scenarioEvidenceView, type EvidenceOutcomeView } from '../../game/engin
 import { LinkifiedText } from '../GlossaryTip'
 
 function ArtifactLines({ kind, lines }: { kind: EvidenceKind; lines: EvidenceLine[] }) {
-  if (kind === 'ranked-matches' || kind === 'step-trace') {
-    return (
-      <ol className="mt-2 list-decimal space-y-2 pl-4">
-        {lines.map((line, index) => (
-          <li key={`${line.label}-${index}`} className="min-w-0">
-            <LineCopy line={line} />
-          </li>
-        ))}
-      </ol>
-    )
-  }
-
   if (kind === 'chunk-split') {
     return (
       <div className="mt-2 grid gap-2">

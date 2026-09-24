@@ -709,15 +709,15 @@
           "evidence": {
             "lines": [
               {
-                "label": "Question",
-                "text": "Short vector aimed at refunds."
+                "label": "Before",
+                "text": "The long manual wins on raw length."
               },
               {
-                "label": "Long manual",
-                "text": "Same direction, larger raw length."
+                "label": "After",
+                "text": "The angle ranks the short refund page first."
               }
             ],
-            "consequence": "Raw length promotes the long page. The angle does not."
+            "consequence": "The refund page ranks first. Raw length does not."
           }
         },
         {

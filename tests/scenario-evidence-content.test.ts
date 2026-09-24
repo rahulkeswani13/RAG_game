@@ -59,6 +59,16 @@ describe('scenario evidence content', () => {
     }
   })
 
+  it('shows the angle winning on the embeddings length scenario', () => {
+    const item = scenarios('embeddings').find((entry) => entry.id === 'embeddings.d3.s1')
+    expect(item).toBeDefined()
+    const best = item!.options.find((option) => option.best)
+    const lines = best?.evidence?.lines.map((line) => line.text).join(' ') ?? ''
+    expect(lines).toMatch(/angle ranks the short refund page/i)
+    expect(lines).not.toMatch(/larger raw length/i)
+    expect(best?.evidence?.consequence).toBe('The refund page ranks first. Raw length does not.')
+  })
+
   it('keeps world 1 evidence inside the depth that taught those words', () => {
     for (const item of scenarios('rag-basics').filter((entry) => entry.depth <= 2)) {
       expect(evidenceBlob(item), item.id).not.toMatch(/recall@k|faithfulness|prefill|\btoken\b/i)
