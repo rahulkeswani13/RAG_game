@@ -1,6 +1,6 @@
 # 🦝 RAG Quest
 
-**Learn Retrieval-Augmented Generation by playing — from explain-like-I'm-five to interview expert.**
+**Learn Retrieval-Augmented Generation by playing — for a working engineer who builds or debugs RAG.**
 
 A free, fully static browser game. No backend, no accounts, no tracking — your
 progress lives in your own browser.
@@ -15,15 +15,13 @@ progress lives in your own browser.
 - **12 worlds** — RAG basics → chunking → embeddings → vector search → hybrid/RRF →
   reranking → query rewriting/HyDE → evaluation → faithfulness → context engineering →
   agentic RAG → production concerns.
-- **WIRED-style depth towers**: every concept is playable at 5 altitudes, from ELI5 to grad-student-cruel.
-- **Lesson loop (~3 min)**: one production-failure *scenario challenge* (pick the fix, watch recall/faithfulness/latency/cost meters move) + a rapid 4-question quiz burst.
-- **Boss battles**: face a snarky interviewer — 10 timed questions, 3 lives — and grow your
-  **Interview Readiness %** (30% depth mastery + 20% boss scores + 15% lesson coverage + 20% Screen best + 15% best 3 incident grades).
-- **Retention stack**: streaks with freezes, daily quests, combo multipliers, XP/levels,
-  22 medals, unlockable themes, and RAGgy the Retrieval Raccoon judging your answers.
+- **Depth towers**: every concept is playable at 5 altitudes. Each level is more precise. They are not age grades.
+- **Lesson loop (~3 min)**: one production-failure *scenario challenge* (pick the fix, watch recall/faithfulness/latency/cost meters move) + a quiz burst.
+- **Launch surface:** Home, Review, Glossary, Incidents, and the streak. Boss fights, mock interview, Readiness %, weekly gauntlet, daily quests, medals, locker, combo, spellbook, hints, XP chrome, and the mascot stay in the repo behind build-time switches in `src/config/features.ts` (off unless `VITE_FEATURES=all`).
+- **Retention on launch:** streaks and spaced review. The hire-bar systems above still record progress so a switch can turn them back on.
 - **ParamLab**: live sliders for chunk size, top-k, overlap, hybrid mix, and rerank.
   Run is free; Ship when every goal chip is green.
-- **Hints + spellbook**: optional three-rung ladder (free hint, then 75% XP, then 50% reveal). Screen has no hints. 30 concept cards unlock on world clear or a miss, and auto-open on a second miss.
+- **Hints + spellbook** (switch off at launch): optional three-rung ladder (free hint, then 75% XP, then 50% reveal). Screen has no hints. 30 concept cards unlock on world clear or a miss, and auto-open on a second miss.
 - **Variant packs**: each of the eight interactive widgets (numeric, scatter, buckets, hunt, judge, querylab, stages, cloze) ships three or more different decisions — not noun-swaps.
 
 ## Stack

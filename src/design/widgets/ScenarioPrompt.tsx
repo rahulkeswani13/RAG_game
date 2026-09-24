@@ -9,6 +9,7 @@ import {
   type MeterLabel,
 } from '../../game/engine/meter-labels'
 import { Raggy } from '../visuals/Raggy'
+import { isOn } from '../../config/features'
 import { LinkifiedText } from '../GlossaryTip'
 import { ScenarioEvidence } from './ScenarioEvidence'
 
@@ -144,9 +145,9 @@ export function ScenarioPrompt({
         <div className="mt-4 border-t border-line pt-3">
           <ScenarioEvidence item={item} selectedIndex={value} shipped={locked} />
           <div className={`flex items-start gap-2 ${item.evidence ? 'mt-3' : ''}`}>
-            {lastCorrect != null && <Raggy mood={lastCorrect ? 'correct' : 'wrong'} size={44} className="shrink-0" />}
+            {isOn('mascot') && lastCorrect != null && <Raggy mood={lastCorrect ? 'correct' : 'wrong'} size={44} className="shrink-0" />}
             <div className="min-w-0">
-              {moodLine && (
+              {isOn('mascot') && moodLine && (
                 <p className={`font-code text-xs font-bold ${lastCorrect ? 'text-evalmint' : 'text-danger'}`}>{moodLine}</p>
               )}
               <p className="mt-1 font-code text-xs leading-relaxed text-mid">

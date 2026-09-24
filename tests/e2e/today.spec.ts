@@ -47,7 +47,8 @@ test('fresh map is one Lab 01 Play door; typed hire routes still load', async ({
   await expect(page.getByRole('link', { name: /incident/i })).toHaveCount(0)
 
   await page.goto('/weekly')
-  await expect(page.getByText(/Weekly Gauntlet/)).toBeVisible()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByText(/Weekly Gauntlet/)).toHaveCount(0)
 })
 
 test('after first depth clear, Today replaces the hero hire row', async ({ page }) => {
@@ -63,7 +64,12 @@ test('after first depth clear, Today replaces the hero hire row', async ({ page 
   await expect(page.getByRole('link', { name: /Next .* depth 2/ })).toHaveAttribute('href', '/world/rag-basics/play/2')
 
   const hire = hireCta(new Date())
-  await expect(page.getByRole('link', { name: new RegExp(hire.label, 'i') })).toHaveAttribute('href', hire.to)
+  const hireOnLaunch = hire.to.startsWith('/incident')
+  if (hireOnLaunch) {
+    await expect(page.getByRole('link', { name: new RegExp(hire.label, 'i') })).toHaveAttribute('href', hire.to)
+  } else {
+    await expect(page.getByRole('link', { name: new RegExp(hire.label, 'i') })).toHaveCount(0)
+  }
   for (const path of ['/weekly', '/incident', '/interview'] as const) {
     if (path === hire.to) continue
     await expect(page.locator(`header a[href="${path}"], [aria-label="Today"] a[href="${path}"]`)).toHaveCount(0)
@@ -71,8 +77,7 @@ test('after first depth clear, Today replaces the hero hire row', async ({ page 
 
   const quests = generateQuests(TODAY)
   for (const q of quests) {
-    await expect(page.getByText(q.title)).toBeVisible()
-    await expect(page.getByText(`0/${q.target}`).first()).toBeVisible()
+    await expect(page.getByText(q.title)).toHaveCount(0)
   }
 })
 

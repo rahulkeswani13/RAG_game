@@ -21,6 +21,7 @@ import { Button } from '../design/primitives'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
 import { HintLadder } from '../design/widgets/HintLadder'
+import { isOn } from '../config/features'
 import { LinkifiedText } from '../design/GlossaryTip'
 
 type ReviewItem = QuizItem | ScenarioItem
@@ -200,7 +201,7 @@ export default function ReviewRunner() {
     return (
       <main className="mx-auto grid min-h-dvh max-w-2xl place-items-center px-4 py-10">
         <div className="rounded-sm border border-line bg-raised p-6 text-center">
-          <Raggy mood="idle" size={88} />
+          {isOn('mascot') && <Raggy mood="idle" size={88} />}
           <h1 className="mt-3 font-display text-2xl font-extrabold">Nothing due — come back tomorrow</h1>
           <p className="mt-2 font-code text-xs leading-relaxed text-mid">
             Your review queue is clear. Miss a question in a lab and it lands here on 1 / 2 / 5 / 12 / 30 day intervals.
@@ -220,7 +221,7 @@ export default function ReviewRunner() {
       <main className="mx-auto max-w-2xl px-4 py-10">
         <div className="rounded-sm border border-line bg-raised p-6 text-center">
           <div className="flex items-center justify-center gap-4">
-            <Raggy mood={pct >= 70 ? 'correct' : 'think'} size={84} />
+            {isOn('mascot') && <Raggy mood={pct >= 70 ? 'correct' : 'think'} size={84} />}
             <div className="text-left">
               <p className="font-code text-[11px] uppercase tracking-widest text-mid">review · done</p>
               <p className={`font-display text-5xl font-extrabold ${pct >= 70 ? 'text-evalmint' : 'text-danger'}`}>{pct}%</p>
@@ -230,8 +231,8 @@ export default function ReviewRunner() {
           <p className="mt-4 font-code text-xs leading-relaxed text-mid">
             Misses you got move to the next box and come back later. Misses you flubbed reset to box 1 — back tomorrow.
           </p>
-          <Link to="/profile" className="press mt-6 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-on-accent">
-            Profile →
+          <Link to={isOn('profile') ? '/profile' : '/'} className="press mt-6 inline-flex min-h-11 items-center justify-center rounded-sm border border-retrieval bg-retrieval px-4 font-code text-xs font-bold text-on-accent">
+            {isOn('profile') ? 'Profile →' : 'Map →'}
           </Link>
         </div>
       </main>
@@ -268,7 +269,7 @@ export default function ReviewRunner() {
               value={typeof response === 'number' ? response : null}
               onChange={(i) => setResponse(i)}
               lastCorrect={lastCorrect}
-              moodLine={checked ? raggySays(lastCorrect ? 'correct' : 'wrong', index) : undefined}
+              moodLine={isOn('mascot') && checked ? raggySays(lastCorrect ? 'correct' : 'wrong', index) : undefined}
             />
           ) : (
             <>
@@ -279,9 +280,11 @@ export default function ReviewRunner() {
               {checked && (
                 <div className="mt-4 border-t border-line pt-3">
                   <div className="flex items-start gap-2">
-                    <Raggy mood={lastCorrect ? 'correct' : 'wrong'} size={44} className="shrink-0" />
+                    {isOn('mascot') && <Raggy mood={lastCorrect ? 'correct' : 'wrong'} size={44} className="shrink-0" />}
                     <div className="min-w-0">
-                      <p className={`font-code text-xs font-bold ${lastCorrect ? 'text-evalmint' : 'text-danger'}`}>{raggySays(lastCorrect ? 'correct' : 'wrong', index)}</p>
+                      {isOn('mascot') && (
+                        <p className={`font-code text-xs font-bold ${lastCorrect ? 'text-evalmint' : 'text-danger'}`}>{raggySays(lastCorrect ? 'correct' : 'wrong', index)}</p>
+                      )}
                       <p className="mt-1 font-code text-xs leading-relaxed text-mid"><LinkifiedText text={it.explanation} /></p>
                     </div>
                   </div>
@@ -289,12 +292,14 @@ export default function ReviewRunner() {
               )}
             </>
           )}
-          <HintLadder
-            hints={resolveHints(it, formatHints(it.kind === 'quiz' ? it.format : 'scenario'))}
-            tier={hintTier}
-            onTier={setHintTier}
-            locked={checked}
-          />
+          {isOn('hints') && (
+            <HintLadder
+              hints={resolveHints(it, formatHints(it.kind === 'quiz' ? it.format : 'scenario'))}
+              tier={hintTier}
+              onTier={setHintTier}
+              locked={checked}
+            />
+          )}
         </div>
       </section>
 

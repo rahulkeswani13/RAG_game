@@ -6,6 +6,7 @@ import { SKINS, unlockedSkins } from '../game/progression/skins'
 import { isPlayFocusPath } from '../game/engine/focus-path'
 import { dueCount } from '../game/engine/today'
 import { dayKey } from '../game/progression/streaks'
+import { isOn } from '../config/features'
 
 function nav(label: string, to: string) {
   return (
@@ -71,16 +72,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            {/* XP pill - lab ruler */}
-            <div className="hidden min-w-[140px] sm:block" title={`${into}/${need} XP`}>
-              <div className="flex justify-between font-code text-[10px] tracking-widest text-mid">
-                <span>LVL {level}</span>
-                <span className="tabular-nums">{xp} XP</span>
+            {isOn('xpUi') && (
+              <div className="hidden min-w-[140px] sm:block" title={`${into}/${need} XP`}>
+                <div className="flex justify-between font-code text-[10px] tracking-widest text-mid">
+                  <span>LVL {level}</span>
+                  <span className="tabular-nums">{xp} XP</span>
+                </div>
+                <div className="mt-1 h-1 rounded bg-line">
+                  <div className="h-full rounded-sm bg-medal transition-all duration-500 ease-out" style={{ width: `${(into / need) * 100}%` }} />
+                </div>
               </div>
-              <div className="mt-1 h-1 rounded bg-line">
-                <div className="h-full rounded-sm bg-medal transition-all duration-500 ease-out" style={{ width: `${(into / need) * 100}%` }} />
-              </div>
-            </div>
+            )}
 
             {due > 0 ? (
               <Link
@@ -100,12 +102,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             )}
 
-            <nav className="flex items-center gap-1.5">
+            <nav className="flex items-center gap-1.5" aria-label="Primary">
               {nav('MAP', '/')}
               {nav('GLOSSARY', '/glossary')}
-              {nav('PROFILE', '/profile')}
-              {nav('MEDALS', '/medals')}
-              {nav('LOCKER', '/locker')}
+              {isOn('profile') && nav('PROFILE', '/profile')}
+              {isOn('medals') && nav('MEDALS', '/medals')}
+              {isOn('locker') && nav('LOCKER', '/locker')}
             </nav>
           </div>
         </div>

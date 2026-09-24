@@ -166,6 +166,7 @@ import ParamLab from '../design/widgets/ParamLab'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
 import { HintLadder } from '../design/widgets/HintLadder'
+import { isOn } from '../config/features'
 import { type SliderGoal } from '../game/engine/params'
 import { glossaryCoverage } from '../content/prerequisites'
 import { buildPlaySteps, explainUnlockedForVisit, type PlayStep } from '../game/engine/play-steps'
@@ -739,11 +740,13 @@ export default function LearnRunner() {
       <main className="mx-auto max-w-2xl px-3 py-8 sm:px-4">
         <div className="rounded-sm border border-line bg-raised p-6 text-center">
           <div className="flex items-center justify-center gap-4">
-            <Raggy mood={scorePct >= 70 ? 'correct' : 'think'} size={84} />
+            {isOn('mascot') && <Raggy mood={scorePct >= 70 ? 'correct' : 'think'} size={84} />}
             <div className="text-left">
               <p className="font-code text-[11px] uppercase tracking-widest text-mid">depth {depth} · reflect</p>
               <p className={`font-display text-5xl font-extrabold ${scorePct >= 70 ? 'text-evalmint' : 'text-danger'}`}>{scorePct}%</p>
-              <p className="font-code text-sm text-medal">+{xpTotal} XP {lessonsSeen.includes(depth) ? '' : '· first clear now counts'}</p>
+              {isOn('xpUi') && (
+                <p className="font-code text-sm text-medal">+{xpTotal} XP {lessonsSeen.includes(depth) ? '' : '· first clear now counts'}</p>
+              )}
             </div>
           </div>
           <div className="mt-6 grid gap-2 text-left">
@@ -758,13 +761,15 @@ export default function LearnRunner() {
             <div className="mt-4 rounded-sm border border-dashed border-line bg-base p-3 text-left">
               <p className="font-code text-[11px] uppercase tracking-widest text-mid">lab note · what to revisit</p>
               <p className="mt-1 font-code text-xs leading-relaxed text-mid">
-                Misses queued for spaced review tomorrow (Quests → Review). Tap Profile → Review to drill them. Repeating a cleared depth is 20% XP — go forward.
+                Misses queued for spaced review. Open Review to drill them.{isOn('xpUi') ? ' Repeating a cleared depth is 20% XP — go forward.' : ''}
               </p>
             </div>
           )}
           <div className="mt-6 flex gap-2">
             <Button className="flex-1" onClick={() => navigate(`/world/${world.world.id}`)}>Back to tower</Button>
-            <Link to={`/world/${world.world.id}/boss`} className="press inline-flex min-h-11 items-center justify-center rounded-xl border border-agentic/40 bg-agentic/10 px-4 font-code text-xs font-bold text-hi">BOSS →</Link>
+            {isOn('boss') && (
+              <Link to={`/world/${world.world.id}/boss`} className="press inline-flex min-h-11 items-center justify-center rounded-xl border border-agentic/40 bg-agentic/10 px-4 font-code text-xs font-bold text-hi">BOSS →</Link>
+            )}
           </div>
         </div>
       </main>
@@ -823,14 +828,14 @@ export default function LearnRunner() {
       <div className="app-atmosphere" aria-hidden />
       <header className="flex flex-wrap items-center gap-2 font-code text-xs text-mid">
         <Link to={`/world/${world.world.id}`} className="hover:text-hi">← Tower</Link>
-        {!hideTeachChrome(world.world.id) && (
+        {isOn('pipelineStrip') && !hideTeachChrome(world.world.id) && (
           <>
             <span className="mx-2 hidden h-3 w-px bg-line sm:inline" aria-hidden />
             <PipelineMini highlight={safeHighlight(world.world.id)} />
           </>
         )}
         <span className="ml-auto tabular-nums">
-          {index + 1}/{steps.length} {combo.streak >= 2 && <span className="ml-2 text-generation">combo ×{comboMultiplier(combo)}</span>}
+          {index + 1}/{steps.length} {isOn('combo') && combo.streak >= 2 && <span className="ml-2 text-generation">combo ×{comboMultiplier(combo)}</span>}
         </span>
       </header>
       <div className="mt-3 h-1 overflow-hidden rounded bg-line" aria-hidden>
@@ -848,7 +853,7 @@ export default function LearnRunner() {
             <p className="mt-1 font-code text-xs leading-relaxed text-mid">
               Drag chunk, k, overlap, hybrid, and rerank. Run is free — Ship when every chip is green.
             </p>
-            {showLabNotice && (
+            {isOn('mascot') && showLabNotice && (
               <div className="mt-3 flex items-start gap-2 rounded-sm border border-dashed border-line bg-base p-3">
                 <Raggy mood="think" size={40} className="shrink-0" />
                 <p className="font-code text-xs leading-relaxed text-mid italic">{raggyNotice('paramlab')}</p>
@@ -857,12 +862,14 @@ export default function LearnRunner() {
             <div className="mt-4">
               <ParamLab goals={step.goals} onGoalsMet={setLabMet} />
             </div>
-            <HintLadder
-              hints={paramLabHints(world.world.id, depth)}
-              tier={hintTier}
-              onTier={setHintTier}
-              locked={labShippedThisVisit}
-            />
+            {isOn('hints') && (
+              <HintLadder
+                hints={paramLabHints(world.world.id, depth)}
+                tier={hintTier}
+                onTier={setHintTier}
+                locked={labShippedThisVisit}
+              />
+            )}
           </div>
         )}
 
@@ -910,7 +917,7 @@ export default function LearnRunner() {
               <p className="mt-1 font-code text-xs leading-relaxed text-mid">
                 Adjust controls, watch the diagram. No score here — Continue is the green.
               </p>
-              {showSandboxNotice && sandboxMech && (
+              {isOn('mascot') && showSandboxNotice && sandboxMech && (
                 <div className="mt-3 flex items-start gap-2 rounded-sm border border-dashed border-line bg-base p-3">
                   <Raggy mood="think" size={40} className="shrink-0" />
                   <p className="font-code text-xs leading-relaxed text-mid italic">{raggyNotice(sandboxMech)}</p>
@@ -942,7 +949,7 @@ export default function LearnRunner() {
                     value={typeof response === 'number' ? response : null}
                     onChange={(i) => setResponse(i)}
                     lastCorrect={lastCorrect}
-                    moodLine={checked ? raggySays(lastCorrect ? 'correct' : 'wrong', index) : undefined}
+                    moodLine={isOn('mascot') && checked ? raggySays(lastCorrect ? 'correct' : 'wrong', index) : undefined}
                   />
                 ) : (
                   <>
@@ -952,9 +959,11 @@ export default function LearnRunner() {
                     {checked && (
                       <div className="mt-4 border-t border-line pt-3">
                         <div className="flex items-start gap-2">
-                          <Raggy mood={lastCorrect ? 'correct' : 'wrong'} size={44} className="shrink-0" />
+                          {isOn('mascot') && <Raggy mood={lastCorrect ? 'correct' : 'wrong'} size={44} className="shrink-0" />}
                           <div className="min-w-0">
-                            <p className={`font-code text-xs font-bold ${lastCorrect ? 'text-evalmint' : 'text-danger'}`}>{raggySays(lastCorrect ? 'correct' : 'wrong', index)}</p>
+                            {isOn('mascot') && (
+                              <p className={`font-code text-xs font-bold ${lastCorrect ? 'text-evalmint' : 'text-danger'}`}>{raggySays(lastCorrect ? 'correct' : 'wrong', index)}</p>
+                            )}
                             <p className="mt-1 font-code text-xs leading-relaxed text-mid"><LinkifiedText text={step.item.explanation} /></p>
                           </div>
                         </div>
@@ -962,12 +971,14 @@ export default function LearnRunner() {
                     )}
                   </>
                 )}
-                <HintLadder
-                  hints={resolveHints(step.item, formatHints(step.kind === 'quiz' ? step.item.format : 'scenario'))}
-                  tier={hintTier}
-                  onTier={setHintTier}
-                  locked={checked}
-                />
+                {isOn('hints') && (
+                  <HintLadder
+                    hints={resolveHints(step.item, formatHints(step.kind === 'quiz' ? step.item.format : 'scenario'))}
+                    tier={hintTier}
+                    onTier={setHintTier}
+                    locked={checked}
+                  />
+                )}
               </div>
             </div>
           )

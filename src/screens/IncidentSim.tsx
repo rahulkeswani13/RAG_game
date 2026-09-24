@@ -15,6 +15,7 @@ import { haircutXp, resolveHints, type HintTier } from '../game/engine/hints'
 import { isHeldKey } from '../game/engine/play-input'
 import { INCIDENT_FALLBACK } from '../content/format-hints'
 import { HintLadder } from '../design/widgets/HintLadder'
+import { isOn } from '../config/features'
 import { Raggy } from '../design/visuals/Raggy'
 import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
@@ -156,11 +157,13 @@ function Play({ graph }: { graph: IncidentGraph }) {
           <section className="mt-5 rounded-sm border border-danger/40 bg-raised p-4 sm:p-5">
             <p className="font-code text-[11px] uppercase tracking-widest text-danger">● ongoing · {state.log.length} actions taken</p>
             <p className="mt-2 font-ui text-base leading-relaxed text-hi">{node.text}</p>
-            <HintLadder
-              hints={resolveHints(graph, INCIDENT_FALLBACK)}
-              tier={hintTier}
-              onTier={setHintTier}
-            />
+            {isOn('hints') && (
+              <HintLadder
+                hints={resolveHints(graph, INCIDENT_FALLBACK)}
+                tier={hintTier}
+                onTier={setHintTier}
+              />
+            )}
           </section>
 
           {state.log.length > 0 && (
@@ -189,7 +192,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
         </>
       ) : (
         <section className="mt-5 rounded-sm border border-line bg-raised p-6 text-center">
-          <Raggy mood={verdict && verdict.grade !== 'C' ? 'correct' : 'think'} size={84} />
+          {isOn('mascot') && <Raggy mood={verdict && verdict.grade !== 'C' ? 'correct' : 'think'} size={84} />}
           <p className="mt-3 font-code text-[11px] uppercase tracking-widest text-mid">incident closed</p>
           <p className={`font-display text-4xl font-extrabold ${verdict ? gradeClass(verdict.grade) : ''}`}>
             {verdict?.title}

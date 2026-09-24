@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { isOn } from '../config/features'
 import { getGlossary } from '../design/GlossaryTip'
 import { useProgress } from '../game/state/progress'
 import { glossaryCoverage } from '../content/prerequisites'
@@ -54,7 +55,9 @@ export default function Glossary() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="embedding, chunk, BM25…" className="flex-1 bg-transparent font-code text-sm text-hi outline-none placeholder:text-mid" />
         </label>
         <Link to="/" className="press inline-flex min-h-9 items-center rounded-sm border border-line bg-raised px-3 font-code text-xs font-bold tracking-widest text-mid hover:border-mid">MAP →</Link>
-        <Link to="/spellbook" className="press inline-flex min-h-9 items-center rounded-sm border border-line bg-raised px-3 font-code text-xs font-bold tracking-widest text-mid hover:border-mid">SPELLBOOK →</Link>
+        {isOn('spellbook') && (
+          <Link to="/spellbook" className="press inline-flex min-h-9 items-center rounded-sm border border-line bg-raised px-3 font-code text-xs font-bold tracking-widest text-mid hover:border-mid">SPELLBOOK →</Link>
+        )}
       </div>
 
       {byWorld.map(([worldId, entries]) => (

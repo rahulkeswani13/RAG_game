@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
  * Review drill: seed a v3 progress blob with one due miss, then play it by keyboard.
  * The seeded item id must exist in content: rag-basics.d1.q1 is the first quiz of world 1.
  */
-test('review drill plays a due miss and decrements profile due count', async ({ page }) => {
+test('review drill plays a due miss and clears the due badge', async ({ page }) => {
   await page.goto('/')
   const today = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -31,8 +31,8 @@ test('review drill plays a due miss and decrements profile due count', async ({ 
     localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress }, version: 3 }))
   }, [quizId, key])
 
-  await page.goto('/profile')
-  await expect(page.getByLabel(/Review 1 due misses/)).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: /1 due/ })).toBeVisible()
 
   await page.goto('/review')
   await expect(page.getByText(/review · box 1/i)).toBeVisible()
@@ -44,8 +44,8 @@ test('review drill plays a due miss and decrements profile due count', async ({ 
   await next.click()
   await expect(page.getByText(/recalled/)).toBeVisible()
 
-  await page.goto('/profile')
-  await expect(page.getByLabel(/Review 0 due misses/)).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: /1 due/ })).toHaveCount(0)
 })
 
 test('review drill plays a due scenario miss', async ({ page }) => {
@@ -152,41 +152,3 @@ test('empty review queue shows the calm empty state', async ({ page }) => {
   await expect(page.getByText(/1 \/ 2 \/ 5 \/ 12 \/ 30/)).toBeVisible()
 })
 
-test('quests drawer shows counter progress and has no clear-due button', async ({ page }) => {
-  await page.goto('/')
-  const today = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const key = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
-
-  await page.evaluate((dayKey) => {
-    const progress = {
-      version: 4,
-      xp: 0,
-      nodes: {},
-      streak: { current: 0, best: 0, lastDay: null, freezes: 0 },
-      bosses: {},
-      medals: [],
-      skins: { unlocked: ['cluster-default'], active: 'cluster-default' },
-      quests: {
-        dayKey,
-        completed: [],
-        counters: { answers: 1, correct: 0, xp: 0, lessons: 1, maxDepth: 2, reviews: 0 },
-      },
-      settings: { sound: false, theme: 'dark' },
-      stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
-      lessonsSeen: {},
-      misses: [{ itemId: 'rag-basics.d1.q1', tag: 'seed', due: dayKey, created: dayKey, box: 1 }],
-      bossesRubric: {},
-      gauntletBest: {},
-    }
-    localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress }, version: 4 }))
-  }, key)
-
-  await page.goto('/profile')
-  await page.getByRole('button', { name: /QUESTS/ }).click()
-  await expect(page.getByRole('dialog', { name: 'Daily quests' })).toBeVisible()
-  await expect(page.getByText(/\d+\/\d+/).first()).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Clear due' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: /Drill \d+ now/ })).toBeVisible()
-  await expect(page.getByText(/Any play keeps your streak/i)).toBeVisible()
-})

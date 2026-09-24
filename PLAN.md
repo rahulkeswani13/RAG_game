@@ -5,11 +5,10 @@
 > localStorage progress, all content AI-generated at build time.
 > Portfolio piece + personal interview prep tool.
 >
-> **Next work:** [Scenario evidence v2](#scenario-evidence-v2). Hire-bar epics
-> 0–10 and scenario evidence v1 are done. Tracking issue:
-> https://github.com/rahulkeswani13/RAG_game/issues/26. All of this work,
-> including the current uncommitted files, lives on `issue-26-scenario-evidence`.
-> Nothing is committed to `main` and nothing is merged to `main`.
+> **Next work:** [10/10 launch](#1010-launch). Hire-bar epics 0–10 and scenario
+> evidence are done. Spec: `docs/rag-quest-10-10.md`. Umbrella branch:
+> `cursor/ten-out-of-ten-403b`. Nothing from this launch is committed to `main`
+> or merged to `main`.
 
 ## 1. Locked decisions
 - Stack: Vite + React 19 + TypeScript + Tailwind v4 + Zustand (persist → localStorage)
@@ -20,7 +19,8 @@
 - Retention: streaks(+freeze), XP/levels, daily quests, combo multipliers,
   medals (~30), unlockable skins/themes, personal bests (no leaderboards),
   mascot "RAGgy the Retrieval Raccoon", heavy juice, dark-first + light theme.
-  NO hearts/lives. NO analytics/tracking.
+  NO hearts/lives. No personal tracking; cookieless aggregate page-view counts
+  only, behind the `analytics` switch.
 - Content: entirely AI-generated at build time, baked as typed JSON (~780 items lean launch)
 
 ## 2. Architecture
@@ -666,6 +666,46 @@ session.
       validator after each world. Editorial check of all 90. Then
       `npm run validate`, `npm test`, `npm run lint`, `npm run build`, and
       `npm run test:e2e`. Check this box only then.
+
+## 10/10 launch
+
+Spec: `docs/rag-quest-10-10.md`. This section overrides older copy in §§1–4
+where they conflict. Umbrella branch: `cursor/ten-out-of-ten-403b`. Do not
+merge it to `main`.
+
+### Locked decisions
+
+- Launch learner: a working software engineer who builds or debugs RAG.
+- Switches in `src/config/features.ts`, fixed at build time. `VITE_FEATURES=all`
+  or a comma list. Dev-only `?flags=` preview. Nothing is deleted.
+- Visible at launch: Learn path, Review, Glossary, Incidents, Streak.
+- Hidden: boss, interview, readiness, weekly, quests, medals, locker, combo,
+  spellbook, hints, XP UI, mascot, profile, world gate, pipeline strip,
+  simulated ParamLab, live mode, analytics, problems, daily, X case study.
+  `problems` and `daily` turn on in Phase 6. `xCaseStudy` turns on in Phase 5b.
+- No personal tracking. Cookieless aggregate counts only, behind `analytics`.
+- Real term plus a gloss at first use. No invented stand-ins.
+- Saved progress only adds fields. Item ids stay stable.
+
+### Scorecard
+
+See section 2 of `docs/rag-quest-10-10.md` (quiz bias ≤42%, real-data labs,
+launch nav of 4 destinations or fewer, initial JS ≤200 KB gzip, both Playwright
+projects green).
+
+### Phases
+
+- [x] 0 Feature switches, lazy hidden routes, launch vs all-features Playwright, docs
+- [ ] 1 Seeded answer shuffle and quality rules
+- [ ] 2 Content rewrite (rationales, misconceptions, sources, ReportLink)
+- [ ] 3 Home, system theme, real globe
+- [ ] 4 Corpus and retrieval engine
+- [ ] 5 Sixty real-data labs and measured scenario meters
+- [ ] 5b X algorithm case study
+- [ ] 6 Problems page and daily challenge
+- [ ] 7 Sharing
+- [ ] 8 Feedback and cookieless analytics
+- [ ] 9 Polish and launch QA
 
 ## Backlog (deliberately not built)
 - counterfactual tinkerer beyond ParamLab ·

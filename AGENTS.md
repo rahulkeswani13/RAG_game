@@ -3,16 +3,19 @@
 A free, addictive browser game teaching Retrieval-Augmented Generation (RAG).
 **The full product plan, locked decisions, and ordered TODO live in `PLAN.md` —
 read it before doing any work and check off tasks as you complete them.**
-Upcoming work is **Scenario evidence v2** in `PLAN.md`. Hire-bar epics 0–10
-are done. Worlds 1–12 scenario evidence lands on `issue-26-scenario-evidence`
-via `issue-26/rewrite-through-production`, with `Refs #26` in the pull request.
-Do not commit to `main` or merge to `main`. Grill locks in `PLAN.md` override older copy in
-§§1–4 when they conflict (example: readiness weights, one play path, no
-54-lesson studio).
+Upcoming work is the **10/10 launch** in `PLAN.md` and `docs/rag-quest-10-10.md`.
+Hire-bar epics 0–10 and scenario evidence are done. Land this work on the
+umbrella branch `cursor/ten-out-of-ten-403b` (GitHub issue creation was blocked
+in the implementing session, so there is no issue number yet). Do not commit
+to `main` or merge to `main`. Grill locks in `PLAN.md` override older copy in
+§§1–4 when they conflict. The 10/10 section overrides those locks where it
+says so (feature switches, real terms, all worlds unlocked at launch).
 
-**Learning locks below override PLAN.md when they conflict on copy or topic
-introduction** (example: adult voice, not ELI5 kites; teach before ParamLab
-sliders). Epic order in PLAN.md is unchanged.
+**Learning locks below override older PLAN.md copy when they conflict on copy
+or topic introduction** (example: adult voice; real term plus a gloss at first
+use; no invented stand-ins). Epic order in PLAN.md is unchanged. Launch
+switches live in `src/config/features.ts` and default off. Hidden screens stay
+in the repo.
 
 ## Stack
 Vite + React 19 + TypeScript + Tailwind v4 · Zustand (persist → localStorage,
@@ -62,13 +65,13 @@ worked example.
   smuggle the next world’s mechanics into this world’s pictures or chrome.
 - **Tower labels:** `Level {n}` plus 2–3 words for that altitude
   (World 1: Look first, Why look, Two scores, Two failures, Cite or stop).
-- **Teach, then use — terms, sliders, and pictures.** Never show a term
-  (recall, faithfulness, latency, cost, chunk, 512t, overlap, top-k, hybrid,
-  RRF, rerank, bi-encoder, RAGAS, prefill, …) **or a slider or a diagram**
-  until a teach panel (or an earlier level **in that world**) has already
-  explained it. A caption does not excuse a jargon visual. Reusing
-  `PipelineDiagram`, `ChunksVisual`, `RerankBars`, or `MetricsRadar` as
-  decoration on an early level is a bug.
+- **Real term plus gloss at first use; no invented stand-ins.** The first
+  mention in a world uses the real term with a plain gloss, then the real
+  term only. Do not invent stand-ins (“writer”, “meaning point”, “the ask”,
+  “first grab”). A slider or a diagram still waits until a teach panel (or an
+  earlier level in that world) has explained the idea. A caption does not
+  excuse a jargon visual. Reusing `PipelineDiagram`, `ChunksVisual`,
+  `RerankBars`, or `MetricsRadar` as decoration on an early level is a bug.
 - **Visuals match the altitude.** Build a picture that only uses ideas
   already taught. World 1 pattern to copy: L1 look-up loop / closed vs open
   book; L2 few pages vs whole pile; L3 missed page vs invented claim, then

@@ -9,6 +9,7 @@ import { FieldProbe } from '../design/visuals/FieldProbe'
 import { Raggy } from '../design/visuals/Raggy'
 import { VectorGlobe } from '../design/visuals/VectorGlobe'
 import { QuestsDrawer } from './QuestsDrawer'
+import { isOn } from '../config/features'
 
 function clearedCount(node: unknown): number {
   const arr = (node as { depthsCleared?: unknown })?.depthsCleared
@@ -24,6 +25,7 @@ export default function Map() {
   const firstRun = !hasClearedAnyDepth(nodes as Record<string, { depthsCleared?: number[] }>)
 
   // gate: worlds 1-3 (rag-basics, chunking, embeddings) gate rest per PLAN.md:53
+  const gateOn = isOn('worldGate')
   const gateDone = ['rag-basics', 'chunking', 'embeddings'].every((id) => {
     const n = (nodes as Record<string, { depthsCleared?: unknown }>)[`${id}-core`]
     return clearedCount(n) >= 1
@@ -36,7 +38,7 @@ export default function Map() {
 
   return (
     <main className="min-h-dvh">
-      <PipelineStrip />
+      {isOn('pipelineStrip') && <PipelineStrip />}
       <div className="mx-auto max-w-6xl px-3 py-6 sm:px-4 sm:py-8">
         {/* hero: thesis left, embedding sphere right */}
         <header className="grid items-center gap-6 sm:grid-cols-[1.35fr_0.65fr]">
@@ -65,7 +67,7 @@ export default function Map() {
             {/* how to read — moved under CTAs so the globe owns the right column */}
             <ul className="mt-4 grid max-w-xl gap-1.5 font-code text-xs leading-relaxed text-mid">
               <li><span className="text-hi">● retrieval</span> blue · <span className="text-hi">● generation</span> amber · <span className="text-hi">● eval</span> mint — dot size = your mastery. Drag the sphere.</li>
-              <li className="text-mid">W1-3 gate the rest. Clear 1 depth in each to unlock the track.</li>
+              {gateOn && <li className="text-mid">W1-3 gate the rest. Clear 1 depth in each to unlock the track.</li>}
             </ul>
           </div>
           <div className="hidden justify-self-center sm:block">
@@ -84,7 +86,9 @@ export default function Map() {
         <section className="mt-6 overflow-hidden rounded-sm border border-line bg-raised sm:mt-8">
           <div className="flex items-center justify-between border-b border-line bg-base px-3 py-2">
             <p className="font-code text-[11px] uppercase tracking-widest text-mid">vector field · 12 labs · blueprint</p>
-            <span className="rounded-sm border border-line bg-raised px-2 py-0.5 font-code text-[10px] text-mid">{gateDone ? 'gate open' : 'gate: finish W1-3 D1'}</span>
+            {gateOn && (
+              <span className="rounded-sm border border-line bg-raised px-2 py-0.5 font-code text-[10px] text-mid">{gateDone ? 'gate open' : 'gate: finish W1-3 D1'}</span>
+            )}
           </div>
           <div className="p-2 sm:p-3">
             <svg viewBox="0 0 900 460" className="block h-auto w-full" role="img" aria-label="World map blueprint">
@@ -128,15 +132,18 @@ export default function Map() {
                       <text x={x} y={y + 5} textAnchor="middle" fill="var(--rq-on-accent)" fontSize={13} fontWeight={800} fontFamily="var(--font-code)">{cleared}/5</text>
                       <text x={x} y={y + 48} textAnchor="middle" fill="var(--rq-text-hi)" fontSize={9.5} fontWeight={600} fontFamily="var(--font-ui)">{String(w.world.order).padStart(2, '0')} {w.world.title}</text>
                       <text x={x} y={y + 60} textAnchor="middle" fill="var(--rq-text-mid)" fontSize={7} fontFamily="var(--font-code)">{w.world.blurb.slice(0, 32)}…</text>
-                      {boss != null && <text x={x} y={y + 71} textAnchor="middle" fill="var(--rq-medal)" fontSize={7} fontWeight={700} fontFamily="var(--font-code)">boss {boss}%</text>}
+                      {isOn('boss') && boss != null && <text x={x} y={y + 71} textAnchor="middle" fill="var(--rq-medal)" fontSize={7} fontWeight={700} fontFamily="var(--font-code)">boss {boss}%</text>}
                     </g>
                   </Link>
                 )
               })}
 
-              {/* gate line */}
-              <line x1={420} y1={80} x2={420} y2={380} stroke="var(--rq-text-mid)" strokeWidth={1} strokeDasharray="6 6" opacity={0.3} />
-              <text x={420} y={70} textAnchor="middle" fontSize={7} fill="var(--rq-text-mid)" fontFamily="var(--font-code)" letterSpacing={1}>GATE</text>
+              {gateOn && (
+                <g>
+                  <line x1={420} y1={80} x2={420} y2={380} stroke="var(--rq-text-mid)" strokeWidth={1} strokeDasharray="6 6" opacity={0.3} />
+                  <text x={420} y={70} textAnchor="middle" fontSize={7} fill="var(--rq-text-mid)" fontFamily="var(--font-code)" letterSpacing={1}>GATE</text>
+                </g>
+              )}
 
               {/* rest of track - right side */}
               {worlds.slice(3).map((w, i) => {
@@ -146,7 +153,7 @@ export default function Map() {
                 const y = 110 + row * 110
                 const n = (nodes as Record<string, { depthsCleared?: unknown }>)[`${w.world.id}-core`]
                 const cleared = clearedCount(n as unknown)
-                const locked = !gateDone
+                const locked = gateOn && !gateDone
                 return (
                   <g key={w.world.id} opacity={locked ? 0.28 : 1}>
                     <Link to={locked ? '#' : `/world/${w.world.id}`} aria-label={`Open world: ${w.world.title}`} aria-disabled={locked}>
@@ -154,7 +161,7 @@ export default function Map() {
                       {/* hue left rule - thin, not left border stripe (C4 fix: not ribbon) */}
                       <rect x={x - 52} y={y - 22} width={2} height={52} rx={1} fill={['retrieval', 'generation', 'evalmint', 'agentic', 'medal'][w.world.order % 5] ? `var(--rq-${['retrieval', 'generation', 'evalmint', 'agentic', 'medal'][w.world.order % 5]})` : 'var(--rq-line)'} opacity={0.9} />
                       <text x={x} y={y - 8} textAnchor="middle" fill="var(--rq-text-hi)" fontSize={8.5} fontWeight={700} fontFamily="var(--font-ui)">{String(w.world.order).padStart(2, '0')} {w.world.title}</text>
-                      <text x={x} y={y + 4} textAnchor="middle" fill="var(--rq-text-mid)" fontSize={6.5} fontFamily="var(--font-code)">{cleared}/5 {locked ? 'Locked' : bosses[w.world.id] != null ? `Boss ${bosses[w.world.id]}%` : ''}</text>
+                      <text x={x} y={y + 4} textAnchor="middle" fill="var(--rq-text-mid)" fontSize={6.5} fontFamily="var(--font-code)">{cleared}/5 {locked ? 'Locked' : isOn('boss') && bosses[w.world.id] != null ? `Boss ${bosses[w.world.id]}%` : ''}</text>
                       <text x={x} y={y + 15} textAnchor="middle" fill="var(--rq-text-mid)" fontSize={6} fontFamily="var(--font-ui)">{w.world.blurb.slice(0, 28)}</text>
                     </Link>
                   </g>
@@ -169,7 +176,7 @@ export default function Map() {
             </svg>
           </div>
           <div className="border-t border-line bg-base px-3 py-2 sm:hidden">
-            <p className="font-code text-[11px] leading-relaxed text-mid">W1-3 gate the track. Tap a lab to see its tower. The strip above shows your pipeline build.</p>
+            <p className="font-code text-[11px] leading-relaxed text-mid">{gateOn ? 'W1-3 gate the track. Tap a lab to see its tower.' : 'Tap a lab to see its tower.'}</p>
           </div>
         </section>
 
@@ -184,7 +191,7 @@ export default function Map() {
                 const n = (nodes as Record<string, { depthsCleared?: unknown }>)[`${w.world.id}-core`]
                 const cleared = clearedCount(n as unknown)
                 const pct = Math.round((cleared / 5) * 100)
-                const locked = !gateDone && w.world.order > 3
+                const locked = gateOn && !gateDone && w.world.order > 3
                 const done = cleared >= 5
                 const started = cleared > 0
                 const hue = ['var(--rq-retrieval)', 'var(--rq-generation)', 'var(--rq-evalmint)', 'var(--rq-retrieval)', 'var(--rq-retrieval)', 'var(--rq-retrieval)', 'var(--rq-agentic)', 'var(--rq-evalmint)', 'var(--rq-evalmint)', 'var(--rq-generation)', 'var(--rq-agentic)', 'var(--rq-medal)'][w.world.order % 12] ?? 'var(--rq-retrieval)'
@@ -228,17 +235,19 @@ export default function Map() {
                 Tip: World 2 is one job at five altitudes — cut a file so lookup can fetch a stand-alone piece.
               </p>
             </div>
-            <div className="flex items-start gap-3 rounded-sm border border-line bg-raised p-3">
-              <Raggy mood="think" size={64} className="shrink-0" />
-              <div>
-                <p className="font-code text-[11px] uppercase tracking-widest text-mid">lab note · RAGgy</p>
-                <p className="mt-1 font-ui text-sm leading-relaxed text-mid">“Don’t farm D1 for XP. Learn, then earn. Repeats are 20% — go touch the next lab.”</p>
+            {isOn('mascot') && (
+              <div className="flex items-start gap-3 rounded-sm border border-line bg-raised p-3">
+                <Raggy mood="think" size={64} className="shrink-0" />
+                <div>
+                  <p className="font-code text-[11px] uppercase tracking-widest text-mid">lab note · RAGgy</p>
+                  <p className="mt-1 font-ui text-sm leading-relaxed text-mid">“Don’t farm D1 for XP. Learn, then earn. Repeats are 20% — go touch the next lab.”</p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </section>
       </div>
-      <QuestsDrawer open={questsOpen} onClose={() => setQuestsOpen(false)} />
+      {isOn('quests') && <QuestsDrawer open={questsOpen} onClose={() => setQuestsOpen(false)} />}
     </main>
   )
 }

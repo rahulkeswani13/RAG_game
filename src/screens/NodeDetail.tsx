@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { isOn } from '../config/features'
 import { getWorld } from '../content'
 import { hasLesson } from '../content/lessons'
 import { useProgress } from '../game/state/progress'
@@ -49,9 +50,11 @@ export default function NodeDetail() {
           <h1 className="mt-1 font-display text-3xl font-extrabold leading-none tracking-tight sm:text-4xl">{world.world.title}</h1>
           <p className="mt-2 font-ui text-sm leading-relaxed text-mid">{world.world.blurb}</p>
           {world.world.objective && <p className="mt-2 rounded-sm border border-dashed border-line bg-base px-2.5 py-2 font-code text-xs leading-relaxed text-mid">Objective: {world.world.objective}</p>}
-          <div className="mt-4">
-            <PipelineMini highlight={safeHighlight(world.world.id)} />
-          </div>
+          {isOn('pipelineStrip') && (
+            <div className="mt-4">
+              <PipelineMini highlight={safeHighlight(world.world.id)} />
+            </div>
+          )}
         </div>
         <div className="rounded-sm border border-line bg-base p-4">
           <p className="font-code text-[11px] uppercase tracking-widest text-mid">lab progress</p>
@@ -59,7 +62,7 @@ export default function NodeDetail() {
           <div className="mt-2 h-1.5 rounded bg-line">
             <div className="h-full rounded-sm bg-retrieval" style={{ width: `${(depthsCleared.length / 5) * 100}%` }} />
           </div>
-          <p className="mt-2 font-code text-xs text-mid">{depthsCleared.length === 5 ? 'Lab complete — boss ready.' : `${5 - depthsCleared.length} depths remain.`}</p>
+          <p className="mt-2 font-code text-xs text-mid">{depthsCleared.length === 5 ? (isOn('boss') ? 'Lab complete — boss ready.' : 'Lab complete.') : `${5 - depthsCleared.length} depths remain.`}</p>
         </div>
       </div>
 
@@ -102,6 +105,8 @@ export default function NodeDetail() {
         })}
       </ol>
 
+      {isOn('boss') && (
+      <>
       <h2 className="mt-8 mb-3 font-code text-[11px] uppercase tracking-widest text-mid">Final challenge · two-stage</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <Link to={`/world/${world.world.id}/boss`} className="press flex items-center gap-3 rounded-sm border border-agentic/40 bg-agentic/10 p-4">
@@ -121,6 +126,8 @@ export default function NodeDetail() {
           <span className="font-code text-mid">→</span>
         </Link>
       </div>
+      </>
+      )}
     </main>
   )
 }
