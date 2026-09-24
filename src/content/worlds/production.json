@@ -22,7 +22,7 @@
       },
       "options": [
         {
-          "label": "Hold the ship. Replay the two jobs on the frozen set first",
+          "label": "Replay the two jobs on gold before shipping",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.2,
@@ -95,7 +95,7 @@
       "hint1": "Is a launch thread a gate?",
       "hint2": "No. Replay the two jobs first.",
       "reveal": "Hold. Evidence first. Then a small slice.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "production.d1.s2",
@@ -111,7 +111,7 @@
       },
       "options": [
         {
-          "label": "Refuse. Confidence is not a ship check",
+          "label": "Hold; confidence is not a ship check",
           "metrics": {
             "recallAtK": 0.12,
             "faithfulness": 0.16,
@@ -134,7 +134,7 @@
           }
         },
         {
-          "label": "Ship; fluency is what users notice",
+          "label": "Ship because fluent answers are what users notice",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": -0.18,
@@ -184,7 +184,7 @@
       "hint1": "Does fluency replace replay?",
       "hint2": "No. Replay the two jobs.",
       "reveal": "Confidence is not a gate.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "production.d1.s3",
@@ -200,7 +200,7 @@
       },
       "options": [
         {
-          "label": "Canary a slice, keep a rollback, then grow",
+          "label": "Canary a slice, keep rollback, then grow",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": 0.14,
@@ -273,7 +273,7 @@
       "hint1": "Green suite, 100%?",
       "hint2": "No. Canary a slice.",
       "reveal": "Flat, then a slice, then grow.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "production.d1.q1",
@@ -288,7 +288,7 @@
       "reveal": "Replay. Slice. Rollback stays ready.",
       "xpBase": 10,
       "choices": [
-        "Replay the two jobs, then canary a slice",
+        "Replay both jobs; canary with rollback",
         "Ship when the launch thread is written",
         "Ship on a confident demo"
       ],
@@ -305,9 +305,9 @@
       "hint1": "What did the sample miss?",
       "hint2": "The ugly asks.",
       "reveal": "Include tickets. Then replay.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
-        "Live traffic includes asks you never labeled",
+        "Live traffic includes unlabeled asks",
         "Twelve is always a complete set",
         "Happy-path asks are the only real asks"
       ],
@@ -324,11 +324,11 @@
       "hint1": "Thread or gate?",
       "hint2": "The gate.",
       "reveal": "Failed replay blocks the ship.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Users get the change, not the thread",
         "Threads are scored instead of asks",
-        "Replays are optional after a thread"
+        "Replays are optional once the launch thread is approved"
       ],
       "answerIndex": 0
     },
@@ -343,7 +343,7 @@
       "hint1": "Slice or everyone?",
       "hint2": "A slice.",
       "reveal": "Canary, keep rollback, then grow.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Canary a slice and keep a rollback",
         "Flip 100% because gold was flat",
@@ -362,12 +362,12 @@
       "hint1": "What two?",
       "hint2": "Replay and rollback.",
       "reveal": "Jobs held. Rollback ready.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "The two jobs held on the frozen set",
         "A rollback is ready",
         "The demo write sounded sure",
-        "The thread has enough emoji"
+        "The thread has enough reviewers"
       ],
       "answerIndices": [
         0,
@@ -385,7 +385,7 @@
       "hint1": "What is first?",
       "hint2": "The replay.",
       "reveal": "Replay \u2192 slice \u2192 watch \u2192 grow or roll back.",
-      "xpBase": 14,
+      "xpBase": 10,
       "steps": [
         "Grow the slice or roll back",
         "Replay the two jobs on labeled asks",
@@ -410,7 +410,7 @@
       "hint1": "What replaced evidence?",
       "hint2": "A thread, a vibe, or a full flip.",
       "reveal": "Replay. Slice. Rollback.",
-      "xpBase": 12,
+      "xpBase": 10,
       "pairs": [
         {
           "left": "Launch thread ready, replay failed",
@@ -437,7 +437,7 @@
       "hint1": "Do thumbs see the replay?",
       "hint2": "No. Replay does.",
       "reveal": "Labeled asks beat thumbs.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "They miss a failed replay and are easy to game",
         "Thumbs replace labeled asks",
@@ -456,7 +456,7 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s starting scores.",
       "reveal": "Starting find and stick \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Starting scores for the bot, not your grade",
         "A hire-bar you must clear to finish",
@@ -497,7 +497,7 @@
       },
       "options": [
         {
-          "label": "Block the ship until the index matches the live catalog",
+          "label": "Block ship until index matches live catalog",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": 0.18,
@@ -570,7 +570,7 @@
       "hint1": "Did the pages match live?",
       "hint2": "No. They are a month old.",
       "reveal": "Refresh the index, then ship.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "production.d2.s2",
@@ -586,7 +586,7 @@
       },
       "options": [
         {
-          "label": "Add an on-change refresh so policy pages meet the hour line",
+          "label": "Use on-change refresh to meet the hour SLA",
           "metrics": {
             "recallAtK": 0.12,
             "faithfulness": 0.16,
@@ -659,7 +659,7 @@
       "hint1": "Does nightly meet an hour line?",
       "hint2": "No. Refresh on change.",
       "reveal": "The SLA is a clock, not a vibe.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "production.d2.s3",
@@ -675,7 +675,7 @@
       },
       "options": [
         {
-          "label": "Refresh permission metadata on the same chunks, then retrieve",
+          "label": "Refresh chunk permissions before retrieving",
           "metrics": {
             "recallAtK": 0.08,
             "faithfulness": 0.14,
@@ -748,7 +748,7 @@
       "hint1": "Did the words change?",
       "hint2": "No. Access did.",
       "reveal": "Refresh grants, not only words.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "production.d2.q1",
@@ -761,9 +761,9 @@
       "hint1": "Vibe or clock?",
       "hint2": "A clock.",
       "reveal": "How old may this page be?",
-      "xpBase": 10,
+      "xpBase": 18,
       "choices": [
-        "A time line for how old a page may be",
+        "A max age for retrieved pages",
         "A style guide with no clock",
         "A hire-bar score for the player"
       ],
@@ -780,7 +780,7 @@
       "hint1": "Grounded and live?",
       "hint2": "Grounded, not live.",
       "reveal": "Refresh, then ship.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "A freshness miss",
         "A pass, because citations resolved",
@@ -799,7 +799,7 @@
       "hint1": "When is the next crawl?",
       "hint2": "Tonight. Too late.",
       "reveal": "Refresh when the source changes.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The next run is hours away",
         "Nightly crawls are illegal",
@@ -818,7 +818,7 @@
       "hint1": "Words or grants?",
       "hint2": "The grants.",
       "reveal": "Refresh access metadata too.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The grant on the chunk is now wrong",
         "Unchanged words cannot leak",
@@ -837,7 +837,7 @@
       "hint1": "Clock and grants?",
       "hint2": "Yes. Both.",
       "reveal": "New enough. Right access.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The page is inside the time line",
         "Grants match live access",
@@ -860,7 +860,7 @@
       "hint1": "What is first?",
       "hint2": "Notice it is stale.",
       "reveal": "Notice \u2192 refresh \u2192 replay \u2192 slice.",
-      "xpBase": 14,
+      "xpBase": 18,
       "steps": [
         "Canary a slice",
         "Notice the live catalog moved",
@@ -885,7 +885,7 @@
       "hint1": "What restores each?",
       "hint2": "Refresh content, on-change, refresh grants.",
       "reveal": "Clock, event, access.",
-      "xpBase": 12,
+      "xpBase": 18,
       "pairs": [
         {
           "left": "Last month\u2019s price, live catalog moved",
@@ -912,7 +912,7 @@
       "hint1": "Does a disclaimer refresh the index?",
       "hint2": "No. Refresh the page.",
       "reveal": "A hedge is not a freshness fix.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Users still treat the number as policy",
         "Disclaimers update the index",
@@ -931,7 +931,7 @@
       "hint1": "On-page or on-time?",
       "hint2": "On-time is separate.",
       "reveal": "Stuck to stale is still wrong.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The pile can be faithful and old",
         "Freshness replaces citations",
@@ -950,7 +950,7 @@
       "hint1": "What is the line?",
       "hint2": "A clock plus a refresh that can hit it.",
       "reveal": "Time line. Then a refresh that meets it.",
-      "xpBase": 10,
+      "xpBase": 18,
       "choices": [
         "A clock plus a refresh that can hit it",
         "A nightly crawl no matter the line",
@@ -1011,7 +1011,7 @@
       },
       "options": [
         {
-          "label": "Filter allowed pages at retrieve, before the writer sees them",
+          "label": "Retrieve only pages this user may open",
           "metrics": {
             "recallAtK": 0.08,
             "faithfulness": 0.2,
@@ -1084,7 +1084,7 @@
       "hint1": "When do you filter?",
       "hint2": "At retrieve, before the write.",
       "reveal": "Allowed pages only. Not a prompt.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "production.d3.s2",
@@ -1177,7 +1177,7 @@
       "hint1": "Filter first or after?",
       "hint2": "First. Then grab.",
       "reveal": "Authorized set in. Then rank.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "production.d3.s3",
@@ -1266,7 +1266,7 @@
       "hint1": "Can B\u2019s writer see A\u2019s page?",
       "hint2": "No. Scope retrieve to B.",
       "reveal": "Filter tenants at retrieve.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "production.d3.q1",
@@ -1279,9 +1279,9 @@
       "hint1": "When does it run?",
       "hint2": "At retrieve.",
       "reveal": "Allowed pages only, before the write.",
-      "xpBase": 10,
+      "xpBase": 26,
       "choices": [
-        "A retrieve-time allow list for this user",
+        "A per-user access filter",
         "A prompt that says do not leak",
         "A nightly audit with no filter"
       ],
@@ -1298,9 +1298,9 @@
       "hint1": "Did the writer see them?",
       "hint2": "Yes. Too late.",
       "reveal": "Filter before the writer reads.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
-        "The writer already read the hidden pages",
+        "The model saw hidden pages",
         "Prompts delete pages from the index",
         "Hidden pages cannot be retrieved"
       ],
@@ -1317,9 +1317,9 @@
       "hint1": "What remains after the drop?",
       "hint2": "A starved authorized set.",
       "reveal": "Filter first so the grab is legal.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
-        "The authorized leftovers are a starved set",
+        "The allowed set is starved",
         "Recall@k ignores authorized pages",
         "Drops raise Recall@k by definition"
       ],
@@ -1336,7 +1336,7 @@
       "hint1": "Allowed pile?",
       "hint2": "No. It was forbidden.",
       "reveal": "Legal pages first. Then stick.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "A leak, not a quality win",
         "A Faithfulness pass",
@@ -1355,7 +1355,7 @@
       "hint1": "See and score?",
       "hint2": "Never see. Score the legal set.",
       "reveal": "Filter first. Then rank and write.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "The writer never sees a forbidden page",
         "Recall@k is on the authorized set",
@@ -1378,7 +1378,7 @@
       "hint1": "What is first?",
       "hint2": "Who is asking.",
       "reveal": "Identity \u2192 filter \u2192 retrieve \u2192 write.",
-      "xpBase": 14,
+      "xpBase": 26,
       "steps": [
         "Write from B\u2019s pages",
         "Resolve the user is Tenant B",
@@ -1403,7 +1403,7 @@
       "hint1": "What leaked?",
       "hint2": "A seen page, a starved set, a tenant mix.",
       "reveal": "Filter first. Scope the tenant.",
-      "xpBase": 12,
+      "xpBase": 26,
       "pairs": [
         {
           "left": "Prompt-only \u201cdo not leak\u201d",
@@ -1430,7 +1430,7 @@
       "hint1": "Global or allowed?",
       "hint2": "Allowed.",
       "reveal": "Measure find on pages this user may see.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Most of those pages are forbidden",
         "Global grabs ignore Recall@k",
@@ -1449,7 +1449,7 @@
       "hint1": "Clock or filter?",
       "hint2": "Both, for different reasons.",
       "reveal": "Refresh grants. And filter at retrieve.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Stale grants are old metadata; a missing filter never ran",
         "They are the same bug",
@@ -1468,7 +1468,7 @@
       "hint1": "Before or after the write?",
       "hint2": "Before. At retrieve.",
       "reveal": "Allow list first. Then write.",
-      "xpBase": 10,
+      "xpBase": 26,
       "choices": [
         "Filter allowed pages at retrieve, before the write",
         "Prompt the writer not to leak after the grab",
@@ -1510,7 +1510,7 @@
       },
       "options": [
         {
-          "label": "Cap wait and bill. Sample the judge. Keep the ACL filter",
+          "label": "Cap wait and bill; sample judge, keep ACL",
           "metrics": {
             "recallAtK": 0.06,
             "faithfulness": 0.12,
@@ -1591,7 +1591,7 @@
       "hint1": "May you drop the filter to save?",
       "hint2": "No. Cap the bill. Keep the filter.",
       "reveal": "Budgets cut spend. Not safety.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "production.d4.s2",
@@ -1684,7 +1684,7 @@
       "hint1": "Is a near-miss a hit?",
       "hint2": "No. Tighten the match.",
       "reveal": "Same ask. Then cache. Keep the cap.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "production.d4.s3",
@@ -1700,7 +1700,7 @@
       },
       "options": [
         {
-          "label": "Hold. Replay the two jobs on the cheaper model, then canary",
+          "label": "Replay both jobs, then canary cheaper model",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": 0.14,
@@ -1773,7 +1773,7 @@
       "hint1": "Does a cap waive replay?",
       "hint2": "No. Replay, then canary.",
       "reveal": "Save spend. Keep the gates.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "production.d4.q1",
@@ -1786,10 +1786,10 @@
       "hint1": "Cap or waiver?",
       "hint2": "A cap, not a waiver.",
       "reveal": "Cut spend. Keep ACL and replay.",
-      "xpBase": 10,
+      "xpBase": 36,
       "choices": [
-        "A cap on wait and bill that keeps safety gates",
-        "A reason to drop the ACL filter",
+        "Cap wait and bill; keep safety gates",
+        "Budget caps may disable the ACL filter",
         "A hire-bar the player must clear"
       ],
       "answerIndex": 0
@@ -1805,7 +1805,7 @@
       "hint1": "Filter or bill first?",
       "hint2": "Keep the filter.",
       "reveal": "Safety stays. Spend gets a cap.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "A cheaper leak is still a leak",
         "Filters are the main cost center",
@@ -1824,7 +1824,7 @@
       "hint1": "Cheap and wrong?",
       "hint2": "Yes. Tighten the match.",
       "reveal": "Same ask only. Then cache.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "The user got the wrong policy",
         "Near-misses are required by budgets",
@@ -1843,7 +1843,7 @@
       "hint1": "What is optional?",
       "hint2": "Extra hops and 100% judging.",
       "reveal": "Cut extras. Keep the gates.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Extra hops and 100% judging",
         "The ACL filter",
@@ -1862,7 +1862,7 @@
       "hint1": "Wait and bill?",
       "hint2": "Yes. Both.",
       "reveal": "Speed and cost. Caps on each.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Wait before the first word",
         "What you paid to answer",
@@ -1885,7 +1885,7 @@
       "hint1": "What stays?",
       "hint2": "ACL and replay.",
       "reveal": "Cap \u2192 cut extras \u2192 keep gates \u2192 re-check.",
-      "xpBase": 14,
+      "xpBase": 36,
       "steps": [
         "Re-check the two jobs",
         "Name the wait and bill caps",
@@ -1910,7 +1910,7 @@
       "hint1": "What may you cut?",
       "hint2": "Extras only.",
       "reveal": "Keep filter and freshness.",
-      "xpBase": 12,
+      "xpBase": 36,
       "pairs": [
         {
           "left": "100% judging",
@@ -1937,7 +1937,7 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s wait and bill.",
       "reveal": "Starting speed and cost \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Starting speed and cost for the bot, not your grade",
         "A hire-bar you must clear to finish",
@@ -1956,7 +1956,7 @@
       "hint1": "Replay first?",
       "hint2": "Yes. Then a canary.",
       "reveal": "Cheaper still has to pass the gate.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "The two jobs were not replayed",
         "Cheaper models skip replay by rule",
@@ -1975,9 +1975,9 @@
       "hint1": "Cap what?",
       "hint2": "Wait and bill. Keep the gates.",
       "reveal": "Spend cap. Safety stays.",
-      "xpBase": 10,
+      "xpBase": 36,
       "choices": [
-        "Cap wait and bill without dropping safety gates",
+        "Cap wait and bill; keep safety gates",
         "Drop the ACL filter when the bill spikes",
         "Replace replay with a cheaper model at 100%"
       ],
@@ -1997,7 +1997,7 @@
       },
       "options": [
         {
-          "label": "Open the playbook: page the owner, roll back, post the user line",
+          "label": "Playbook: owner, rollback, user line",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": 0.16,
@@ -2074,7 +2074,7 @@
       "hint1": "Who pages?",
       "hint2": "The named owner.",
       "reveal": "Page, roll back, tell users.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "production.d5.s2",
@@ -2090,7 +2090,7 @@
       },
       "options": [
         {
-          "label": "Follow the playbook: roll back, then patch the filter",
+          "label": "Roll back, then fix the ACL filter",
           "metrics": {
             "recallAtK": 0.12,
             "faithfulness": 0.18,
@@ -2163,7 +2163,7 @@
       "hint1": "Thread or playbook?",
       "hint2": "The playbook. Roll back.",
       "reveal": "Leak \u2192 rollback \u2192 then patch.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "production.d5.s3",
@@ -2179,7 +2179,7 @@
       },
       "options": [
         {
-          "label": "Amend the playbook: cut extras first; never cut ACL or freshness",
+          "label": "Keep ACL and freshness; cut extras",
           "metrics": {
             "recallAtK": 0.08,
             "faithfulness": 0.14,
@@ -2252,7 +2252,7 @@
       "hint1": "What is never cut?",
       "hint2": "ACL and freshness.",
       "reveal": "Name the untouchables. Cut extras.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "production.d5.q1",
@@ -2265,9 +2265,9 @@
       "hint1": "Written or Slack?",
       "hint2": "Written. Who, what, when.",
       "reveal": "Page, rollback, user line.",
-      "xpBase": 10,
+      "xpBase": 50,
       "choices": [
-        "A written who / what / when for those breaks",
+        "A written owner, action, and user-response plan",
         "A Slack channel with no owner",
         "A launch thread from last quarter"
       ],
@@ -2284,7 +2284,7 @@
       "hint1": "Disclaimer or rollback?",
       "hint2": "Page and fix.",
       "reveal": "Owner, fix, user line.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Page the owner and restore a current index",
         "Add \u201cprices may vary\u201d and wait",
@@ -2303,7 +2303,7 @@
       "hint1": "Keep the ranker?",
       "hint2": "No. Roll back.",
       "reveal": "Leak \u2192 rollback \u2192 patch.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Roll back, then patch the filter",
         "Keep the ranker for the thread",
@@ -2322,7 +2322,7 @@
       "hint1": "What gets cut without a list?",
       "hint2": "The gates.",
       "reveal": "Write the never-cut list.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "People will cut ACL or freshness",
         "Silence makes on-call faster",
@@ -2341,11 +2341,11 @@
       "hint1": "Owner and user line?",
       "hint2": "Yes. Both.",
       "reveal": "Who pages. What users hear.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Who is paged",
         "What users hear",
-        "Which emoji the thread uses",
+        "Which channel announces the incident",
         "How confident the last demo was"
       ],
       "answerIndices": [
@@ -2364,7 +2364,7 @@
       "hint1": "What is first after detect?",
       "hint2": "Roll back.",
       "reveal": "Detect \u2192 rollback \u2192 tell \u2192 patch.",
-      "xpBase": 14,
+      "xpBase": 50,
       "steps": [
         "Patch the filter and replay",
         "Detect the leak",
@@ -2389,7 +2389,7 @@
       "hint1": "What does each open?",
       "hint2": "Refresh, rollback, cut extras.",
       "reveal": "Clock, filter, cap.",
-      "xpBase": 12,
+      "xpBase": 50,
       "pairs": [
         {
           "left": "Index past the freshness line",
@@ -2416,7 +2416,7 @@
       "hint1": "When do users see the break?",
       "hint2": "During the break.",
       "reveal": "Run the page when it happens.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Users should not wait for a nightly write-up",
         "Playbooks are illegal at ship time",
@@ -2435,7 +2435,7 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s starting scores.",
       "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Starting Recall@k and Faithfulness for the bot, not your grade",
         "A hire-bar you must clear to finish the level",
@@ -2454,7 +2454,7 @@
       "hint1": "What is written down?",
       "hint2": "Owners, rollback, user line, never-cut.",
       "reveal": "Who, rollback, users, untouchables.",
-      "xpBase": 10,
+      "xpBase": 50,
       "choices": [
         "Named owners, rollback, user lines, and a never-cut list",
         "A Slack channel and a launch thread",

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { correctDisplayedKey, freezeDailySeed } from './shuffle-helpers'
 
 test('keyboard-only playthrough', async ({ page }) => {
+  await freezeDailySeed(page)
   await page.goto('/')
   // map → world node
   await page.getByLabel('Open world: What is RAG?').first().focus()
@@ -11,8 +13,10 @@ test('keyboard-only playthrough', async ({ page }) => {
   await page.getByRole('button', { name: /^Play$/ }).first().focus()
   await page.keyboard.press('Enter')
 
-  // full play run without touching the mouse: sandbox/lab/explain advance with
-  // Enter, answerable steps pick an option (1) then Enter to ship/advance.
+  // Full play run without touching the mouse: advance with Enter and choose
+  // the visible correct option's displayed digit before shipping.
+  const answerItemIds = ['rag-basics.d1.s1', 'rag-basics.d1.q1', 'rag-basics.d1.q2', 'rag-basics.d1.q3']
+  let answerIndex = 0
   // ParamLab Ship is hard-gated; set a known-passing triple then Enter.
   for (let step = 0; step < 24; step++) {
     if (await page.getByText(/depth 1 · reflect/i).isVisible().catch(() => false)) break
@@ -23,13 +27,10 @@ test('keyboard-only playthrough', async ({ page }) => {
       if (await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)) {
         throw new Error('World 1 must not open on ParamLab')
       } else {
-        await page.keyboard.press('1')
-        await expect(primary).toBeEnabled({ timeout: 3000 })
-      }
-    } else if (label === 'Ship') {
-      const isLab = await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)
-      if (!isLab) {
-        await page.keyboard.press('1')
+        const itemId = answerItemIds[answerIndex]
+        if (!itemId) throw new Error(`No answer mapping for lesson item ${answerIndex}`)
+        await page.keyboard.press(correctDisplayedKey(itemId))
+        answerIndex++
         await expect(primary).toBeEnabled({ timeout: 3000 })
       }
     }

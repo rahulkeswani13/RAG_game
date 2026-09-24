@@ -22,7 +22,7 @@
       },
       "options": [
         {
-          "label": "Rewrite it as a standalone ask: refund fee cap for last week's order",
+          "label": "Standalone query: refund fee cap for last week's order",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.2,
@@ -95,7 +95,7 @@
       "hint1": "What did the buyer actually need named?",
       "hint2": "Name the policy and the fee, then search.",
       "reveal": "Rewrite to a standalone refund-fee ask.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "query-rewrite.d1.s2",
@@ -111,7 +111,7 @@
       },
       "options": [
         {
-          "label": "Keep ERR-2041 in the search string. Add refund status next to it",
+          "label": "Keep ERR-2041; add refund status",
           "metrics": {
             "recallAtK": 0.24,
             "faithfulness": 0.16,
@@ -184,7 +184,7 @@
       "hint1": "What token already names the page?",
       "hint2": "Keep the ticket id. Add the status ask beside it.",
       "reveal": "Preserve ERR-2041. Do not paraphrase it away.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "query-rewrite.d1.s3",
@@ -200,7 +200,7 @@
       },
       "options": [
         {
-          "label": "Restate only what they asked: return window for this order type",
+          "label": "Return window for this order type; no extra constraint",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.18,
@@ -273,7 +273,7 @@
       "hint1": "Did the user name a membership tier?",
       "hint2": "Restate the return window. Do not add extras.",
       "reveal": "Faithful rewrite. No invented filters.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "query-rewrite.d1.q1",
@@ -324,7 +324,7 @@
       "hint1": "When does the miss happen?",
       "hint2": "At lookup, if the query is muddy.",
       "reveal": "Rewrite first so lookup can match.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "A muddy ask retrieves the wrong pages",
         "The writer cannot read a clean query",
@@ -343,7 +343,7 @@
       "hint1": "What token is already a perfect key?",
       "hint2": "Keep E-4471 in the query.",
       "reveal": "Do not paraphrase an identifier away.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "checkout problem, drop the code",
         "checkout error E-4471",
@@ -362,7 +362,7 @@
       "hint1": "What must the new string still do?",
       "hint2": "Name the thing. Do not add a new thing.",
       "reveal": "Self-contained and true to the ask.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "It can be searched with no prior chat",
         "It keeps the user's real constraint",
@@ -385,7 +385,7 @@
       "hint1": "What comes before lookup?",
       "hint2": "Restate, then search.",
       "reveal": "Ask \u2192 rewrite \u2192 lookup \u2192 write.",
-      "xpBase": 14,
+      "xpBase": 10,
       "steps": [
         "Look up pages with that string",
         "Hear the messy ask",
@@ -410,7 +410,7 @@
       "hint1": "What does each mess hide?",
       "hint2": "Policy name, ticket id, or noise words.",
       "reveal": "Name it, keep the id, drop the vent.",
-      "xpBase": 12,
+      "xpBase": 10,
       "pairs": [
         {
           "left": "that fee thing",
@@ -437,7 +437,7 @@
       "hint1": "Did intent survive?",
       "hint2": "If not, you corrupted the ask.",
       "reveal": "Intent change is worse than no rewrite.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "A broken rewrite \u2014 worse than searching the raw ask",
         "A style win the index will reward",
@@ -456,7 +456,7 @@
       "hint1": "Is the raw string already a key?",
       "hint2": "Then do not decorate it.",
       "reveal": "Exact ids can skip the rewrite.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "It already contains a unique ticket or error code",
         "It uses a pronoun you have not resolved",
@@ -497,7 +497,7 @@
       },
       "options": [
         {
-          "label": "Write a short fake passage about how the system works, embed that, retrieve real neighbors",
+          "label": "Write and embed a fake passage; retrieve real pages",
           "metrics": {
             "recallAtK": 0.24,
             "faithfulness": 0.1,
@@ -578,7 +578,7 @@
       "hint1": "Why does the short question miss?",
       "hint2": "Question words \u2260 page words.",
       "reveal": "Embed a fake passage. Retrieve real neighbors.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "query-rewrite.d2.s2",
@@ -594,7 +594,7 @@
       },
       "options": [
         {
-          "label": "Use the fake passage only to find real pages. Cite those pages, never the probe",
+          "label": "Use the probe to find pages; cite real pages",
           "metrics": {
             "recallAtK": 0.16,
             "faithfulness": 0.24,
@@ -667,7 +667,7 @@
       "hint1": "May the writer cite the probe?",
       "hint2": "No. Cite retrieved pages only.",
       "reveal": "Fake passage finds pages. It is not a source.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "query-rewrite.d2.s3",
@@ -756,7 +756,7 @@
       "hint1": "Is the ask already a unique key?",
       "hint2": "Then skip the fake passage.",
       "reveal": "HyDE is for vocabulary gap, not part numbers.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "query-rewrite.d2.q1",
@@ -769,7 +769,7 @@
       "hint1": "What vector goes to the index?",
       "hint2": "The fake passage vector.",
       "reveal": "Neighbors of the hypothetical document.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The hypothetical document you just wrote",
         "The raw two-word question only",
@@ -788,9 +788,9 @@
       "hint1": "What gap is HyDE closing?",
       "hint2": "Question wording vs page wording.",
       "reveal": "A passage vector lands nearer real pages.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
-        "A passage sits closer to real pages than a short question",
+        "A passage's wording is closer to pages",
         "The fake passage is always factually true",
         "It lets you skip the index entirely"
       ],
@@ -807,7 +807,7 @@
       "hint1": "Is the probe a source?",
       "hint2": "No. It is a search hint.",
       "reveal": "Retrieve real pages. Do not cite the probe.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Retrieve real pages and ignore the invented date",
         "Put the invented date in the user answer",
@@ -826,7 +826,7 @@
       "hint1": "When is the question already a key?",
       "hint2": "Ticket and part numbers.",
       "reveal": "Skip HyDE on exact identifiers.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The ask is already an exact part or ticket id",
         "Question words and page words differ",
@@ -845,7 +845,7 @@
       "hint1": "What is generated, and what is cited?",
       "hint2": "Probe generated. Pages cited.",
       "reveal": "Fake passage in. Real pages out.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The generated text may contain false details",
         "You still retrieve real corpus pages",
@@ -868,7 +868,7 @@
       "hint1": "What is embedded?",
       "hint2": "The fake passage.",
       "reveal": "Write probe \u2192 embed \u2192 retrieve real pages.",
-      "xpBase": 14,
+      "xpBase": 18,
       "steps": [
         "Retrieve real pages near that vector",
         "Hear the short question",
@@ -893,7 +893,7 @@
       "hint1": "Which text is a source?",
       "hint2": "Only retrieved pages.",
       "reveal": "Probe searches. Pages answer.",
-      "xpBase": 12,
+      "xpBase": 18,
       "pairs": [
         {
           "left": "Short question",
@@ -920,7 +920,7 @@
       "hint1": "What does the name refer to?",
       "hint2": "Embedding a hypothetical document.",
       "reveal": "HyDE = embed a fake passage to find real ones.",
-      "xpBase": 10,
+      "xpBase": 18,
       "choices": [
         "Write a hypothetical document, embed it, retrieve real neighbors",
         "Rewrite the question into slang and search that",
@@ -939,7 +939,7 @@
       "hint1": "What gets filtered?",
       "hint2": "Invented details, as you leave text for a vector.",
       "reveal": "Embed, then land on real pages.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Map the probe to a neighborhood of real pages",
         "Guarantee every invented clause is true",
@@ -958,7 +958,7 @@
       "hint1": "Is wording still a gap?",
       "hint2": "Then a passage-shaped probe can help.",
       "reveal": "HyDE after rewrite, only if pages still mismatch.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "When the clear question still uses different words than the pages",
         "On every ticket id, just in case",
@@ -977,7 +977,7 @@
       "hint1": "Which nouns belong in the query?",
       "hint2": "Refund, SLA, timeline.",
       "reveal": "Name SLA and timeline. Drop ?? and slow.",
-      "xpBase": 25,
+      "xpBase": 18,
       "goldTerms": [
         "refund",
         "sla",
@@ -1006,7 +1006,7 @@
       },
       "options": [
         {
-          "label": "Issue a few rewritten asks, look each up, and merge the pages",
+          "label": "Search a few rewrites; merge their pages",
           "metrics": {
             "recallAtK": 0.26,
             "faithfulness": 0.12,
@@ -1079,7 +1079,7 @@
       "hint1": "How many readings does one rewrite keep?",
       "hint2": "One. The others die.",
       "reveal": "Fan out a few asks, then merge.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "query-rewrite.d3.s2",
@@ -1095,7 +1095,7 @@
       },
       "options": [
         {
-          "label": "Keep a small diverse set. Stop once Recall@k stops moving",
+          "label": "Keep a diverse set; stop when Recall@k plateaus",
           "metrics": {
             "recallAtK": 0.08,
             "faithfulness": 0.06,
@@ -1180,7 +1180,7 @@
       "hint1": "Did another paraphrase add a new page?",
       "hint2": "If not, you are paying twice.",
       "reveal": "Small diverse set. Stop at the plateau.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "query-rewrite.d3.s3",
@@ -1273,7 +1273,7 @@
       "hint1": "Why did the write invent a step?",
       "hint2": "A wording never arrived.",
       "reveal": "Search both headings. Merge for the writer.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "query-rewrite.d3.q1",
@@ -1286,9 +1286,9 @@
       "hint1": "How many lookups?",
       "hint2": "One per rewritten ask.",
       "reveal": "Fan out asks, retrieve, merge.",
-      "xpBase": 10,
+      "xpBase": 26,
       "choices": [
-        "Run several rewritten asks and merge what they find",
+        "Search several rewrites; merge results",
         "Write one longer sentence and search it once",
         "Ask the writer to invent missing pages"
       ],
@@ -1305,7 +1305,7 @@
       "hint1": "What does the first bar measure?",
       "hint2": "Did the page arrive at all?",
       "reveal": "Recall@k = the needed page made a cut.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Whether the needed page made any of the merged cuts",
         "Whether the write stayed inside those pages",
@@ -1324,7 +1324,7 @@
       "hint1": "What may the write use?",
       "hint2": "The pages you retrieved.",
       "reveal": "Faithfulness = the write stayed on those pages.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Whether the write stayed inside the merged pages",
         "Whether every paraphrase was grammatically pretty",
@@ -1343,7 +1343,7 @@
       "hint1": "New page or same page?",
       "hint2": "Same page is waste.",
       "reveal": "Diversity first. Then stop.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Repeats pages you already have and adds wait",
         "Guarantees a double-digit Recall@k lift",
@@ -1362,7 +1362,7 @@
       "hint1": "What fails with one string?",
       "hint2": "Ambiguity or vocabulary.",
       "reveal": "Cover meanings and wordings, then merge.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "The ask has two plausible readings",
         "Page headings use different words than the user",
@@ -1385,7 +1385,7 @@
       "hint1": "When does the writer run?",
       "hint2": "After the merge.",
       "reveal": "Asks \u2192 lookups \u2192 merge \u2192 write.",
-      "xpBase": 14,
+      "xpBase": 26,
       "steps": [
         "Merge the retrieved piles",
         "Write from the merged pages",
@@ -1410,7 +1410,7 @@
       "hint1": "Which bar is coverage?",
       "hint2": "Recall@k.",
       "reveal": "Recall@k = arrived. Faithfulness = stayed.",
-      "xpBase": 12,
+      "xpBase": 26,
       "pairs": [
         {
           "left": "Recall@k",
@@ -1437,7 +1437,7 @@
       "hint1": "What still grows after the plateau?",
       "hint2": "Wait and cost.",
       "reveal": "Few diverse asks beat a crowd of copies.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Ask count raises wait after coverage has flattened",
         "The writer refuses any pile larger than three pages",
@@ -1456,7 +1456,7 @@
       "hint1": "One vector or several lookups?",
       "hint2": "Several lookups.",
       "reveal": "Multi-query fans out searches, then merges.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Runs several searches and merges the hits",
         "Replaces retrieval with a single fake passage",
@@ -1475,7 +1475,7 @@
       "hint1": "Did the page arrive?",
       "hint2": "If not, coverage broke.",
       "reveal": "A miss is Recall@k, not a prettier rewrite.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Recall@k \u2014 the needed page never arrived",
         "Faithfulness \u2014 the page arrived and was ignored",
@@ -1494,7 +1494,7 @@
       "hint1": "Which reading is missing?",
       "hint2": "Light / portable, not only cheap.",
       "reveal": "Name laptop and weight or portable.",
-      "xpBase": 25,
+      "xpBase": 26,
       "goldTerms": [
         "laptop",
         "weight",
@@ -1596,7 +1596,7 @@
       "hint1": "Can the index see last turn?",
       "hint2": "Only if you copy it into this ask.",
       "reveal": "Resolve that to refund SLA, then search.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "query-rewrite.d4.s2",
@@ -1685,7 +1685,7 @@
       "hint1": "Which earlier noun did second point at?",
       "hint2": "The second plan name.",
       "reveal": "Resolve the pointer. Do not guess the popular SKU.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "query-rewrite.d4.s3",
@@ -1701,7 +1701,7 @@
       },
       "options": [
         {
-          "label": "Rewrite only when the line is a real ask that depends on earlier turns",
+          "label": "Rewrite real follow-ups that depend on prior turns",
           "metrics": {
             "recallAtK": 0.06,
             "faithfulness": 0.04,
@@ -1786,7 +1786,7 @@
       "hint1": "Is thanks a search?",
       "hint2": "No. Skip the rewrite.",
       "reveal": "Rewrite real follow-up asks. Skip chit-chat.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "query-rewrite.d4.q1",
@@ -1799,9 +1799,9 @@
       "hint1": "What is missing from the query?",
       "hint2": "The thing annual modifies.",
       "reveal": "Resolve the gap, then search.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
-        "The string is not standalone \u2014 the index never saw last turn",
+        "The query lacks the prior turn",
         "Annual is a stopword every index deletes",
         "Follow-ups are illegal in retrieval systems"
       ],
@@ -1818,7 +1818,7 @@
       "hint1": "What does lookup receive?",
       "hint2": "One complete string.",
       "reveal": "Copy the missing nouns into this ask.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Build a standalone ask that names the missing nouns",
         "Summarize the whole chat for the writer and skip lookup",
@@ -1837,10 +1837,10 @@
       "hint1": "Which way is good?",
       "hint2": "Lower wait.",
       "reveal": "Speed = wait. Lower is better.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
-        "Wait before the first word, including the rewrite",
-        "How many prior turns you stored",
+        "Wait until the first word, including rewrite",
+        "How many earlier turns are stored before rewriting",
         "A second name for Recall@k"
       ],
       "answerIndex": 0
@@ -1856,7 +1856,7 @@
       "hint1": "What are you billed for?",
       "hint2": "The rewrite and the search.",
       "reveal": "Cost = rewrite plus lookup bill.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "What you paid to rewrite and search",
         "How polite the follow-up sounded",
@@ -1875,7 +1875,7 @@
       "hint1": "Does the string name the thing?",
       "hint2": "If not, copy it in.",
       "reveal": "that / the second one need history.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Does that still apply?",
         "What about the second option?",
@@ -1898,7 +1898,7 @@
       "hint1": "What is searched?",
       "hint2": "The standalone rewrite.",
       "reveal": "History \u2192 standalone ask \u2192 lookup \u2192 write.",
-      "xpBase": 14,
+      "xpBase": 36,
       "steps": [
         "Look up pages with that string",
         "Write from those pages",
@@ -1923,7 +1923,7 @@
       "hint1": "Which lines are searches?",
       "hint2": "The first two.",
       "reveal": "Resolve pointers. Keep codes. Skip thanks.",
-      "xpBase": 12,
+      "xpBase": 36,
       "pairs": [
         {
           "left": "Does that apply yearly?",
@@ -1950,7 +1950,7 @@
       "hint1": "Whose numbers are those?",
       "hint2": "The bot's current wait and bill.",
       "reveal": "Starting speed and cost \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "The bot's current wait and bill, not your grade",
         "A pass mark you must beat to continue",
@@ -1969,7 +1969,7 @@
       "hint1": "Did the right name enter the query?",
       "hint2": "If not, Recall@k drops.",
       "reveal": "Wrong noun \u2192 wrong page \u2192 coverage miss.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Recall@k \u2014 the intended page never arrives",
         "Only Cost \u2014 pages still arrive for free",
@@ -1988,7 +1988,7 @@
       "hint1": "Was the pointer resolved correctly?",
       "hint2": "Wrong noun = wrong ask.",
       "reveal": "Correct antecedent, or you hunt the wrong page.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "A wrong ask \u2014 lookup will hunt the wrong page",
         "Fine, as long as the sentence is grammatical",
@@ -2007,7 +2007,7 @@
       "hint1": "What noun is missing?",
       "hint2": "Refund SLA.",
       "reveal": "Refund SLA + annual. Do not leave what about.",
-      "xpBase": 25,
+      "xpBase": 36,
       "goldTerms": [
         "refund",
         "sla",
@@ -2121,7 +2121,7 @@
       "hint1": "What did labeled asks measure?",
       "hint2": "Did the gold page still arrive?",
       "reveal": "Raw beat fluent. Keep the path that finds pages.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "query-rewrite.d5.s2",
@@ -2137,7 +2137,7 @@
       },
       "options": [
         {
-          "label": "Bypass the rewriter for id-shaped asks. Keep the code verbatim",
+          "label": "Bypass rewriting for identifiers; keep code intact",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.12,
@@ -2218,7 +2218,7 @@
       "hint1": "What token must stay?",
       "hint2": "ERR-2041.",
       "reveal": "Bypass rewrite on id-shaped asks.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "query-rewrite.d5.s3",
@@ -2311,7 +2311,7 @@
       "hint1": "What is compared?",
       "hint2": "Pages found, rewrite vs raw.",
       "reveal": "Labeled compare, then shadow. Not vibes.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "query-rewrite.d5.q1",
@@ -2324,7 +2324,7 @@
       "hint1": "What is the gate?",
       "hint2": "Pages found vs the current path.",
       "reveal": "Labeled retrieval lift, or do not ship.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Pages found on labeled asks versus the current path",
         "How editorial the sentences sound",
@@ -2343,7 +2343,7 @@
       "hint1": "Is there a miss to fix?",
       "hint2": "If not, skip the rewrite.",
       "reveal": "No headroom \u2192 skip. Measure if you keep it.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Adds wait without coverage headroom",
         "Is required so Faithfulness can exist",
@@ -2362,9 +2362,9 @@
       "hint1": "What do you diff?",
       "hint2": "Rewrite vs raw hits.",
       "reveal": "Shadow or labeled diffs of retrieved pages.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
-        "A rewrite-versus-raw diff of retrieved pages",
+        "Compare raw and rewritten result pages",
         "A weekly vote on favorite phrasings",
         "Turning every ask into twenty paraphrases"
       ],
@@ -2381,7 +2381,7 @@
       "hint1": "What must not change?",
       "hint2": "The identifier.",
       "reveal": "Bypass rewrite. Keep the code.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Bypass the rewriter and keep the identifier",
         "Always pass through HyDE first",
@@ -2400,7 +2400,7 @@
       "hint1": "What moved the right way?",
       "hint2": "Recall@k or a known miss class.",
       "reveal": "Pages found up. Grounding not wrecked.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Recall@k rises on the labeled set",
         "A known miss class starts hitting",
@@ -2423,7 +2423,7 @@
       "hint1": "What comes before promote?",
       "hint2": "Measure and shadow.",
       "reveal": "Measure \u2192 gate ids \u2192 shadow \u2192 ship.",
-      "xpBase": 14,
+      "xpBase": 50,
       "steps": [
         "Promote the winner",
         "Compare rewrite vs raw on labeled asks",
@@ -2448,7 +2448,7 @@
       "hint1": "What failed in each row?",
       "hint2": "Taste, deleted code, or extra wait.",
       "reveal": "Measure. Keep ids. Skip when already found.",
-      "xpBase": 12,
+      "xpBase": 50,
       "pairs": [
         {
           "left": "Fluent but misses gold pages",
@@ -2475,7 +2475,7 @@
       "hint1": "What outcome matters?",
       "hint2": "The gold page arriving.",
       "reveal": "Optimize for pages found, not prose.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Whether the gold page arrives after the rewrite",
         "Whether the rewrite matches a style guide",
@@ -2494,7 +2494,7 @@
       "hint1": "Are 55% and 60% your grade?",
       "hint2": "They are the bot\u2019s starting scores.",
       "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Starting Recall@k and Faithfulness for the bot, not your grade",
         "A hire-bar you must clear to finish the level",
@@ -2513,7 +2513,7 @@
       "hint1": "What is evaluated?",
       "hint2": "The rewrite as a retriever change.",
       "reveal": "Measure retrieval. Gate codes. Then ship.",
-      "xpBase": 10,
+      "xpBase": 50,
       "choices": [
         "Judge the rewrite by retrieval on labeled asks, then gate the rest",
         "Pick the paragraph a teammate likes most",

@@ -92,7 +92,7 @@
         }
       ],
       "explanation": "A second pass re-orders the shortlist. Grabbing more pages buries the useful one. The writer cannot fix a bad top slot.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "reranking.d1.s2",
@@ -178,7 +178,7 @@
         }
       ],
       "explanation": "If the page is already in the shortlist, re-order it. A longer index or a stuffed prompt does not fix rank.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "reranking.d1.s3",
@@ -264,7 +264,7 @@
         }
       ],
       "explanation": "The second pass only re-orders what arrived. It cannot invent a page the first grab missed. Do not score the whole library.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "reranking.d1.q1",
@@ -274,7 +274,7 @@
       "format": "mcq",
       "prompt": "What does the second pass change?",
       "choices": [
-        "The order of pages already in the shortlist",
+        "Shortlist order",
         "The stored library itself",
         "The user’s wording"
       ],
@@ -348,7 +348,7 @@
         1
       ],
       "explanation": "Rerank judges the shortlist and re-orders it. It does not fetch extras or rebuild storage.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "reranking.d1.q6",
@@ -370,7 +370,7 @@
         2
       ],
       "explanation": "Question, wide grab, careful re-score, then a tight handoff. That is rerank.",
-      "xpBase": 14
+      "xpBase": 10
     },
     {
       "id": "reranking.d1.q7",
@@ -394,7 +394,7 @@
         }
       ],
       "explanation": "Coverage, then order, then the write. Three jobs, not one.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "reranking.d1.q8",
@@ -426,7 +426,7 @@
       ],
       "answerIndex": 1,
       "explanation": "Rerank fixes order. A total miss is a first-grab problem. An invented claim is a write problem.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "reranking.d1.q10",
@@ -436,7 +436,7 @@
       "format": "mcq",
       "prompt": "Rerank means…",
       "choices": [
-        "A second pass that re-orders a shortlist for this question",
+        "Reorder the shortlist",
         "A wider first grab with no extra scoring",
         "A rebuild of every stored page"
       ],
@@ -528,7 +528,7 @@
         }
       ],
       "explanation": "A cross-encoder reads question and page together. Separate encodings flatten negation and conditions.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "reranking.d2.s2",
@@ -614,7 +614,7 @@
         }
       ],
       "explanation": "A cross-encoder score depends on this question. You cannot precompute it, and you cannot afford it on the whole library.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "reranking.d2.s3",
@@ -653,7 +653,7 @@
           }
         },
         {
-          "label": "Delete the first pass and pair-score the library",
+          "label": "Use only joint scoring across the entire library",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": 0.05,
@@ -665,14 +665,14 @@
             "lines": [
               {
                 "label": "First grab",
-                "text": "Deleted."
+                "text": "Skipped."
               },
               {
                 "label": "Cross-encoder",
                 "text": "Pair-scores the whole library."
               }
             ],
-            "consequence": "Dropping the cheap grab leaves the joint reader on the library."
+            "consequence": "Skipping the cheap first pass leaves the joint reader scoring the whole library."
           }
         },
         {
@@ -700,7 +700,7 @@
         }
       ],
       "explanation": "A bi-encoder is the cheap first grab. A cross-encoder is the careful second pass. They are a team, not substitutes.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "reranking.d2.q1",
@@ -726,7 +726,7 @@
       "format": "mcq",
       "prompt": "A cross-encoder scores a page by…",
       "choices": [
-        "Reading the question and that page together, then emitting one score",
+        "Reads question and page together",
         "Reusing the stored page list from last week",
         "Sorting pages by length"
       ],
@@ -743,7 +743,7 @@
       "prompt": "Why can’t you fully precompute cross-encoder scores?",
       "choices": [
         "The score depends on this question paired with this page",
-        "Disk cannot store numbers",
+        "Disk cannot store a distinct score for every question-page pair",
         "The first grab forbids caching"
       ],
       "answerIndex": 0,
@@ -758,7 +758,7 @@
       "format": "mcq",
       "prompt": "Why is a cross-encoder the second pass, not the first grab?",
       "choices": [
-        "Each pair needs a full joint pass; the library is too large",
+        "High pair cost favors a shortlist",
         "Joint reading is less accurate",
         "Writers refuse jointly scored pages"
       ],
@@ -784,7 +784,7 @@
         1
       ],
       "explanation": "Token-level interaction sees “not” and conditions. Separate vectors compress those away.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "reranking.d2.q6",
@@ -806,7 +806,7 @@
         2
       ],
       "explanation": "Encode, grab wide, score pairs, then trim. Cheap first, joint second.",
-      "xpBase": 22
+      "xpBase": 18
     },
     {
       "id": "reranking.d2.q7",
@@ -830,7 +830,7 @@
         }
       ],
       "explanation": "Store what you can. Interact where accuracy needs the pair.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "reranking.d2.q8",
@@ -840,7 +840,7 @@
       "format": "mcq",
       "prompt": "Calling the first-pass encoder a reranker is wrong because…",
       "choices": [
-        "It never reads question and page as one pair",
+        "Separate encodings",
         "It cannot store page lists",
         "It always fails on paraphrases"
       ],
@@ -856,7 +856,7 @@
       "format": "mcq",
       "prompt": "The bi-encoder’s cost advantage is…",
       "choices": [
-        "Page lists are computed once and reused across questions",
+        "Page encodings are reused across questions",
         "It needs no training data",
         "It is always more accurate than a cross-encoder"
       ],
@@ -972,7 +972,7 @@
         }
       ],
       "explanation": "Recall@k is already healthy. Faithfulness dies on order. Re-score the shortlist; do not just widen it.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.s2",
@@ -1070,7 +1070,7 @@
         }
       ],
       "explanation": "Wait and bill scale with how many pairs you score. Right-size the shortlist before you delete the pass.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.s3",
@@ -1168,7 +1168,7 @@
         }
       ],
       "explanation": "Extra pairs past a plateau are a bill. A tiny first grab drops Recall@k and the second pass cannot recover it.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.q1",
@@ -1178,13 +1178,13 @@
       "format": "mcq",
       "prompt": "Why retrieve fifty candidates if you will only keep five?",
       "choices": [
-        "A miss outside the shortlist cannot be recovered later",
+        "Preserve recall",
         "Storage is free",
         "Writers require fifty citations"
       ],
       "answerIndex": 0,
       "explanation": "Wide first-grab coverage sets the Recall@k ceiling. Rerank then handles order.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.q2",
@@ -1194,13 +1194,13 @@
       "format": "mcq",
       "prompt": "Recall@k after you add a reranker mainly asks…",
       "choices": [
-        "Did the needed page make the first-grab cut?",
+        "Did retrieval find the page?",
         "Did the write stay inside those pages?",
         "How long until the first word?"
       ],
       "answerIndex": 0,
       "explanation": "Rerank re-orders. It does not add pages. Recall@k still tracks whether the page arrived.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.q3",
@@ -1211,12 +1211,12 @@
       "prompt": "Faithfulness after a better top five usually rises because…",
       "choices": [
         "The writer now reads pages that actually answer",
-        "The index stored more copies",
+        "The index stored extra copies to make pages easier to find",
         "Wait went down by law"
       ],
       "answerIndex": 0,
       "explanation": "Better order means the write has the right pages in front. That is Faithfulness.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.q4",
@@ -1258,7 +1258,7 @@
         1
       ],
       "explanation": "Measure, find the plateau, protect first-grab coverage, then cut pairs.",
-      "xpBase": 28
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.q6",
@@ -1298,7 +1298,7 @@
       ],
       "answerIndex": 0,
       "explanation": "Cost stays linear in pair count. Quality often does not.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.q8",
@@ -1308,13 +1308,13 @@
       "format": "mcq",
       "prompt": "Shrinking the first grab to five to “save” the second pass usually…",
       "choices": [
-        "Drops Recall@k; the reranker cannot recover the miss",
+        "Recall drops",
         "Raises Faithfulness for free",
         "Deletes the stored library"
       ],
       "answerIndex": 0,
       "explanation": "Save wait by scoring fewer pairs, not by starving the shortlist.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.q9",
@@ -1324,13 +1324,13 @@
       "format": "mcq",
       "prompt": "Which measurement proves the second pass earns its keep?",
       "choices": [
-        "Answer quality on a labeled set, plus the added wait",
+        "Compare answer quality and added wait",
         "How large the model card looks",
         "Whether the pipeline diagram has more boxes"
       ],
       "answerIndex": 0,
       "explanation": "Judge rerank by downstream answers and the wait you paid. Not by chrome.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "reranking.d3.q10",
@@ -1340,13 +1340,13 @@
       "format": "mcq",
       "prompt": "The biggest wait lever in a reranked stack is…",
       "choices": [
-        "How many pairs the cross-encoder scores",
+        "Pair count",
         "The programming language",
         "The color of the UI"
       ],
       "answerIndex": 0,
       "explanation": "Pair count is the linear lever. Halve the pairs, roughly halve the second-pass wait.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "reranking.d4.s1",
@@ -1440,7 +1440,7 @@
         }
       ],
       "explanation": "Skip when the first grab is already exact. Keep the pass where near-matches fool the writer.",
-      "xpBase": 46,
+      "xpBase": 36,
       "hint1": "This question already has one obvious page. Extra scoring is a tax.",
       "hint2": "Do not delete the pass for policy questions. Route the easy ones around it.",
       "reveal": "Skip exact-ID lookups. Keep the second pass for ambiguous questions."
@@ -1541,7 +1541,7 @@
         }
       ],
       "explanation": "A tiny wait budget cannot pay for joint scoring. Spend the pass where a few pages decide the answer.",
-      "xpBase": 46,
+      "xpBase": 36,
       "hint1": "Twenty milliseconds is smaller than a typical pair-scoring pass.",
       "hint2": "The assistant can wait. Typeahead cannot. Split the paths.",
       "reveal": "Skip rerank on typeahead. Keep it on the assistant path."
@@ -1642,7 +1642,7 @@
         }
       ],
       "explanation": "If first-pass precision is already high, rerank may not pay. Right-size or skip, then measure.",
-      "xpBase": 46,
+      "xpBase": 36,
       "hint1": "A 1-point lift for 200ms is a bad exchange on this flow.",
       "hint2": "Do not widen the pile to invent a gain. Shrink or skip, then re-score.",
       "reveal": "Fewer pairs or a skip on this flow. Measure again. Do not hide wait."
@@ -1655,13 +1655,13 @@
       "format": "mcq",
       "prompt": "When should you skip the second pass?",
       "choices": [
-        "The first grab is already an exact match, or the wait budget cannot pay for pairs",
+        "Skip when the first pass is exact or too slow",
         "The writer only sees five pages and near-matches are common",
         "A labeled set shows Faithfulness stuck on junk top slots"
       ],
       "answerIndex": 0,
       "explanation": "Skip exact lookups and tiny budgets. Keep the pass when order is the failure.",
-      "xpBase": 30,
+      "xpBase": 36,
       "hint1": "Think ticket IDs and typeahead, not the assistant.",
       "hint2": "If the first grab is already exact, extra scoring is a tax.",
       "reveal": "Skip when the first grab is exact or the wait budget is too small."
@@ -1675,12 +1675,12 @@
       "prompt": "When does a cross-encoder usually pay off?",
       "choices": [
         "The writer sees a few pages and first-pass order is messy",
-        "You must finish in under 20ms",
+        "A strict latency budget leaves no time for a second scoring pass",
         "The corpus has three documents"
       ],
       "answerIndex": 0,
       "explanation": "Spend joint scoring where a short, messy top list decides the write.",
-      "xpBase": 30,
+      "xpBase": 36,
       "hint1": "RAG answers from a handful of pages. That is the usual win.",
       "hint2": "Tiny wait budgets and tiny corpora are the skip cases.",
       "reveal": "Keep the pass when a few pages decide the answer and order is messy."
@@ -1699,7 +1699,7 @@
       ],
       "answerIndex": 0,
       "explanation": "Route the easy class. Do not throw away the pass that still helps hard questions.",
-      "xpBase": 30,
+      "xpBase": 36,
       "hint1": "One ticket-ID query is a class, not the product.",
       "hint2": "Keep the pass where near-matches still fool the writer.",
       "reveal": "Do not delete the pass globally. Skip the easy class."
@@ -1751,7 +1751,7 @@
         }
       ],
       "explanation": "Skip exact and tiny-budget paths. Keep the pass where a few pages decide the answer.",
-      "xpBase": 34,
+      "xpBase": 36,
       "hint1": "Exact match and typeahead are the skips.",
       "hint2": "The assistant still needs order.",
       "reveal": "Skip IDs and typeahead. Keep the pass on the assistant."
@@ -1774,7 +1774,7 @@
         1
       ],
       "explanation": "Skip on measured precision and a real wait cap. Taste is not a signal.",
-      "xpBase": 33,
+      "xpBase": 36,
       "hint1": "Think measurement and budget.",
       "hint2": "Diagrams and taste do not decide.",
       "reveal": "High first-pass precision or a tiny wait budget. Not chrome."
@@ -1788,12 +1788,12 @@
       "prompt": "Speed in this altitude is…",
       "choices": [
         "Wait before the first word. Pair scoring raises it. Lower is better",
-        "How colorful the rank list looks",
+        "How many ranked pages the shortlist contains",
         "Whether the filename is short"
       ],
       "answerIndex": 0,
       "explanation": "Speed is wait. The second pass adds wait on purpose. Lower is better.",
-      "xpBase": 30,
+      "xpBase": 36,
       "hint1": "The starting wait is 0.9s — the bot now, not your grade.",
       "hint2": "Lower wait is better. A skip should move that bar down.",
       "reveal": "Speed is wait before the first word. Lower is better."
@@ -1806,13 +1806,13 @@
       "format": "mcq",
       "prompt": "Cost in this altitude is…",
       "choices": [
-        "What you paid to score those pairs. Lower is better",
+        "Pair-scoring cost",
         "How many medals the player has",
         "The number of headings on a page"
       ],
       "answerIndex": 0,
       "explanation": "Each pair is a bill. Skipping an unneeded pass drops cost.",
-      "xpBase": 30,
+      "xpBase": 36,
       "hint1": "The starting bill is $1.00 — the bot now.",
       "hint2": "Lower cost is better when quality holds.",
       "reveal": "Cost is the pair-scoring bill. Lower is better."
@@ -1825,13 +1825,13 @@
       "format": "mcq",
       "prompt": "A 1-point quality lift for 200ms extra wait on an already-precise flow is…",
       "choices": [
-        "A skip or a smaller pair count, then a re-measure",
+        "Skip it or score fewer pairs",
         "Proof you should score more pairs",
         "A reason to hide wait from the dashboard"
       ],
       "answerIndex": 0,
       "explanation": "Marginal quality that fails the budget is a skip. Measure after you change it.",
-      "xpBase": 30,
+      "xpBase": 36,
       "hint1": "The exchange rate failed. Do not buy more pairs.",
       "hint2": "Shrink or skip, then re-score your questions.",
       "reveal": "Right-size or skip, then measure. Do not hide wait."
@@ -1844,13 +1844,13 @@
       "format": "mcq",
       "prompt": "Returning hundreds of results to a human browser usually means…",
       "choices": [
-        "Skip or lighten rerank — users will scan past a tiny top slice",
+        "Rerank fewer results or skip it",
         "Pair-score every result so the list is perfect",
-        "Delete the first grab"
+        "Remove first-pass retrieval and score every page directly"
       ],
       "answerIndex": 0,
       "explanation": "A long browse list does not need a perfect top five. Spend the pass when a writer only sees a few pages.",
-      "xpBase": 30,
+      "xpBase": 36,
       "hint1": "The writer-of-five is the usual win. A long scan is not.",
       "hint2": "Scoring hundreds of pairs for a browse list rarely pays.",
       "reveal": "Skip or lighten rerank on long browse lists."
@@ -1951,7 +1951,7 @@
         }
       ],
       "explanation": "A cascade spends cheap scoring to shrink the set, then expensive scoring where the final five are decided.",
-      "xpBase": 52,
+      "xpBase": 50,
       "hint1": "400 expensive pairs miss the budget. 20 first-grab hits miss Recall@k.",
       "hint2": "Put a cheap cut in the middle. Keep first-grab width.",
       "reveal": "Cheap scorer to 40, expensive scorer to 5. Do not starve the first grab."
@@ -2048,7 +2048,7 @@
         }
       ],
       "explanation": "Each stage can only rank what it received. A cheap cut that drops gold pages sets a new, worse ceiling.",
-      "xpBase": 52,
+      "xpBase": 50,
       "hint1": "The expensive model never saw the gold page.",
       "hint2": "Widen the cheap cut. Do not average unlike scores.",
       "reveal": "Protect Recall@k at the cheap cut. The last stage only orders survivors."
@@ -2149,7 +2149,7 @@
         }
       ],
       "explanation": "Cascade rule: expensive scoring on the fewest candidates that still hit the target. Not on everything that survived a prior cut.",
-      "xpBase": 52,
+      "xpBase": 50,
       "hint1": "Quality already flattened. Extra large-model pairs are a bill.",
       "hint2": "Keep the cheap cut. Narrow the expensive set.",
       "reveal": "Use the large model on the smallest set that still holds precision."
@@ -2162,13 +2162,13 @@
       "format": "mcq",
       "prompt": "A cascade ranks by…",
       "choices": [
-        "Cheaper scorers first, then a costlier scorer on the survivors",
+        "Cheaper scorers first",
         "The largest model on the whole library",
         "Random stage order per question"
       ],
       "answerIndex": 0,
       "explanation": "Cheap to expensive. Each stage shrinks the set. The last stage picks the final few.",
-      "xpBase": 38,
+      "xpBase": 50,
       "hint1": "Think funnel, not a single giant pass.",
       "hint2": "Do not start with the costliest model.",
       "reveal": "Cheap first, expensive last, on fewer and fewer pages."
@@ -2187,7 +2187,7 @@
       ],
       "answerIndex": 0,
       "explanation": "A cheap cut removes obvious junk so the expensive pass spends where order is decided.",
-      "xpBase": 38,
+      "xpBase": 50,
       "hint1": "400 expensive pairs are the budget problem.",
       "hint2": "A cheap stage exists to shrink that set.",
       "reveal": "Shrink first. Spend the expensive model on survivors."
@@ -2206,7 +2206,7 @@
       ],
       "answerIndex": 0,
       "explanation": "Every stage inherits the previous ceiling. A harsh cheap cut is a new miss.",
-      "xpBase": 38,
+      "xpBase": 50,
       "hint1": "Same rule as the first shortlist: a miss stays a miss.",
       "hint2": "Widen the cheap cut until Recall@k holds.",
       "reveal": "Later stages only see survivors. Protect the gold page at every cut."
@@ -2229,7 +2229,7 @@
         1
       ],
       "explanation": "Do not starve coverage to save the last model. Do not spend the last model past the plateau.",
-      "xpBase": 42,
+      "xpBase": 50,
       "hint1": "Two ways to waste a funnel: too tight early, too wide late.",
       "hint2": "Measuring the cheap cut is required, not a mistake.",
       "reveal": "Keep first-grab width. Narrow the expensive set after quality flattens."
@@ -2254,7 +2254,7 @@
         2
       ],
       "explanation": "Wide grab, cheap cut, expensive order, then write.",
-      "xpBase": 44,
+      "xpBase": 50,
       "hint1": "The writer is last, not a scoring stage.",
       "hint2": "Cheap sits between grab and expensive.",
       "reveal": "Grab wide, cut cheap, order expensive, then write."
@@ -2281,7 +2281,7 @@
         }
       ],
       "explanation": "Coverage, then cheap shrink, then precise order.",
-      "xpBase": 40,
+      "xpBase": 50,
       "hint1": "Each stage buys something different.",
       "hint2": "The last stage is order, not coverage.",
       "reveal": "Grab for coverage. Cheap-cut junk. Expensive-order the rest."
@@ -2300,7 +2300,7 @@
       ],
       "answerIndex": 0,
       "explanation": "Each stage’s job is to shrink the set cheaply until only precision-critical decisions remain.",
-      "xpBase": 38,
+      "xpBase": 50,
       "hint1": "Expensive work belongs at the narrow end.",
       "hint2": "Mixing sizes is the point of a cascade.",
       "reveal": "Fewest expensive pairs that still hit the target."
@@ -2313,13 +2313,13 @@
       "format": "mcq",
       "prompt": "Averaging a cheap score and an expensive score is risky because…",
       "choices": [
-        "The numbers do not share a scale",
+        "Different scales",
         "Averages are illegal in ranking",
         "Cheap scores are always zero"
       ],
       "answerIndex": 0,
       "explanation": "Stages emit unlike numbers. Route survivors. Do not blend raw scores.",
-      "xpBase": 38,
+      "xpBase": 50,
       "hint1": "Unlike maps do not add. Same idea as mixed embedders.",
       "hint2": "A cascade is a funnel, not an average.",
       "reveal": "Keep stages as a funnel. Do not average unlike scores."
@@ -2332,13 +2332,13 @@
       "format": "mcq",
       "prompt": "You added a cheap stage and Recall@k fell. First check…",
       "choices": [
-        "Whether the cheap cut dropped gold pages",
+        "Did the cheap cut drop gold pages?",
         "Whether the writer used a longer prompt",
-        "Whether the UI font changed"
+        "Whether the query changed length"
       ],
       "answerIndex": 0,
       "explanation": "A new miss at the cheap cut is the usual regression. Widen that cut.",
-      "xpBase": 38,
+      "xpBase": 50,
       "hint1": "The expensive stage cannot see what the cheap stage dropped.",
       "hint2": "Prompt length is not the cascade bug.",
       "reveal": "Inspect the cheap cut. Restore gold pages, then re-measure."
@@ -2351,13 +2351,13 @@
       "format": "mcq",
       "prompt": "Speed and cost in a cascade should fall when you…",
       "choices": [
-        "Move expensive pairs onto a smaller survivor set that still holds quality",
+        "Score fewer survivors",
         "Score the raw first grab with the largest model",
         "Hide the wait from the dashboard"
       ],
       "answerIndex": 0,
       "explanation": "The win is fewer expensive pairs, not hidden meters. Lower wait and bill are the point.",
-      "xpBase": 40,
+      "xpBase": 50,
       "hint1": "0.9s and $1.00 start as the bot now. A good cascade moves them down.",
       "hint2": "Quality must hold. Then the cheaper funnel is the save.",
       "reveal": "Fewer expensive pairs, quality held. That is a cascade win."

@@ -22,7 +22,7 @@
       },
       "options": [
         {
-          "label": "Score page-finding and page-sticking separately against the official answers",
+          "label": "Score page finding and page use against known answers",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.2,
@@ -99,7 +99,7 @@
       "hint1": "How many jobs did you measure?",
       "hint2": "Finding pages and sticking to them.",
       "reveal": "Split the score. Do not blend the two jobs.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "eval-metrics.d1.s2",
@@ -192,7 +192,7 @@
       "hint1": "What turns an opinion into a count?",
       "hint2": "The official answer list.",
       "reveal": "Grade against the list. Not against taste.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "eval-metrics.d1.s3",
@@ -281,7 +281,7 @@
       "hint1": "Did the needed page arrive?",
       "hint2": "If not, finding failed.",
       "reveal": "A grounded miss is still a find failure.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "eval-metrics.d1.q1",
@@ -315,8 +315,8 @@
       "reveal": "Count against the list, not vibes.",
       "xpBase": 10,
       "choices": [
-        "Turn opinions into counts against known answers",
-        "Replace lookup with a louder model",
+        "Compare outputs with known answers",
+        "Replace lookup with a larger model",
         "Skip scoring when answers sound fluent"
       ],
       "answerIndex": 0
@@ -332,7 +332,7 @@
       "hint1": "Which job missed?",
       "hint2": "Finding the needed page.",
       "reveal": "A miss is a find failure, even if the write is clean.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "A find failure, even if no claim was invented",
         "A write failure, because the tone was confident",
@@ -351,7 +351,7 @@
       "hint1": "Can you rerun a feeling?",
       "hint2": "No. You can rerun a list.",
       "reveal": "Counts beat taste.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "You cannot rerun a feeling the same way tomorrow",
         "Feelings always match the official list",
@@ -370,7 +370,7 @@
       "hint1": "What are the two jobs?",
       "hint2": "Find, then stick.",
       "reveal": "Find the page. Stick to the page.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Did the needed page arrive?",
         "Did the write stay on those pages?",
@@ -393,7 +393,7 @@
       "hint1": "What comes first?",
       "hint2": "The official answers.",
       "reveal": "List \u2192 find score \u2192 stick score \u2192 fix.",
-      "xpBase": 14,
+      "xpBase": 10,
       "steps": [
         "Score whether the write stayed on those pages",
         "Open the official answers",
@@ -418,7 +418,7 @@
       "hint1": "Which job owns each miss?",
       "hint2": "Find, stick, or the blend.",
       "reveal": "Missed page = find. Invented claim = stick.",
-      "xpBase": 12,
+      "xpBase": 10,
       "pairs": [
         {
           "left": "Needed page never arrived",
@@ -445,7 +445,7 @@
       "hint1": "What makes a score useful?",
       "hint2": "It names a job.",
       "reveal": "Name the job. Then count.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "A count tied to a job you can fix",
         "A single green tile for the whole bot",
@@ -464,9 +464,9 @@
       "hint1": "What is new here?",
       "hint2": "Scoring on purpose.",
       "reveal": "Count the two jobs. Do not vibe them.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
-        "Count those jobs against official answers",
+        "Score both jobs against answers",
         "Replace lookup with a longer window",
         "Drop scoring once the write sounds sure"
       ],
@@ -505,7 +505,7 @@
       },
       "options": [
         {
-          "label": "Build a small labeled set: real asks, the pages that must arrive, the claims that must hold",
+          "label": "Label real asks with required pages and claims",
           "metrics": {
             "recallAtK": 0.26,
             "faithfulness": 0.16,
@@ -582,7 +582,7 @@
       "hint1": "What is missing?",
       "hint2": "Replayable labeled asks.",
       "reveal": "Write the gold set. Then you can argue with counts.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "eval-metrics.d2.s2",
@@ -598,7 +598,7 @@
       },
       "options": [
         {
-          "label": "Add the ugly asks you actually see: ids, refusals, and the known misses",
+          "label": "Add real ids, refusals, and known misses",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.14,
@@ -644,7 +644,7 @@
           }
         },
         {
-          "label": "Delete the set and go back to taste review",
+          "label": "Drop the set and go back to taste review",
           "metrics": {
             "recallAtK": -0.16,
             "faithfulness": -0.1,
@@ -671,7 +671,7 @@
       "hint1": "What is the set missing?",
       "hint2": "The asks users actually send.",
       "reveal": "Cover real traffic, including known misses.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "eval-metrics.d2.s3",
@@ -687,7 +687,7 @@
       },
       "options": [
         {
-          "label": "Keep generated asks only after a human checks a sample against real pages",
+          "label": "Keep a human-checked sample against real pages",
           "metrics": {
             "recallAtK": 0.14,
             "faithfulness": 0.12,
@@ -733,7 +733,7 @@
           }
         },
         {
-          "label": "Score the bot against the generator\u2019s own wording",
+          "label": "Score against the generator\u2019s original wording only",
           "metrics": {
             "recallAtK": -0.08,
             "faithfulness": -0.14,
@@ -760,7 +760,7 @@
       "hint1": "Who signs the label?",
       "hint2": "A person, on a sample.",
       "reveal": "Hand-check generated gold. Do not rubber-stamp it.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "eval-metrics.d2.q1",
@@ -773,7 +773,7 @@
       "hint1": "What sits in each row?",
       "hint2": "Ask, pages, claims.",
       "reveal": "Gold = labeled asks with known right pages.",
-      "xpBase": 10,
+      "xpBase": 18,
       "choices": [
         "Labeled asks with known right pages and claims",
         "A dashboard of green tiles with no rows behind them",
@@ -792,7 +792,7 @@
       "hint1": "What does writing it down buy?",
       "hint2": "A replay you can run again.",
       "reveal": "Replayable labels. Not a remembered chat.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "You can replay the same asks and compare counts",
         "The index rebuilds itself from the labels",
@@ -811,7 +811,7 @@
       "hint1": "What did you leave out?",
       "hint2": "The hard asks.",
       "reveal": "Include real traffic, especially known misses.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "It never scores the hard asks users actually send",
         "Happy-path asks are illegal to store",
@@ -830,7 +830,7 @@
       "hint1": "What is the gate?",
       "hint2": "A human sample check.",
       "reveal": "Hand-check the sample. Then keep the rest carefully.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "A person checked a sample against real pages",
         "The generator produced at least a thousand rows",
@@ -849,11 +849,11 @@
       "hint1": "What do you label?",
       "hint2": "The ask and the right pages.",
       "reveal": "Ask + right pages. A vibe is not a field.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The user ask",
         "The pages that must arrive",
-        "The font the dashboard uses",
+        "The dashboard layout",
         "A teammate\u2019s favorite adjective"
       ],
       "answerIndices": [
@@ -872,7 +872,7 @@
       "hint1": "What is labeled first?",
       "hint2": "Real asks.",
       "reveal": "Real asks \u2192 labels \u2192 known misses \u2192 freeze.",
-      "xpBase": 14,
+      "xpBase": 18,
       "steps": [
         "Freeze that set for a scoring run",
         "Label the pages that must arrive",
@@ -897,7 +897,7 @@
       "hint1": "What is each row missing?",
       "hint2": "A label, coverage, or a check.",
       "reveal": "Write it. Cover the ugly. Check generated rows.",
-      "xpBase": 12,
+      "xpBase": 18,
       "pairs": [
         {
           "left": "Last week\u2019s remembered chat",
@@ -924,7 +924,7 @@
       "hint1": "Who labeled it?",
       "hint2": "The bot, circularly.",
       "reveal": "Gold comes from a person, not the bot\u2019s last draft.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "You would score the bot against itself",
         "Last answers are always the official policy",
@@ -943,7 +943,7 @@
       "hint1": "What makes a row valuable?",
       "hint2": "A true label.",
       "reveal": "Truth over volume.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Each row is a decision you can trust",
         "Small sets are illegal in scoring",
@@ -962,7 +962,7 @@
       "hint1": "Must the sample be frozen and labeled?",
       "hint2": "Yes \u2014 frozen labels you can replay.",
       "reveal": "Labeled asks you can replay.",
-      "xpBase": 10,
+      "xpBase": 18,
       "choices": [
         "A frozen labeled sample of asks with known right pages",
         "A live stream of thumbs with no stored rows",
@@ -1023,7 +1023,7 @@
       },
       "options": [
         {
-          "label": "Run the frozen asks now. Read Recall@k and Faithfulness before you keep the swap",
+          "label": "Replay gold; read both scores first",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.16,
@@ -1100,7 +1100,7 @@
       "hint1": "What do you rerun?",
       "hint2": "The frozen asks.",
       "reveal": "Replay the gold set. Read both scores.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "eval-metrics.d3.s2",
@@ -1193,7 +1193,7 @@
       "hint1": "Which score fell?",
       "hint2": "Faithfulness.",
       "reveal": "Keep both scores visible. Do not blend.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "eval-metrics.d3.s3",
@@ -1282,7 +1282,7 @@
       "hint1": "What can a frozen set miss?",
       "hint2": "Asks you never labeled.",
       "reveal": "Replay is honest only on labeled rows. Grow the set.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "eval-metrics.d3.q1",
@@ -1295,9 +1295,9 @@
       "hint1": "When does it run?",
       "hint2": "On a frozen set, before live risk.",
       "reveal": "Replay gold. Read scores. Then decide.",
-      "xpBase": 10,
+      "xpBase": 26,
       "choices": [
-        "Replay the frozen gold set and read the scores",
+        "Replay the frozen set and read scores",
         "Watch thumbs on live traffic and skip the set",
         "Ask a scorer to invent new policies"
       ],
@@ -1314,7 +1314,7 @@
       "hint1": "What is the first bar?",
       "hint2": "Did the gold page arrive?",
       "reveal": "Recall@k = the needed page made the cut.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Whether the needed gold page made the cut",
         "Whether the write stayed inside those pages",
@@ -1333,9 +1333,9 @@
       "hint1": "What is the second bar?",
       "hint2": "Did the write stay?",
       "reveal": "Faithfulness = the write stayed on those pages.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
-        "Whether the write stayed inside the pages that arrived",
+        "Did the answer stick to retrieved pages?",
         "Whether every gold page in the corpus was stored",
         "Whether the suite used a public leaderboard"
       ],
@@ -1352,7 +1352,7 @@
       "hint1": "What disappears?",
       "hint2": "The falling job.",
       "reveal": "Keep the two scores. Do not blend.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "One job can fall while the blend still rises",
         "Blends are required to name Recall@k",
@@ -1371,7 +1371,7 @@
       "hint1": "What is in the set?",
       "hint2": "Only labeled rows.",
       "reveal": "Replay labeled rows. It cannot see unlabeled traffic.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Whether a change dropped a labeled gold page",
         "Whether the write left those pages on a labeled ask",
@@ -1394,7 +1394,7 @@
       "hint1": "What is frozen first?",
       "hint2": "The gold set.",
       "reveal": "Freeze \u2192 run \u2192 read both \u2192 decide.",
-      "xpBase": 14,
+      "xpBase": 26,
       "steps": [
         "Read Recall@k and Faithfulness",
         "Run the current bot on that set",
@@ -1419,7 +1419,7 @@
       "hint1": "Which bar is coverage?",
       "hint2": "Recall@k.",
       "reveal": "Recall@k = arrived. Faithfulness = stayed.",
-      "xpBase": 12,
+      "xpBase": 26,
       "pairs": [
         {
           "left": "Recall@k",
@@ -1446,7 +1446,7 @@
       "hint1": "What was measured?",
       "hint2": "Only those 12.",
       "reveal": "Green on the set \u2260 done for all traffic.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Those 12 labeled asks did not regress",
         "Every future user ask is now safe",
@@ -1465,7 +1465,7 @@
       "hint1": "Before or after everyone has it?",
       "hint2": "Run the replay before you promote.",
       "reveal": "Replay before you promote the change.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Before a change reaches everyone",
         "Only after users complain for a week",
@@ -1484,7 +1484,7 @@
       "hint1": "Did the needed page arrive?",
       "hint2": "Purity does not say.",
       "reveal": "Purity \u2260 Recall@k. Count both.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Proof the needed page arrived \u2014 that is Recall@k",
         "A count of how much of the pile was gold",
@@ -1503,7 +1503,7 @@
       "hint1": "Gold in the pile over pile size?",
       "hint2": "6 of 10.",
       "reveal": "6/10 = 60%. That is pile purity, not Recall@k.",
-      "xpBase": 24,
+      "xpBase": 26,
       "unit": "%",
       "answer": 60,
       "tolerance": 1,
@@ -1523,7 +1523,7 @@
       "hint1": "Found over all needed?",
       "hint2": "30 of 40.",
       "reveal": "30/40 = 75%. That is Recall on the gold pages.",
-      "xpBase": 24,
+      "xpBase": 26,
       "unit": "%",
       "answer": 75,
       "tolerance": 1,
@@ -1543,7 +1543,7 @@
       "hint1": "Gold in 10 minus gold in 5?",
       "hint2": "5 minus 4.",
       "reveal": "One gold page sits in 6\u201310.",
-      "xpBase": 28,
+      "xpBase": 26,
       "answer": 1,
       "tolerance": 0,
       "placeholder": "a whole number",
@@ -1565,7 +1565,7 @@
       },
       "options": [
         {
-          "label": "Treat tickets, retries, and thumbs as a live signal and open new gold rows",
+          "label": "Use tickets and retries to add labeled gold rows",
           "metrics": {
             "recallAtK": 0.16,
             "faithfulness": 0.1,
@@ -1638,7 +1638,7 @@
       "hint1": "What did live traffic see that gold did not?",
       "hint2": "A new product name.",
       "reveal": "Read live signals. Then add gold rows.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "eval-metrics.d4.s2",
@@ -1739,7 +1739,7 @@
       "hint1": "What else moved?",
       "hint2": "Wait and bill.",
       "reveal": "Thumbs without wait and coverage lie.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "eval-metrics.d4.s3",
@@ -1832,7 +1832,7 @@
       "hint1": "Who labels a live miss?",
       "hint2": "A person.",
       "reveal": "Sample live failures. Label them. Grow gold.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "eval-metrics.d4.q1",
@@ -1845,9 +1845,9 @@
       "hint1": "Where do they come from?",
       "hint2": "Live users.",
       "reveal": "Live behavior. Not a frozen row.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
-        "Live user behavior the frozen set may never have labeled",
+        "Live behavior the frozen set did not label",
         "A second name for Recall@k on the gold set",
         "A nightly scorer that invents official answers"
       ],
@@ -1864,7 +1864,7 @@
       "hint1": "Did the set cover this ask?",
       "hint2": "No \u2014 live traffic left the labels.",
       "reveal": "The set missed that traffic. Add a row.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Live traffic left the labeled set",
         "The suite math is broken and must be deleted",
@@ -1883,7 +1883,7 @@
       "hint1": "Which way is good?",
       "hint2": "Lower wait.",
       "reveal": "Speed = wait. Lower is better.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Wait before the first word. Lower is better",
         "How many gold rows you stored",
@@ -1902,7 +1902,7 @@
       "hint1": "What are you billed for?",
       "hint2": "The live run.",
       "reveal": "Cost = the live bill. Lower is better.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "What you paid to answer live traffic",
         "How many teammates liked the tone",
@@ -1921,12 +1921,12 @@
       "hint1": "What did the user do?",
       "hint2": "Retry or escalate.",
       "reveal": "Retries and tickets beat a lone thumb.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Users retried the same ask",
         "Support tickets named the missing page",
         "One thumbs-up from an internal demo",
-        "The dashboard font changed"
+        "The dashboard theme changed"
       ],
       "answerIndices": [
         0,
@@ -1944,7 +1944,7 @@
       "hint1": "What is last?",
       "hint2": "A new gold row.",
       "reveal": "Signal \u2192 sample \u2192 label \u2192 gold row.",
-      "xpBase": 14,
+      "xpBase": 36,
       "steps": [
         "Add the labeled row to the gold set",
         "A person labels the right page",
@@ -1969,7 +1969,7 @@
       "hint1": "Which signal is sharp?",
       "hint2": "Retry and wait.",
       "reveal": "Thumbs are noisy. Retries and wait are sharper.",
-      "xpBase": 12,
+      "xpBase": 36,
       "pairs": [
         {
           "left": "Thumbs-up",
@@ -1996,7 +1996,7 @@
       "hint1": "Whose numbers?",
       "hint2": "The bot\u2019s.",
       "reveal": "Starting speed and cost \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "The bot\u2019s current wait and bill, not your grade",
         "A pass mark you must beat to continue",
@@ -2015,7 +2015,7 @@
       "hint1": "Can you replay a thumb?",
       "hint2": "Not cleanly.",
       "reveal": "Live is a net. Gold is the replay.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "They are noisy and hard to replay the same way",
         "Live traffic never includes new product names",
@@ -2034,7 +2034,7 @@
       "hint1": "Retries over asks?",
       "hint2": "4 of 16.",
       "reveal": "4/16 = 0.25. That is a live retry share.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "0.25 \u2014 a live retry share, not a gold score",
         "4 \u2014 retries are counted as whole pages",
@@ -2075,7 +2075,7 @@
       },
       "options": [
         {
-          "label": "Block the ship. A gold drop is a gate, not a suggestion",
+          "label": "Block ship when Recall@k drops on gold",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.1,
@@ -2148,7 +2148,7 @@
       "hint1": "Did gold get worse?",
       "hint2": "Then do not ship.",
       "reveal": "Gold drop blocks the ship.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "eval-metrics.d5.s2",
@@ -2237,7 +2237,7 @@
       "hint1": "Is flat gold enough to go 100%?",
       "hint2": "No \u2014 canary a slice next.",
       "reveal": "Canary. Watch live. Keep rollback.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "eval-metrics.d5.s3",
@@ -2326,7 +2326,7 @@
       "hint1": "Which line failed?",
       "hint2": "Recall@k.",
       "reveal": "Per-job gates. No blended pass.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "eval-metrics.d5.q1",
@@ -2339,7 +2339,7 @@
       "hint1": "What happens on a drop?",
       "hint2": "You block.",
       "reveal": "Gold drop blocks the ship.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "A gold drop blocks the change from reaching everyone",
         "A gold drop is noted in a doc and you ship anyway",
@@ -2358,7 +2358,7 @@
       "hint1": "What does a blend hide?",
       "hint2": "The failing job.",
       "reveal": "Two lines. Two jobs.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "A blend can pass while one job failed",
         "Separate gates are slower to type",
@@ -2377,10 +2377,10 @@
       "hint1": "100% or a slice?",
       "hint2": "A slice.",
       "reveal": "Canary, watch live, keep rollback.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Canary a slice and watch live signals",
-        "Ship to everyone and delete the gold set",
+        "Ship to everyone and remove the gold set",
         "Turn scoring off so launches stay fast"
       ],
       "answerIndex": 0
@@ -2396,7 +2396,7 @@
       "hint1": "Is green gold enough forever?",
       "hint2": "No \u2014 live can still break.",
       "reveal": "Keep a way back after you promote.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Live traffic can still break after a green suite",
         "Rollback is only for database outages",
@@ -2415,7 +2415,7 @@
       "hint1": "What is necessary? What is next?",
       "hint2": "Gold, then live watch.",
       "reveal": "No gold drop. Canary and rollback.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Recall@k and Faithfulness did not drop on gold",
         "A canary and rollback exist",
@@ -2438,7 +2438,7 @@
       "hint1": "What is first?",
       "hint2": "The gold run.",
       "reveal": "Gold \u2192 block or canary \u2192 watch \u2192 rollback if needed.",
-      "xpBase": 14,
+      "xpBase": 50,
       "steps": [
         "Rollback if live signals sour",
         "Canary a slice if gold is flat",
@@ -2463,7 +2463,7 @@
       "hint1": "What do you do in each case?",
       "hint2": "Block, canary, rollback.",
       "reveal": "Drop blocks. Flat canaries. Live sour rolls back.",
-      "xpBase": 12,
+      "xpBase": 50,
       "pairs": [
         {
           "left": "Gold Recall@k dropped",
@@ -2490,7 +2490,7 @@
       "hint1": "Does a launch thread override gold?",
       "hint2": "No. The drop still blocks.",
       "reveal": "The drop still blocks.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Blocks the ship",
         "Is filed as a footnote after you ship",
@@ -2509,7 +2509,7 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s starting scores.",
       "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Starting Recall@k and Faithfulness for the bot, not your grade",
         "A hire-bar you must clear to finish the level",
@@ -2528,7 +2528,7 @@
       "hint1": "What is the rule?",
       "hint2": "Worse gold does not ship.",
       "reveal": "Block drops. Canary flats. Rollback live sour.",
-      "xpBase": 10,
+      "xpBase": 50,
       "choices": [
         "Block a gold drop, canary a flat run, rollback if live sours",
         "Ship on a blended slide if the thread is written",

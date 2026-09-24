@@ -22,7 +22,7 @@
       },
       "options": [
         {
-          "label": "Pack only the few pages this ask needs, including the exception",
+          "label": "Pack only needed pages, including the exception",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.2,
@@ -95,7 +95,7 @@
       "hint1": "Did more pages help the writer?",
       "hint2": "No. They buried the exception.",
       "reveal": "Few useful pages beat the whole pile.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "context-eng.d1.s2",
@@ -111,7 +111,7 @@
       },
       "options": [
         {
-          "label": "Swap the pack: keep the cap page, drop the unused hours",
+          "label": "Keep the cap; drop warehouse hours",
           "metrics": {
             "recallAtK": 0.18,
             "faithfulness": 0.14,
@@ -184,7 +184,7 @@
       "hint1": "What did the user ask?",
       "hint2": "The fee cap.",
       "reveal": "Keep the page that answers. Drop the rest.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "context-eng.d1.s3",
@@ -200,7 +200,7 @@
       },
       "options": [
         {
-          "label": "Deduplicate, then keep one exception and the pages this SKU needs",
+          "label": "Deduplicate: keep exception and SKU pages",
           "metrics": {
             "recallAtK": 0.14,
             "faithfulness": 0.16,
@@ -223,7 +223,7 @@
           }
         },
         {
-          "label": "Keep both copies so the exception is louder",
+          "label": "Keep both copies so the exception has two chances to arrive",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": -0.08,
@@ -273,7 +273,7 @@
       "hint1": "Did the second copy add a new fact?",
       "hint2": "No. It stole a slot.",
       "reveal": "One copy. Then the pages this ask needs.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "context-eng.d1.q1",
@@ -305,7 +305,7 @@
       "hint1": "What happens to the useful line?",
       "hint2": "It gets buried.",
       "reveal": "Extra pages hide the one you need.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Buries the useful line",
         "Guarantees the writer will cite it",
@@ -324,7 +324,7 @@
       "hint1": "Was the cap page in the pack?",
       "hint2": "No. Hours replaced it.",
       "reveal": "Pack the page that answers the ask.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "The pack kept the wrong page for the ask",
         "Hours are always the safer page",
@@ -343,7 +343,7 @@
       "hint1": "New fact or stolen slot?",
       "hint2": "Stolen slot.",
       "reveal": "Deduplicate. Then pack this ask.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Steal a slot another page needed",
         "Make the exception safer to use",
@@ -362,7 +362,7 @@
       "hint1": "What two checks?",
       "hint2": "Useful, and not a copy.",
       "reveal": "Answers the ask. Not a duplicate.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "This page answers the ask",
         "This page is not a duplicate",
@@ -385,7 +385,7 @@
       "hint1": "What comes first?",
       "hint2": "The ask.",
       "reveal": "Ask \u2192 keep answers \u2192 drop copies \u2192 hand over.",
-      "xpBase": 14,
+      "xpBase": 10,
       "steps": [
         "Hand the short pack to the writer",
         "Read the ask",
@@ -410,7 +410,7 @@
       "hint1": "What broke each pack?",
       "hint2": "Too many, wrong one, copies.",
       "reveal": "Dump, off-ask, duplicate.",
-      "xpBase": 12,
+      "xpBase": 10,
       "pairs": [
         {
           "left": "Twenty neighbor pages",
@@ -437,7 +437,7 @@
       "hint1": "Is a bigger tray safer?",
       "hint2": "No. It hides the line.",
       "reveal": "Few useful pages. Not the whole pile.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Extra pages hide the line that answers",
         "The writer can only read one sentence ever",
@@ -456,7 +456,7 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s starting scores.",
       "reveal": "Starting find and stick \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Starting scores for the bot, not your grade",
         "A hire-bar you must clear to finish",
@@ -477,7 +477,7 @@
       "reveal": "Select, then hand a short tray.",
       "xpBase": 10,
       "choices": [
-        "Choose the few pages this ask needs, then hand those over",
+        "Give the model only pages this ask needs",
         "Paste every retrieved neighbor into the prompt",
         "Replace lookup with a longer window"
       ],
@@ -570,7 +570,7 @@
       "hint1": "Was the exception missing?",
       "hint2": "No. It sat in the middle.",
       "reveal": "Move the needed page to an edge.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "context-eng.d2.s2",
@@ -586,7 +586,7 @@
       },
       "options": [
         {
-          "label": "Keep the short pack. Do not bury a working middle",
+          "label": "Keep the short pack; skip padding",
           "metrics": {
             "recallAtK": 0.08,
             "faithfulness": 0.14,
@@ -659,7 +659,7 @@
       "hint1": "Is a short pack already working?",
       "hint2": "Yes. Do not pad it.",
       "reveal": "Keep it short. Padding creates a dead middle.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "context-eng.d2.s3",
@@ -675,7 +675,7 @@
       },
       "options": [
         {
-          "label": "Put both needed pages at the start and end edges",
+          "label": "Place both needed pages at the edges",
           "metrics": {
             "recallAtK": 0.14,
             "faithfulness": 0.16,
@@ -748,7 +748,7 @@
       "hint1": "What sits on the edges now?",
       "hint2": "Ads sit on the edges.",
       "reveal": "Move the needed pages to the edges.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "context-eng.d2.q1",
@@ -761,9 +761,9 @@
       "hint1": "Where does use drop?",
       "hint2": "The center of a long pack.",
       "reveal": "Start and end are used. The middle is not.",
-      "xpBase": 10,
+      "xpBase": 18,
       "choices": [
-        "A present page in the middle of a long pack is often unused",
+        "A long pack can bury an arrived page",
         "Retrieval failed because the page never arrived",
         "Short packs always hide the last sentence"
       ],
@@ -780,7 +780,7 @@
       "hint1": "Find miss or position miss?",
       "hint2": "Position. It was present.",
       "reveal": "Check the seat before you re-fetch.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Where that page sits in the pack",
         "Whether the model needs a larger window",
@@ -799,7 +799,7 @@
       "hint1": "Move or add?",
       "hint2": "Move it to an edge.",
       "reveal": "Edges get used. Do not deepen the middle.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Move the exception to the start or the end",
         "Add more neighbors so the pile is complete",
@@ -818,7 +818,7 @@
       "hint1": "Pad a working short pack?",
       "hint2": "No. Padding creates a middle.",
       "reveal": "Keep the short pack that already works.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Stay short",
         "Be padded to twenty for coverage",
@@ -837,7 +837,7 @@
       "hint1": "Which two seats?",
       "hint2": "Start and end.",
       "reveal": "Edges. Not the center.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The first pages",
         "The last pages",
@@ -860,7 +860,7 @@
       "hint1": "What do you move?",
       "hint2": "The exception to an edge.",
       "reveal": "Find it. Move it. Then write.",
-      "xpBase": 14,
+      "xpBase": 18,
       "steps": [
         "Rewrite from the re-seated pack",
         "Notice the write missed a present page",
@@ -885,7 +885,7 @@
       "hint1": "Which seat is weak?",
       "hint2": "The middle of a long pack.",
       "reveal": "Edges work. Long middles fail. Do not pad.",
-      "xpBase": 12,
+      "xpBase": 18,
       "pairs": [
         {
           "left": "Needed page at the start",
@@ -912,7 +912,7 @@
       "hint1": "Present or used?",
       "hint2": "Used. Presence is not enough.",
       "reveal": "A skipped middle page still fails.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The writer can skip a mid-tray page",
         "Retrieval deletes middle pages automatically",
@@ -931,7 +931,7 @@
       "hint1": "Who got the good seats?",
       "hint2": "The ads.",
       "reveal": "Put rules on the edges. Ads can sit inward.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The rules sit in the weak seat",
         "Ads must always come last",
@@ -950,7 +950,7 @@
       "hint1": "Did the page arrive?",
       "hint2": "Yes. The seat failed.",
       "reveal": "Arrived, then skipped. That is position.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "The needed page arrived and still went unused",
         "The index never held the page",
@@ -998,7 +998,7 @@
       },
       "options": [
         {
-          "label": "Cut duplicates and off-ask pages so the exception stays inside the budget",
+          "label": "Cut duplicates and off-ask pages so exception fits",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": 0.2,
@@ -1075,7 +1075,7 @@
       "hint1": "Did the exception arrive?",
       "hint2": "Yes. The budget then cut it.",
       "reveal": "Fit the needed page inside the budget.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "context-eng.d3.s2",
@@ -1091,7 +1091,7 @@
       },
       "options": [
         {
-          "label": "Keep a short pack that fits the budget and still answers",
+          "label": "Keep the pack within budget and answerable",
           "metrics": {
             "recallAtK": 0.06,
             "faithfulness": 0.18,
@@ -1168,7 +1168,7 @@
       "hint1": "Must you fill the window?",
       "hint2": "No. Short and used is better.",
       "reveal": "Budget. Do not fill the window for sport.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "context-eng.d3.s3",
@@ -1184,7 +1184,7 @@
       },
       "options": [
         {
-          "label": "Keep both lines and tell the writer not to merge add-ons across plans",
+          "label": "Keep each plan line separate in the answer",
           "metrics": {
             "recallAtK": 0.04,
             "faithfulness": 0.16,
@@ -1261,7 +1261,7 @@
       "hint1": "Find miss or write miss?",
       "hint2": "Write miss. Both lines arrived.",
       "reveal": "Keep the lines. Do not stitch add-ons.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "context-eng.d3.q1",
@@ -1274,9 +1274,9 @@
       "hint1": "Soft wish or hard cut?",
       "hint2": "A hard cut.",
       "reveal": "If it does not fit, it is not seen.",
-      "xpBase": 10,
+      "xpBase": 26,
       "choices": [
-        "A hard cap on packed text the writer can see",
+        "A hard cap on packed text",
         "A style guide with no cut",
         "A hire-bar score for the player"
       ],
@@ -1293,7 +1293,7 @@
       "hint1": "Which score should drop?",
       "hint2": "Faithfulness. The page was cut.",
       "reveal": "Arrived, then truncated. Stick fails.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "A Faithfulness miss after a budget cut",
         "A Recall@k miss because the page never arrived",
@@ -1312,7 +1312,7 @@
       "hint1": "Free to fill?",
       "hint2": "No. Wait, bill, and a middle.",
       "reveal": "Budget what you use. Do not fill for sport.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Extra tokens cost wait and bill, and bury the middle",
         "Large windows ignore extra pages",
@@ -1331,7 +1331,7 @@
       "hint1": "What is cheapest to drop?",
       "hint2": "Copies and off-ask pages.",
       "reveal": "Trim junk before you trim the answer.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Duplicates and off-ask pages",
         "The page that answers the ask",
@@ -1350,7 +1350,7 @@
       "hint1": "See it, and do not bury it.",
       "hint2": "Fit and used.",
       "reveal": "Inside the budget. Not mid-tray junk.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "The needed page stays visible",
         "You avoid a long dead middle",
@@ -1373,7 +1373,7 @@
       "hint1": "What must survive the cut?",
       "hint2": "The exception.",
       "reveal": "Keep the answer. Cut junk. Then hand over.",
-      "xpBase": 14,
+      "xpBase": 26,
       "steps": [
         "Hand the fitted pack to the writer",
         "Keep the exception page",
@@ -1398,7 +1398,7 @@
       "hint1": "Find or stick?",
       "hint2": "Stick for cut, skip, and stitch.",
       "reveal": "Arrived-then-cut and stitch hurt Faithfulness.",
-      "xpBase": 12,
+      "xpBase": 26,
       "pairs": [
         {
           "left": "Exception truncated past the cap",
@@ -1425,7 +1425,7 @@
       "hint1": "Did the page arrive?",
       "hint2": "Yes. The write then failed.",
       "reveal": "Find held. Stick broke.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "The write missed, cut, or stitched a present page",
         "The index never held the page",
@@ -1444,9 +1444,9 @@
       "hint1": "Did both lines arrive?",
       "hint2": "Yes. The merge failed.",
       "reveal": "Keep add-ons on their own plans.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
-        "A Faithfulness miss on a present pack",
+        "A Faithfulness miss",
         "A Recall@k miss",
         "Proof you needed a larger window"
       ],
@@ -1463,7 +1463,7 @@
       "hint1": "What happens past the cap?",
       "hint2": "It is not seen.",
       "reveal": "Fit the needed pages. Cut the rest.",
-      "xpBase": 10,
+      "xpBase": 26,
       "choices": [
         "Fit the pages you must use inside a hard cap",
         "Fill every large window to 100%",
@@ -1610,7 +1610,7 @@
       "hint1": "Add pages or move one?",
       "hint2": "Move it next to the ask.",
       "reveal": "Seat the needed page on an edge.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "context-eng.d4.s2",
@@ -1699,7 +1699,7 @@
       "hint1": "Is index order use order?",
       "hint2": "No. Re-seat the needed pages.",
       "reveal": "Edges for use. Not file order.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "context-eng.d4.s3",
@@ -1715,7 +1715,7 @@
       },
       "options": [
         {
-          "label": "Stop the shuffle. Pin needed pages to the edges every time",
+          "label": "Stop shuffle; pin needed pages to edges",
           "metrics": {
             "recallAtK": 0.08,
             "faithfulness": 0.14,
@@ -1788,7 +1788,7 @@
       "hint1": "Does shuffle make seats fair?",
       "hint2": "No. It makes a lottery.",
       "reveal": "Pin needed pages to the edges.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "context-eng.d4.q1",
@@ -1801,7 +1801,7 @@
       "hint1": "Same pages, different seat?",
       "hint2": "Yes. Use can change.",
       "reveal": "Seat the pages you must use.",
-      "xpBase": 10,
+      "xpBase": 36,
       "choices": [
         "The same pages can be used or skipped by seat",
         "Order is only a style choice",
@@ -1820,11 +1820,11 @@
       "hint1": "Move or add?",
       "hint2": "Move it to an edge.",
       "reveal": "Re-seat. Do not grow the pile.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Move it to an edge, close to the ask",
         "Add twenty more pages",
-        "Delete the ask so the page can lead"
+        "Add twenty pages instead of moving the exception"
       ],
       "answerIndex": 0
     },
@@ -1839,7 +1839,7 @@
       "hint1": "File order or use order?",
       "hint2": "Use order.",
       "reveal": "Re-seat. Do not ship file order.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "The needed page can land in the middle",
         "Indexes cannot store page ids",
@@ -1858,7 +1858,7 @@
       "hint1": "Fair or lottery?",
       "hint2": "A lottery.",
       "reveal": "Pin needed pages. Do not shuffle seats.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Makes use a lottery",
         "Removes lost-in-the-middle",
@@ -1877,7 +1877,7 @@
       "hint1": "Which two seats?",
       "hint2": "Needed pages and the ask on edges.",
       "reveal": "Edges for use. Ask at the end.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Put needed pages on the edges",
         "Place the ask at the end",
@@ -1900,7 +1900,7 @@
       "hint1": "What sits last?",
       "hint2": "The ask.",
       "reveal": "Needed pages on edges. Ask last. Then write.",
-      "xpBase": 14,
+      "xpBase": 36,
       "steps": [
         "Write from the re-seated pack",
         "Keep the pages this ask needs",
@@ -1925,7 +1925,7 @@
       "hint1": "Which order is used?",
       "hint2": "Edge. Middle skips. Shuffle rolls.",
       "reveal": "Pin edges. Do not shuffle.",
-      "xpBase": 12,
+      "xpBase": 36,
       "pairs": [
         {
           "left": "Needed page at the end",
@@ -1952,7 +1952,7 @@
       "hint1": "Cheaper lever?",
       "hint2": "Re-seat, do not add pages.",
       "reveal": "0.9s and $1.00 are the bot now.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Wait and bill for this pack \u2014 the bot now, not your grade",
         "A hire-bar you must clear to finish",
@@ -1971,7 +1971,7 @@
       "hint1": "Where should the ask sit?",
       "hint2": "At the end.",
       "reveal": "Ask last, on an edge.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "The question sits on a strong seat next to the write",
         "Asks are illegal at the end",
@@ -1990,9 +1990,9 @@
       "hint1": "Seat junk?",
       "hint2": "No. Pack first, then seat.",
       "reveal": "Right pages first. Then order.",
-      "xpBase": 10,
+      "xpBase": 36,
       "choices": [
-        "Re-seating junk still leaves junk",
+        "Move junk; it stays junk",
         "Order replaces retrieval",
         "Edges create missing pages"
       ],
@@ -2012,7 +2012,7 @@
       },
       "options": [
         {
-          "label": "Write a pack policy: keep the answering pages, seat them on edges, cut junk first",
+          "label": "Policy: keep answer pages at edges; cut junk first",
           "metrics": {
             "recallAtK": 0.12,
             "faithfulness": 0.18,
@@ -2093,7 +2093,7 @@
       "hint1": "Habit or written rule?",
       "hint2": "A written rule.",
       "reveal": "Keep, seat, cut. Same every time.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "context-eng.d5.s2",
@@ -2186,7 +2186,7 @@
       "hint1": "Does a demo waive the cut?",
       "hint2": "No. Keep the policy.",
       "reveal": "Cut junk. Do not invent a filler.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "context-eng.d5.s3",
@@ -2275,7 +2275,7 @@
       "hint1": "What is never cut?",
       "hint2": "The citation rule.",
       "reveal": "Name the untouchables. Cut junk first.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "context-eng.d5.q1",
@@ -2288,7 +2288,7 @@
       "hint1": "Written or habitual?",
       "hint2": "Written. Keep, seat, cut.",
       "reveal": "One rule. Same seats. Same cuts.",
-      "xpBase": 10,
+      "xpBase": 50,
       "choices": [
         "A written keep / seat / cut rule",
         "Each team\u2019s private habit",
@@ -2307,7 +2307,7 @@
       "hint1": "Junk or the answer?",
       "hint2": "Junk first.",
       "reveal": "Cut copies and extras. Keep the answer.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Duplicates and off-ask pages",
         "The answering page",
@@ -2326,7 +2326,7 @@
       "hint1": "Demo exception?",
       "hint2": "No. Same rule.",
       "reveal": "Policy stays. Do not pad for a thread.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Users get the same pack after the demo",
         "Demos are scored on length",
@@ -2345,7 +2345,7 @@
       "hint1": "May you invent to fill?",
       "hint2": "No. Do not invent a page.",
       "reveal": "Cut junk. Do not fabricate filler.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "You added a page the index never held",
         "Summaries are required on every pack",
@@ -2364,7 +2364,7 @@
       "hint1": "Untouchables and seats?",
       "hint2": "Yes. Name both.",
       "reveal": "Never-cut list. Edge seats.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "What is never cut",
         "Where needed pages sit",
@@ -2387,7 +2387,7 @@
       "hint1": "What is kept first?",
       "hint2": "The answering pages.",
       "reveal": "Keep \u2192 seat \u2192 cut junk \u2192 block if needed.",
-      "xpBase": 14,
+      "xpBase": 50,
       "steps": [
         "Block if an untouchable would be dropped",
         "Keep the pages that answer the ask",
@@ -2412,7 +2412,7 @@
       "hint1": "Which clause stops each?",
       "hint2": "No pad, pin seats, keep cites.",
       "reveal": "Policy names the refuse.",
-      "xpBase": 12,
+      "xpBase": 50,
       "pairs": [
         {
           "left": "Pad to twenty for a demo",
@@ -2439,7 +2439,7 @@
       "hint1": "When do users see a bad pack?",
       "hint2": "Immediately, if you wait.",
       "reveal": "Apply at pack time, not after tickets.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Users should not see a bad pack first",
         "Pack-time rules are illegal",
@@ -2458,7 +2458,7 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s starting scores.",
       "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Starting Recall@k and Faithfulness for the bot, not your grade",
         "A hire-bar you must clear to finish the level",
@@ -2477,9 +2477,9 @@
       "hint1": "What is the rule?",
       "hint2": "Keep, seat, cut. No invented filler.",
       "reveal": "Same pack rule. No demo waiver.",
-      "xpBase": 10,
+      "xpBase": 50,
       "choices": [
-        "A written keep / seat / cut rule with no invented filler",
+        "A written keep, seat, cut rule",
         "Fill the window whenever a demo is booked",
         "Replace packing with a larger writer"
       ],

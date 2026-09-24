@@ -65,7 +65,7 @@
         }
       ],
       "explanation": "Meaning lookup finds the same idea in other words. Hand-built synonym lists do not scale.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.s2",
@@ -124,7 +124,7 @@
         }
       ],
       "explanation": "Word counts reward repetition. Nearby meaning finds the page that is actually about the question.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.s3",
@@ -183,7 +183,7 @@
         }
       ],
       "explanation": "Letters and filenames are not topics. Group by what the text is about.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.q1",
@@ -206,7 +206,7 @@
       "prompt": "Why give each page its own meaning point?",
       "choices": [
         "So finding look-alikes means checking nearby points",
-        "So the index looks colorful",
+        "To make each page easy to identify by filename",
         "So pages grow longer"
       ],
       "answerIndex": 0,
@@ -223,7 +223,7 @@
       "choices": ["They share the letters n and e", "Their meanings match", "Both titles are short"],
       "answerIndex": 1,
       "explanation": "Spots come from what the text is about, not how it is spelled.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.q4",
@@ -232,7 +232,7 @@
       "kind": "quiz",
       "format": "mcq",
       "prompt": "Two unrelated topics should end up…",
-      "choices": ["Stacked on the same point", "On opposite sides of the map", "Erased from the index"],
+      "choices": ["Stacked on the same point", "Far apart on the map", "Erased from the index"],
       "answerIndex": 1,
       "explanation": "Different meanings sit far apart. Distance mirrors difference.",
       "xpBase": 10
@@ -264,7 +264,7 @@
       ],
       "answerIndices": [0, 2],
       "explanation": "Close means the same idea, not things that merely appear in one company.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.q7",
@@ -281,7 +281,7 @@
       ],
       "correctOrder": [2, 1, 0, 3],
       "explanation": "Describe, place, compare, then read. Four steps build meaning lookup.",
-      "xpBase": 14
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.q8",
@@ -296,7 +296,7 @@
         { "left": "A page’s spot", "right": "Where its topic puts it" }
       ],
       "explanation": "Distance on the map stands in for how alike the ideas are.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.q9",
@@ -307,7 +307,7 @@
       "prompt": "The map puts invoice near bill. Why believe it?",
       "choices": [
         "The titles rhyme",
-        "It compared what they are about, not their spellings",
+        "Meaning, not spelling",
         "Someone moved the labels by hand"
       ],
       "answerIndex": 1,
@@ -322,13 +322,13 @@
       "format": "mcq",
       "prompt": "A brand-new phrase appears. Where does its embedding go?",
       "choices": [
-        "Near the pages it resembles in meaning",
+        "Near similar pages",
         "Always the top-left corner",
         "Off the map forever"
       ],
       "answerIndex": 0,
       "explanation": "New text slots in by resemblance. The map works for anything you can describe.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "embeddings.d2.s1",
@@ -387,7 +387,7 @@
         }
       ],
       "explanation": "Two embedders draw two maps. Rebuild with one tool. Do not translate by adding a constant.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.s2",
@@ -450,7 +450,7 @@
         }
       ],
       "explanation": "A one-sided upgrade is two maps. Upgrade both sides, or upgrade neither.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.s3",
@@ -509,7 +509,7 @@
         }
       ],
       "explanation": "Leftover points from another embedder do not sit on today’s map. Rebuild once.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.q1",
@@ -520,7 +520,7 @@
       "prompt": "Number lists from two different embedders should be…",
       "choices": [
         "Summed for confidence",
-        "Kept separate — they are not comparable",
+        "Keep them separate",
         "Averaged blindly"
       ],
       "answerIndex": 1,
@@ -552,7 +552,7 @@
       "prompt": "You change only the question embedder. What happens?",
       "choices": [
         "Lookup improves automatically",
-        "The question sits on a new map; stored pages do not",
+        "Queries move; stored pages do not",
         "The index rewrites itself overnight"
       ],
       "answerIndex": 1,
@@ -568,7 +568,7 @@
       "prompt": "Adding a constant to one tool’s numbers to “line them up” is…",
       "choices": [
         "A valid translation between maps",
-        "Noise — the maps still do not match",
+        "A shift does not align the maps",
         "Required before every query"
       ],
       "answerIndex": 1,
@@ -590,7 +590,7 @@
       ],
       "answerIndices": [0, 1],
       "explanation": "Mixed maps fail quietly. One embedder on both sides is the fix.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.q6",
@@ -607,7 +607,7 @@
       ],
       "correctOrder": [3, 1, 0, 2],
       "explanation": "Choose, freeze, rebuild, then cut over. Never mix leftover points.",
-      "xpBase": 22
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.q7",
@@ -622,7 +622,7 @@
         { "left": "Leftover old points", "right": "Place every page again" }
       ],
       "explanation": "Most silent misses here are mixed maps, not bad questions.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.q8",
@@ -649,7 +649,7 @@
       "prompt": "Same-length number lists from two embedders are…",
       "choices": [
         "Safe to compare because the lengths match",
-        "Still incomparable — length is not the map",
+        "Equal length does not align the spaces",
         "Automatically translated by the database"
       ],
       "answerIndex": 1,
@@ -664,7 +664,7 @@
       "format": "mcq",
       "prompt": "The cheapest way to stop a mixed-map outage is…",
       "choices": [
-        "Roll back to the embedder the index still uses",
+        "Use the indexed embedder",
         "Average old and new scores",
         "Hide the worst answers"
       ],
@@ -687,7 +687,7 @@
       "tolerance": 1,
       "explanation": "Refund and money-back are the same idea. Auth lives somewhere else. That clustering is the embedding.",
       "tags": ["embedding"],
-      "xpBase": 24
+      "xpBase": 18
     },
     {
       "id": "embeddings.d3.s1",
@@ -750,7 +750,7 @@
         }
       ],
       "explanation": "Cosine compares direction. Raw length is not meaning. Normalization makes length a non-issue.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.s2",
@@ -813,7 +813,7 @@
         }
       ],
       "explanation": "After every vector has the same length, cosine and the plain dot product rank alike.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.s3",
@@ -872,7 +872,7 @@
         }
       ],
       "explanation": "Use the comparison the embedder was built for. On normalized lists, cosine and Euclidean rank the same.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q1",
@@ -883,12 +883,12 @@
       "prompt": "A vector in this world is…",
       "choices": [
         "A list of numbers that locates one piece of text",
-        "A password hash of the file",
+        "A reversible fingerprint that can recover the original text",
         "A lossless zip of the page"
       ],
       "answerIndex": 0,
       "explanation": "The embedding becomes coordinates you can compare.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q2",
@@ -904,7 +904,7 @@
       ],
       "answerIndex": 1,
       "explanation": "Cosine compares orientation: small angle, high similarity, regardless of length.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q3",
@@ -913,10 +913,10 @@
       "kind": "quiz",
       "format": "mcq",
       "prompt": "Two unit-length vectors with dot product 1 are…",
-      "choices": ["Opposite", "Identical in direction", "Unrelated"],
+      "choices": ["Opposite", "Identical in direction", "Similar, but not identical in direction"],
       "answerIndex": 1,
       "explanation": "For unit vectors, dot product equals cosine: 1 means the same heading.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q4",
@@ -925,10 +925,10 @@
       "kind": "quiz",
       "format": "mcq",
       "prompt": "Vectors at cosine −1 are…",
-      "choices": ["Identical", "Unrelated", "Perfect opposites"],
+      "choices": ["Same direction after normalization", "Unrelated", "Perfect opposites"],
       "answerIndex": 2,
       "explanation": "Cosine spans 1 (same) through 0 (unrelated) to −1 (opposite directions).",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q5",
@@ -962,7 +962,7 @@
       ],
       "correctOrder": [1, 3, 0, 2],
       "explanation": "Embed both sides, compare angles, keep the nearest. Recall@k asks whether the needed page made that cut.",
-      "xpBase": 28
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q7",
@@ -989,7 +989,7 @@
       "choices": ["Magnitude", "Direction", "Word count"],
       "answerIndex": 1,
       "explanation": "Normalization rescales length to 1 and leaves orientation untouched.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q9",
@@ -1001,7 +1001,7 @@
       "choices": ["An exact duplicate", "No detectable relation", "A guaranteed opposite stance"],
       "answerIndex": 1,
       "explanation": "Near-orthogonal directions mean the embedder found little overlap in meaning.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q10",
@@ -1012,12 +1012,12 @@
       "prompt": "Comparing vectors from different embedders is…",
       "choices": [
         "Safe once both are normalized",
-        "Meaningless — the spaces still do not match",
+        "They use different spaces",
         "The recommended way to ensemble"
       ],
       "answerIndex": 1,
       "explanation": "Normalization does not translate one map into another.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q11",
@@ -1105,7 +1105,7 @@
       "hint1": "Quality already plateaued. The leftover numbers are a bill, not a safety net.",
       "hint2": "Keep the shorter list if your own questions still clear. Do not drop random columns.",
       "reveal": "Confirm on your questions, then store the shorter vector. Random deletion wrecks the geometry.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.s2",
@@ -1167,7 +1167,7 @@
       "hint1": "Random columns are not a shrink tool. The geometry was learned as a whole list.",
       "hint2": "Restore the trained vector. If RAM is the constraint, switch models and re-score.",
       "reveal": "Use a model that emits a shorter list. Do not punch holes in the one you have.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.s3",
@@ -1233,7 +1233,7 @@
       "hint1": "Longer is not automatically better. The bill is automatic.",
       "hint2": "Put both lists on the same labeled set. Keep the cheaper one if the bars hold.",
       "reveal": "Measure both lengths on your questions. Pay for extra numbers only when they move Recall@k.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q1",
@@ -1252,7 +1252,7 @@
       "hint1": "Think of the vector as a list. Each slot is one dimension.",
       "hint2": "It is not a word and not a file. It is one number in the list.",
       "reveal": "A dimension is one number in the vector. More numbers can separate more ideas.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q2",
@@ -1262,7 +1262,7 @@
       "format": "mcq",
       "prompt": "Doubling the dimensions roughly doubles…",
       "choices": [
-        "Storage and search work",
+        "Storage and search",
         "Faithfulness by law",
         "The writer’s honesty"
       ],
@@ -1271,7 +1271,7 @@
       "hint1": "Think wait and bill, not a promised quality jump.",
       "hint2": "You store more numbers and scan more numbers. Quality may not move.",
       "reveal": "Storage and compare-cost scale with the list. Quality might already have plateaued.",
-      "xpBase": 32
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q3",
@@ -1281,7 +1281,7 @@
       "format": "mcq",
       "prompt": "Quality flattened. You still pay for a much longer list. Next step?",
       "choices": [
-        "Score a shorter list on your questions, then switch if the bars hold",
+        "Test a shorter list on labeled questions",
         "Delete random numbers until the bill looks better",
         "Assume longer is safer and stop looking"
       ],
@@ -1290,7 +1290,7 @@
       "hint1": "The leftover numbers are a bill. Check whether you still need them.",
       "hint2": "Do not punch holes in the list. Try a shorter trained list.",
       "reveal": "Re-score a shorter vector on your questions. Keep it if Recall@k holds.",
-      "xpBase": 32
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q4",
@@ -1310,7 +1310,7 @@
       "hint1": "Think store and scan. Quality is optional.",
       "hint2": "Faithfulness is not a gift of extra numbers.",
       "reveal": "You pay to store and to compare. Faithfulness can stay flat.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q5",
@@ -1321,7 +1321,7 @@
       "prompt": "How should you choose between a short list and a long one?",
       "choices": [
         "Quality-per-cost on your labeled questions",
-        "Whichever ships by default",
+        "Choose the cheapest model from storage cost alone",
         "Alphabetical model names"
       ],
       "answerIndex": 0,
@@ -1329,7 +1329,7 @@
       "hint1": "Defaults and names are not evidence.",
       "hint2": "Put both lists on the same labeled set and read the bars.",
       "reveal": "Measure both lengths on your questions. Keep the cheaper one that still hits the target.",
-      "xpBase": 34
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q6",
@@ -1367,7 +1367,7 @@
       "hint1": "Trained length can help. Random holes cannot.",
       "hint2": "The win is a shorter model that still scores.",
       "reveal": "Trained long costs more. Random drops break lookup. A holding short list is the save.",
-      "xpBase": 32
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q8",
@@ -1377,7 +1377,7 @@
       "format": "mcq",
       "prompt": "Why not delete random numbers to save RAM?",
       "choices": [
-        "Those numbers were learned together; holes wreck the geometry",
+        "Learned dimensions define the geometry",
         "RAM cannot store shorter lists",
         "The writer needs every leftover number to stay honest"
       ],
@@ -1386,7 +1386,7 @@
       "hint1": "The list is a whole. Random gaps are not a smaller model.",
       "hint2": "Choose a model that emits a shorter vector instead.",
       "reveal": "Dropping untrained columns breaks nearest-meaning. Switch models, then measure.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q9",
@@ -1397,7 +1397,7 @@
       "prompt": "Speed and cost in this altitude track…",
       "choices": [
         "The wait to read the lists, and what you paid to store and scan them",
-        "How colorful the map looks",
+        "How many groups the map displays",
         "Whether the filename is short"
       ],
       "answerIndex": 0,
@@ -1405,7 +1405,7 @@
       "hint1": "Lower is better on both dials.",
       "hint2": "Think first-word wait and the list you stored.",
       "reveal": "Speed is wait. Cost is the list you stored and scanned. Both rise with dimensions.",
-      "xpBase": 32
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q10",
@@ -1424,7 +1424,7 @@
       "hint1": "Unmoved bars plus a higher bill is the tell.",
       "hint2": "Faithfulness does not require leftover numbers.",
       "reveal": "Keep the shorter list. Extra dimensions that do not move Recall@k are a bill.",
-      "xpBase": 34
+      "xpBase": 36
     },
     {
       "id": "embeddings.d5.s1",
@@ -1490,7 +1490,7 @@
       "hint1": "The board used other people’s tasks. Your statutes are not those tasks.",
       "hint2": "Do not ship on a public average, and do not train with no hold-out.",
       "reveal": "Build a labeled set of real queries. Score candidates there. That score is the decision.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.s2",
@@ -1552,7 +1552,7 @@
       "hint1": "The map is wrong, not the servers.",
       "hint2": "Do not loosen the cutoff. Change the embedder or train on your pairs.",
       "reveal": "Pick a model that knows the jargon, or train on referral–note pairs. Then rebuild.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.s3",
@@ -1614,7 +1614,7 @@
       "hint1": "Leftover points do not move when you change the question tool.",
       "hint2": "Do not scale or delete a half. Rebuild the whole set.",
       "reveal": "Re-embed every page with the current embedder and freeze the version until the next planned swap.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q1",
@@ -1624,7 +1624,7 @@
       "format": "mcq",
       "prompt": "A public embedding leaderboard is best treated as…",
       "choices": [
-        "A starting guess on other people’s tasks",
+        "A starting guess",
         "A ship verdict for your corpus",
         "A tokenizer family"
       ],
@@ -1633,7 +1633,7 @@
       "hint1": "Useful for a shortlist. Not a production proof.",
       "hint2": "Your labeled queries outrank a public average.",
       "reveal": "Shortlist from the board. Decide on your labeled set.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q2",
@@ -1643,7 +1643,7 @@
       "format": "mcq",
       "prompt": "Strongest evidence an embedder fits your corpus?",
       "choices": [
-        "Vendor slides alone",
+        "A high score on a public benchmark that resembles your workload",
         "Measured Recall@k on your labeled queries",
         "Parameter count"
       ],
@@ -1652,7 +1652,7 @@
       "hint1": "Stars and parameter counts are not retrieval.",
       "hint2": "You need labeled questions from your own traffic.",
       "reveal": "Score candidate embedders on your labeled queries. That is the evidence.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q3",
@@ -1663,7 +1663,7 @@
       "prompt": "Swapping embedders in production requires…",
       "choices": [
         "Prompt edits only",
-        "Re-embedding the full corpus",
+        "Re-embed all pages",
         "Nothing — indexes adapt"
       ],
       "answerIndex": 1,
@@ -1671,7 +1671,7 @@
       "hint1": "The old points do not move by themselves.",
       "hint2": "A prompt change does not translate maps.",
       "reveal": "Re-embed every page, then freeze the new version.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q4",
@@ -1691,7 +1691,7 @@
       "hint1": "Think closer and farther in the map, not a smaller alphabet.",
       "hint2": "List length is a model choice, not a train side-effect.",
       "reveal": "Relevant pairs close in. Irrelevant pairs move out. Then you still rebuild the index.",
-      "xpBase": 42
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q5",
@@ -1710,7 +1710,7 @@
       "hint1": "If the points are in the wrong place, more hardware will not help.",
       "hint2": "Clinic shorthand and case citations are the classic gap.",
       "reveal": "Train or pick a model that saw that language. Then re-embed.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q6",
@@ -1730,7 +1730,7 @@
       "hint1": "You cannot score what you have not labeled.",
       "hint2": "Freeze and rebuild only after the labeled set picks a winner.",
       "reveal": "Label, score, choose, then re-embed and freeze.",
-      "xpBase": 44
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q7",
@@ -1748,7 +1748,7 @@
       "hint1": "The board does not know your statutes.",
       "hint2": "A freeze keeps tomorrow’s questions on today’s map.",
       "reveal": "Board to shortlist. Labeled set to decide. Freeze so the map cannot drift.",
-      "xpBase": 40
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q8",
@@ -1758,7 +1758,7 @@
       "format": "mcq",
       "prompt": "Why freeze the embedder version after a rebuild?",
       "choices": [
-        "A quiet auto-upgrade puts new questions on a new map",
+        "Keep questions on one map",
         "Frozen models cannot answer",
         "Version pins make cosine illegal"
       ],
@@ -1767,7 +1767,7 @@
       "hint1": "Think about what happens if only the question tool moves.",
       "hint2": "A pin is an operations lock, not a math rule.",
       "reveal": "Freeze so questions and pages stay on one map until you choose to rebuild.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q9",
@@ -1778,7 +1778,7 @@
       "prompt": "Leftover points from last week’s embedder should be…",
       "choices": [
         "Scaled by 0.9 and kept",
-        "Replaced — re-embed every page",
+        "Re-embed every page",
         "Averaged with the new points"
       ],
       "answerIndex": 1,
@@ -1786,7 +1786,7 @@
       "hint1": "A scale factor is not a translation.",
       "hint2": "Averages of two maps are still two maps.",
       "reveal": "Re-embed the full corpus. Leftovers from another embedder are noise.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q10",
@@ -1805,7 +1805,7 @@
       "hint1": "You still need a labeled set to see the gap.",
       "hint2": "A board change is not a domain failure.",
       "reveal": "Train after your labeled set shows unseen language sitting in the wrong place.",
-      "xpBase": 40
+      "xpBase": 50
     }
   ]
 }

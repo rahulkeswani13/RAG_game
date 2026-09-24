@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { advanceLearnToScenario } from './param-helpers'
+import { correctAnswerText, freezeDailySeed } from './shuffle-helpers'
+
+test.beforeEach(async ({ page }) => {
+  await freezeDailySeed(page)
+})
 
 test('complete a depth-1 lesson end to end and persist progress', async ({ page }) => {
   await page.goto('/')
@@ -23,31 +28,18 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
 
-  // scenario + 3 quiz (teach path)
+  // Scenario plus three quizzes (teach path), each answered from its visible correct text.
+  const answerIds = ['rag-basics.d1.s1', 'rag-basics.d1.q1', 'rag-basics.d1.q2', 'rag-basics.d1.q3']
   for (let step = 0; step < 6; step++) {
     const ship = page.getByRole('button', { name: /^Ship$/ })
     if (!(await ship.isVisible().catch(() => false))) break
+    const answerId = answerIds[step]
+    if (answerId === undefined) break
+    await page.getByRole('button', { name: correctAnswerText(answerId), exact: true }).click()
     if (step === 0) {
-      const opt = page.getByRole('button', { name: /look up the handbook/i })
-      if (await opt.isVisible().catch(() => false)) {
-        await opt.click()
-        await expect(page.getByText('55% → 80%')).toBeVisible()
-        await expect(page.getByText('60% → 90%')).toBeVisible()
-        await expect(page.getByText(/illustrative example/i)).toHaveCount(0)
-      }
-      else {
-        await page.locator('section button').first().click().catch(async () => await page.keyboard.press('1'))
-      }
-    } else {
-      await page.locator('body').click({ position: { x: 100, y: 100 } }).catch(() => {})
-      await page.keyboard.press('1')
-      await page.waitForTimeout(150)
-      const shipEnabled = await page.getByRole('button', { name: /^Ship$/ }).isEnabled().catch(() => false)
-      if (!shipEnabled) {
-        const firstChoice = page.locator('section button').first()
-        if (await firstChoice.isVisible().catch(() => false)) await firstChoice.click().catch(() => {})
-        await page.waitForTimeout(100)
-      }
+      await expect(page.getByText('55% → 80%')).toBeVisible()
+      await expect(page.getByText('60% → 90%')).toBeVisible()
+      await expect(page.getByText(/illustrative example/i)).toHaveCount(0)
     }
     await expect(ship).toBeEnabled({ timeout: 2000 }).catch(() => {})
     await ship.click()
@@ -85,14 +77,14 @@ test('/learn redirects to /play and no-lesson depth still clears', async ({ page
   await expect(page.getByText('0.9s', { exact: true })).toBeVisible()
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 
-  await page.getByRole('button', { name: /Cut from 20 pages to 5/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('rag-basics.d4.s1'), exact: true }).click()
   await page.getByRole('button', { name: /^Ship$/ }).click()
   await page.getByRole('button', { name: /Next/ }).click()
 
   // Teach path: first three depth-4 quizzes. Click the correct text; display order is shuffled.
-  for (const choice of [/50.150ms per query/i, /Reading a long pile of retrieved pages/i, /Did the needed page make the kept-set cut/i]) {
+  for (const itemId of ['rag-basics.d4.q1', 'rag-basics.d4.q2', 'rag-basics.d4.q3']) {
     await expect(page.getByText(/check · quiz/i).first()).toBeVisible({ timeout: 5000 })
-    await page.getByRole('button', { name: choice }).click()
+    await page.getByRole('button', { name: correctAnswerText(itemId), exact: true }).click()
     const ship = page.getByRole('button', { name: /^Ship$/ })
     await expect(ship).toBeEnabled({ timeout: 2000 })
     await ship.click()
@@ -173,7 +165,7 @@ test('world 2 L1 teach-first: explain, starting scores, no lab chrome', async ({
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
   await expect(page.getByText(/found the right piece/i)).toBeVisible()
-  await page.getByRole('button', { name: /split the policy so lookup/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('chunking.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 80%')).toBeVisible()
   await expect(page.getByText('60% → 90%')).toBeVisible()
 })
@@ -230,7 +222,7 @@ test('world 3 L1 teach-first: explain, starting scores, no lab chrome', async ({
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
   await expect(page.getByText(/found the right pages/i)).toBeVisible()
-  await page.getByRole('button', { name: /place each page by what it is about/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('embeddings.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 80%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })
@@ -286,7 +278,7 @@ test('world 4 L1 teach-first: explain, starting scores, no lab chrome', async ({
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
   await expect(page.getByText(/found the right pages/i)).toBeVisible()
-  await page.getByRole('button', { name: /start at the question and take the closest pages/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('vector-search.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 80%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })
@@ -342,7 +334,7 @@ test('world 5 L1 teach-first: explain, starting scores, no lab chrome', async ({
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
   await expect(page.getByText(/found the right pages/i)).toBeVisible()
-  await page.getByRole('button', { name: /run keyword lookup beside meaning lookup/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('hybrid-rrf.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 80%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })
@@ -398,7 +390,7 @@ test('world 6 L1 teach-first: explain, starting scores, no lab chrome', async ({
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
   await expect(page.getByText(/found the right pages/i)).toBeVisible()
-  await page.getByRole('button', { name: /re-score the shortlist against this question/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('reranking.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 77%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })
@@ -456,7 +448,7 @@ test('world 7 L1 teach-first: explain, starting scores, no lab chrome', async ({
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
   await expect(page.getByText(/found the right pages/i)).toBeVisible()
-  await page.getByRole('button', { name: /rewrite it as a standalone ask/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('query-rewrite.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 77%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })
@@ -512,7 +504,7 @@ test('world 8 L1 teach-first: explain, starting scores, no lab chrome', async ({
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
-  await page.getByRole('button', { name: /score page-finding and page-sticking separately/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('eval-metrics.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 77%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })
@@ -566,7 +558,7 @@ test('world 9 L1 teach-first: explain, starting scores, no lab chrome', async ({
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
-  await page.getByRole('button', { name: /keep the write inside the pages/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('faithfulness.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 77%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })
@@ -621,7 +613,7 @@ test('world 10 L1 teach-first: explain, starting scores, no lab chrome', async (
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
-  await page.getByRole('button', { name: /pack only the few pages this ask needs/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('context-eng.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 77%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })
@@ -675,7 +667,7 @@ test('world 11 L1 teach-first: explain, starting scores, no lab chrome', async (
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
-  await page.getByRole('button', { name: /check the draft, then look again/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('agentic-rag.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 77%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })
@@ -729,7 +721,7 @@ test('world 12 L1 teach-first: explain, starting scores, no lab chrome', async (
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
   await expect(page.getByText(/higher is better/i)).toBeVisible()
   await expect(page.getByText(/55% is the starting score/i)).toBeVisible()
-  await page.getByRole('button', { name: /Hold the ship/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('production.d1.s1'), exact: true }).click()
   await expect(page.getByText('55% → 77%')).toBeVisible()
   await expect(page.getByText('60% → 80%')).toBeVisible()
 })

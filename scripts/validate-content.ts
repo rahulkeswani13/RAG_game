@@ -231,9 +231,9 @@ for (const [worldId, items] of byWorld) {
   const rate = longestCorrectRate(items)
   if (rate > 0.4) {
     findings.push({
-      level: 'warn',
+      level: 'error',
       where: worldId,
-      message: `correct option is strictly longest on ${Math.round(rate * 100)}% of mcq and scenario items (warning until the phase 2 rewrite)`,
+      message: `correct option is strictly longest on ${Math.round(rate * 100)}% of mcq and scenario items (maximum 40%)`,
     })
   }
   let lengthFlags = 0
@@ -244,9 +244,9 @@ for (const [worldId, items] of byWorld) {
     for (const wrong of pair.wrongs) {
       for (const hit of bannedDistractorHits(wrong)) {
         findings.push({
-          level: 'warn',
+          level: 'error',
           where: `${worldId}:${item.id}`,
-          message: `banned distractor "${hit}" (warning until the phase 2 rewrite)`,
+          message: `banned distractor "${hit}"`,
         })
       }
       if (absoluteWordWarning(wrong)) absoluteFlags += 1
@@ -276,9 +276,9 @@ const xpChecked = allItems.flatMap((item) => {
 const xpMiss = xpBaseMismatch(xpChecked)
 if (xpMiss.length > 0) {
   findings.push({
-    level: 'warn',
+    level: 'error',
     where: 'xpBase',
-    message: `${xpMiss.length} items do not match the 10/18/26/36/50 ladder (warning until the content rewrite)`,
+    message: `${xpMiss.length} items do not match the 10/18/26/36/50 ladder`,
   })
 }
 

@@ -22,7 +22,7 @@
       },
       "options": [
         {
-          "label": "Check the draft, then look again for the exception page",
+          "label": "Check the draft; retrieve missing exception page",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.2,
@@ -95,7 +95,7 @@
       "hint1": "Was the first grab enough?",
       "hint2": "No. The exception never arrived.",
       "reveal": "Check, then look again for the gap.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "agentic-rag.d1.s2",
@@ -111,7 +111,7 @@
       },
       "options": [
         {
-          "label": "Stop. The check passed. Write from the first grab",
+          "label": "Check passed; stop and write from pages",
           "metrics": {
             "recallAtK": 0.08,
             "faithfulness": 0.16,
@@ -184,7 +184,7 @@
       "hint1": "Did the check already pass?",
       "hint2": "Yes. Stop looking.",
       "reveal": "Pass means write, not another grab.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "agentic-rag.d1.s3",
@@ -277,7 +277,7 @@
       "hint1": "Write first or look first?",
       "hint2": "Look first, then write.",
       "reveal": "Lookup, write, check. Not memory first.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "agentic-rag.d1.q1",
@@ -309,7 +309,7 @@
       "hint1": "Ship or look again?",
       "hint2": "Look again for the gap.",
       "reveal": "Check found a hole. Retrieve it.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Look again for the missing page",
         "Ship the first write so wait stays low",
@@ -328,9 +328,9 @@
       "hint1": "More lookups?",
       "hint2": "No. The check passed.",
       "reveal": "Pass \u2192 write. Do not wander.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
-        "Stop looking and write from this pack",
+        "Stop and write from the pack",
         "Look five more times for coverage",
         "Throw the pack out and restart"
       ],
@@ -347,7 +347,7 @@
       "hint1": "Can lookup fix a shipped draft?",
       "hint2": "No. Look before you write.",
       "reveal": "Lookup first. Do not decorate memory.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "The draft is already committed before the pages arrive",
         "Lookup cannot run after a check",
@@ -366,7 +366,7 @@
       "hint1": "Gap or wander?",
       "hint2": "A real gap.",
       "reveal": "Missing page, or an ungrounded draft.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "The needed page never arrived",
         "The draft left the pages",
@@ -389,7 +389,7 @@
       "hint1": "What comes first?",
       "hint2": "The first lookup.",
       "reveal": "Look \u2192 write \u2192 check \u2192 look again if needed.",
-      "xpBase": 14,
+      "xpBase": 10,
       "steps": [
         "Look again only if a gap remains",
         "Look up pages",
@@ -414,7 +414,7 @@
       "hint1": "Which step failed?",
       "hint2": "Look, check, or stop.",
       "reveal": "Look first. Check. Stop when it holds.",
-      "xpBase": 12,
+      "xpBase": 10,
       "pairs": [
         {
           "left": "Wrote from memory first",
@@ -441,10 +441,10 @@
       "hint1": "Can it look again?",
       "hint2": "No. One pass only.",
       "reveal": "A loop can return for the gap.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
-        "It cannot return for a missing page",
-        "It never retrieves",
+        "It cannot return when a page is missing",
+        "It retrieves only one page for every request",
         "It always looks twice"
       ],
       "answerIndex": 0
@@ -460,7 +460,7 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s starting scores.",
       "reveal": "Starting find and stick \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Starting scores for the bot, not your grade",
         "A hire-bar you must clear to finish",
@@ -501,7 +501,7 @@
       },
       "options": [
         {
-          "label": "Plan the next look: first the studio name, then the owner",
+          "label": "Look up studio first, then its owner",
           "metrics": {
             "recallAtK": 0.18,
             "faithfulness": 0.14,
@@ -574,7 +574,7 @@
       "hint1": "Same string twice?",
       "hint2": "Yes. Plan the next look.",
       "reveal": "Name hop 1, then hop 2. Then call.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "agentic-rag.d2.s2",
@@ -667,7 +667,7 @@
       "hint1": "Did any lookup run?",
       "hint2": "No. The plan stayed on paper.",
       "reveal": "Run the planned looks. Then write.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "agentic-rag.d2.s3",
@@ -756,7 +756,7 @@
       "hint1": "Was weather on the plan?",
       "hint2": "No. The owner was.",
       "reveal": "Act the next planned look.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "agentic-rag.d2.q1",
@@ -769,7 +769,7 @@
       "hint1": "Paper or call?",
       "hint2": "Write it, then call it.",
       "reveal": "Name the next look. Then run it.",
-      "xpBase": 10,
+      "xpBase": 18,
       "choices": [
         "Name the next look, then run that look",
         "Write a plan and ship it as the answer",
@@ -788,7 +788,7 @@
       "hint1": "New string or same string?",
       "hint2": "A new string from hop 1.",
       "reveal": "Use what hop 1 found.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Hop 2 needs a new string from hop 1",
         "Vague strings always find owners",
@@ -807,7 +807,7 @@
       "hint1": "Did lookup run?",
       "hint2": "No. Act the plan.",
       "reveal": "Plans without calls do not retrieve.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Theater \u2014 no page arrived",
         "A finished loop",
@@ -826,7 +826,7 @@
       "hint1": "Follow weather?",
       "hint2": "No. Stay on the plan.",
       "reveal": "The next look is the owner, not weather.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Steals the next planned look",
         "Is required so the loop feels alive",
@@ -845,7 +845,7 @@
       "hint1": "Name and run?",
       "hint2": "Yes. Both.",
       "reveal": "Write the call. Then make the call.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Name the next lookup",
         "Run that lookup",
@@ -868,7 +868,7 @@
       "hint1": "What is named first?",
       "hint2": "Name hop 1 first.",
       "reveal": "Ask \u2192 name hop 1 \u2192 name hop 2 \u2192 run.",
-      "xpBase": 14,
+      "xpBase": 18,
       "steps": [
         "Run hop 1, then hop 2",
         "Read the ask",
@@ -893,7 +893,7 @@
       "hint1": "What broke?",
       "hint2": "Repeat, theater, or wander.",
       "reveal": "New string. Actual call. Stay on plan.",
-      "xpBase": 12,
+      "xpBase": 18,
       "pairs": [
         {
           "left": "Same vague string twice",
@@ -920,7 +920,7 @@
       "hint1": "Where does hop 2\u2019s string come from?",
       "hint2": "Hop 1\u2019s result.",
       "reveal": "Use the name hop 1 returned.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "What hop 1 found",
         "A random synonym of the original ask",
@@ -939,9 +939,9 @@
       "hint1": "Did the loop go away?",
       "hint2": "No. The plan steers it.",
       "reveal": "Plan steers the same loop.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
-        "The plan only chooses the next look",
+        "A plan selects the next lookup",
         "Plans replace lookup",
         "Checks are illegal after a plan"
       ],
@@ -958,7 +958,7 @@
       "hint1": "Invent hop 2?",
       "hint2": "No. Fix hop 1 first.",
       "reveal": "No name, no second look.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Stops or restates hop 1",
         "Invent hop 2 from memory",
@@ -1080,7 +1080,7 @@
       "hint1": "Can one grab finish it?",
       "hint2": "No. Hop 2 needs hop 1.",
       "reveal": "Two looks. Second uses the first.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "agentic-rag.d3.s2",
@@ -1169,7 +1169,7 @@
       "hint1": "What string should hop 2 use?",
       "hint2": "The studio name from hop 1.",
       "reveal": "Use the entity. Not the original ask.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "agentic-rag.d3.s3",
@@ -1185,7 +1185,7 @@
       },
       "options": [
         {
-          "label": "Keep each hop on its own plan; do not stitch add-ons",
+          "label": "Keep claims tied to their own pages",
           "metrics": {
             "recallAtK": 0.04,
             "faithfulness": 0.16,
@@ -1262,7 +1262,7 @@
       "hint1": "Find miss or write miss?",
       "hint2": "Write miss. Both hops arrived.",
       "reveal": "Keep add-ons on their own hops.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "agentic-rag.d3.q1",
@@ -1275,7 +1275,7 @@
       "hint1": "Why two looks?",
       "hint2": "Hop 2 depends on hop 1.",
       "reveal": "Find the entity, then look it up.",
-      "xpBase": 10,
+      "xpBase": 26,
       "choices": [
         "Hop 2 needs a fact hop 1 must find",
         "The user asked two unrelated questions",
@@ -1294,9 +1294,9 @@
       "hint1": "New entity in the string?",
       "hint2": "No. It reused the ask.",
       "reveal": "Put hop 1\u2019s name into hop 2.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
-        "Misses the entity hop 1 already found",
+        "Misses hop 1's entity",
         "Guarantees the owner page",
         "Skips the need for hop 1"
       ],
@@ -1313,7 +1313,7 @@
       "hint1": "Which hop is missing?",
       "hint2": "Hop 2 never ran.",
       "reveal": "First page arrived. Second fact was invented.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "The second needed page never arrived",
         "The first page was a duplicate",
@@ -1332,7 +1332,7 @@
       "hint1": "Did both hops arrive?",
       "hint2": "Yes. The merge failed.",
       "reveal": "Keep each hop\u2019s claim on its page.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "A Faithfulness miss on present hops",
         "A Recall@k miss",
@@ -1351,7 +1351,7 @@
       "hint1": "Dependence and a new string?",
       "hint2": "Yes. Both.",
       "reveal": "New string, and it needs hop 1.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Hop 2 uses what hop 1 found",
         "Hop 2 cannot run before hop 1",
@@ -1374,7 +1374,7 @@
       "hint1": "What is hop 1?",
       "hint2": "The studio.",
       "reveal": "Ask \u2192 studio \u2192 owner \u2192 write.",
-      "xpBase": 14,
+      "xpBase": 26,
       "steps": [
         "Write from both pages",
         "Read the ask",
@@ -1399,7 +1399,7 @@
       "hint1": "Find or stick?",
       "hint2": "Missing hop hurts find. Stitch hurts stick.",
       "reveal": "Arrive, then stay on each hop.",
-      "xpBase": 12,
+      "xpBase": 26,
       "pairs": [
         {
           "left": "Owner page never retrieved",
@@ -1426,9 +1426,9 @@
       "hint1": "Is the owner in grab 1?",
       "hint2": "Usually not.",
       "reveal": "Hop 1 cannot name hop 2 yet.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
-        "The second entity is not in the first query",
+        "First query omits the second entity",
         "Multi-hop forbids retrieval",
         "One grab always includes every entity"
       ],
@@ -1445,7 +1445,7 @@
       "hint1": "Search or invent?",
       "hint2": "Search the name.",
       "reveal": "The name is the next query.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Search that name",
         "Invent the owner from memory",
@@ -1464,7 +1464,7 @@
       "hint1": "Why later?",
       "hint2": "It needs the earlier fact.",
       "reveal": "Chain the looks. Do not guess the link.",
-      "xpBase": 10,
+      "xpBase": 26,
       "choices": [
         "A later look that needs an earlier fact",
         "Any loop that checks grounding",
@@ -1563,7 +1563,7 @@
       "hint1": "Can more looks invent an owner?",
       "hint2": "No. Stop and say so.",
       "reveal": "Refuse the claim. Do not wander.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "agentic-rag.d4.s2",
@@ -1579,7 +1579,7 @@
       },
       "options": [
         {
-          "label": "Fire the stop: the check passed, write the answer",
+          "label": "Stop after pass; write from hop 2",
           "metrics": {
             "recallAtK": 0.06,
             "faithfulness": 0.16,
@@ -1656,7 +1656,7 @@
       "hint1": "Did the check pass?",
       "hint2": "Yes. Stop the loop.",
       "reveal": "Pass \u2192 write. No bonus hop.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "agentic-rag.d4.s3",
@@ -1672,7 +1672,7 @@
       },
       "options": [
         {
-          "label": "Cap the hops. After the cap, stop and report the gap",
+          "label": "Set a hop cap; report any gap",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": 0.14,
@@ -1749,7 +1749,7 @@
       "hint1": "Unbounded loops?",
       "hint2": "No. Cap, then report the gap.",
       "reveal": "Max hops, then stop.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "agentic-rag.d4.q1",
@@ -1762,7 +1762,7 @@
       "hint1": "Why stop?",
       "hint2": "Pass, cap, or refuse.",
       "reveal": "Enough, max hops, or cannot help.",
-      "xpBase": 10,
+      "xpBase": 36,
       "choices": [
         "A written reason to end the loop",
         "A vibe that the demo is long enough",
@@ -1781,9 +1781,9 @@
       "hint1": "Invent to exit?",
       "hint2": "No. Refuse the claim.",
       "reveal": "Stop. Do not fabricate the hop.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
-        "Stop and say the pages do not name an owner",
+        "Stop; the pages do not name an owner",
         "Invent the owner so the loop ends cleanly",
         "Remove the cap and continue"
       ],
@@ -1800,7 +1800,7 @@
       "hint1": "Bonus hop?",
       "hint2": "No. Write.",
       "reveal": "Pass is a stop. Then write.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Write the answer",
         "Schedule one more hop for coverage",
@@ -1819,7 +1819,7 @@
       "hint1": "Will luck replace a cap?",
       "hint2": "No. Cap the hops.",
       "reveal": "Max hops, then report the gap.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Wait and bill climb on a repeating miss",
         "Caps are illegal on tool loops",
@@ -1838,7 +1838,7 @@
       "hint1": "Which two?",
       "hint2": "Pass, or refuse at cap.",
       "reveal": "Enough pages, or cannot help.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "The check passed",
         "The cap hit and pages still cannot help",
@@ -1861,7 +1861,7 @@
       "hint1": "Last step?",
       "hint2": "Refuse the claim.",
       "reveal": "Hops \u2192 check \u2192 cap \u2192 refuse.",
-      "xpBase": 14,
+      "xpBase": 36,
       "steps": [
         "Refuse the owner claim",
         "Run the planned hops",
@@ -1886,7 +1886,7 @@
       "hint1": "Why each stop?",
       "hint2": "Enough, max, cannot help.",
       "reveal": "Pass writes. Cap reports. Gap refuses.",
-      "xpBase": 12,
+      "xpBase": 36,
       "pairs": [
         {
           "left": "Check passed",
@@ -1913,9 +1913,9 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s wait and bill.",
       "reveal": "Starting speed and cost \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
-        "Wait and bill for this loop \u2014 the bot now, not your grade",
+        "The bot's current wait and bill",
         "A hire-bar you must clear to finish",
         "Proof more hops are free"
       ],
@@ -1932,7 +1932,7 @@
       "hint1": "Stop without a check?",
       "hint2": "No. That ships a miss.",
       "reveal": "Check, then stop. Do not skip the check.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "You ship an ungrounded write",
         "Checks are only for one-shot RAG",
@@ -1951,7 +1951,7 @@
       "hint1": "How does a loop end?",
       "hint2": "Pass, cap, or refuse.",
       "reveal": "Enough, max, or cannot help. No invention.",
-      "xpBase": 10,
+      "xpBase": 36,
       "choices": [
         "End on enough support, a cap, or a refuse",
         "End by inventing the missing hop",
@@ -2054,7 +2054,7 @@
       "hint1": "Final sentence enough?",
       "hint2": "No. Score the path too.",
       "reveal": "Needed hops. On-time stop. Grounded write.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "agentic-rag.d5.s2",
@@ -2155,7 +2155,7 @@
       "hint1": "Is more hops better?",
       "hint2": "No. Useful hops are.",
       "reveal": "Score reasons, not length.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "agentic-rag.d5.s3",
@@ -2252,7 +2252,7 @@
       "hint1": "Same ending, which path?",
       "hint2": "The planned one.",
       "reveal": "Prefer planned hops and an on-time stop.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "agentic-rag.d5.q1",
@@ -2265,7 +2265,7 @@
       "hint1": "Path or last line?",
       "hint2": "The path too.",
       "reveal": "Hops, stop, write. Not the last line only.",
-      "xpBase": 10,
+      "xpBase": 50,
       "choices": [
         "Score useful hops, the stop, and the write",
         "Score only the final sentence",
@@ -2284,7 +2284,7 @@
       "hint1": "Does the ending waive the path?",
       "hint2": "No. Dummy hops fail.",
       "reveal": "Path score catches useless looks.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Fail the path score",
         "Pass, because the ending was grounded",
@@ -2303,7 +2303,7 @@
       "hint1": "What gets gamed?",
       "hint2": "Hop count.",
       "reveal": "Count reasons, not hops.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Add dummy looks",
         "Stop earlier",
@@ -2322,7 +2322,7 @@
       "hint1": "Which path?",
       "hint2": "Planned, on-time stop.",
       "reveal": "Same write. Better path wins.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Followed the plan and stopped on time",
         "Took more hops",
@@ -2341,7 +2341,7 @@
       "hint1": "Reason and stop?",
       "hint2": "Yes. Both.",
       "reveal": "Useful hops. Lawful stop.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Each look had a reason",
         "The stop was lawful",
@@ -2364,7 +2364,7 @@
       "hint1": "What is scored last?",
       "hint2": "The write.",
       "reveal": "Plan \u2192 hop reasons \u2192 stop \u2192 write.",
-      "xpBase": 14,
+      "xpBase": 50,
       "steps": [
         "Score the final write",
         "Read the planned hops",
@@ -2389,7 +2389,7 @@
       "hint1": "What fails each?",
       "hint2": "Path, stop, ending-only.",
       "reveal": "Reasons, on-time stop, not last-line-only.",
-      "xpBase": 12,
+      "xpBase": 50,
       "pairs": [
         {
           "left": "Four dummy hops",
@@ -2416,7 +2416,7 @@
       "hint1": "When do dummy hops hurt?",
       "hint2": "During the loop.",
       "reveal": "Score the path when it runs.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Dummy hops already cost wait and bill",
         "Path scores are illegal at run time",
@@ -2435,7 +2435,7 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s starting scores.",
       "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Starting Recall@k and Faithfulness for the bot, not your grade",
         "A hire-bar you must clear to finish the level",
@@ -2454,7 +2454,7 @@
       "hint1": "What three?",
       "hint2": "Needed hops, on-time stop, grounded write.",
       "reveal": "Path, stop, write. All three.",
-      "xpBase": 10,
+      "xpBase": 50,
       "choices": [
         "Needed hops, on-time stop, and a grounded write",
         "A long trace and a fluent ending",

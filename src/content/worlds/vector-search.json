@@ -64,7 +64,7 @@
           }
         },
         {
-          "label": "Walk every page twice so nothing is missed",
+          "label": "Scan every stored page for every question",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": 0,
@@ -76,19 +76,19 @@
             "lines": [
               {
                 "label": "Checked",
-                "text": "Every handbook page, twice."
+                "text": "Every handbook page, on each question."
               },
               {
                 "label": "1",
                 "text": "Refunds: 30 days, after the long walk."
               }
             ],
-            "consequence": "The same page arrives, and the wait doubles."
+            "consequence": "The same page arrives after an expensive full scan."
           }
         }
       ],
       "explanation": "Nearest pages already sit by the question. A full walk is exact and slow.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "vector-search.d1.s2",
@@ -166,7 +166,7 @@
         }
       ],
       "explanation": "Popularity is not closeness. Nearest neighbors are the pages next to the question.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "vector-search.d1.s3",
@@ -248,7 +248,7 @@
         }
       ],
       "explanation": "A page that is not near the question cannot be a nearest neighbor.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "vector-search.d1.q1",
@@ -276,7 +276,7 @@
       "explanation": "Nearby already means alike. A full walk repeats work you do not need.",
       "xpBase": 10,
       "choices": [
-        "The closest pages are the nearest neighbors",
+        "Avoid scanning the full pile",
         "Distant pages are always newer",
         "The pile shrinks when you wait"
       ],
@@ -290,10 +290,10 @@
       "format": "mcq",
       "prompt": "k in this world is\u2026",
       "explanation": "k is how many nearest pages you keep for the write.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "How long the filename is",
-        "How many nearest pages you keep",
+        "How many pages to keep",
         "How many writers you hire"
       ],
       "answerIndex": 1
@@ -325,7 +325,7 @@
       "xpBase": 10,
       "choices": [
         "Required for honesty",
-        "Exact and slow as the pile grows",
+        "Exact, but slower at scale",
         "Faster than looking nearby"
       ],
       "answerIndex": 1
@@ -338,7 +338,7 @@
       "format": "multi",
       "prompt": "Pick TWO pages that should sit near a money-back question.",
       "explanation": "Close means the same idea, not the same folder.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Refund window",
         "SSH key rotation",
@@ -358,7 +358,7 @@
       "format": "ordering",
       "prompt": "Put nearest-neighbor lookup in order.",
       "explanation": "Place, start at the question, take the closest k, then write.",
-      "xpBase": 14,
+      "xpBase": 10,
       "steps": [
         "Read the nearest pages as the answer sources",
         "Give every page a meaning point",
@@ -380,7 +380,7 @@
       "format": "matching",
       "prompt": "Match each search idea to its meaning.",
       "explanation": "Nearby is alike. k is the cut. A full walk is exact and slow.",
-      "xpBase": 12,
+      "xpBase": 10,
       "pairs": [
         {
           "left": "Nearby",
@@ -406,7 +406,7 @@
       "explanation": "If you do not look nearby, closeness cannot help.",
       "xpBase": 10,
       "choices": [
-        "Search walked a folder instead of nearby points",
+        "Search missed the neighbor",
         "The page title was too short",
         "The writer refused citations"
       ],
@@ -420,9 +420,9 @@
       "format": "mcq",
       "prompt": "A brand-new page should be findable by\u2026",
       "explanation": "Place it by meaning. Then nearby lookup can reach it.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
-        "Sitting near pages it resembles",
+        "Being placed near similar pages",
         "Always the first folder",
         "Staying off the map"
       ],
@@ -512,7 +512,7 @@
         }
       ],
       "explanation": "A full scan grows with the pile. An index lets search skip most pages.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "vector-search.d2.s2",
@@ -598,7 +598,7 @@
         }
       ],
       "explanation": "Copies are not an index. Organize the points, then skip the rest.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "vector-search.d2.s3",
@@ -680,7 +680,7 @@
         }
       ],
       "explanation": "A flat store is fine on a small pile. Organization pays off when compares explode.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "vector-search.d2.q1",
@@ -692,7 +692,7 @@
       "explanation": "A map of the points so search can skip most pages.",
       "xpBase": 18,
       "choices": [
-        "A map of the points so search can skip pages",
+        "A map for nearby points",
         "A second copy of every page",
         "A synonym list for titles"
       ],
@@ -709,7 +709,7 @@
       "xpBase": 18,
       "choices": [
         "Pages shrink when libraries grow",
-        "Compares grow in lockstep with pages",
+        "Work rises with page count",
         "Indexes refuse large libraries"
       ],
       "answerIndex": 1
@@ -740,8 +740,8 @@
       "explanation": "Similar pages share a group. Open only the promising groups.",
       "xpBase": 18,
       "choices": [
-        "Opening only the promising groups",
-        "Rewriting every title",
+        "Checking likely groups",
+        "Rewriting every page title",
         "Hiding the question"
       ],
       "answerIndex": 0
@@ -754,7 +754,7 @@
       "format": "multi",
       "prompt": "Pick TWO index shapes taught at this altitude.",
       "explanation": "Graph hops and cluster buckets skip work. A flat store still scans.",
-      "xpBase": 20,
+      "xpBase": 18,
       "choices": [
         "Neighbor graph",
         "Cluster buckets",
@@ -774,7 +774,7 @@
       "format": "ordering",
       "prompt": "Order a safe move off a failing full scan.",
       "explanation": "See the wait, pick a shape, build the map, then search inside it.",
-      "xpBase": 22,
+      "xpBase": 18,
       "steps": [
         "Search inside the organized set",
         "Notice compares grow with the pile",
@@ -796,7 +796,7 @@
       "format": "matching",
       "prompt": "Match each store to its move.",
       "explanation": "Flat scans. Graphs hop. Buckets open groups.",
-      "xpBase": 20,
+      "xpBase": 18,
       "pairs": [
         {
           "left": "Flat store",
@@ -822,7 +822,7 @@
       "explanation": "Linear cost. No mercy.",
       "xpBase": 18,
       "choices": [
-        "About twice the compares",
+        "About double",
         "The same effort",
         "Half the effort"
       ],
@@ -854,7 +854,7 @@
       "explanation": "Storage without a skip map. Build an index instead.",
       "xpBase": 18,
       "choices": [
-        "Not an index \u2014 you still walk both copies",
+        "Still scans both copies",
         "The recommended first index",
         "Required before every query"
       ],
@@ -984,7 +984,7 @@
         }
       ],
       "explanation": "ANN trades a little Recall@k for much less wait. Measure both.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "vector-search.d3.s2",
@@ -1070,7 +1070,7 @@
         }
       ],
       "explanation": "Width buys Recall@k back. Pin the smallest width that still clears.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "vector-search.d3.s3",
@@ -1156,7 +1156,7 @@
         }
       ],
       "explanation": "On a tiny pile, exact search is simpler and correct.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "vector-search.d3.q1",
@@ -1166,7 +1166,7 @@
       "format": "mcq",
       "prompt": "ANN in this world means\u2026",
       "explanation": "Approximate nearest neighbors: fast, not exact.",
-      "xpBase": 24,
+      "xpBase": 26,
       "choices": [
         "Approximate nearest neighbors \u2014 fast, not exact",
         "A guaranteed full scan",
@@ -1182,10 +1182,10 @@
       "format": "mcq",
       "prompt": "Exact nearest-neighbor search is slow at scale because\u2026",
       "explanation": "Every query compares against all stored pages.",
-      "xpBase": 24,
+      "xpBase": 26,
       "choices": [
-        "Every query compares against all stored pages",
-        "Distance math overflows",
+        "Every query scans all stored pages",
+        "Distance math grows exponentially with the library size",
         "Indexes cannot store numbers"
       ],
       "answerIndex": 0
@@ -1198,9 +1198,9 @@
       "format": "mcq",
       "prompt": "Approximate search trades\u2026",
       "explanation": "Skip most compares. Miss a rare neighbor. Save wait.",
-      "xpBase": 24,
+      "xpBase": 26,
       "choices": [
-        "A little Recall@k for much less wait",
+        "Some recall for lower wait",
         "Storage for security patches",
         "Faithfulness for a longer window"
       ],
@@ -1214,9 +1214,9 @@
       "format": "mcq",
       "prompt": "Recall@k here asks\u2026",
       "explanation": "Did the needed page make the cut after search?",
-      "xpBase": 24,
+      "xpBase": 26,
       "choices": [
-        "Did the needed page make the cut?",
+        "Was the page in the top k?",
         "How long the first word took",
         "Whether the filename is short"
       ],
@@ -1250,7 +1250,7 @@
       "format": "ordering",
       "prompt": "Order a disciplined move to approximate search.",
       "explanation": "Score exact first, ship the skip index, widen until you clear, then pin.",
-      "xpBase": 28,
+      "xpBase": 26,
       "steps": [
         "Pin the smallest width that still clears",
         "Record exact-search scores on your questions",
@@ -1296,10 +1296,10 @@
       "format": "mcq",
       "prompt": "Faithfulness after a faster index still asks\u2026",
       "explanation": "Speed does not excuse a write that leaves the pages.",
-      "xpBase": 24,
+      "xpBase": 26,
       "choices": [
         "Whether the write stayed on the pages you fetched",
-        "Whether the index used more RAM",
+        "Whether a faster index used more RAM but kept answers grounded",
         "Whether the filename changed"
       ],
       "answerIndex": 0
@@ -1312,9 +1312,9 @@
       "format": "mcq",
       "prompt": "Your corpus is 800 pages and traffic is tiny. Sensible choice?",
       "explanation": "Approximation buys nothing. Exact scan wins on simplicity.",
-      "xpBase": 24,
+      "xpBase": 26,
       "choices": [
-        "Exact scan \u2014 approximation buys nothing here",
+        "Use an exact scan",
         "A skip index for future-proofing",
         "Random sampling to save microseconds"
       ],
@@ -1328,11 +1328,11 @@
       "format": "mcq",
       "prompt": "A green wait dashboard after ANN is\u2026",
       "explanation": "Speed is not proof the needed page arrived.",
-      "xpBase": 24,
+      "xpBase": 26,
       "choices": [
         "Not proof Recall@k held \u2014 measure your questions",
         "Proof no neighbor was missed",
-        "A reason to skip Faithfulness"
+        "A reason to skip Faithfulness since search is much faster"
       ],
       "answerIndex": 0
     },
@@ -1392,7 +1392,7 @@
           }
         },
         {
-          "label": "Delete the other tenant\u2019s corpus tonight",
+          "label": "Keep shared search and trust the writer to remove unauthorized pages",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": 0.05,
@@ -1408,15 +1408,15 @@
               },
               {
                 "label": "Missing",
-                "text": "Tenant B users lose their own pages."
+                "text": "Tenant B’s page reached the writer before removal."
               }
             ],
-            "consequence": "Isolation by deletion breaks the other tenant."
+            "consequence": "The other tenant’s page reaches the writer before the writer can ignore it."
           }
         }
       ],
       "explanation": "Hard rules belong in the search. A polite write is not a filter.",
-      "xpBase": 46,
+      "xpBase": 36,
       "hint1": "The leak happened at retrieve, not in the sentence.",
       "hint2": "Do not trust the writer to hide a page that already arrived.",
       "reveal": "Filter by tenant when you search so illegal pages never make the shortlist."
@@ -1501,7 +1501,7 @@
         }
       ],
       "explanation": "Postfilter after a small k starves the shortlist. Filter first.",
-      "xpBase": 46,
+      "xpBase": 36,
       "hint1": "The legal pages exist. They were never in the ten.",
       "hint2": "Dropping after a tiny shortlist cannot invent missing neighbors.",
       "reveal": "Apply the region before you trust the shortlist, or scan the allowed set."
@@ -1590,7 +1590,7 @@
         }
       ],
       "explanation": "A bigger net still misses pages the filter never steered toward.",
-      "xpBase": 46,
+      "xpBase": 36,
       "hint1": "A huge over-fetch is still a guess after the fact.",
       "hint2": "Do not drop the rule to fill the list.",
       "reveal": "Steer search with the rule. Over-fetch is a patch, not a promise."
@@ -1603,7 +1603,7 @@
       "format": "mcq",
       "prompt": "Hard rules like tenant and who-may-see belong\u2026",
       "explanation": "Apply them when you search so illegal pages never arrive.",
-      "xpBase": 30,
+      "xpBase": 36,
       "choices": [
         "In the search, before the shortlist is trusted",
         "Only in a footnote",
@@ -1622,9 +1622,9 @@
       "format": "mcq",
       "prompt": "Search then drop after the nearest ten often yields\u2026",
       "explanation": "If almost none of the ten pass, you starve \u2014 even when matches exist.",
-      "xpBase": 32,
+      "xpBase": 36,
       "choices": [
-        "Fewer than k survivors \u2014 or none",
+        "Fewer than k or none",
         "A guaranteed full legal ten",
         "Zero extra wait, always"
       ],
@@ -1641,7 +1641,7 @@
       "format": "mcq",
       "prompt": "A tiny allowed set after a hard filter is often best served by\u2026",
       "explanation": "Scan exactly what qualifies. Skipping is for huge piles.",
-      "xpBase": 32,
+      "xpBase": 36,
       "choices": [
         "Scanning just those pages",
         "A global skip with no rule",
@@ -1660,9 +1660,9 @@
       "format": "mcq",
       "prompt": "Over-fetch then drop is\u2026",
       "explanation": "It can help a mild filter. It does not guarantee the legal neighbors.",
-      "xpBase": 30,
+      "xpBase": 36,
       "choices": [
-        "A workaround, not a guarantee",
+        "A limited workaround",
         "The only correct filter",
         "Free wait and a smaller bill"
       ],
@@ -1679,7 +1679,7 @@
       "format": "multi",
       "prompt": "Pick TWO failures of search-then-drop on a sharp rule.",
       "explanation": "You under-return, and legal neighbors never enter.",
-      "xpBase": 30,
+      "xpBase": 36,
       "choices": [
         "Fewer than k legal pages come back",
         "Legal neighbors outside the shortlist are missed",
@@ -1727,7 +1727,7 @@
       "format": "matching",
       "prompt": "Match each move to its result.",
       "explanation": "Filter first keeps legal pages. Postfilter starves. A prompt is not a rule.",
-      "xpBase": 32,
+      "xpBase": 36,
       "pairs": [
         {
           "left": "Filter first",
@@ -1754,10 +1754,10 @@
       "format": "mcq",
       "prompt": "Speed and cost in this altitude track\u2026",
       "explanation": "Wrong order wastes compares. A full allowed-set scan can be cheaper than a starved over-fetch.",
-      "xpBase": 30,
+      "xpBase": 36,
       "choices": [
-        "Wait and what you paid to compare pages",
-        "How colorful the map looks",
+        "Wait and comparison cost",
+        "How many groups the index visits",
         "Whether the filename is short"
       ],
       "answerIndex": 0,
@@ -1773,10 +1773,10 @@
       "format": "mcq",
       "prompt": "Why not leave access checks to the writer?",
       "explanation": "Once a page is in the window, it can be quoted. The leak already happened.",
-      "xpBase": 34,
+      "xpBase": 36,
       "choices": [
         "The page already reached the write",
-        "Writers cannot read pages",
+        "The writer can verify tenant access before quoting",
         "Filters are illegal"
       ],
       "answerIndex": 0,
@@ -1792,9 +1792,9 @@
       "format": "mcq",
       "prompt": "A date rule that keeps 80% of pages is milder than a tenant rule that keeps 0.1%. The milder rule\u2026",
       "explanation": "Mild filters are less likely to empty a postfilter. Sharp ones starve.",
-      "xpBase": 34,
+      "xpBase": 36,
       "choices": [
-        "Is less likely to empty a search-then-drop shortlist",
+        "Less likely to empty the shortlist",
         "Makes postfilter safer than filter-first, always",
         "Removes the need to measure wait"
       ],
@@ -1891,7 +1891,7 @@
         }
       ],
       "explanation": "HNSW spends RAM for hop search. Widen until your questions clear.",
-      "xpBase": 52,
+      "xpBase": 50,
       "hint1": "RAM is available. Wait is not.",
       "hint2": "One cluster is not a measured width.",
       "reveal": "HNSW, then widen hop search on your labeled set."
@@ -1984,7 +1984,7 @@
         }
       ],
       "explanation": "IVF spends cluster training, not graph links. Visit more groups to buy recall.",
-      "xpBase": 52,
+      "xpBase": 50,
       "hint1": "Memory is the constraint, not fashion.",
       "hint2": "Deleting pages is not an index.",
       "reveal": "IVF, then raise groups visited until the bars hold."
@@ -2069,7 +2069,7 @@
         }
       ],
       "explanation": "A tiny allowed set does not hop well on a huge shared graph. Isolate or scan that set.",
-      "xpBase": 52,
+      "xpBase": 50,
       "hint1": "Selectivity is the bug, not encryption.",
       "hint2": "A late drop on a shared graph still starves or leaks.",
       "reveal": "Per-tenant indexes, or an exact scan of that tenant."
@@ -2082,7 +2082,7 @@
       "format": "mcq",
       "prompt": "HNSW in this world is\u2026",
       "explanation": "The neighbor-graph index. Hops, extra RAM, high recall.",
-      "xpBase": 38,
+      "xpBase": 50,
       "choices": [
         "A neighbor-graph index that hops toward the query",
         "A cluster-bucket index",
@@ -2101,7 +2101,7 @@
       "format": "mcq",
       "prompt": "IVF in this world is\u2026",
       "explanation": "Cluster buckets. Search a few groups. Cheaper memory.",
-      "xpBase": 38,
+      "xpBase": 50,
       "choices": [
         "A cluster-bucket index \u2014 visit promising groups",
         "A layered hop graph",
@@ -2120,7 +2120,7 @@
       "format": "mcq",
       "prompt": "Widening HNSW hop search or visiting more IVF groups primarily\u2026",
       "explanation": "More candidates, more Recall@k, more wait.",
-      "xpBase": 38,
+      "xpBase": 50,
       "choices": [
         "Raises Recall@k and wait",
         "Shrinks the corpus",
@@ -2139,7 +2139,7 @@
       "format": "multi",
       "prompt": "Pick TWO cases where exact scan still wins.",
       "explanation": "Small piles and tiny filtered sets shrink N until a scan is simpler.",
-      "xpBase": 42,
+      "xpBase": 50,
       "choices": [
         "Hundreds of pages in memory",
         "A hard filter that leaves a tiny allowed set",
@@ -2162,7 +2162,7 @@
       "format": "mcq",
       "prompt": "HNSW\u2019s extra memory beyond the raw points comes from\u2026",
       "explanation": "Each point keeps neighbor links. That is the RAM bill.",
-      "xpBase": 38,
+      "xpBase": 50,
       "choices": [
         "Neighbor link lists",
         "A second copy of every page",
@@ -2181,7 +2181,7 @@
       "format": "ordering",
       "prompt": "Order a disciplined index pick at scale.",
       "explanation": "Size and filters first, pick the family, widen on your questions, then pin.",
-      "xpBase": 44,
+      "xpBase": 50,
       "steps": [
         "Pin the smallest width that still clears",
         "Note corpus size, RAM, and filter sharpness",
@@ -2206,7 +2206,7 @@
       "format": "matching",
       "prompt": "Match each tool to its job.",
       "explanation": "HNSW hops. IVF groups. Exact scan is ground truth on small N.",
-      "xpBase": 40,
+      "xpBase": 50,
       "pairs": [
         {
           "left": "HNSW",
@@ -2233,10 +2233,10 @@
       "format": "mcq",
       "prompt": "Why split extreme tenants into their own indexes?",
       "explanation": "A shared hop plus a late drop starves or leaks when each tenant is a speck.",
-      "xpBase": 38,
+      "xpBase": 50,
       "choices": [
         "A shared graph plus a late drop starves or leaks",
-        "Tenants dislike their own URLs",
+        "One index per tenant duplicates vectors and raises the storage bill",
         "Exact scan becomes illegal"
       ],
       "answerIndex": 0,
@@ -2252,7 +2252,7 @@
       "format": "mcq",
       "prompt": "A public speed chart is best treated as\u2026",
       "explanation": "Other people\u2019s hardware and data. Your questions decide.",
-      "xpBase": 38,
+      "xpBase": 50,
       "choices": [
         "A starting guess \u2014 re-score on your questions",
         "A ship verdict",
@@ -2271,9 +2271,9 @@
       "format": "mcq",
       "prompt": "After you change hop width or groups visited, you should\u2026",
       "explanation": "The recall-wait curve moves. Pin only after your questions clear.",
-      "xpBase": 40,
+      "xpBase": 50,
       "choices": [
-        "Re-score Recall@k on your labeled questions",
+        "Recheck Recall@k on labeled queries",
         "Assume last month\u2019s width still holds",
         "Turn filters off to keep the list full"
       ],

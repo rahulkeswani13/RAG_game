@@ -1,17 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { advanceLearnToScenario } from './param-helpers'
-
-function todayKey() {
-  const today = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
-}
+import { correctAnswerText, FIXED_TEST_DAY_KEY, freezeDailySeed } from './shuffle-helpers'
 
 test('double-click Ship grades once (no second XP enter)', async ({ page }) => {
+  await freezeDailySeed(page)
   await page.goto('/world/rag-basics/play/4')
   await advanceLearnToScenario(page, 'rag-basics', 4)
   await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
-  await page.getByRole('button', { name: /Cut from 20 pages to 5/i }).click()
+  await page.getByRole('button', { name: correctAnswerText('rag-basics.d4.s1'), exact: true }).click()
   const ship = page.getByRole('button', { name: /^Ship$/ })
   await expect(ship).toBeEnabled()
   await ship.dblclick()
@@ -23,8 +19,8 @@ test('double-click Ship grades once (no second XP enter)', async ({ page }) => {
 })
 
 test('cleared numeric field keeps Ship disabled', async ({ page }) => {
+  await freezeDailySeed(page)
   await page.goto('/')
-  const key = todayKey()
   await page.evaluate((blob) => {
     localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress: blob }, version: 3 }))
   }, {
@@ -39,7 +35,7 @@ test('cleared numeric field keeps Ship disabled', async ({ page }) => {
     settings: { sound: false, theme: 'dark' },
     stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
     lessonsSeen: {},
-    misses: [{ itemId: 'eval-metrics.d4.q11', tag: 'seed', due: key, created: key, box: 1 }],
+    misses: [{ itemId: 'eval-metrics.d4.q11', tag: 'seed', due: FIXED_TEST_DAY_KEY, created: FIXED_TEST_DAY_KEY, box: 1 }],
     bossesRubric: {},
     gauntletBest: {},
   })

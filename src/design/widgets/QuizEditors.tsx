@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CANONICAL_PIPELINE_STAGES, pipelineOrder } from '../../content/schema'
-import { choiceOrder } from '../../game/engine/shuffle'
+import { choiceOrder, toOriginalIndex } from '../../game/engine/shuffle'
 import { dayKey } from '../../game/progression/streaks'
 import { parseNumericInput } from '../../game/engine/play-input'
 
@@ -13,24 +13,28 @@ import { parseNumericInput } from '../../game/engine/play-input'
 export const PIPELINE_STAGES = CANONICAL_PIPELINE_STAGES
 
 /** Sort chips into 2-3 named buckets. Value: Record<chipIndex, bucketIndex>. */
-export function BucketsEditor({ item, locked, value, onChange }: { item: { buckets: { label: string }[]; chips: { label: string; to: number }[] }; locked: boolean; value: Record<number, number> | null; onChange: (v: Record<number, number>) => void }) {
+export function BucketsEditor({ item, locked, value, onChange }: { item: { id?: string; buckets: { label: string }[]; chips: { label: string; to: number }[] }; locked: boolean; value: Record<number, number> | null; onChange: (v: Record<number, number>) => void }) {
   const current = value ?? {}
   const chipsLen = item?.chips?.length ?? 0
+  const displayOrder = choiceOrder(item.id ?? 'buckets', chipsLen, dayKey(new Date()))
   if (chipsLen === 0 || !item.buckets?.length) return <p className="font-code text-xs text-mid">Nothing to sort.</p>
-  const assign = (chip: number, bucket: number) => {
+  const assign = (displayIndex: number, bucket: number) => {
     if (locked) return
-    onChange({ ...current, [chip]: bucket })
+    const originalIndex = toOriginalIndex(displayOrder, displayIndex)
+    onChange({ ...current, [originalIndex]: bucket })
   }
   return (
     <div className="grid gap-3">
       <div className="grid gap-2" role="group" aria-label="cards to sort">
-        {item.chips.map((c, i) => {
-          const placedAt = current[i]
+        {displayOrder.map((originalIndex, displayIndex) => {
+          const c = item.chips[originalIndex]
+          if (c === undefined) return null
+          const placedAt = current[originalIndex]
           const placed = placedAt != null ? item.buckets[placedAt]?.label : null
           const needsHome = placed == null
           const inRightBucket = placedAt === c.to
           return (
-            <div key={i} data-testid="bucket-chip" className={`rounded-sm border p-2.5 font-ui text-sm leading-snug ${needsHome && !locked ? 'border-generation/60 bg-generation/5' : inRightBucket ? 'border-evalmint/60 bg-evalmint/5' : 'border-danger/50 bg-danger/5'}`}>
+            <div key={originalIndex} data-testid="bucket-chip" data-chip-index={originalIndex} className={`rounded-sm border p-2.5 font-ui text-sm leading-snug ${needsHome && !locked ? 'border-generation/60 bg-generation/5' : inRightBucket ? 'border-evalmint/60 bg-evalmint/5' : 'border-danger/50 bg-danger/5'}`}>
               <span>{c.label}</span>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {needsHome ? (
@@ -45,7 +49,7 @@ export function BucketsEditor({ item, locked, value, onChange }: { item: { bucke
                     key={bi}
                     disabled={!needsHome}
                     aria-label={`sort "${c.label}" into ${b.label}`}
-                    onClick={() => assign(i, bi)}
+                    onClick={() => assign(displayIndex, bi)}
                     className="press min-h-11 rounded-sm border border-line bg-raised px-2.5 py-1 font-code text-[11px] font-semibold text-hi hover:border-mid disabled:hidden"
                   >
                     {b.label}
@@ -125,7 +129,7 @@ export function ClozeEditor({ item, locked, value, onChange }: { item: { id?: st
 /**
  * Arrange the canonical RAG pipeline stages. Value: stage-id array.
  * Drag-and-drop with the same splice semantics as OrderingEditor.
- * Shuffles once on mount via useState initializer (pure during render).
+ * Shows a daily seeded starting order; grading keeps using the canonical stages.
  */
 export function StagesEditor({
   item,
@@ -133,20 +137,15 @@ export function StagesEditor({
   value,
   onChange,
 }: {
-  item?: { steps?: string[] }
+  item?: { id?: string; steps?: string[] }
   locked: boolean
   value: string[] | null
   onChange: (v: string[]) => void
 }) {
   const canonical = pipelineOrder(item)
-  const [initialOrder] = useState(() => {
-    const arr = [...canonical]
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]]
-    }
-    return arr
-  })
+  const initialOrder = choiceOrder(item?.id ?? 'pipeline-stages', canonical.length, dayKey(new Date()))
+    .map((originalIndex) => canonical[originalIndex])
+    .filter((stage): stage is string => stage !== undefined)
   const order = value ?? initialOrder
   const allowed = new Set(canonical)
   const safeOrder = order.filter((s) => allowed.has(s))
@@ -502,10 +501,11 @@ export function ScatterEditor({ item, locked, value, onChange }: { item: { chips
 export function MatchingEditor({ item, locked, spoil = true, value, onChange }: { item: { id: string; pairs: { left: string; right: string }[] }; locked: boolean; spoil?: boolean; value: Record<number, number> | null; onChange: (v: Record<number, number>) => void }) {
   const pairLen = item?.pairs?.length ?? 0
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null)
+  const day = dayKey(new Date())
 
   const displayOrder = useMemo(
-    () => choiceOrder(item.id || 'matching', pairLen, dayKey(new Date())),
-    [item.id, pairLen],
+    () => choiceOrder(item.id || 'matching', pairLen, day),
+    [item.id, pairLen, day],
   )
 
   const current = value ?? {}

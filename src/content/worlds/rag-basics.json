@@ -92,7 +92,7 @@
         }
       ],
       "explanation": "Look up first, then write.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.s2",
@@ -178,7 +178,7 @@
         }
       ],
       "explanation": "Update the source you look at. Fresh pages, right answers.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.s3",
@@ -252,7 +252,7 @@
         }
       ],
       "explanation": "A few relevant pages beat a pile of paper. Look up, then trim.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.q1",
@@ -280,9 +280,9 @@
       "prompt": "Why shouldn’t an assistant trust only its training memory?",
       "choices": [
         "Memory can be old or invented",
-        "Memory uses too many colors",
-        "Documents are always boring",
-        "Assistants refuse questions"
+        "The model updates stored facts after every request",
+        "Training data can be searched without a separate index",
+        "A prompt can rewrite the model’s stored knowledge"
       ],
       "answerIndex": 0,
       "explanation": "Trained memory can be stale or invented. Looking things up grounds the answer.",
@@ -315,7 +315,7 @@
       "choices": [
         "A type of shoe",
         "Where a fact came from",
-        "A computer game",
+        "A file format such as a PDF document",
         "A branding slogan"
       ],
       "answerIndex": 1,
@@ -340,7 +340,7 @@
         2
       ],
       "explanation": "Facts come from current, checkable pages — not fiction or last year’s guess.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.q6",
@@ -362,7 +362,7 @@
         3
       ],
       "explanation": "Question → look up → answer → show your source. RAG in four steps.",
-      "xpBase": 14
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.q7",
@@ -386,7 +386,7 @@
         }
       ],
       "explanation": "The loop is a small team: look up, write, verify.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.q8",
@@ -399,7 +399,7 @@
         "Perfect forever",
         "Wrong in the same way",
         "Automatically fixed",
-        "Louder than before"
+        "More trustworthy because it cites a page"
       ],
       "answerIndex": 1,
       "explanation": "Bad sources poison good answers. Garbage in, garbage out.",
@@ -415,7 +415,7 @@
       "choices": [
         "A pause",
         "An open-book check",
-        "A louder voice",
+        "A more confident answer",
         "A guessing contest"
       ],
       "answerIndex": 1,
@@ -450,7 +450,7 @@
       "tags": [
         "retrieval"
       ],
-      "xpBase": 20,
+      "xpBase": 10,
       "steps": [
         "Hear the question",
         "Look up pages",
@@ -542,7 +542,7 @@
         }
       ],
       "explanation": "Give it the source to look up. Pleading with a prompt does not add missing pages.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.s2",
@@ -628,7 +628,7 @@
         }
       ],
       "explanation": "Update the index, not the model. Fresh pages without a retraining cycle.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.s3",
@@ -706,7 +706,7 @@
         }
       ],
       "explanation": "Relevant beats exhaustive. Lookup exists to pick the few pages that matter.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.q1",
@@ -736,7 +736,7 @@
         "Slow typing speed",
         "Confident invention",
         "Small hard drives",
-        "Boring UI"
+        "Retrieval updates the model after each answer"
       ],
       "answerIndex": 1,
       "explanation": "Answers anchored to pages stop the model inventing plausible nonsense.",
@@ -794,7 +794,7 @@
         2
       ],
       "explanation": "Moving facts belong in an index you can refresh, not in frozen weights.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.q6",
@@ -816,7 +816,7 @@
         3
       ],
       "explanation": "Store, look up, write, name the source. The basic RAG flow.",
-      "xpBase": 22
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.q7",
@@ -840,7 +840,7 @@
         }
       ],
       "explanation": "Diagnosing failures starts with asking which step broke.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.q8",
@@ -885,8 +885,8 @@
       "prompt": "Lookup returns five pages; only the second matters. Best behavior?",
       "choices": [
         "Feed all five and hope",
-        "Keep the useful page and drop the rest",
-        "Delete the useful page as noise",
+        "Keep only the relevant page",
+        "Discard the page that contains the key fact",
         "Ask another question"
       ],
       "answerIndex": 1,
@@ -991,7 +991,7 @@
           }
         },
         {
-          "label": "Delete the writer and answer from memory",
+          "label": "Skip retrieval and answer from training memory",
           "metrics": {
             "recallAtK": -0.25,
             "faithfulness": -0.2,
@@ -1010,12 +1010,12 @@
                 "text": "Aid is automatic for every student."
               }
             ],
-            "consequence": "Memory replaces lookup."
+            "consequence": "Training memory replaces the missing lookup result."
           }
         }
       ],
       "explanation": "If the needed page never arrived, recall@k failed. Fix lookup, not the prose.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.s2",
@@ -1097,7 +1097,7 @@
         }
       ],
       "explanation": "Pages present, invented claim: faithfulness failed. That is a writing job.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.s3",
@@ -1183,7 +1183,7 @@
         }
       ],
       "explanation": "Knowledge updates belong in the index, not the weights: minutes instead of weeks.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q1",
@@ -1200,7 +1200,7 @@
       ],
       "answerIndex": 2,
       "explanation": "Recall@k scores lookup coverage: did the needed page survive into the kept set.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q2",
@@ -1212,12 +1212,12 @@
       "choices": [
         "The interface looks modern",
         "The server stayed online",
-        "Users enjoyed the tone",
+        "How confident and polished the answer sounds",
         "Written claims hold up given the pages"
       ],
       "answerIndex": 3,
       "explanation": "Faithfulness audits the write against the pages. It can sink with perfect lookup.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q3",
@@ -1234,7 +1234,7 @@
       ],
       "answerIndex": 0,
       "explanation": "A miss and a made-up claim need opposite repairs. A blend hides both.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q4",
@@ -1246,12 +1246,12 @@
       "choices": [
         "The writer’s tone",
         "Lookup — the page never arrived",
-        "The citation font",
+        "Whether the citation points to the right source",
         "Answer-length tuning"
       ],
       "answerIndex": 1,
       "explanation": "If the fact never entered the pages, lookup missed. No rewrite recovers a missing page.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q5",
@@ -1295,7 +1295,7 @@
         4
       ],
       "explanation": "Read the failure, name the score, fix that job, recheck both, then ship.",
-      "xpBase": 28
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q7",
@@ -1335,12 +1335,12 @@
       "choices": [
         "A faithfulness failure",
         "Proof lookup is healthy",
-        "A reason to delete the index",
+        "A reason to rebuild the index",
         "A speed win"
       ],
       "answerIndex": 0,
       "explanation": "Invention from pages you already have is a write failure, not a lookup win.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q9",
@@ -1357,7 +1357,7 @@
       ],
       "answerIndex": 1,
       "explanation": "Names exist so you repair the broken job instead of twisting the other knob.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q10",
@@ -1374,7 +1374,7 @@
       ],
       "answerIndex": 2,
       "explanation": "Unfindable text is a lookup gap. No prompt recovers what the index never held.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d4.s1",
@@ -1463,7 +1463,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Pick the option that trims pages, not the louder model.",
       "hint2": "Narrow it: prefill over stuffed pages dominates first-token wait. Retrieve less, retrieve better.",
       "reveal": "Cut the pile. Twenty pages in the prompt make the first token late and the bill larger.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.s2",
@@ -1548,7 +1548,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes grounding, not a bigger pile.",
       "hint2": "Narrow it: high recall with low faithfulness attributes the failure to the write, not lookup.",
       "reveal": "High recall with low faithfulness is a write job. Cite or stop; do not stuff more pages.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.s3",
@@ -1629,7 +1629,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Pick the option that ranks and trims, not the louder pile.",
       "hint2": "Narrow it: rank, then trim. Extra pages cost wait and tokens and invite invented extras.",
       "reveal": "Keep the top ranked pages. Stuffing the rest hurts speed, cost, and faithfulness.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q1",
@@ -1649,7 +1649,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: embedding the question plus an index lookup lands in tens-to-low-hundreds of milliseconds.",
       "reveal": "Embedding the question plus an index lookup lands in tens-to-low-hundreds of milliseconds.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q2",
@@ -1659,7 +1659,7 @@
       "format": "mcq",
       "prompt": "First-token wait in a stuffed pipeline is dominated by…",
       "choices": [
-        "The citation-rendering step",
+        "Rendering citations after the answer is generated",
         "Reading a long pile of retrieved pages",
         "Database connection setup",
         "User typing speed"
@@ -1669,7 +1669,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: most of the wait before the first token is reading a long retrieved pile.",
       "reveal": "Most of the wait before the first token is reading a long retrieved pile. Trim it.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q3",
@@ -1680,7 +1680,7 @@
       "prompt": "Recall@k answers which question?",
       "choices": [
         "Does the answer sound confident?",
-        "Did the needed page make the kept-set cut?",
+        "Was the page in the top k?",
         "Is server uptime above 99%?",
         "What does a token cost?"
       ],
@@ -1689,7 +1689,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: recall@k scores how often the needed page survives into the kept set.",
       "reveal": "Recall@k scores lookup coverage: how often the needed page survives into the kept set.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q4",
@@ -1701,7 +1701,7 @@
       "choices": [
         "Wait time stayed under the SLA",
         "Pages share a uniform size",
-        "Written claims hold up given the pages",
+        "Claims match the pages",
         "Users enjoy the interface"
       ],
       "answerIndex": 2,
@@ -1709,7 +1709,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: faithfulness audits the write against the pages, even when lookup is perfect.",
       "reveal": "Faithfulness audits the write against the pages; it can sink even with perfect lookup.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q5",
@@ -1732,7 +1732,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play.",
       "hint2": "Narrow it: evidence never arriving, and writer swaps not helping, points the blame at lookup.",
       "reveal": "Evidence never arriving — and writer swaps not helping — points the blame at lookup.",
-      "xpBase": 32
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q6",
@@ -1788,7 +1788,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job.",
       "hint2": "Narrow it: pair the observed symptom with the single stage responsible for it.",
       "reveal": "Attribution means pairing the observed symptom with the single stage responsible for it.",
-      "xpBase": 32
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q8",
@@ -1800,7 +1800,7 @@
       "choices": [
         "Halve end-to-end wait",
         "Improve faithfulness automatically",
-        "Add cost and noise as coverage gains flatten",
+        "Cost rises as gains flatten",
         "Compact the index"
       ],
       "answerIndex": 2,
@@ -1808,7 +1808,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: diminishing coverage meets linear token cost, and filler dilutes the write.",
       "reveal": "Diminishing coverage meets linear token cost, and filler dilutes the writer’s attention.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q9",
@@ -1828,7 +1828,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: a fluent invention and a faithful miss require opposite repairs.",
       "reveal": "A fluent invention and a faithful miss require opposite repairs; blended scores hide both.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q10",
@@ -1838,7 +1838,7 @@
       "format": "mcq",
       "prompt": "Stuffing the prompt with every hit earns its cost because…",
       "choices": [
-        "More pages always raise faithfulness",
+        "More retrieved pages strengthen faithfulness by adding evidence",
         "The writer cannot read short prompts",
         "The index refuses small prompts",
         "Wait and tokens grow while attention dilutes"
@@ -1848,7 +1848,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: extra pages raise wait and tokens and invite invented extras.",
       "reveal": "Extra pages are not free: wait, tokens, and invented extras all rise with the pile.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d5.s1",
@@ -1937,7 +1937,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Pick the option that keeps lookup.",
       "hint2": "Narrow it: at query volume, an amortized index beats re-shipping the whole corpus every time.",
       "reveal": "At query volume, an amortized index beats re-shipping the whole corpus in every request.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.s2",
@@ -2018,7 +2018,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Pick the option that filters during lookup.",
       "hint2": "Narrow it: permissions-aware lookup enforces access at query time; prompts are not access control.",
       "reveal": "Permissions-aware lookup enforces access at query time; prompts are not access control.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.s3",
@@ -2099,7 +2099,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Pick the option that measures before shipping.",
       "hint2": "Narrow it: eval-gated iteration turns lookup swaps into measured decisions instead of gambles.",
       "reveal": "Eval-gated iteration turns lookup swaps into measured decisions instead of gambles.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q1",
@@ -2119,7 +2119,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: weights encode behavior; indexes carry knowledge. Match the lever to what changes.",
       "reveal": "Weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q2",
@@ -2139,7 +2139,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: corpus-in-window pricing scales with traffic; indexing amortizes cost across queries.",
       "reveal": "Corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q3",
@@ -2152,14 +2152,14 @@
         "After answers reach end users",
         "During annual access reviews",
         "Only while the model trains",
-        "To candidates per user before ranking"
+        "Before ranking, per user"
       ],
       "answerIndex": 3,
       "explanation": "Query-time access filtering guarantees forbidden pages never become writable context.",
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: query-time access filtering keeps forbidden pages out of the prompt.",
       "reveal": "Query-time access filtering guarantees forbidden pages never become writable context.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q4",
@@ -2170,8 +2170,8 @@
       "prompt": "A freshness SLA for a RAG system specifies…",
       "choices": [
         "The model’s parameter count",
-        "Font rendering speed",
-        "Worst-case delay from publish to findable",
+        "The app’s rendering delay",
+        "Maximum publish-to-search delay",
         "The number of citations per answer"
       ],
       "answerIndex": 2,
@@ -2179,7 +2179,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: a freshness SLA is the worst-case delay from publish to findable.",
       "reveal": "A freshness SLA is the worst-case delay from content publish to retrievable.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q5",
@@ -2202,7 +2202,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play.",
       "hint2": "Narrow it: frequently updated, auditable knowledge is what lookup delivers and weights cannot.",
       "reveal": "Frequently updated, auditable knowledge is what lookup delivers and weights cannot.",
-      "xpBase": 40
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q6",
@@ -2229,7 +2229,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Dependencies first, later stages after.",
       "hint2": "Narrow it: freeze the yardstick, measure both systems, gate the rollout, promote on evidence.",
       "reveal": "Freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
-      "xpBase": 44
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q7",
@@ -2260,7 +2260,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job.",
       "hint2": "Narrow it: constraints pick the architecture: freshness, behavior, one-off scale, or secrecy.",
       "reveal": "Constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
-      "xpBase": 40
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q8",
@@ -2272,7 +2272,7 @@
       "choices": [
         "Stable comparisons across lookup changes",
         "Executive-impressive dataset size",
-        "A substitute for production monitoring",
+        "A replacement for production monitoring across all traffic",
         "Extra supervised training signal"
       ],
       "answerIndex": 0,
@@ -2280,7 +2280,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: without a fixed yardstick, improvement claims are vibes and users find regressions.",
       "reveal": "Without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q9",
@@ -2292,7 +2292,7 @@
       "choices": [
         "Base model weights",
         "A quarterly fine-tuning cadence",
-        "The continuously refreshed index",
+        "A refreshed index",
         "Senior engineers’ memory"
       ],
       "answerIndex": 2,
@@ -2300,7 +2300,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: indexes absorb edits in minutes; weights need weeks.",
       "reveal": "Update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q10",
@@ -2311,7 +2311,7 @@
       "prompt": "The sneakiest cost of skipping evaluation gates:",
       "choices": [
         "Slightly slower deployment pipelines",
-        "Silent quality regressions found by users",
+        "Users uncover silent regressions",
         "Additional dashboards to maintain",
         "More meetings about lookup models"
       ],
@@ -2320,7 +2320,7 @@
       "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
       "hint2": "Narrow it: ungated changes trade guaranteed friction now for unbounded breakage later.",
       "reveal": "Ungated changes trade guaranteed friction now for unbounded breakage later.",
-      "xpBase": 38
+      "xpBase": 50
     }
   ]
 }

@@ -80,7 +80,7 @@
         }
       ],
       "explanation": "Split the file so lookup can fetch one piece that still makes sense alone.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "chunking.d1.s2",
@@ -154,7 +154,7 @@
         }
       ],
       "explanation": "A few relevant pieces beat the whole handbook in the prompt.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "chunking.d1.s3",
@@ -228,7 +228,7 @@
         }
       ],
       "explanation": "A stored piece has to carry a complete thought, not a lone word.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "chunking.d1.q1",
@@ -238,7 +238,7 @@
       "format": "mcq",
       "prompt": "Why split a long policy before lookup?",
       "choices": [
-        "So lookup can fetch just the piece that answers the question",
+        "Fetch the relevant section",
         "Long files look tidier in a folder",
         "Models cannot read long files at all"
       ],
@@ -255,7 +255,7 @@
       "prompt": "What happens when lookup receives the whole ninety-page file?",
       "choices": [
         "Nothing changes at all",
-        "The helpful line hides, so the write mixes policies",
+        "Relevant lines get buried",
         "The file becomes easier to search"
       ],
       "answerIndex": 1,
@@ -272,11 +272,11 @@
       "choices": [
         "Folders look tidier that way",
         "Models refuse any file over one page",
-        "Lookup can fetch just the piece that answers this question"
+        "Fetch only the answering section"
       ],
       "answerIndex": 2,
       "explanation": "Split so lookup can return one usable piece, not the whole pile.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "chunking.d1.q4",
@@ -288,7 +288,7 @@
       "choices": [
         "The file becomes too heavy to print",
         "The store refuses the document",
-        "The helpful line hides under unrelated policy",
+        "The useful line gets buried",
         "The piece turns invisible"
       ],
       "answerIndex": 2,
@@ -325,7 +325,7 @@
       ],
       "answerIndex": 2,
       "explanation": "Too-small pieces lose who, what, and why.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "chunking.d1.q7",
@@ -335,7 +335,7 @@
       "format": "mcq",
       "prompt": "Answers mix policies because the whole file arrived. First fix?",
       "choices": [
-        "Split so lookup fetches one stand-alone piece",
+        "Split it into sections",
         "Tell the model to sound more careful",
         "Buy a faster host"
       ],
@@ -361,7 +361,7 @@
         1
       ],
       "explanation": "Split so lookup can fetch a piece that still carries its meaning.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "chunking.d1.q9",
@@ -383,7 +383,7 @@
         0
       ],
       "explanation": "Question, split, look up the matching piece, then write from it.",
-      "xpBase": 14
+      "xpBase": 10
     },
     {
       "id": "chunking.d1.q10",
@@ -407,7 +407,7 @@
         }
       ],
       "explanation": "Whole-file dumps hide the line. Word shards cannot answer.",
-      "xpBase": 12
+      "xpBase": 10
     },
     {
       "id": "chunking.d2.s1",
@@ -485,7 +485,7 @@
         }
       ],
       "explanation": "A mid-sentence cut leaves the number behind, so the writer invents it.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "chunking.d2.s2",
@@ -520,7 +520,7 @@
           }
         },
         {
-          "label": "Delete the exception so pieces stay short",
+          "label": "Raise top-k and hope both chunks arrive together",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": -0.15,
@@ -532,10 +532,10 @@
             "lines": [
               {
                 "label": "Piece",
-                "text": "The warranty is 90 days."
+                "text": "The rule and exception remain split across separate pieces."
               }
             ],
-            "consequence": "The piece is short because the exception was removed."
+            "consequence": "A larger result set may surface both pieces, but it does not keep the rule and exception together."
           }
         },
         {
@@ -563,7 +563,7 @@
         }
       ],
       "explanation": "If two sentences only make sense together, store them together.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "chunking.d2.s3",
@@ -637,7 +637,7 @@
         }
       ],
       "explanation": "If you cannot read a chunk cold, do not store it that way.",
-      "xpBase": 36
+      "xpBase": 18
     },
     {
       "id": "chunking.d2.q1",
@@ -647,7 +647,7 @@
       "format": "mcq",
       "prompt": "A piece ends mid-sentence. What usually happens?",
       "choices": [
-        "The claim is incomplete, so the writer fills the gap",
+        "The writer fills the gap",
         "Nothing changes",
         "The piece becomes more precise"
       ],
@@ -695,7 +695,7 @@
       "format": "mcq",
       "prompt": "A rule and its exception were split across two chunks. Likely result?",
       "choices": [
-        "Answers quote the rule and miss the exception",
+        "The answer may miss the exception",
         "Answers become shorter and more accurate",
         "Lookup starts ignoring both chunks"
       ],
@@ -711,13 +711,13 @@
       "format": "mcq",
       "prompt": "Which cut is a real mistake, not a style choice?",
       "choices": [
-        "Cutting through a sentence so the number lands next door",
+        "Cutting mid-sentence splits the number",
         "Cutting after a heading and its paragraph",
         "Keeping a short section together"
       ],
       "answerIndex": 0,
       "explanation": "A mid-sentence cut is a broken claim, not a cleaner index.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "chunking.d2.q6",
@@ -727,9 +727,9 @@
       "format": "mcq",
       "prompt": "A chunk says \u201cexcept as noted above.\u201d What should you do?",
       "choices": [
-        "Recut so the rule and the exception live in one chunk",
+        "Keep the rule and exception together",
         "Leave it. Writers remember the previous page",
-        "Delete the exception line"
+        "Keep the cut and retrieve a wider neighborhood"
       ],
       "answerIndex": 0,
       "explanation": "Pointers to missing neighbors fail the cold-read test.",
@@ -743,7 +743,7 @@
       "format": "mcq",
       "prompt": "Why cut on headings when they exist?",
       "choices": [
-        "The heading names the section the chunk came from",
+        "It labels the section",
         "Headings are decorative only",
         "Headings force a mid-sentence cut"
       ],
@@ -769,7 +769,7 @@
         1
       ],
       "explanation": "Broken clauses and split exceptions are cut mistakes.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "chunking.d2.q9",
@@ -791,7 +791,7 @@
         0
       ],
       "explanation": "Read, mark breaks, cold-read, then recut failures.",
-      "xpBase": 22
+      "xpBase": 18
     },
     {
       "id": "chunking.d2.q10",
@@ -815,7 +815,7 @@
         }
       ],
       "explanation": "Where you cut decides whether the claim survives.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "chunking.d2.q11",
@@ -912,7 +912,7 @@
         }
       ],
       "explanation": "Oversized chunks drown the point. Section-sized pieces surface the line.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "chunking.d3.s2",
@@ -986,7 +986,7 @@
         }
       ],
       "explanation": "Too-small chunks lose the plot. Related lines have to travel together.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "chunking.d3.s3",
@@ -1060,7 +1060,7 @@
         }
       ],
       "explanation": "Right-size beats either extreme. Spend the budget on a usable section.",
-      "xpBase": 40
+      "xpBase": 26
     },
     {
       "id": "chunking.d3.q1",
@@ -1070,13 +1070,13 @@
       "format": "mcq",
       "prompt": "What is the core tradeoff when picking a chunk size?",
       "choices": [
-        "Big chunks drown the point; tiny chunks lose the plot",
+        "Balance context with focus",
         "Size only changes the app theme",
         "There is no tradeoff; always pick huge"
       ],
       "answerIndex": 0,
       "explanation": "Every size choice trades drowning against losing context.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "chunking.d3.q2",
@@ -1086,13 +1086,13 @@
       "format": "mcq",
       "prompt": "An oversized chunk usually hurts answers because\u2026",
       "choices": [
-        "Key details drown in unrelated text",
+        "Relevant details get buried",
         "Longer text is illegal to send",
         "Models skip anything over one page"
       ],
       "answerIndex": 0,
       "explanation": "The needed line hides in unrelated text, so answers ramble.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "chunking.d3.q3",
@@ -1102,13 +1102,13 @@
       "format": "mcq",
       "prompt": "A single-sentence chunk often fails because\u2026",
       "choices": [
-        "It lacks surrounding context needed to use it",
+        "It lacks needed context",
         "Sentences are too pretty to retrieve",
         "Short text always costs more"
       ],
       "answerIndex": 0,
       "explanation": "A fact without its surroundings is hard to trust or apply.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "chunking.d3.q4",
@@ -1120,11 +1120,11 @@
       "choices": [
         "A paragraph or short section",
         "A single character",
-        "An entire book"
+        "An entire chapter, even when it spans unrelated topics"
       ],
       "answerIndex": 0,
       "explanation": "A short section carries a complete thought without a whole chapter.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "chunking.d3.q5",
@@ -1156,7 +1156,7 @@
       ],
       "answerIndex": 0,
       "explanation": "Tune from what lookup actually returns, not from taste.",
-      "xpBase": 24
+      "xpBase": 26
     },
     {
       "id": "chunking.d3.q7",
@@ -1168,7 +1168,7 @@
       "choices": [
         "The section was split so small the exception landed elsewhere",
         "Users asked on a weekend",
-        "The writer needs a louder voice"
+        "The section was sent as one oversized chunk"
       ],
       "answerIndex": 0,
       "explanation": "Tiny slices drop neighboring sentences that complete the rule.",
@@ -1214,7 +1214,7 @@
         3
       ],
       "explanation": "Try, inspect, adjust, repeat. Tuning beats guessing.",
-      "xpBase": 28
+      "xpBase": 26
     },
     {
       "id": "chunking.d3.q10",
@@ -1296,7 +1296,7 @@
           }
         },
         {
-          "label": "Delete the exception paragraph",
+          "label": "Keep the cut and retrieve more neighboring chunks",
           "metrics": {
             "recallAtK": -0.15,
             "faithfulness": -0.2,
@@ -1308,10 +1308,10 @@
             "lines": [
               {
                 "label": "Chunk",
-                "text": "90 days. The exception paragraph is gone."
+                "text": "The clean cut remains; more neighboring chunks are fetched."
               }
             ],
-            "consequence": "Overlap cannot keep a border you deleted."
+            "consequence": "Retrieving neighbors costs more and still does not preserve the border sentence in both chunks."
           }
         }
       ],
@@ -1319,7 +1319,7 @@
       "hint1": "The cut is already at a paragraph. The miss is the sentence on the border.",
       "hint2": "A little shared text at the cut keeps the exception with the rule.",
       "reveal": "Overlap copies the border sentences into both neighboring chunks.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.s2",
@@ -1396,7 +1396,7 @@
       "hint1": "The failure is cost and repetition, not a missing border fact.",
       "hint2": "Overlap should be a sliver of the chunk, not another full copy.",
       "reveal": "About 10% of the target size is a common start. 100% stores the file twice.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.s3",
@@ -1473,7 +1473,7 @@
       "hint1": "Character counts drift from what the model can see.",
       "hint2": "Limits and bills are denominated in tokens.",
       "reveal": "Measure chunk size in tokens, not characters.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.q1",
@@ -1483,7 +1483,7 @@
       "format": "mcq",
       "prompt": "Why keep a little overlap between neighboring chunks?",
       "choices": [
-        "Facts near a cut stay findable in both neighbors",
+        "Facts at a cut survive in both chunks",
         "Overlap doubles the corpus for free",
         "Models require repeated text to stay focused"
       ],
@@ -1492,7 +1492,7 @@
       "hint1": "Think about a sentence that sits on the cut.",
       "hint2": "The same border text in both neighbors is the point.",
       "reveal": "Overlap exists so a fact on the boundary is not lost.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.q2",
@@ -1511,7 +1511,7 @@
       "hint1": "A sliver, not a second copy.",
       "hint2": "Think 50 on 500, not 500 on 500.",
       "reveal": "About 10% of the target size.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.q3",
@@ -1521,7 +1521,7 @@
       "format": "mcq",
       "prompt": "Chunk targets are usually measured in tokens because\u2026",
       "choices": [
-        "Embedders and writers consume tokens, not characters",
+        "Models count tokens, not characters",
         "Tokens are always shorter than characters",
         "Characters are deprecated"
       ],
@@ -1530,7 +1530,7 @@
       "hint1": "The model does not count pages or raw characters.",
       "hint2": "Limits and bills use the same unit as the target.",
       "reveal": "Measure in tokens because that is what the model reads.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.q4",
@@ -1540,7 +1540,7 @@
       "format": "mcq",
       "prompt": "Overlap equal to the full chunk size mainly\u2026",
       "choices": [
-        "Stores everything twice and raises wait and cost",
+        "Repeats content; raises cost",
         "Guarantees perfect answers",
         "Removes the need to cut at all"
       ],
@@ -1549,7 +1549,7 @@
       "hint1": "Think storage and the bill, not a missing fact.",
       "hint2": "100% overlap is a duplicate index.",
       "reveal": "Huge overlap raises wait and cost without helping much.",
-      "xpBase": 32
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.q5",
@@ -1568,7 +1568,7 @@
       "hint1": "Picture the exception starting the next paragraph.",
       "hint2": "Self-contained sections need less overlap. Split claims need more.",
       "reveal": "Zero overlap drops facts that sit on the cut.",
-      "xpBase": 30
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.q6",
@@ -1578,7 +1578,7 @@
       "format": "mcq",
       "prompt": "Huge overlap mainly shows up as\u2026",
       "choices": [
-        "Longer wait and a higher bill for repeated text",
+        "Higher wait and cost",
         "Automatically higher faithfulness",
         "Smaller indexes"
       ],
@@ -1587,7 +1587,7 @@
       "hint1": "The extra copies have to be stored and read.",
       "hint2": "Lower wait and cost are better here.",
       "reveal": "Huge overlap raises wait and cost.",
-      "xpBase": 34
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.q7",
@@ -1606,7 +1606,7 @@
       "hint1": "The paragraphs are already intact.",
       "hint2": "The miss is the sentence that sits on the joint.",
       "reveal": "Overlap is the lever for border facts.",
-      "xpBase": 32
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.q8",
@@ -1629,7 +1629,7 @@
       "hint1": "Two facts: a typical start, and what not to do.",
       "hint2": "10% start. 100% waste.",
       "reveal": "Pick the 10% start and the 100% waste warning.",
-      "xpBase": 32
+      "xpBase": 36
     },
     {
       "id": "chunking.d4.q9",
@@ -1681,7 +1681,7 @@
       "hint1": "Each left side is a different overlap setting.",
       "hint2": "10% helps the border. 100% wastes. Zero drops split claims.",
       "reveal": "Pair each setting with the failure or fix it causes.",
-      "xpBase": 34
+      "xpBase": 36
     },
     {
       "id": "chunking.d5.s1",
@@ -1766,7 +1766,7 @@
       "hint1": "The missing word is the section title, not more chunks.",
       "hint2": "Store Authentication / Errors \u2014 or Leave / Parental leave \u2014 with the text.",
       "reveal": "Split on headings and keep the heading path on the chunk.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.s2",
@@ -1843,7 +1843,7 @@
       "hint1": "A lone cell is not a fact.",
       "hint2": "Keep the row attached to the column names.",
       "reveal": "Serialize rows with their headers. Do not cut through cells.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.s3",
@@ -1920,7 +1920,7 @@
       "hint1": "You need a default and a way to change it.",
       "hint2": "Bigger is not safer. Blog rank is not your eval set.",
       "reveal": "Start near 512 with a little overlap, then measure recall and faithfulness.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q1",
@@ -1930,7 +1930,7 @@
       "format": "mcq",
       "prompt": "What should travel with each chunk into the index?",
       "choices": [
-        "Its document title and heading path",
+        "Title and heading path",
         "Nothing. Chunks never need labels",
         "The author\u2019s desk location"
       ],
@@ -1939,7 +1939,7 @@
       "hint1": "\u201cIt covers 14 days\u201d needs a policy name.",
       "hint2": "Store the section title with the text.",
       "reveal": "Keep the heading path on the chunk.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q2",
@@ -1951,14 +1951,14 @@
       "choices": [
         "Row and column relations carry the facts; cuts sever them",
         "Tables are always short",
-        "Splitters refuse to touch tables"
+        "Splitters cannot preserve a table’s row and column relationships"
       ],
       "answerIndex": 0,
       "explanation": "A table\u2019s meaning lives in its structure, not in any lone cell.",
       "hint1": "A cell without a header is not a number you can use.",
       "hint2": "Keep the row attached to the column names.",
       "reveal": "Do not slice tables across cells.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q3",
@@ -1977,7 +1977,7 @@
       "hint1": "Not a trophy number. A start.",
       "hint2": "Prefer paragraph, then sentence, before a hard cut.",
       "reveal": "Start near 512 tokens with a little overlap.",
-      "xpBase": 40
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q4",
@@ -1996,7 +1996,7 @@
       "hint1": "This is the recursive idea in plain English.",
       "hint2": "Paragraph, then sentence, then a last-resort hard cut.",
       "reveal": "Keep meaning first; hard cuts are the fallback.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q5",
@@ -2015,7 +2015,7 @@
       "hint1": "Tiny meaning shards lose the plot, same as one-line chunks.",
       "hint2": "A start that keeps a complete thought usually beats splinters.",
       "reveal": "Meaning-only cuts often go too small.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q6",
@@ -2025,7 +2025,7 @@
       "format": "mcq",
       "prompt": "When should you leave the 512-and-a-little-overlap start?",
       "choices": [
-        "After your own question set shows a better size or cut",
+        "When your queries show a better setting",
         "The first time a blog post disagrees",
         "Never. The start is a law"
       ],
@@ -2034,7 +2034,7 @@
       "hint1": "Taste and posts are not your eval set.",
       "hint2": "Measure recall and faithfulness on real questions.",
       "reveal": "Change the default only after your own questions score it.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q7",
@@ -2053,7 +2053,7 @@
       "hint1": "Logs and short notes are different from manuals.",
       "hint2": "Headings and tables need structure-aware cuts.",
       "reveal": "Use fixed size when the text is already uniform.",
-      "xpBase": 38
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q8",
@@ -2076,7 +2076,7 @@
       "hint1": "Two structure-preserving moves, not the shredders.",
       "hint2": "Heading path and intact rows.",
       "reveal": "Pick heading path and table rows with headers.",
-      "xpBase": 42
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q9",
@@ -2101,7 +2101,7 @@
       "hint1": "A numeric start comes before the cut rules.",
       "hint2": "Structure rides along as you cut.",
       "reveal": "Start size, structure cuts, metadata, then measure.",
-      "xpBase": 44
+      "xpBase": 50
     },
     {
       "id": "chunking.d5.q10",
@@ -2128,7 +2128,7 @@
       "hint1": "Each left side is one L5 move.",
       "hint2": "Titles, tables, then measurement.",
       "reveal": "Pair each move with the failure it stops.",
-      "xpBase": 42
+      "xpBase": 50
     }
   ]
 }

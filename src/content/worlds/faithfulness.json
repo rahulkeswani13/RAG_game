@@ -22,7 +22,7 @@
       },
       "options": [
         {
-          "label": "Keep the write inside the pages: 30-day window only, no extra credit",
+          "label": "Answer the 30-day window; omit the extra credit",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.2,
@@ -95,7 +95,7 @@
       "hint1": "Did any retrieved page name the credit?",
       "hint2": "No. Drop the extra promise.",
       "reveal": "Stay on the pages. Do not add gifts.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "faithfulness.d1.s2",
@@ -184,7 +184,7 @@
       "hint1": "Can the pile answer Canada?",
       "hint2": "No. Stop instead of inventing.",
       "reveal": "No page, no claim. Say so and stop.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "faithfulness.d1.s3",
@@ -200,7 +200,7 @@
       },
       "options": [
         {
-          "label": "Stay on the pages and still answer the timing question those pages contain",
+          "label": "Answer the ask with supported timing",
           "metrics": {
             "recallAtK": 0.08,
             "faithfulness": 0.12,
@@ -273,7 +273,7 @@
       "hint1": "Did it answer how long?",
       "hint2": "No. It recited hours.",
       "reveal": "Grounded and on-ask are different jobs.",
-      "xpBase": 20
+      "xpBase": 10
     },
     {
       "id": "faithfulness.d1.q1",
@@ -305,7 +305,7 @@
       "hint1": "May you fill the gap from memory?",
       "hint2": "No. Memory is not a page.",
       "reveal": "Say the pages do not cover it. Stop.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Say the pages do not cover it, and stop",
         "Answer from memory so the user is not stuck",
@@ -324,9 +324,9 @@
       "hint1": "What else must it do?",
       "hint2": "Answer the question.",
       "reveal": "On-page and on-ask are different.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
-        "It never answers the question that was asked",
+        "It misses the user's ask",
         "It used a short sentence",
         "It named the page title"
       ],
@@ -343,7 +343,7 @@
       "hint1": "Did a page support it?",
       "hint2": "No page named that rule.",
       "reveal": "Relevant and ungrounded still fails.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "The pages never supported that rule",
         "Relevant answers are always allowed extras",
@@ -362,7 +362,7 @@
       "hint1": "What two jobs?",
       "hint2": "On-page and on-ask.",
       "reveal": "Supported, and it answers the ask.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "A retrieved page supports it",
         "It answers the question that was asked",
@@ -385,7 +385,7 @@
       "hint1": "What is written first from?",
       "hint2": "The pages.",
       "reveal": "Pages \u2192 write support \u2192 stop on gaps \u2192 hit the ask.",
-      "xpBase": 14,
+      "xpBase": 10,
       "steps": [
         "Answer the part of the ask the pages cover",
         "Read the retrieved pages",
@@ -410,7 +410,7 @@
       "hint1": "What failed in each row?",
       "hint2": "Extra, gap, or off-ask.",
       "reveal": "No extras. Stop on gaps. Still answer.",
-      "xpBase": 12,
+      "xpBase": 10,
       "pairs": [
         {
           "left": "Courtesy credit not on the page",
@@ -437,7 +437,7 @@
       "hint1": "Did the extra already leave the pile?",
       "hint2": "Yes. The extra already left.",
       "reveal": "Do not hunt after you invent. Stay or stop.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Leaves the current write ungrounded",
         "Automatically finds a supporting line",
@@ -458,7 +458,7 @@
       "reveal": "On the pages, or say you cannot answer.",
       "xpBase": 10,
       "choices": [
-        "Write only what the retrieved pages support, or stop",
+        "Use supported claims or refuse",
         "Answer every ask from memory if the pile is thin",
         "Prefer the most generous reading of the policy"
       ],
@@ -475,7 +475,7 @@
       "hint1": "What is new here?",
       "hint2": "Stop when pages cannot help.",
       "reveal": "Grounded write, or a clear stop.",
-      "xpBase": 12,
+      "xpBase": 10,
       "choices": [
         "Make sticking to the pages a hard stop rule",
         "Replace lookup with a longer model window",
@@ -497,7 +497,7 @@
       },
       "options": [
         {
-          "label": "Require each claim to be supported by the span it cites, or drop the claim",
+          "label": "Each cited span must support its claim",
           "metrics": {
             "recallAtK": 0.06,
             "faithfulness": 0.24,
@@ -570,7 +570,7 @@
       "hint1": "Does the cited span say 14 days?",
       "hint2": "No. That span never says 14.",
       "reveal": "Cite the span that supports the claim, or drop it.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "faithfulness.d2.s2",
@@ -586,7 +586,7 @@
       },
       "options": [
         {
-          "label": "Keep the supported window. Drop or recite only what page 12 actually says",
+          "label": "Keep page-12 claims; recite the others",
           "metrics": {
             "recallAtK": 0.04,
             "faithfulness": 0.22,
@@ -659,7 +659,7 @@
       "hint1": "How many claims does page 12 actually support?",
       "hint2": "One claim only.",
       "reveal": "One span, one supported claim. Drop the rest.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "faithfulness.d2.s3",
@@ -675,7 +675,7 @@
       },
       "options": [
         {
-          "label": "Emit a real passage id and resolve it to a stored URL after the write",
+          "label": "Use real passage ids and stored URLs",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": 0.2,
@@ -748,7 +748,7 @@
       "hint1": "Does that URL exist in your map?",
       "hint2": "No. That path is not stored.",
       "reveal": "Cite a real id. Do not invent paths.",
-      "xpBase": 20
+      "xpBase": 18
     },
     {
       "id": "faithfulness.d2.q1",
@@ -761,7 +761,7 @@
       "hint1": "What must it point at?",
       "hint2": "The supporting span.",
       "reveal": "A real span for this claim.",
-      "xpBase": 10,
+      "xpBase": 18,
       "choices": [
         "A pointer to the span that supports this claim",
         "Any footnote so the answer looks sourced",
@@ -780,9 +780,9 @@
       "hint1": "Did the span say it?",
       "hint2": "No. The span never said it.",
       "reveal": "Wrong span. Still unsupported.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
-        "Fails \u2014 the span does not support the claim",
+        "Fail: the cited span does not support it",
         "Passes \u2014 a citation mark is enough",
         "Passes if the page is in the same handbook"
       ],
@@ -799,7 +799,7 @@
       "hint1": "Does one page cover all three?",
       "hint2": "Only if it states them.",
       "reveal": "One id per supported span, or drop extras.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "That page actually supports all three claims",
         "The answer looks neater with one mark",
@@ -818,7 +818,7 @@
       "hint1": "Can the user open it?",
       "hint2": "No. Users cannot open that path.",
       "reveal": "Cite a stored id. Do not invent paths.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "It does not resolve to a stored page",
         "URLs are not allowed in grounded writes",
@@ -837,7 +837,7 @@
       "hint1": "What must the pointer do?",
       "hint2": "Open the right span.",
       "reveal": "Real target. Real support.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "It resolves to a stored passage",
         "The span supports this claim",
@@ -860,7 +860,7 @@
       "hint1": "When do you drop?",
       "hint2": "When the span fails.",
       "reveal": "Claim \u2192 real span \u2192 check \u2192 drop if unsupported.",
-      "xpBase": 14,
+      "xpBase": 18,
       "steps": [
         "Drop the claim if the span does not support it",
         "Write a claim from the pages",
@@ -885,7 +885,7 @@
       "hint1": "What broke?",
       "hint2": "Support, target, or decoration.",
       "reveal": "Span must support. Path must exist.",
-      "xpBase": 12,
+      "xpBase": 18,
       "pairs": [
         {
           "left": "14-day claim, 30-day page",
@@ -912,10 +912,10 @@
       "hint1": "What should a click show?",
       "hint2": "The supporting words.",
       "reveal": "A reader must be able to verify the claim.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "Verify the claim against the cited span",
-        "See that the bot used a footnote font",
+        "Accept a footnote mark without opening its span",
         "Skip reading the policy entirely"
       ],
       "answerIndex": 0
@@ -931,7 +931,7 @@
       "hint1": "Can a reader verify?",
       "hint2": "Not without a pointer.",
       "reveal": "Grounded words still need a checkable pointer.",
-      "xpBase": 12,
+      "xpBase": 18,
       "choices": [
         "A reader cannot check which span supports which claim",
         "Pages without footnotes are illegal to retrieve",
@@ -950,7 +950,7 @@
       "hint1": "Pointer plus support?",
       "hint2": "Yes. Pointer and support both.",
       "reveal": "Real span, real support, or drop the claim.",
-      "xpBase": 10,
+      "xpBase": 18,
       "choices": [
         "Point each claim at a real supporting span",
         "Add any footnote so the answer looks sourced",
@@ -1011,7 +1011,7 @@
       },
       "options": [
         {
-          "label": "Treat this as a write failure: the page arrived and the claim fought it",
+          "label": "Mark write failure; page arrived, claim contradicts it",
           "metrics": {
             "recallAtK": 0.04,
             "faithfulness": 0.22,
@@ -1092,7 +1092,7 @@
       "hint1": "Did the page arrive?",
       "hint2": "Yes. The write fought it.",
       "reveal": "Contradiction = write miss. Keep the two scores.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "faithfulness.d3.s2",
@@ -1108,7 +1108,7 @@
       },
       "options": [
         {
-          "label": "Drop the quote. True-but-absent is still ungrounded",
+          "label": "Drop the unsupported quote",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": 0.24,
@@ -1181,7 +1181,7 @@
       "hint1": "Is world-true enough?",
       "hint2": "No. The pile must say it.",
       "reveal": "Absent from the pages = ungrounded.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "faithfulness.d3.s3",
@@ -1197,7 +1197,7 @@
       },
       "options": [
         {
-          "label": "Keep the write on the pages and still extract the window those pages state",
+          "label": "Answer the stated window from supported pages",
           "metrics": {
             "recallAtK": 0.06,
             "faithfulness": 0.1,
@@ -1274,7 +1274,7 @@
       "hint1": "Was a claim invented?",
       "hint2": "No. The ask was missed.",
       "reveal": "On-page but off-ask is not a Faithfulness fail.",
-      "xpBase": 20
+      "xpBase": 26
     },
     {
       "id": "faithfulness.d3.q1",
@@ -1287,7 +1287,7 @@
       "hint1": "What did the write do to the page?",
       "hint2": "It fought it.",
       "reveal": "Present page, opposite claim.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "A claim that fights a retrieved page",
         "A claim that answers a different question",
@@ -1306,7 +1306,7 @@
       "hint1": "Must it be false in the world?",
       "hint2": "No. Absence is enough.",
       "reveal": "Absent from the pile is enough.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "A claim the retrieved pages never stated",
         "A claim that repeats the page word for word",
@@ -1325,7 +1325,7 @@
       "hint1": "Which job broke?",
       "hint2": "The write.",
       "reveal": "Page arrived. Write failed.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "The write left or fought a page that arrived",
         "The needed page never arrived",
@@ -1344,11 +1344,11 @@
       "hint1": "What is the reference?",
       "hint2": "The pile, not the web.",
       "reveal": "Pile-bounded. Absent still fails.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "The retrieved pages do not support it",
         "A reviewer has heard the fact before",
-        "The sentence uses a citation font"
+        "The sentence has a citation marker"
       ],
       "answerIndex": 0
     },
@@ -1363,12 +1363,12 @@
       "hint1": "Fight vs absent?",
       "hint2": "Yes. Fight or never on the page.",
       "reveal": "Fights the page, or never on the page.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "The write fights a present page",
         "The write adds a claim the pile never stated",
         "The write is on-page but misses the ask",
-        "The index used the wrong font"
+        "The page used a different heading style"
       ],
       "answerIndices": [
         0,
@@ -1386,7 +1386,7 @@
       "hint1": "What is first?",
       "hint2": "Did the page arrive?",
       "reveal": "Arrive \u2192 stay \u2192 on-ask.",
-      "xpBase": 14,
+      "xpBase": 26,
       "steps": [
         "Check whether the write answered the ask",
         "Read Recall@k \u2014 did the page arrive?",
@@ -1411,7 +1411,7 @@
       "hint1": "Which bar is grounding?",
       "hint2": "Faithfulness.",
       "reveal": "Recall@k = arrived. Faithfulness = stayed.",
-      "xpBase": 12,
+      "xpBase": 26,
       "pairs": [
         {
           "left": "Recall@k",
@@ -1438,7 +1438,7 @@
       "hint1": "What gets mixed?",
       "hint2": "Find, fight, absent, off-ask.",
       "reveal": "Name the type. Then fix that job.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Which job actually broke",
         "Whether the model used a citation",
@@ -1457,7 +1457,7 @@
       "hint1": "What is out of scope?",
       "hint2": "Usefulness to the ask.",
       "reveal": "Grounding \u2260 answering the question.",
-      "xpBase": 12,
+      "xpBase": 26,
       "choices": [
         "Whether the write answered the question",
         "Whether claims stay inside the pages",
@@ -1476,10 +1476,10 @@
       "hint1": "Fight or absent?",
       "hint2": "Those two.",
       "reveal": "Contradiction or unsupported. Not a missed ask.",
-      "xpBase": 10,
+      "xpBase": 26,
       "choices": [
-        "A confident write that fights the pile or adds an absent claim",
-        "Any answer a user disliked",
+        "A write that contradicts pages or adds unsupported claims",
+        "A user dislikes it even when every cited claim is supported",
         "A find miss with no write"
       ],
       "answerIndex": 0
@@ -1522,7 +1522,7 @@
       "hint1": "Which answer stays inside the context?",
       "hint2": "The 5-day restatement.",
       "reveal": "Ship the restatement. Drop the unstated credit.",
-      "xpBase": 24,
+      "xpBase": 26,
       "context": "Refunds process in 5 business days after the return arrives at our warehouse.",
       "answerA": "Refunds process in 5 business days after the return arrives at our warehouse.",
       "answerB": "Refunds process in 5 business days and include a courtesy store credit.",
@@ -1546,7 +1546,7 @@
       },
       "options": [
         {
-          "label": "Give the scorer the pages and a support rubric: each claim pass or fail",
+          "label": "Give judge pages and a pass/fail support rubric",
           "metrics": {
             "recallAtK": 0.04,
             "faithfulness": 0.22,
@@ -1623,7 +1623,7 @@
       "hint1": "What was the scorer asked?",
       "hint2": "Nothing precise.",
       "reveal": "Pages plus a support rubric. Not a vibe score.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "faithfulness.d4.s2",
@@ -1639,7 +1639,7 @@
       },
       "options": [
         {
-          "label": "Shuffle order, score twice, and keep only stable support verdicts",
+          "label": "Shuffle, score twice; keep stable verdicts",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": 0.16,
@@ -1716,7 +1716,7 @@
       "hint1": "Did the pages change when order flipped?",
       "hint2": "No. Only the order changed.",
       "reveal": "Shuffle. Keep stable verdicts only.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "faithfulness.d4.s3",
@@ -1732,7 +1732,7 @@
       },
       "options": [
         {
-          "label": "Judge a sample, and run a cheap citation check on every request",
+          "label": "Sample judging; check citations every time",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": 0.12,
@@ -1817,7 +1817,7 @@
       "hint1": "Must every request pay the large scorer?",
       "hint2": "No. Sample the expensive judge.",
       "reveal": "Sample the judge. Always-on cheap check.",
-      "xpBase": 20
+      "xpBase": 36
     },
     {
       "id": "faithfulness.d4.q1",
@@ -1830,7 +1830,7 @@
       "hint1": "What does it score?",
       "hint2": "Support, given pages.",
       "reveal": "Pages in. Support verdict out. RAGAS is one named suite.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "A second model that scores claim support against the pages",
         "The writer, scoring its own draft",
@@ -1849,7 +1849,7 @@
       "hint1": "What two inputs?",
       "hint2": "Pages and a rubric.",
       "reveal": "Pages plus pass/fail support.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "The retrieved pages and a support rubric",
         "Only the user ask, so it stays cheap",
@@ -1868,7 +1868,7 @@
       "hint1": "What flipped the winner?",
       "hint2": "Only the order flipped.",
       "reveal": "Shuffle. Do not trust a one-sided order.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Picks a winner because of list order",
         "Always prefers the shorter answer",
@@ -1887,7 +1887,7 @@
       "hint1": "Which job did it run?",
       "hint2": "On-ask, not support.",
       "reveal": "Ask for support. Do not let it score vibe.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Scoring the wrong job \u2014 relevant inventions will pass",
         "A correct Faithfulness check",
@@ -1906,7 +1906,7 @@
       "hint1": "What goes wrong?",
       "hint2": "Order and vibe.",
       "reveal": "Shuffle, and ask for support not charm.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "It prefers whichever answer is listed first",
         "It rewards fluent length over support",
@@ -1929,7 +1929,7 @@
       "hint1": "What is handed first?",
       "hint2": "The pages.",
       "reveal": "Pages \u2192 rubric \u2192 shuffle if needed \u2192 verdict.",
-      "xpBase": 14,
+      "xpBase": 36,
       "steps": [
         "Read the support verdicts",
         "Give the judge the retrieved pages",
@@ -1954,7 +1954,7 @@
       "hint1": "What fixes vibe, order, and cost?",
       "hint2": "Rubric, shuffle, sample.",
       "reveal": "Support rubric. Shuffle. Sample the expensive pass.",
-      "xpBase": 12,
+      "xpBase": 36,
       "pairs": [
         {
           "left": "4.8 charm score",
@@ -1981,7 +1981,7 @@
       "hint1": "Whose numbers?",
       "hint2": "The bot\u2019s wait and bill.",
       "reveal": "Starting speed and cost \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Wait and bill, including the scorer, not your grade",
         "A pass mark you must beat to continue",
@@ -2000,7 +2000,7 @@
       "hint1": "What must the judge point at?",
       "hint2": "A real span.",
       "reveal": "Demand the span. Then check it.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "Requiring a supporting span, then checking it",
         "Asking for a higher charm number",
@@ -2019,7 +2019,7 @@
       "hint1": "What can a score miss?",
       "hint2": "A missing pointer.",
       "reveal": "Score plus a real citation check.",
-      "xpBase": 12,
+      "xpBase": 36,
       "choices": [
         "A required citation is missing or does not support the claim",
         "The answer used a short sentence",
@@ -2038,7 +2038,7 @@
       "hint1": "Which year fights 2013?",
       "hint2": "The 2011 launch year.",
       "reveal": "The 2011 launch claim contradicts the page.",
-      "xpBase": 26,
+      "xpBase": 36,
       "context": [
         "The product launched in 2013.",
         "Priority support is included on Pro.",
@@ -2065,7 +2065,7 @@
       "hint1": "Is there a page to support a window?",
       "hint2": "No page names a window.",
       "reveal": "Ship the stop. Do not invent a window.",
-      "xpBase": 24,
+      "xpBase": 36,
       "context": "No policy pages were retrieved for this ask.",
       "answerA": "I do not have a policy page for that, so I cannot state a return window.",
       "answerB": "International returns are accepted within 14 days with a courtesy credit.",
@@ -2089,7 +2089,7 @@
       },
       "options": [
         {
-          "label": "Block the ship. High judge score does not replace citations",
+          "label": "Block ship without citations",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": 0.18,
@@ -2162,7 +2162,7 @@
       "hint1": "Can a reader check the claim?",
       "hint2": "No citations.",
       "reveal": "Score is not a substitute for citations.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "faithfulness.d5.s2",
@@ -2251,7 +2251,7 @@
       "hint1": "When must the refuse happen?",
       "hint2": "At write time.",
       "reveal": "No page, no claim, immediately.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "faithfulness.d5.s3",
@@ -2352,7 +2352,7 @@
       "hint1": "What runs on every request?",
       "hint2": "The cheap citation check.",
       "reveal": "Always-on pointers. Sampled judge.",
-      "xpBase": 20
+      "xpBase": 50
     },
     {
       "id": "faithfulness.d5.q1",
@@ -2365,9 +2365,9 @@
       "hint1": "What does it block?",
       "hint2": "Ungrounded or uncited claims.",
       "reveal": "Cite and support, or refuse.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
-        "A rule that blocks ungrounded or uncited claims",
+        "Block uncited or unsupported claims",
         "A weekly slide of judge charm scores",
         "A request that the writer sound less sure"
       ],
@@ -2384,9 +2384,9 @@
       "hint1": "What can you support?",
       "hint2": "Nothing external.",
       "reveal": "Refuse. Do not invent a window.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
-        "A refusal \u2014 no page means no claim",
+        "Refuse when retrieval is empty",
         "A memory answer marked unofficial",
         "A higher judge target"
       ],
@@ -2403,7 +2403,7 @@
       "hint1": "Does the score replace a pointer?",
       "hint2": "No. A score is not a pointer.",
       "reveal": "Block. Score is not a citation.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Fail \u2014 the reader cannot check the claim",
         "Pass \u2014 0.94 is above most dashboards",
@@ -2422,7 +2422,7 @@
       "hint1": "What is cheap to verify?",
       "hint2": "Pointers and spans.",
       "reveal": "Resolve and support. Then sample a judge.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Citations resolve and can support the claim",
         "Whether the prose won a style contest",
@@ -2441,7 +2441,7 @@
       "hint1": "When and what?",
       "hint2": "At write, and a checkable pointer.",
       "reveal": "Refuse on empty. Cite for real. Sample a judge.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Refuse when no supporting page arrives",
         "Require a real supporting citation",
@@ -2464,7 +2464,7 @@
       "hint1": "What is last?",
       "hint2": "Block if a layer fails.",
       "reveal": "Write/refuse \u2192 cite check \u2192 sample judge \u2192 block.",
-      "xpBase": 14,
+      "xpBase": 50,
       "steps": [
         "Block if any layer fails",
         "Write supported claims or refuse",
@@ -2489,7 +2489,7 @@
       "hint1": "What stops each miss?",
       "hint2": "Refuse, cite, ignore charm.",
       "reveal": "Empty \u2192 refuse. No pointer \u2192 block. Charm \u2192 not a gate.",
-      "xpBase": 12,
+      "xpBase": 50,
       "pairs": [
         {
           "left": "No pages retrieved",
@@ -2516,7 +2516,7 @@
       "hint1": "Who sees it if you wait?",
       "hint2": "Users see the ungrounded write.",
       "reveal": "Stop before ship, not after tickets.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Users should not see the invention first",
         "Write-time checks are illegal",
@@ -2535,7 +2535,7 @@
       "hint1": "Grade or bot?",
       "hint2": "The bot\u2019s starting scores.",
       "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
-      "xpBase": 12,
+      "xpBase": 50,
       "choices": [
         "Starting Recall@k and Faithfulness for the bot, not your grade",
         "A hire-bar you must clear to finish the level",
@@ -2554,7 +2554,7 @@
       "hint1": "What is the stack?",
       "hint2": "Refuse, cite, no charm waiver.",
       "reveal": "Stop, cite for real, sample a judge. No score waiver.",
-      "xpBase": 10,
+      "xpBase": 50,
       "choices": [
         "Refuse gaps, require real citations, and ignore charm-only passes",
         "Ship on 0.94 and footnote later",

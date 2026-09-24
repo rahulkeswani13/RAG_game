@@ -4,7 +4,7 @@ overview: Take RAG Quest from "solid code, guessable quizzes, bloated surface" t
 todos:
   - id: p0-flags
     content: "Phase 0: add src/config/features.ts, FeatureRoute plus lazy routes, hide the listed features, two Playwright projects (launch and all-features), update AGENTS.md, PLAN.md, and README"
-    status: pending
+    status: completed
   - id: p1-shuffle
     content: "Phase 1: seededOrder shuffle applied to mcq, multi, scenario, boss, interview, weekly, and review with original-index responses; move quality rules into src/content/quality.ts; always-first bot test at 42% or less"
     status: completed

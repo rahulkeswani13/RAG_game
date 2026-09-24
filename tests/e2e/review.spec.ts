@@ -1,14 +1,13 @@
 import { expect, test } from '@playwright/test'
+import { correctAnswerText, correctDisplayedKey, FIXED_TEST_DAY_KEY, freezeDailySeed } from './shuffle-helpers'
 
 /**
  * Review drill: seed a v3 progress blob with one due miss, then play it by keyboard.
  * The seeded item id must exist in content: rag-basics.d1.q1 is the first quiz of world 1.
  */
 test('review drill plays a due miss and clears the due badge', async ({ page }) => {
+  await freezeDailySeed(page)
   await page.goto('/')
-  const today = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const key = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
   const quizId = 'rag-basics.d1.q1'
 
   await page.evaluate(([id, dayKey]) => {
@@ -29,14 +28,14 @@ test('review drill plays a due miss and clears the due badge', async ({ page }) 
       gauntletBest: {},
     }
     localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress }, version: 3 }))
-  }, [quizId, key])
+  }, [quizId, FIXED_TEST_DAY_KEY])
 
   await page.goto('/')
   await expect(page.getByRole('link', { name: /1 due/ })).toBeVisible()
 
   await page.goto('/review')
   await expect(page.getByText(/review · box 1/i)).toBeVisible()
-  await page.keyboard.press('1')
+  await page.keyboard.press(correctDisplayedKey(quizId))
   const submit = page.getByRole('button', { name: /^Ship$/ })
   if (await submit.isEnabled().catch(() => false)) await submit.click()
   const next = page.getByRole('button', { name: /Next|See results/ })
@@ -49,10 +48,8 @@ test('review drill plays a due miss and clears the due badge', async ({ page }) 
 })
 
 test('review drill plays a due scenario miss', async ({ page }) => {
+  await freezeDailySeed(page)
   await page.goto('/')
-  const today = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const key = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
   const scenarioId = 'rag-basics.d1.s1'
 
   await page.evaluate(([id, dayKey]) => {
@@ -73,14 +70,13 @@ test('review drill plays a due scenario miss', async ({ page }) => {
       gauntletBest: {},
     }
     localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress }, version: 3 }))
-  }, [scenarioId, key])
+  }, [scenarioId, FIXED_TEST_DAY_KEY])
 
   await page.goto('/review')
   await expect(page.getByText(/review · box 1/i)).toBeVisible()
   await expect(page.getByText(/illustrative example/i)).toHaveCount(0)
-  const opt = page.getByRole('button', { name: /look up the handbook/i })
-  if (await opt.isVisible().catch(() => false)) await opt.click()
-  else await page.locator('section button').first().click()
+  const opt = page.getByRole('button', { name: correctAnswerText(scenarioId), exact: true })
+  await opt.click()
   await expect(page.getByText(/illustrative example/i)).toHaveCount(0)
   const submit = page.getByRole('button', { name: /^Ship$/ })
   await expect(submit).toBeEnabled()
@@ -95,10 +91,8 @@ test('review drill plays a due scenario miss', async ({ page }) => {
 })
 
 test('a wrong scenario review shows both artifacts after Ship', async ({ page }) => {
+  await freezeDailySeed(page)
   await page.goto('/')
-  const today = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const key = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
 
   await page.evaluate(([id, dayKey]) => {
     const progress = {
@@ -118,7 +112,7 @@ test('a wrong scenario review shows both artifacts after Ship', async ({ page })
       gauntletBest: {},
     }
     localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress }, version: 3 }))
-  }, ['rag-basics.d4.s1', key])
+  }, ['rag-basics.d4.s1', FIXED_TEST_DAY_KEY])
 
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/review')
@@ -151,4 +145,3 @@ test('empty review queue shows the calm empty state', async ({ page }) => {
   await expect(page.getByText(/Nothing due — come back tomorrow/)).toBeVisible()
   await expect(page.getByText(/1 \/ 2 \/ 5 \/ 12 \/ 30/)).toBeVisible()
 })
-
