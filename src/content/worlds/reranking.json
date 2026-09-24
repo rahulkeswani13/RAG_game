@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "The refund exception sits at page twelve of forty.",
       "situation": "A support bot fetches forty policy pages in one grab. The writer reads the first few and misses the exception buried mid-list. The reply sounds sure and skips the cap.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Shortlist",
+        "inputText": "Forty pages. The refund exception is twelfth."
+      },
       "options": [
         {
           "label": "Re-score the shortlist against this question and put the best pages first",
@@ -24,7 +29,20 @@
             "latencyMs": 140,
             "costUsdPer1k": 0.5
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Order",
+                "text": "The exception moves to the front."
+              },
+              {
+                "label": "Writer",
+                "text": "Reads that page first."
+              }
+            ],
+            "consequence": "The careful pass puts the useful page in the top slot."
+          }
         },
         {
           "label": "Fetch eighty pages so the exception is somewhere in the pile",
@@ -34,7 +52,20 @@
             "latencyMs": 320,
             "costUsdPer1k": 1.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pile",
+                "text": "Eighty pages. The exception is still buried."
+              },
+              {
+                "label": "Top slot",
+                "text": "Still a weak page."
+              }
+            ],
+            "consequence": "A bigger pile does not put the exception first."
+          }
         },
         {
           "label": "Tell the writer to try harder on the same messy pile",
@@ -44,7 +75,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Order",
+                "text": "Unchanged. The exception stays at twelve."
+              },
+              {
+                "label": "Writer",
+                "text": "Still starts on the messy top."
+              }
+            ],
+            "consequence": "Asking the writer to try harder leaves the bad top slot."
+          }
         }
       ],
       "explanation": "A second pass re-orders the shortlist. Grabbing more pages buries the useful one. The writer cannot fix a bad top slot.",
@@ -57,6 +101,11 @@
       "kind": "scenario",
       "prompt": "The needed page is in the pile. The order is wrong.",
       "situation": "Logs show the needed page lands in the top forty every time. The writer still cites a near-match that sat on top. First-pass order is not answer order.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Shortlist",
+        "inputText": "The needed page is in the forty. The order is wrong."
+      },
       "options": [
         {
           "label": "Run a second pass that ranks each shortlisted page by whether it answers this question",
@@ -66,7 +115,20 @@
             "latencyMs": 120,
             "costUsdPer1k": 0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Second pass",
+                "text": "Ranks each page by whether it answers this question."
+              },
+              {
+                "label": "Order",
+                "text": "The needed page moves up."
+              }
+            ],
+            "consequence": "Re-ordering the shortlist fixes the rank."
+          }
         },
         {
           "label": "Rebuild the whole index with a longer meaning list",
@@ -76,7 +138,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "Rebuilt with a longer meaning list."
+              },
+              {
+                "label": "Order",
+                "text": "The needed page is still buried."
+              }
+            ],
+            "consequence": "A longer list does not fix a bad rank."
+          }
         },
         {
           "label": "Paste all forty pages into the prompt and hope",
@@ -86,7 +161,20 @@
             "latencyMs": 400,
             "costUsdPer1k": 1.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Prompt",
+                "text": "All forty pages pasted in."
+              },
+              {
+                "label": "Top",
+                "text": "The writer still starts on the wrong page."
+              }
+            ],
+            "consequence": "Stuffing the prompt does not reorder the pile."
+          }
         }
       ],
       "explanation": "If the page is already in the shortlist, re-order it. A longer index or a stuffed prompt does not fix rank.",
@@ -99,6 +187,11 @@
       "kind": "scenario",
       "prompt": "A teammate wants the careful pass to scan the whole library.",
       "situation": "Someone says the second reader should score every stored page, not just the shortlist. The first grab already took a second. The library has tens of thousands of pages.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Library",
+        "inputText": "The careful pass is aimed at every stored page."
+      },
       "options": [
         {
           "label": "Keep the careful pass on the shortlist. A miss outside that list cannot be recovered",
@@ -108,7 +201,20 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shortlist",
+                "text": "Re-ordered."
+              },
+              {
+                "label": "Outside",
+                "text": "A miss stays a miss."
+              }
+            ],
+            "consequence": "The careful pass only sees what the first grab sent."
+          }
         },
         {
           "label": "Score every stored page on every question",
@@ -118,7 +224,20 @@
             "latencyMs": 8000,
             "costUsdPer1k": 12
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scope",
+                "text": "Every stored page, on every question."
+              },
+              {
+                "label": "Miss",
+                "text": "Still not recovered for the writer."
+              }
+            ],
+            "consequence": "Leaving the shortlist does not fix the miss the writer sees."
+          }
         },
         {
           "label": "Drop the first grab and run only the careful pass",
@@ -128,7 +247,20 @@
             "latencyMs": 6000,
             "costUsdPer1k": 10
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "First grab",
+                "text": "Gone."
+              },
+              {
+                "label": "Careful pass",
+                "text": "Nothing arrived to re-order."
+              }
+            ],
+            "consequence": "Without the first grab, the careful pass has no shortlist."
+          }
         }
       ],
       "explanation": "The second pass only re-orders what arrived. It cannot invent a page the first grab missed. Do not score the whole library.",
@@ -319,6 +451,11 @@
       "kind": "scenario",
       "prompt": "“Causes nausea” ranks next to “treatment for nausea.”",
       "situation": "The first pass encoded the question and each page on its own. Those two pages sit near each other. The writer cites the wrong one. Separate lists never saw the pair together.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Pair",
+        "inputText": "“Causes nausea” sits next to “treatment for nausea.”"
+      },
       "options": [
         {
           "label": "Score each candidate as a pair with the question so the model reads them together",
@@ -328,7 +465,20 @@
             "latencyMs": 150,
             "costUsdPer1k": 0.9
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cross-encoder",
+                "text": "Reads the question and the page as one pair."
+              },
+              {
+                "label": "Result",
+                "text": "The treatment page no longer leads."
+              }
+            ],
+            "consequence": "Reading the pair together keeps the negation."
+          }
         },
         {
           "label": "Double the shortlist and keep the same separate scoring",
@@ -338,7 +488,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scoring",
+                "text": "Still separate lists."
+              },
+              {
+                "label": "Shortlist",
+                "text": "Twice as long. The treatment page still leads."
+              }
+            ],
+            "consequence": "A longer separate list still flattens the pair."
+          }
         },
         {
           "label": "Ask the writer to ignore pages that share a word",
@@ -348,7 +511,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Order",
+                "text": "Unchanged."
+              },
+              {
+                "label": "Writer",
+                "text": "Told to ignore a shared word."
+              }
+            ],
+            "consequence": "The writer cannot repair a flattened pair."
+          }
         }
       ],
       "explanation": "A cross-encoder reads question and page together. Separate encodings flatten negation and conditions.",
@@ -361,6 +537,11 @@
       "kind": "scenario",
       "prompt": "A teammate wants the joint reader on the whole corpus.",
       "situation": "The careful pair-scorer is accurate. Someone proposes running it against every stored page so nothing is missed. The library is large. Each pair needs a fresh pass.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Joint reader",
+        "inputText": "Aimed at every stored page."
+      },
       "options": [
         {
           "label": "Keep the joint reader on the shortlist. It cannot be the first grab",
@@ -370,7 +551,20 @@
             "latencyMs": 140,
             "costUsdPer1k": 0.8
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scope",
+                "text": "The shortlist only."
+              },
+              {
+                "label": "First grab",
+                "text": "Still the cheap separate lists."
+              }
+            ],
+            "consequence": "The joint reader stays a second pass."
+          }
         },
         {
           "label": "Run the joint reader on every stored page",
@@ -380,7 +574,20 @@
             "latencyMs": 9000,
             "costUsdPer1k": 18
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scope",
+                "text": "Every stored page."
+              },
+              {
+                "label": "First grab",
+                "text": "Replaced by the joint reader."
+              }
+            ],
+            "consequence": "The joint reader is too heavy to be the first grab."
+          }
         },
         {
           "label": "Precompute pair scores overnight and reuse them for any question",
@@ -390,7 +597,20 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scores",
+                "text": "Computed overnight and reused for any question."
+              },
+              {
+                "label": "This question",
+                "text": "Never read with the page."
+              }
+            ],
+            "consequence": "A stored pair score cannot know this question."
+          }
         }
       ],
       "explanation": "A cross-encoder score depends on this question. You cannot precompute it, and you cannot afford it on the whole library.",
@@ -403,6 +623,11 @@
       "kind": "scenario",
       "prompt": "The first pass still uses separate encodings. Should you throw it out?",
       "situation": "After adding a joint reader on the top forty, a teammate wants to delete the first-pass encoder. “If the pair scorer is better, use it alone.”",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Two passes",
+        "inputText": "Separate encodings grab. A joint reader can re-order."
+      },
       "options": [
         {
           "label": "Keep both: separate encodings grab a shortlist; the joint reader re-orders it",
@@ -412,7 +637,20 @@
             "latencyMs": 130,
             "costUsdPer1k": 0.7
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Bi-encoder",
+                "text": "Cheap first grab."
+              },
+              {
+                "label": "Cross-encoder",
+                "text": "Re-orders that shortlist."
+              }
+            ],
+            "consequence": "The cheap grab and the joint reader stay a team."
+          }
         },
         {
           "label": "Delete the first pass and pair-score the library",
@@ -422,7 +660,20 @@
             "latencyMs": 7000,
             "costUsdPer1k": 14
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "First grab",
+                "text": "Deleted."
+              },
+              {
+                "label": "Cross-encoder",
+                "text": "Pair-scores the whole library."
+              }
+            ],
+            "consequence": "Dropping the cheap grab leaves the joint reader on the library."
+          }
         },
         {
           "label": "Average the two scores as if they were the same number",
@@ -432,7 +683,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scores",
+                "text": "The two numbers are averaged."
+              },
+              {
+                "label": "Scale",
+                "text": "They are not the same kind of score."
+              }
+            ],
+            "consequence": "Averaging the two scores treats different numbers as one scale."
+          }
         }
       ],
       "explanation": "A bi-encoder is the cheap first grab. A cross-encoder is the careful second pass. They are a team, not substitutes.",
@@ -623,6 +887,11 @@
       "kind": "scenario",
       "prompt": "Recall is fine. The top five is a mess.",
       "situation": "The first grab lands the gold page inside the top fifty almost every time. The top five is still full of near-matches. The writer cites those.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Top five",
+        "inputText": "The needed page arrived. The order is a mess."
+      },
       "options": [
         {
           "label": "Cross-encode the top fifty, keep the best five",
@@ -632,7 +901,24 @@
             "latencyMs": 160,
             "costUsdPer1k": 1.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "The page already arrived."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "Rises when the best five lead."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher, for fifty pairs."
+              }
+            ],
+            "consequence": "The second pass fixes the order and costs more wait and bill."
+          }
         },
         {
           "label": "Raise first-grab width to 400 and skip the second pass",
@@ -642,7 +928,24 @@
             "latencyMs": 280,
             "costUsdPer1k": 1.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "First grab",
+                "text": "Four hundred pages. No second pass."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "The messy order stays."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher than the careful fifty."
+              }
+            ],
+            "consequence": "A wider grab without a second pass leaves the bad order and costs more."
+          }
         },
         {
           "label": "Prompt the writer to ignore weak pages",
@@ -652,7 +955,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Order",
+                "text": "Unchanged."
+              },
+              {
+                "label": "Writer",
+                "text": "Told to ignore weak pages."
+              }
+            ],
+            "consequence": "The writer still starts on the messy top five."
+          }
         }
       ],
       "explanation": "Recall@k is already healthy. Faithfulness dies on order. Re-score the shortlist; do not just widen it.",
@@ -665,6 +981,11 @@
       "kind": "scenario",
       "prompt": "Pair-scoring two hundred candidates blows the wait.",
       "situation": "The joint reader is on. Answers improved. Wait jumped because every question scores two hundred pairs. Users notice the pause before the first word.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Pairs",
+        "inputText": "Two hundred candidates before the first word."
+      },
       "options": [
         {
           "label": "Score the top forty and keep five. Wait drops; most of the quality stays",
@@ -674,7 +995,24 @@
             "latencyMs": -120,
             "costUsdPer1k": -0.6
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pairs",
+                "text": "Forty scored, five kept."
+              },
+              {
+                "label": "Wait",
+                "text": "Lower."
+              },
+              {
+                "label": "Bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "A smaller shortlist keeps most of the quality and cuts wait and bill."
+          }
         },
         {
           "label": "Score all two hundred and add a spinner",
@@ -684,7 +1022,24 @@
             "latencyMs": 400,
             "costUsdPer1k": 2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pairs",
+                "text": "All two hundred."
+              },
+              {
+                "label": "Wait",
+                "text": "Much higher."
+              },
+              {
+                "label": "Bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "Scoring every candidate buys a long pause and a large bill."
+          }
         },
         {
           "label": "Remove the second pass to save every millisecond",
@@ -694,7 +1049,24 @@
             "latencyMs": -160,
             "costUsdPer1k": -1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Second pass",
+                "text": "Removed."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "The write leaves the pages."
+              }
+            ],
+            "consequence": "Saving every millisecond drops the write off the pages."
+          }
         }
       ],
       "explanation": "Wait and bill scale with how many pairs you score. Right-size the shortlist before you delete the pass.",
@@ -707,6 +1079,11 @@
       "kind": "scenario",
       "prompt": "Someone wants to pair-score a thousand hits “to be safe.”",
       "situation": "A lead asks for the joint reader on the top thousand. Quality already flattened after about fifty. The extra pairs still add wait and bill.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Pairs",
+        "inputText": "A thousand hits, past where quality flattened."
+      },
       "options": [
         {
           "label": "Keep a shortlist near where quality flattened, then measure again",
@@ -716,7 +1093,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.8
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shortlist",
+                "text": "Near where quality flattened."
+              },
+              {
+                "label": "Wait",
+                "text": "Lower."
+              },
+              {
+                "label": "Bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "Stopping at the plateau keeps the write and cuts wait and bill."
+          }
         },
         {
           "label": "Score the thousand pairs on every question",
@@ -726,7 +1120,24 @@
             "latencyMs": 1200,
             "costUsdPer1k": 8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pairs",
+                "text": "One thousand on every question."
+              },
+              {
+                "label": "Wait",
+                "text": "Much higher."
+              },
+              {
+                "label": "Bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "Pairs past the plateau are a larger bill, not a safer answer."
+          }
         },
         {
           "label": "Cut the first grab to five so the second pass is cheap",
@@ -736,7 +1147,24 @@
             "latencyMs": -100,
             "costUsdPer1k": -0.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "First grab",
+                "text": "Five pages."
+              },
+              {
+                "label": "Recall@k",
+                "text": "The gold page never arrives."
+              },
+              {
+                "label": "Second pass",
+                "text": "Cannot add that miss."
+              }
+            ],
+            "consequence": "A tiny first grab is cheaper, and the page stays missed."
+          }
         }
       ],
       "explanation": "Extra pairs past a plateau are a bill. A tiny first grab drops Recall@k and the second pass cannot recover it.",
@@ -927,6 +1355,11 @@
       "kind": "scenario",
       "prompt": "Ticket-ID lookups now wait for a full pair-scoring pass.",
       "situation": "“Where is ticket 1842?” already returns one exact page. The joint reader still scores forty pairs. Users feel a pause that buys nothing.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Lookup",
+        "inputText": "Ticket 1842. One exact page."
+      },
       "options": [
         {
           "label": "Skip the second pass on exact-ID lookups; keep it for ambiguous questions",
@@ -936,7 +1369,24 @@
             "latencyMs": -140,
             "costUsdPer1k": -0.6
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Exact-ID",
+                "text": "Second pass skipped."
+              },
+              {
+                "label": "Ambiguous asks",
+                "text": "Second pass kept."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "Exact lookups skip the pass. Ambiguous questions still get the order."
+          }
         },
         {
           "label": "Force every question through the cross-encoder",
@@ -946,7 +1396,20 @@
             "latencyMs": 130,
             "costUsdPer1k": 0.7
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Every question",
+                "text": "Cross-encoder."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher on the exact page too."
+              }
+            ],
+            "consequence": "Forcing the pass onto an exact page adds wait and bill."
+          }
         },
         {
           "label": "Remove the second pass for everyone because one query felt slow",
@@ -956,7 +1419,24 @@
             "latencyMs": -120,
             "costUsdPer1k": -0.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Second pass",
+                "text": "Removed for every question."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "Near-matches still fool the writer."
+              }
+            ],
+            "consequence": "One slow query is not a reason to drop the pass everywhere."
+          }
         }
       ],
       "explanation": "Skip when the first grab is already exact. Keep the pass where near-matches fool the writer.",
@@ -972,6 +1452,11 @@
       "kind": "scenario",
       "prompt": "Typeahead has a twenty-millisecond budget.",
       "situation": "Search-as-you-type must stay under 20ms. A cross-encoder pass is closer to a tenth of a second. Product still wants “the same quality as the assistant.”",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Typeahead",
+        "inputText": "Twenty milliseconds before the next keystroke."
+      },
       "options": [
         {
           "label": "Skip rerank on typeahead. Keep it on the assistant where the writer only sees a few pages",
@@ -981,7 +1466,24 @@
             "latencyMs": -180,
             "costUsdPer1k": -0.7
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Typeahead",
+                "text": "Rerank skipped."
+              },
+              {
+                "label": "Assistant",
+                "text": "Rerank kept, where a few pages decide."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "The tiny budget skips the pass. The assistant still re-orders."
+          }
         },
         {
           "label": "Run the same pair scorer on every keystroke",
@@ -991,7 +1493,24 @@
             "latencyMs": 160,
             "costUsdPer1k": 2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Typeahead",
+                "text": "Pair scorer on every keystroke."
+              },
+              {
+                "label": "Wait",
+                "text": "Higher."
+              },
+              {
+                "label": "Bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "Joint scoring does not fit a keystroke, and the bill jumps."
+          }
         },
         {
           "label": "Raise the typeahead budget to a second and call it quality",
@@ -1001,7 +1520,24 @@
             "latencyMs": 200,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Budget",
+                "text": "Raised to a second."
+              },
+              {
+                "label": "Wait",
+                "text": "Higher."
+              },
+              {
+                "label": "Quality",
+                "text": "Unchanged."
+              }
+            ],
+            "consequence": "A larger budget does not buy a better typeahead."
+          }
         }
       ],
       "explanation": "A tiny wait budget cannot pay for joint scoring. Spend the pass where a few pages decide the answer.",
@@ -1017,6 +1553,11 @@
       "kind": "scenario",
       "prompt": "The second pass added wait and almost no quality.",
       "situation": "You turned on a cross-encoder. Wait rose about 200ms. Labeled answers moved one point. The first grab was already precise on this corpus.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "This flow",
+        "inputText": "The second pass added wait and almost no quality."
+      },
       "options": [
         {
           "label": "Score fewer pairs or skip the pass on this flow, then re-measure",
@@ -1026,7 +1567,24 @@
             "latencyMs": -160,
             "costUsdPer1k": -0.8
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pairs",
+                "text": "Fewer, or the pass skipped."
+              },
+              {
+                "label": "Wait",
+                "text": "Lower."
+              },
+              {
+                "label": "Bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "Right-sizing this flow cuts wait and bill. Quality stays put."
+          }
         },
         {
           "label": "Widen the shortlist to two hundred to force a gain",
@@ -1036,7 +1594,24 @@
             "latencyMs": 400,
             "costUsdPer1k": 3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shortlist",
+                "text": "Two hundred."
+              },
+              {
+                "label": "Quality",
+                "text": "Still flat."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "A wider shortlist does not force a gain."
+          }
         },
         {
           "label": "Hide the wait from the dashboard so the pass looks free",
@@ -1046,7 +1621,24 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Dashboard",
+                "text": "The wait is hidden."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Unchanged."
+              },
+              {
+                "label": "Quality",
+                "text": "Still flat."
+              }
+            ],
+            "consequence": "Hiding the wait does not make the pass free."
+          }
         }
       ],
       "explanation": "If first-pass precision is already high, rerank may not pay. Right-size or skip, then measure.",
@@ -1270,6 +1862,11 @@
       "kind": "scenario",
       "prompt": "Four hundred candidates will not fit the expensive scorer.",
       "situation": "First grab returns 400. The accurate joint reader needs about 200ms on forty pairs and would blow the budget on 400. Precision on the final five still matters.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Candidates",
+        "inputText": "Four hundred. The expensive scorer cannot take them all."
+      },
       "options": [
         {
           "label": "Cascade: a cheap scorer cuts 400 to 40, then the expensive scorer picks 5",
@@ -1279,7 +1876,24 @@
             "latencyMs": 180,
             "costUsdPer1k": 1.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cheap cut",
+                "text": "400 down to 40."
+              },
+              {
+                "label": "Expensive scorer",
+                "text": "Picks the final five."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher, and far below scoring all 400."
+              }
+            ],
+            "consequence": "The cascade spends the costly pass on forty pages, not four hundred."
+          }
         },
         {
           "label": "Run the expensive scorer on all 400",
@@ -1289,7 +1903,24 @@
             "latencyMs": 900,
             "costUsdPer1k": 6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Expensive scorer",
+                "text": "All 400."
+              },
+              {
+                "label": "Wait",
+                "text": "Much higher."
+              },
+              {
+                "label": "Bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "The expensive scorer on every candidate blows the wait and the bill."
+          }
         },
         {
           "label": "Shrink the first grab to 20 so the expensive scorer is cheap",
@@ -1299,7 +1930,24 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "First grab",
+                "text": "Cut to 20."
+              },
+              {
+                "label": "Recall@k",
+                "text": "The gold page is already gone."
+              },
+              {
+                "label": "Expensive scorer",
+                "text": "Never sees it."
+              }
+            ],
+            "consequence": "Starving the first grab misses the page. The last model never sees it."
+          }
         }
       ],
       "explanation": "A cascade spends cheap scoring to shrink the set, then expensive scoring where the final five are decided.",
@@ -1315,6 +1963,11 @@
       "kind": "scenario",
       "prompt": "The cheap stage is dropping pages the expensive stage never sees.",
       "situation": "A light scorer cuts 400 to 15 to save wait. Gold pages die in that cut. The expensive scorer looks great on what remains and still misses.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Cheap cut",
+        "inputText": "Gold pages never reach the expensive stage."
+      },
       "options": [
         {
           "label": "Widen the cheap cut until Recall@k holds, then let the expensive stage order the survivors",
@@ -1324,7 +1977,24 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.6
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cheap cut",
+                "text": "Widened until Recall@k holds."
+              },
+              {
+                "label": "Expensive stage",
+                "text": "Orders those survivors."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Higher, for the wider cut."
+              }
+            ],
+            "consequence": "A wider cheap cut lets the gold page reach the expensive stage."
+          }
         },
         {
           "label": "Keep the tight cheap cut and blame the expensive model",
@@ -1334,7 +2004,24 @@
             "latencyMs": -20,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cheap cut",
+                "text": "Still tight."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Gold pages stay out."
+              },
+              {
+                "label": "Expensive model",
+                "text": "Blamed for a miss it never saw."
+              }
+            ],
+            "consequence": "The tight cut is faster and cheaper, and the gold page never arrives."
+          }
         },
         {
           "label": "Average the cheap and expensive scores as if they shared units",
@@ -1344,7 +2031,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scores",
+                "text": "Cheap and expensive numbers averaged."
+              },
+              {
+                "label": "Units",
+                "text": "They do not match."
+              }
+            ],
+            "consequence": "The cheap score and the expensive score are not one number."
+          }
         }
       ],
       "explanation": "Each stage can only rank what it received. A cheap cut that drops gold pages sets a new, worse ceiling.",
@@ -1360,6 +2060,11 @@
       "kind": "scenario",
       "prompt": "A lead wants the largest model on every surviving pair.",
       "situation": "The cascade already has a cheap cut and a mid scorer. Leadership wants the largest joint reader on all 80 survivors. The budget is 250ms. Quality flattened after the top 25.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Survivors",
+        "inputText": "Eighty pages. The large model is aimed at all of them."
+      },
       "options": [
         {
           "label": "Spend the large model on the fewest survivors that still hold the precision target",
@@ -1369,7 +2074,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -1.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Large model",
+                "text": "Only the fewest survivors that hold precision."
+              },
+              {
+                "label": "Wait",
+                "text": "Lower."
+              },
+              {
+                "label": "Bill",
+                "text": "Lower."
+              }
+            ],
+            "consequence": "The costly pass stops once the precision target holds."
+          }
         },
         {
           "label": "Run the large model on all 80 every time",
@@ -1379,7 +2101,24 @@
             "latencyMs": 320,
             "costUsdPer1k": 4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Large model",
+                "text": "All 80, every time."
+              },
+              {
+                "label": "Wait",
+                "text": "Higher."
+              },
+              {
+                "label": "Bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "Extra survivors past the target raise the wait and the bill."
+          }
         },
         {
           "label": "Drop the cheap stage so the large model sees the raw 400",
@@ -1389,7 +2128,24 @@
             "latencyMs": 700,
             "costUsdPer1k": 7
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Cheap stage",
+                "text": "Removed."
+              },
+              {
+                "label": "Large model",
+                "text": "Sees the raw 400."
+              },
+              {
+                "label": "Wait and bill",
+                "text": "Much higher."
+              }
+            ],
+            "consequence": "Skipping the cheap cut feeds the large model the whole pile."
+          }
         }
       ],
       "explanation": "Cascade rule: expensive scoring on the fewest candidates that still hit the target. Not on everything that survived a prior cut.",

@@ -5,9 +5,11 @@
 > localStorage progress, all content AI-generated at build time.
 > Portfolio piece + personal interview prep tool.
 >
-> **Next work:** [Hire-bar quarter (epics 0–10)](#hire-bar-quarter-epics-010).
-> Agents in a new chat: read that section first. One epic → one branch → one PR
-> from latest `main`. Do not implement later epics in the same PR.
+> **Next work:** [Scenario evidence v2](#scenario-evidence-v2). Hire-bar epics
+> 0–10 and scenario evidence v1 are done. Tracking issue:
+> https://github.com/rahulkeswani13/RAG_game/issues/26. All of this work,
+> including the current uncommitted files, lives on `issue-26-scenario-evidence`.
+> Nothing is committed to `main` and nothing is merged to `main`.
 
 ## 1. Locked decisions
 - Stack: Vite + React 19 + TypeScript + Tailwind v4 + Zustand (persist → localStorage)
@@ -490,6 +492,180 @@ Depends on Epic 5 + 6 persist fields.
       buckets, hunt, judge, querylab, stages, cloze) **twice** each with a
       **different decision**. `npx tsx scripts/validate-content.ts`.
 - [x] One-leap check: clones must change the decision, not just the nouns.
+
+## Scenario evidence
+
+Shipped for worlds 1–3. After Ship, show a labeled illustrative example of the
+chosen outcome. A wrong choice adds the best option’s label and consequence,
+then the existing explanation. v2 withdraws the rule that worlds 4–12 may omit
+the fields.
+
+- [x] Optional scenario evidence (`kind`, input label, input text) and option
+      evidence (1–3 artifact lines plus a consequence). Validator requires both
+      on every world 1–3 scenario. Empty artifacts fail. One best option stays
+      required.
+- [x] Post-Ship renderer on the shared scenario prompt. Nothing before Ship.
+      Illustrative example after Ship. Best-option line only when the choice
+      is wrong. Lessons and spaced review share it. No new animation, no focus
+      move.
+- [x] Author all 45 scenarios in worlds 1–3, matched to the option, the meter
+      direction, and that depth’s vocabulary.
+- [x] `npx tsx scripts/validate-content.ts`, unit tests, lint, build, and
+      Playwright are green.
+
+## Scenario evidence v2
+
+After Ship, every scenario shows what that decision produced. A wrong Ship
+shows the chosen artifact and the best option’s artifact under one shared
+input. A correct Ship shows only the chosen artifact. The existing explanation
+stays underneath. Help the player see the changed result. Do not claim a
+measured learning gain.
+
+Targets below are one implementer, weekdays, about one world a day after the
+renderer. If a review runs long, slip the date. Do not reorder the finished
+slices. The remaining worlds are one slice, authored in order from world 7
+through world 12. Add each world to the validator only after its 15 scenarios
+exist.
+
+| Slice | Branch | Target | Player-visible when the slice is green |
+| --- | --- | --- | --- |
+| comparison | `issue-26/comparison` | Wed Sep 23 – Thu Sep 24 | Worlds 1–3 comparison upgrade |
+| vector-search | `issue-26/vector-search` | Fri Sep 25 – Mon Sep 28 | Vector search |
+| hybrid-rerank | `issue-26/hybrid-rerank` | Tue Sep 29 – Wed Sep 30 | Hybrid search, reranking |
+| rewrite-through-production | `issue-26/rewrite-through-production` | Wed Sep 23 – Thu Oct 8 | Query rewriting through production RAG |
+
+Done Thu Oct 8, 2026: 180 scenarios, 540 option outcomes, validator requires
+all 12 worlds.
+
+### Branches and pull requests
+
+`main` stays at `origin/main`. Scenario evidence is not committed there, and
+no pull request uses `main` as its base or merges into it.
+
+The hold branch is `issue-26-scenario-evidence`, cut from `origin/main`. It is
+the only branch that accumulates this work. The current uncommitted files
+(worlds 1–3 evidence, the plan, and the tests) are its first commit, not a
+commit on `main`. That commit message ends with `Refs #26`. Push the hold
+branch. Do not open a pull request from it into `main`.
+
+Each slice is a short-lived branch cut from the tip of the hold branch,
+named in the table above (`issue-26/comparison`, then `issue-26/vector-search`,
+and so on). The pull request base is
+`issue-26-scenario-evidence`, so the diff is only that slice. The body
+contains `Refs #26` and the sidebar links issue 26. Do not use `Fixes` or
+`Closes`. When the user accepts a slice, merge that pull request into the
+hold branch only, then delete the slice branch. The next slice is cut from
+the updated tip.
+
+Do not commit, push, or create these branches until the user asks in that
+session.
+
+### Locks
+
+- Keep the current fields. Scenario `evidence`: `kind`, `inputLabel`,
+  `inputText`. Each option: 1–3 `{ label, text }` lines and a `consequence`.
+  Same text caps. No storage fields, no runtime generator, no backend.
+- Extend `EVIDENCE_KINDS` with exactly four kinds: `claim-support` (world 9;
+  selected cases in 10 and 12), `scorecard` (world 8; selected cases in 5, 6,
+  and 12), `context-pack` (world 10), `step-trace` (worlds 7, 11, and selected
+  cases in 12). Keep `source-answer`, `chunk-split`, `ranked-matches`,
+  `tradeoff`. One kind per scenario, so its three outcomes share that grammar.
+- `scenarioEvidenceView` returns `chosen` and `better`, each
+  `{ optionLabel, lines, consequence }`. `better` is the unique best option
+  only when the shipped choice is not best, and it includes that option’s
+  artifact lines. Return `null` before Ship, for a missing selection, or for
+  incomplete evidence. Pure function, no React.
+- Layouts are structural, not eight widgets. Line labels stay authored
+  (“Page”, “Reply”). Source and reply, tradeoffs, and scorecards are labeled
+  rows. Chunks are separate pieces. Matches are an ordered list. A claim and
+  its span are paired rows. Context-pack entries stay in reading order. Steps
+  are numbered. A one-line outcome still reads cleanly.
+- The scenario column is `max-w-2xl`. Stack the two outcomes through `md`.
+  Side by side only at `lg` and up. If the pair overflows inside `max-w-2xl`,
+  keep it stacked. Check 360px and 1024px. Next stays on screen. Wrap text.
+  Headings and boundaries distinguish outcomes. Color does not.
+- One short polite status after Ship (“Illustrative example available below
+  the choices”). The evidence card is not an `aria-live` region. The choice
+  grid does not also announce the card. No focus move. No new animation.
+  Existing `--rq-*` tokens and fonts.
+- Evidence stays hidden until Ship. Lessons and spaced review share the
+  renderer. Meters still update when the player picks, before Ship. Scoring,
+  XP, lesson order, review queue, and keyboard flow stay as they are.
+- Validator takes an explicit set of worlds that require evidence: 1–3 now,
+  then add each world as its slice lands. At the end, all 12. Check scenario
+  evidence, every option, nonblank lines, one best option, and that the
+  shipped option’s line texts differ from the best option’s. That check does
+  not judge two wrong options that share an artifact.
+- Term scan covers untagged teach-moment words only (ANN, HNSW, IVF, RRF,
+  BM25, HyDE, RAGAS, tenant), keyed to the depth `lessons.ts` first teaches
+  them in that world. Glossary `firstIntroduced` still covers tagged terms.
+  Do not scan ordinary words (“page”, “cost”).
+- `lessons.ts` is the vocabulary authority. An artifact may use a term only
+  after a panel at that depth, or an earlier depth in the same world, has
+  taught it. The altitude table below is a reminder. When it and a panel
+  disagree, the panel wins.
+- Rewrite a worlds 1–3 scenario only when it repeats the prompt, hides why
+  the best action changes the result, disagrees with the meters, or repeats
+  the explanation. `rag-basics.d1.s1` is required: a wrong return-policy
+  outcome shows the missing source as well as the invented reply. Trim the
+  explanation in the same edit as the artifact.
+- Each option’s lines are an observable result under the same input. Wrong
+  and best differ in the lines, not only in adjectives. A wrong choice stays
+  plausible. An empty result is an artifact (“No permitted page returned”),
+  not an invented document.
+- Branch rules are in [Branches and pull requests](#branches-and-pull-requests).
+  Issue 26 stays open until the user closes it.
+
+### Altitude reminder
+
+| World | Levels 1–5 |
+| --- | --- |
+| 4 · Vector search | Nearby pages → organized search set → Recall@k / wait from approximate search → filter-first (tenant, region, date, permission) → index choice at scale |
+| 5 · Hybrid search | Keyword and meaning lists → place-votes fused into one ranking → weighted lists → a bad fuse hides the page → measured mix on labeled asks |
+| 6 · Reranking | Initial versus reordered shortlist → question/page pair → top-five result → skip the second pass for an exact lookup → cheap shrink, then expensive order |
+| 7 · Query rewriting | Original and standalone ask → fake passage and real retrieved page → several asks, merged pages → resolved follow-up → judge the rewrite by pages found |
+| 8 · Eval metrics | The two jobs scored apart → labeled case → offline replay → live signal beside gold results → a drop blocks the ship |
+| 9 · Faithfulness | Source versus added claim → cited span versus claim → arrived versus stayed on the page → support rubric → cite or stop |
+| 10 · Context engineering | Few-page pack → needed page buried in the middle → budget cutoff → placement by the ask → repeatable pack policy |
+| 11 · Agentic RAG | Look / write / check → purposeful next lookup → dependent hops → stop when the page is absent → trace quality |
+| 12 · Production RAG | Pre-ship gate → stale source → permission filter before writing → wait / cost limits → incident ownership and rollback trace |
+
+### Editorial check (every scenario id)
+
+1. The changed artifact is visible without reading the consequence.
+2. Each outcome follows from its option under the same input.
+3. Best versus wrong explains the decision, including wait or cost when the meters move that way.
+4. Artifact, consequence, explanation, and meter direction agree.
+5. Every term is already taught at this world and depth. No repeated copy. No kid register.
+
+### Slices
+
+- [x] **comparison (Sep 23–24).** Branch `issue-26/comparison`. Add the four
+      kinds and the `chosen` / `better` view. Structural layouts. Short status,
+      card not live. `claim-support` fixture in tests only — do not author
+      world 9. Rewrite the worlds 1–3 scenarios that fail the editorial check,
+      including `rag-basics.d1.s1`, and trim those explanations in the same
+      edit. Validator set stays 1–3. Unit tests and `npm run validate` green.
+      Then lint, build, and Playwright, because this slice changes the shared
+      UI.
+- [x] **vector-search (Sep 25–28).** Branch `issue-26/vector-search`. Author
+      all 15 vector-search scenarios. Add world 4 to the validator set. Unit
+      tests and the validator green. Editorial check done for those 15 before
+      hybrid-rerank.
+- [x] **hybrid-rerank (Sep 29–30).** Branch `issue-26/hybrid-rerank`. Author
+      hybrid search and reranking (30 scenarios). Validator set adds 5 and 6.
+      Unit tests and the validator after each world. Editorial check done.
+      Then lint, build, and Playwright.
+- [x] **rewrite-through-production (through Oct 8).** Branch
+      `issue-26/rewrite-through-production`. Author query rewriting, eval
+      metrics, faithfulness, context engineering, agentic RAG, and production
+      RAG (90 scenarios). First real `step-trace` in world 7, `scorecard` in
+      world 8, `claim-support` in world 9, and `context-pack` in world 10.
+      Reuse those kinds in worlds 11–12 as the kind lock specifies. Validator
+      set adds worlds 7 through 12 one world at a time. Unit tests and the
+      validator after each world. Editorial check of all 90. Then
+      `npm run validate`, `npm test`, `npm run lint`, `npm run build`, and
+      `npm run test:e2e`. Check this box only then.
 
 ## Backlog (deliberately not built)
 - counterfactual tinkerer beyond ParamLab ·

@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "The assistant dumped the whole policy manual into one answer.",
       "situation": "A customer asks about refunds. Lookup hands the model all ninety pages. The refund line is in there, but the write mixes travel policy with returns and invents a restocking fee.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Question",
+        "inputText": "What is the restocking fee?"
+      },
       "options": [
         {
           "label": "Send the whole manual again and tell the model to read faster",
@@ -24,7 +29,16 @@
             "latencyMs": -100,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "All ninety pages. Travel policy sits with returns."
+              }
+            ],
+            "consequence": "The refund line is in the pile. The reply invents a restocking fee."
+          }
         },
         {
           "label": "Split the policy so lookup can fetch one stand-alone piece",
@@ -34,7 +48,16 @@
             "latencyMs": -300,
             "costUsdPer1k": -0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "Returns: no restocking fee."
+              }
+            ],
+            "consequence": "Lookup can fetch one piece that still answers on its own."
+          }
         },
         {
           "label": "Delete random pages until the file feels lighter",
@@ -44,7 +67,16 @@
             "latencyMs": -150,
             "costUsdPer1k": -0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "A torn page. The word fee, and no rule."
+              }
+            ],
+            "consequence": "A random cut leaves a fragment that cannot answer."
+          }
         }
       ],
       "explanation": "Split the file so lookup can fetch one piece that still makes sense alone.",
@@ -57,6 +89,11 @@
       "kind": "scenario",
       "prompt": "Every answer stuffs the full employee handbook into the prompt.",
       "situation": "Ask about parental leave and the writer receives all ninety pages. The fourteen-day line is in there. So is every other policy. Answers mix leave with travel.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Question",
+        "inputText": "How long is parental leave?"
+      },
       "options": [
         {
           "label": "Add more handbooks to the same prompt for coverage",
@@ -66,7 +103,16 @@
             "latencyMs": 400,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "This handbook, plus more whole books."
+              }
+            ],
+            "consequence": "More full books arrive. The leave line stays buried."
+          }
         },
         {
           "label": "Ask employees to search the PDF themselves",
@@ -76,7 +122,16 @@
             "latencyMs": -200,
             "costUsdPer1k": -0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "Nothing sent. The employee gets the PDF."
+              }
+            ],
+            "consequence": "The writer never receives the leave section."
+          }
         },
         {
           "label": "Index stand-alone sections so only the leave pages arrive",
@@ -86,7 +141,16 @@
             "latencyMs": -250,
             "costUsdPer1k": -0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "Parental leave: 14 days."
+              }
+            ],
+            "consequence": "Only the leave section arrives, and it still stands alone."
+          }
         }
       ],
       "explanation": "A few relevant pieces beat the whole handbook in the prompt.",
@@ -99,6 +163,11 @@
       "kind": "scenario",
       "prompt": "You tore out single words. Nothing retrieved can answer.",
       "situation": "Someone split the refund page into single words. Lookup returns “days” and “except.” The writer cannot tell the window or the exception.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Refund page",
+        "inputText": "Refunds are allowed for 14 days, except opened items."
+      },
       "options": [
         {
           "label": "Split each word in half for even more pieces",
@@ -108,7 +177,16 @@
             "latencyMs": -50,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Pieces",
+                "text": "“days” in one piece. “except” in another."
+              }
+            ],
+            "consequence": "Each stored piece is a lone word. The window is gone."
+          }
         },
         {
           "label": "Keep related sentences together so each piece still makes sense",
@@ -118,7 +196,16 @@
             "latencyMs": -50,
             "costUsdPer1k": 0
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "Refunds are allowed for 14 days, except opened items."
+              }
+            ],
+            "consequence": "The window and the exception stay in one piece."
+          }
         },
         {
           "label": "Glue every word back into one mega file",
@@ -128,7 +215,16 @@
             "latencyMs": 500,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "Every policy glued back into one file."
+              }
+            ],
+            "consequence": "The thought is complete, and so is every other policy."
+          }
         }
       ],
       "explanation": "A stored piece has to carry a complete thought, not a lone word.",
@@ -320,6 +416,11 @@
       "kind": "scenario",
       "prompt": "A stored piece ends at “The refund window is…”",
       "situation": "The cut landed mid-sentence. Lookup returns the start of the rule with no number. The writer invents a 30-day window.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Policy paragraph",
+        "inputText": "The refund window is 14 days."
+      },
       "options": [
         {
           "label": "Split the leftover words even smaller",
@@ -329,7 +430,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0.05
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "The refund window is"
+              }
+            ],
+            "consequence": "The number is still missing. The reply invents 30 days."
+          }
         },
         {
           "label": "Tell the writer to guess common refund windows",
@@ -339,7 +449,20 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "The refund window is"
+              },
+              {
+                "label": "Reply",
+                "text": "30 days."
+              }
+            ],
+            "consequence": "The writer fills a window the piece never finished."
+          }
         },
         {
           "label": "Cut at the paragraph end so the number stays with the rule",
@@ -349,7 +472,16 @@
             "latencyMs": -50,
             "costUsdPer1k": 0
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "The refund window is 14 days."
+              }
+            ],
+            "consequence": "The cut lands at the paragraph end, so the number stays."
+          }
         }
       ],
       "explanation": "A mid-sentence cut leaves the number behind, so the writer invents it.",
@@ -362,6 +494,11 @@
       "kind": "scenario",
       "prompt": "The exception sits in the next piece. Answers quote the rule only.",
       "situation": "The warranty says 90 days, except opened software. Those two sentences were split. Lookup returns the 90-day line. The writer omits the exception.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Warranty",
+        "inputText": "The warranty is 90 days, except opened software."
+      },
       "options": [
         {
           "label": "Keep the rule and the exception in the same piece",
@@ -371,7 +508,16 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "90 days, except opened software."
+              }
+            ],
+            "consequence": "The rule and the exception are stored together."
+          }
         },
         {
           "label": "Delete the exception so pieces stay short",
@@ -381,7 +527,16 @@
             "latencyMs": -40,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "The warranty is 90 days."
+              }
+            ],
+            "consequence": "The piece is short because the exception was removed."
+          }
         },
         {
           "label": "Tell the writer to guess common exceptions",
@@ -391,7 +546,20 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "The warranty is 90 days."
+              },
+              {
+                "label": "Reply",
+                "text": "Except if the box was crushed."
+              }
+            ],
+            "consequence": "The writer invents an exception the piece does not have."
+          }
         }
       ],
       "explanation": "If two sentences only make sense together, store them together.",
@@ -404,6 +572,11 @@
       "kind": "scenario",
       "prompt": "A stored piece reads \u201cas noted above\u201d and nothing else.",
       "situation": "You open one chunk with no neighbors. It says \u201cas noted above, opened items are excluded.\u201d You cannot tell which policy or what the rule was.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Stored piece",
+        "inputText": "As noted above, opened items are excluded."
+      },
       "options": [
         {
           "label": "Ship it. The writer will remember the page above",
@@ -413,7 +586,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "As noted above, opened items are excluded."
+              }
+            ],
+            "consequence": "The writer must remember a page that was not stored."
+          }
         },
         {
           "label": "Recut so the piece states the rule without needing neighbors",
@@ -423,7 +605,16 @@
             "latencyMs": 20,
             "costUsdPer1k": 0
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "Opened items are excluded from the 14-day refund."
+              }
+            ],
+            "consequence": "The piece states the rule without the page above."
+          }
         },
         {
           "label": "Add the entire handbook after every short piece",
@@ -433,7 +624,16 @@
             "latencyMs": 600,
             "costUsdPer1k": 1.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Piece",
+                "text": "That line, followed by the entire handbook."
+              }
+            ],
+            "consequence": "The line is readable only because the whole book came with it."
+          }
         }
       ],
       "explanation": "If you cannot read a chunk cold, do not store it that way.",
@@ -647,6 +847,11 @@
       "kind": "scenario",
       "prompt": "The whole forty-page handbook is still one chunk.",
       "situation": "Ask when expense reports are due. Lookup returns all forty pages. The due date is in there, drowned in travel and dress code. Answers ramble.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Question",
+        "inputText": "When are expense reports due?"
+      },
       "options": [
         {
           "label": "Split the handbook into section-sized chunks",
@@ -656,7 +861,16 @@
             "latencyMs": -2200,
             "costUsdPer1k": -5.5
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "Expenses: reports are due Friday."
+              }
+            ],
+            "consequence": "A section-sized chunk surfaces the due date."
+          }
         },
         {
           "label": "Add more manuals into the same giant chunk",
@@ -666,7 +880,16 @@
             "latencyMs": 1500,
             "costUsdPer1k": 4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "Forty pages, plus another manual."
+              }
+            ],
+            "consequence": "The due date stays drowned in travel and dress code."
+          }
         },
         {
           "label": "Tell staff to search the PDF themselves",
@@ -676,7 +899,16 @@
             "latencyMs": -2500,
             "costUsdPer1k": -6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "No chunk. Staff get the PDF."
+              }
+            ],
+            "consequence": "The writer never receives the expense section."
+          }
         }
       ],
       "explanation": "Oversized chunks drown the point. Section-sized pieces surface the line.",
@@ -689,6 +921,11 @@
       "kind": "scenario",
       "prompt": "Each refund line is its own chunk. The window lost its exception.",
       "situation": "Lookup returns \u201cRefunds are allowed.\u201d The 14-day window and the opened-item exception live in other one-line chunks. The writer cannot finish the rule.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Refund rule",
+        "inputText": "Refunds are allowed for 14 days, except opened items."
+      },
       "options": [
         {
           "label": "Split each line in half again",
@@ -698,7 +935,16 @@
             "latencyMs": -50,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunks",
+                "text": "“Refunds are allowed.” The window is in another chunk."
+              }
+            ],
+            "consequence": "The writer cannot finish the rule from the line it got."
+          }
         },
         {
           "label": "Group related lines so the rule still has its exception",
@@ -708,7 +954,16 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "14 days, except opened items."
+              }
+            ],
+            "consequence": "The window and the exception travel in the same chunk."
+          }
         },
         {
           "label": "Delete lines that look obvious",
@@ -718,7 +973,16 @@
             "latencyMs": -100,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "Refunds are allowed."
+              }
+            ],
+            "consequence": "The lines that looked obvious were the window and the exception."
+          }
         }
       ],
       "explanation": "Too-small chunks lose the plot. Related lines have to travel together.",
@@ -731,6 +995,11 @@
       "kind": "scenario",
       "prompt": "The prompt budget is tight. Huge chunks waste it. Tiny ones arrive empty.",
       "situation": "The assistant can only read a little text per answer. Forty-page chunks blow the budget on filler. One-liners arrive without enough story to use.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Budget",
+        "inputText": "The assistant can read only a short section per answer."
+      },
       "options": [
         {
           "label": "Go huge so you fetch fewer times",
@@ -740,7 +1009,16 @@
             "latencyMs": 800,
             "costUsdPer1k": 2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "Forty pages. The budget goes to filler."
+              }
+            ],
+            "consequence": "One huge fetch spends the budget before the point is used."
+          }
         },
         {
           "label": "Match chunks to a short section and drop leftover filler",
@@ -750,7 +1028,16 @@
             "latencyMs": -200,
             "costUsdPer1k": -0.8
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "Expenses: due Friday. Filler left out."
+              }
+            ],
+            "consequence": "The budget pays for a section the writer can use."
+          }
         },
         {
           "label": "Randomize sizes so both failures cancel out",
@@ -760,7 +1047,16 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunks",
+                "text": "Some forty-page chunks, some one-liners."
+              }
+            ],
+            "consequence": "Both failures stay. They do not cancel."
+          }
         }
       ],
       "explanation": "Right-size beats either extreme. Spend the budget on a usable section.",
@@ -951,6 +1247,11 @@
       "kind": "scenario",
       "prompt": "The exception sits on the other side of a clean paragraph cut.",
       "situation": "You already cut at paragraph ends. The warranty rule ends one paragraph. The exception starts the next. Lookup returns the rule. Answers omit the exception.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Warranty",
+        "inputText": "Paragraph 1 ends the 90-day rule. Paragraph 2 starts the exception."
+      },
       "options": [
         {
           "label": "Let neighboring chunks share the border sentences",
@@ -960,7 +1261,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.15
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk A",
+                "text": "90 days. Except opened software."
+              },
+              {
+                "label": "Chunk B",
+                "text": "Except opened software. How to claim."
+              }
+            ],
+            "consequence": "The border sentences sit in both neighbors."
+          }
         },
         {
           "label": "Merge the whole manual back into one chunk",
@@ -970,7 +1284,16 @@
             "latencyMs": 400,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "The whole manual, exception included."
+              }
+            ],
+            "consequence": "The exception is findable because nothing was split."
+          }
         },
         {
           "label": "Delete the exception paragraph",
@@ -980,7 +1303,16 @@
             "latencyMs": -20,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "90 days. The exception paragraph is gone."
+              }
+            ],
+            "consequence": "Overlap cannot keep a border you deleted."
+          }
         }
       ],
       "explanation": "Overlap keeps border facts findable in both neighbors.",
@@ -996,6 +1328,11 @@
       "kind": "scenario",
       "prompt": "Overlap was set equal to the full chunk size.",
       "situation": "Each 500-token chunk starts by repeating the previous 500 tokens. The index doubled. Answers got slower and more repetitive. Border misses were already rare.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Chunk size",
+        "inputText": "Each chunk is 500 tokens."
+      },
       "options": [
         {
           "label": "Drop overlap to about 10% of the chunk size",
@@ -1005,7 +1342,16 @@
             "latencyMs": -180,
             "costUsdPer1k": -0.7
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shared border",
+                "text": "About 50 tokens, a tenth of the chunk."
+              }
+            ],
+            "consequence": "The border is guarded. The index does not store a second full copy."
+          }
         },
         {
           "label": "Raise overlap above 100% for safety",
@@ -1015,7 +1361,16 @@
             "latencyMs": 300,
             "costUsdPer1k": 1.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shared border",
+                "text": "The previous 500 tokens, repeated in full."
+              }
+            ],
+            "consequence": "The index doubles and answers repeat themselves."
+          }
         },
         {
           "label": "Remove all overlap and also shred mid-sentence",
@@ -1025,7 +1380,16 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Shared border",
+                "text": "None. The cut also lands mid-sentence."
+              }
+            ],
+            "consequence": "You drop the border guard and split the rule in half."
+          }
         }
       ],
       "explanation": "About 10% overlap guards the cut. A second full copy is waste.",
@@ -1041,6 +1405,11 @@
       "kind": "scenario",
       "prompt": "The team set size in characters. The model still truncated mid-clause.",
       "situation": "You targeted 2,000 characters. The embedder counts tokens. Some chunks silently overflow the model limit and lose the last sentence.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Target",
+        "inputText": "You targeted 2,000 characters. The model counts tokens."
+      },
       "options": [
         {
           "label": "Set the target in tokens, the unit the model actually counts",
@@ -1050,7 +1419,16 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.05
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Target",
+                "text": "A token count that fits the model limit."
+              }
+            ],
+            "consequence": "The last sentence stays, because the unit matches what the model counts."
+          }
         },
         {
           "label": "Keep characters and double the number until it feels safe",
@@ -1060,7 +1438,16 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Target",
+                "text": "4,000 characters. Still not tokens."
+              }
+            ],
+            "consequence": "A bigger character target can still overflow the token limit."
+          }
         },
         {
           "label": "Ignore limits. Models never truncate",
@@ -1070,7 +1457,16 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Target",
+                "text": "No limit. The last sentence is cut off."
+              }
+            ],
+            "consequence": "The model still stops mid-clause when the token limit hits."
+          }
         }
       ],
       "explanation": "Targets are in tokens because embedders and writers consume tokens.",
@@ -1294,6 +1690,11 @@
       "kind": "scenario",
       "prompt": "\u201cIt covers 14 days.\u201d Lookup cannot tell which policy.",
       "situation": "Chunks read \u201cIt covers 14 days, unpaid.\u201d Headings were stripped. Cross-policy questions fetch the wrong fragment because \u201cit\u201d has no name.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Chunk",
+        "inputText": "It covers 14 days, unpaid."
+      },
       "options": [
         {
           "label": "Raise how many chunks you stuff into the prompt and hope",
@@ -1303,7 +1704,16 @@
             "latencyMs": 900,
             "costUsdPer1k": 3.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Chunk",
+                "text": "It covers 14 days, unpaid. Still no heading."
+              }
+            ],
+            "consequence": "More chunks do not name which policy “it” is."
+          }
         },
         {
           "label": "Cut on headings and store the heading path with each chunk",
@@ -1313,7 +1723,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Path",
+                "text": "Leave / Unpaid leave"
+              },
+              {
+                "label": "Chunk",
+                "text": "Unpaid leave covers 14 days."
+              }
+            ],
+            "consequence": "The heading path gives “it” a policy name."
+          }
         },
         {
           "label": "Rename source files and leave the chunks unchanged",
@@ -1323,7 +1746,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "File",
+                "text": "leave-policy.pdf"
+              },
+              {
+                "label": "Chunk",
+                "text": "It covers 14 days, unpaid."
+              }
+            ],
+            "consequence": "The file name changed. The chunk still says “it”."
+          }
         }
       ],
       "explanation": "The heading path names the section so \u201cit\u201d still has a policy.",
@@ -1339,6 +1775,11 @@
       "kind": "scenario",
       "prompt": "A generic splitter turned the refund table into cell salad.",
       "situation": "Rows are products. Columns are quarters. The splitter sliced across cells, so fragments read \u201cQ3 Q4 4.1 \u2014\u201d with no row or column meaning.",
+      "evidence": {
+        "kind": "chunk-split",
+        "inputLabel": "Table",
+        "inputText": "Rows are products. Columns are Q3 and Q4."
+      },
       "options": [
         {
           "label": "Keep each row whole and store it with its column headers",
@@ -1348,7 +1789,16 @@
             "latencyMs": 180,
             "costUsdPer1k": 0.25
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Row",
+                "text": "Product A · Q3 4.1 · Q4 4.4"
+              }
+            ],
+            "consequence": "The row stays whole, with its column headers."
+          }
         },
         {
           "label": "Turn tables into images so the splitter skips them",
@@ -1358,7 +1808,16 @@
             "latencyMs": 400,
             "costUsdPer1k": 0.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Row",
+                "text": "A picture of the table. No text stored."
+              }
+            ],
+            "consequence": "The splitter skips the image, so the numbers cannot be looked up."
+          }
         },
         {
           "label": "Split tables cell by cell for maximum precision",
@@ -1368,7 +1827,16 @@
             "latencyMs": 50,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Fragments",
+                "text": "“Q3” “Q4” “4.1”, and no product."
+              }
+            ],
+            "consequence": "The cells have no row or column meaning."
+          }
         }
       ],
       "explanation": "A table\u2019s meaning lives in the row plus its headers. Do not shred cells.",
@@ -1384,6 +1852,11 @@
       "kind": "scenario",
       "prompt": "Three engineers argue 256 vs 512 vs 1024. Nobody has measured.",
       "situation": "The corpus is mixed prose. Decisions rotate on taste. Support still sees wrong answers. You need a defensible start, then data.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Start",
+        "inputText": "Mixed prose. Nobody has scored a chunk size yet."
+      },
       "options": [
         {
           "label": "Adopt whatever the newest post recommends this week",
@@ -1393,7 +1866,16 @@
             "latencyMs": 20,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Start",
+                "text": "Whatever this week’s post prefers."
+              }
+            ],
+            "consequence": "The start follows a post, not your questions."
+          }
         },
         {
           "label": "Pick 1024 forever because bigger feels safer",
@@ -1403,7 +1885,16 @@
             "latencyMs": 120,
             "costUsdPer1k": 0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Start",
+                "text": "1024 tokens, because bigger feels safer."
+              }
+            ],
+            "consequence": "A larger chunk is not a measured win."
+          }
         },
         {
           "label": "Start near 512 tokens with a little overlap, then score your own questions",
@@ -1413,7 +1904,16 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.15
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Start",
+                "text": "About 512 tokens, with a little overlap."
+              }
+            ],
+            "consequence": "You can defend the start, then score your own questions."
+          }
         }
       ],
       "explanation": "512 with a little overlap is a start, not a trophy. Measure on your questions.",

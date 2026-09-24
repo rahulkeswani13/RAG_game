@@ -12,10 +12,48 @@ export const metricsDeltaSchema = z.object({
 export type Metrics = z.infer<typeof metricsDeltaSchema>
 export type MetricsDelta = Metrics
 
+export const EVIDENCE_KINDS = [
+  'source-answer',
+  'chunk-split',
+  'ranked-matches',
+  'tradeoff',
+  'claim-support',
+  'scorecard',
+  'context-pack',
+  'step-trace',
+] as const
+export type EvidenceKind = (typeof EVIDENCE_KINDS)[number]
+
+/** Non-blank copy with a hard cap. Whitespace-only artifacts fail. */
+function evidenceText(max: number) {
+  return z
+    .string()
+    .min(1)
+    .max(max)
+    .refine((value) => value.trim().length > 0, { message: 'empty artifact' })
+}
+
+const evidenceLineSchema = z.object({
+  label: evidenceText(32),
+  text: evidenceText(140),
+})
+
+export const optionEvidenceSchema = z.object({
+  lines: z.array(evidenceLineSchema).min(1).max(3),
+  consequence: evidenceText(140),
+})
+
+export const scenarioEvidenceSchema = z.object({
+  kind: z.enum(EVIDENCE_KINDS),
+  inputLabel: evidenceText(40),
+  inputText: evidenceText(180),
+})
+
 const scenarioOptionSchema = z.object({
   label: z.string().min(1).max(200),
   metrics: metricsDeltaSchema,
   best: z.boolean().optional(),
+  evidence: optionEvidenceSchema.optional(),
 })
 
 export const lessonPanelSchema = z.object({
@@ -268,6 +306,7 @@ export const itemSchema = z.union([
     ...baseFields,
     kind: z.literal('scenario'),
     situation: z.string().min(20).max(280),
+    evidence: scenarioEvidenceSchema.optional(),
     options: z.array(scenarioOptionSchema).min(3).max(5),
     xpBase: z.number().int().min(10).max(100),
   }),
@@ -340,10 +379,27 @@ interface BaseItem {
   reveal?: string
 }
 
+export interface EvidenceLine {
+  label: string
+  text: string
+}
+
+export interface OptionEvidence {
+  lines: EvidenceLine[]
+  consequence: string
+}
+
+export interface ScenarioEvidence {
+  kind: EvidenceKind
+  inputLabel: string
+  inputText: string
+}
+
 export interface ScenarioItem extends BaseItem {
   kind: 'scenario'
   situation: string
-  options: { label: string; metrics: MetricsDelta; best?: boolean }[]
+  evidence?: ScenarioEvidence
+  options: { label: string; metrics: MetricsDelta; best?: boolean; evidence?: OptionEvidence }[]
   xpBase: number
 }
 

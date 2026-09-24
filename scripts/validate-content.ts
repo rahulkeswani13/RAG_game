@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { worldFileSchema, type ContentItem, glossaryFileSchema, spellbookFileSchema } from '../src/content/schema'
+import { earlyTeachMomentTerms, evidenceTextBlob, missingScenarioEvidence } from '../src/game/engine/scenario-evidence'
 import { checkTagPrerequisites } from '../src/content/prerequisites'
 import { isHireHintItem } from '../src/content/hire-set'
 
@@ -96,6 +97,14 @@ for (const file of files) {
     if (item.kind === 'scenario') {
       const bestCount = item.options.filter((o) => o.best).length
       if (bestCount !== 1) findings.push({ level: 'error', where: w, message: `scenario needs exactly one best option, found ${bestCount}` })
+      for (const message of missingScenarioEvidence(world.order, item)) {
+        findings.push({ level: 'error', where: w, message })
+      }
+      if (item.evidence) {
+        for (const term of earlyTeachMomentTerms(world.id, item.depth, evidenceTextBlob(item))) {
+          findings.push({ level: 'error', where: w, message: `teach-moment term "${term}" before it is taught` })
+        }
+      }
     }
     if (item.depth <= 2 && !item.explanation.startsWith('http')) {
       const hit = containsJargon(`${item.prompt} ${item.explanation} ${item.hint1 ?? ''} ${item.hint2 ?? ''} ${item.reveal ?? ''}`)

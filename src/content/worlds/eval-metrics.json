@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "One blended score hid which job broke.",
       "situation": "Lookup missed the refund cap. The write stayed on the wrong pages and sounded sure. A single 72% quality number said the bot was fine.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Answers",
+        "inputText": "One tile says 72% quality."
+      },
       "options": [
         {
           "label": "Score page-finding and page-sticking separately against the official answers",
@@ -24,7 +29,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Find",
+                "text": "Scored against the official pages."
+              },
+              {
+                "label": "Stick",
+                "text": "Scored on its own line."
+              }
+            ],
+            "consequence": "The miss and the invention show up on different lines."
+          }
         },
         {
           "label": "Keep one blended quality number so leadership sees a single green tile",
@@ -34,7 +52,24 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Tile",
+                "text": "One green number."
+              },
+              {
+                "label": "Find",
+                "text": "Hidden inside the blend."
+              },
+              {
+                "label": "Stick",
+                "text": "Hidden inside the blend."
+              }
+            ],
+            "consequence": "The tile is green, and neither job is visible."
+          }
         },
         {
           "label": "Ask the writer to sound less sure and skip measuring lookup",
@@ -44,7 +79,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Stick",
+                "text": "The writer sounds less sure."
+              },
+              {
+                "label": "Find",
+                "text": "Not counted."
+              }
+            ],
+            "consequence": "A softer tone does not show whether the page arrived."
+          }
         }
       ],
       "explanation": "Two jobs, two scores. A blend hides whether lookup or the write failed.",
@@ -60,6 +108,11 @@
       "kind": "scenario",
       "prompt": "Reviewers say the new answers feel better. Nobody counted.",
       "situation": "A model swap shipped on taste. Users still miss the exception page. There is an official answer list on the desk.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Review",
+        "inputText": "Three teammates prefer the new tone."
+      },
       "options": [
         {
           "label": "Check each answer against the official list, job by job",
@@ -69,7 +122,24 @@
             "latencyMs": 100,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Official list",
+                "text": "Each answer checked."
+              },
+              {
+                "label": "Find",
+                "text": "Counted."
+              },
+              {
+                "label": "Stick",
+                "text": "Counted."
+              }
+            ],
+            "consequence": "The official list, not the tone, is the score."
+          }
         },
         {
           "label": "Ship because three teammates prefer the new tone",
@@ -79,7 +149,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gate",
+                "text": "Three teammates prefer the tone."
+              },
+              {
+                "label": "Count",
+                "text": "None."
+              }
+            ],
+            "consequence": "A preferred tone ships with no count against the official list."
+          }
         },
         {
           "label": "Raise the blended dashboard target from 70 to 80 without splitting jobs",
@@ -89,7 +172,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Tile",
+                "text": "The blend target moves from 70 to 80."
+              },
+              {
+                "label": "Jobs",
+                "text": "Still one number."
+              }
+            ],
+            "consequence": "A higher target on one tile still hides which job broke."
+          }
         }
       ],
       "explanation": "Feeling better is not a score. Count against the official answers.",
@@ -105,6 +201,11 @@
       "kind": "scenario",
       "prompt": "The write is clean. The needed page never arrived.",
       "situation": "Every claim sits on a retrieved page. Those pages never included the cap. A single 'grounded' cheer marked the bot as passing.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Answer",
+        "inputText": "The write stayed on the pile. The needed page never arrived."
+      },
       "options": [
         {
           "label": "Mark page-finding as failed even though the write stayed on the pile",
@@ -114,7 +215,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Find",
+                "text": "Failed."
+              },
+              {
+                "label": "Stick",
+                "text": "The write stayed on the pile it got."
+              }
+            ],
+            "consequence": "The find line fails even though nothing was invented."
+          }
         },
         {
           "label": "Call it a pass because no claim was invented",
@@ -124,7 +238,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Find",
+                "text": "Called a pass."
+              },
+              {
+                "label": "Reason",
+                "text": "No claim was invented."
+              }
+            ],
+            "consequence": "The missing page is marked as success."
+          }
         },
         {
           "label": "Average the two jobs so the miss disappears into 60%",
@@ -134,7 +261,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "The two jobs averaged to 60%."
+              },
+              {
+                "label": "Find",
+                "text": "The miss disappears."
+              }
+            ],
+            "consequence": "The average hides a page that never arrived."
+          }
         }
       ],
       "explanation": "Sticking to a useless pile is not success. Score the miss on the find job.",
@@ -358,6 +498,11 @@
       "kind": "scenario",
       "prompt": "There is no labeled set. Every debate restarts from memory.",
       "situation": "Two engineers argue whether the refund bot got worse. Nobody can replay last week\u2019s asks with known right pages.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Set",
+        "inputText": "No labeled asks. Debates restart from the last chat."
+      },
       "options": [
         {
           "label": "Build a small labeled set: real asks, the pages that must arrive, the claims that must hold",
@@ -367,7 +512,24 @@
             "latencyMs": 120,
             "costUsdPer1k": 0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Asks",
+                "text": "Real questions, stored."
+              },
+              {
+                "label": "Pages",
+                "text": "The ones that must arrive."
+              },
+              {
+                "label": "Claims",
+                "text": "The ones that must hold."
+              }
+            ],
+            "consequence": "The next debate starts from the labeled rows."
+          }
         },
         {
           "label": "Keep arguing from the last chat you remember",
@@ -377,7 +539,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Set",
+                "text": "The last chat you remember."
+              },
+              {
+                "label": "Rows",
+                "text": "None."
+              }
+            ],
+            "consequence": "The next debate starts over from memory."
+          }
         },
         {
           "label": "Generate 5,000 synthetic asks and trust them without a hand check",
@@ -387,7 +562,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Asks",
+                "text": "5,000 generated questions."
+              },
+              {
+                "label": "Check",
+                "text": "Nobody compared them to real pages."
+              }
+            ],
+            "consequence": "Volume without a hand check is not a labeled set."
+          }
         }
       ],
       "explanation": "A gold set is labeled asks with known pages and claims. Memory is not a set.",
@@ -403,6 +591,11 @@
       "kind": "scenario",
       "prompt": "The labeled set is only happy-path refunds.",
       "situation": "Every fixture is 'what is the return window?' Production is full of ticket ids, angry follow-ups, and missing-policy asks.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Set",
+        "inputText": "Happy-path refunds only."
+      },
       "options": [
         {
           "label": "Add the ugly asks you actually see: ids, refusals, and the known misses",
@@ -412,7 +605,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rows",
+                "text": "Ids, refusals, and known misses added."
+              },
+              {
+                "label": "Happy path",
+                "text": "Still there."
+              }
+            ],
+            "consequence": "The suite can fail on the traffic you already see."
+          }
         },
         {
           "label": "Keep the happy path so the suite stays green",
@@ -422,7 +628,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rows",
+                "text": "Happy-path refunds only."
+              },
+              {
+                "label": "Suite",
+                "text": "Stays green."
+              }
+            ],
+            "consequence": "The known misses never get a row."
+          }
         },
         {
           "label": "Delete the set and go back to taste review",
@@ -432,7 +651,20 @@
             "latencyMs": -20,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Set",
+                "text": "Deleted."
+              },
+              {
+                "label": "Review",
+                "text": "Taste again."
+              }
+            ],
+            "consequence": "With the set gone, the next review is taste."
+          }
         }
       ],
       "explanation": "A gold set that skips real traffic lies. Include the misses you already know.",
@@ -448,6 +680,11 @@
       "kind": "scenario",
       "prompt": "A teammate added 200 generated questions overnight.",
       "situation": "Many asks no user would type. Some 'right pages' are just the chunk the generator saw. The suite looks huge and useless.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Batch",
+        "inputText": "200 generated questions, unchecked."
+      },
       "options": [
         {
           "label": "Keep generated asks only after a human checks a sample against real pages",
@@ -457,7 +694,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Sample",
+                "text": "A person checks them against real pages."
+              },
+              {
+                "label": "Kept",
+                "text": "Only the ones that match."
+              }
+            ],
+            "consequence": "Generated asks stay only after that check."
+          }
         },
         {
           "label": "Trust the batch because volume looks serious",
@@ -467,7 +717,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Batch",
+                "text": "All 200 kept."
+              },
+              {
+                "label": "Check",
+                "text": "None."
+              }
+            ],
+            "consequence": "The unchecked batch becomes the score."
+          }
         },
         {
           "label": "Score the bot against the generator\u2019s own wording",
@@ -477,7 +740,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "The bot against the generator’s own wording."
+              },
+              {
+                "label": "Pages",
+                "text": "The real ones are not the target."
+              }
+            ],
+            "consequence": "The generator grades its own draft."
+          }
         }
       ],
       "explanation": "Generated fixtures can bootstrap. A person still has to accept them.",
@@ -740,6 +1016,11 @@
       "kind": "scenario",
       "prompt": "The gold set exists. Nobody ran the bot against it before the swap.",
       "situation": "An embedder change shipped. Reviewers liked two answers. The frozen asks were never scored. Recall@k later showed the cap page gone.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Swap",
+        "inputText": "The gold set exists. The bot has not been replayed."
+      },
       "options": [
         {
           "label": "Run the frozen asks now. Read Recall@k and Faithfulness before you keep the swap",
@@ -749,7 +1030,24 @@
             "latencyMs": 140,
             "costUsdPer1k": 0.5
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Replay",
+                "text": "The frozen asks, before the swap stays."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Read on its own."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "Read on its own."
+              }
+            ],
+            "consequence": "Both scores are read before the swap stays."
+          }
         },
         {
           "label": "Keep the swap because two answers looked nicer",
@@ -759,7 +1057,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gate",
+                "text": "Two answers looked nicer."
+              },
+              {
+                "label": "Replay",
+                "text": "Skipped."
+              }
+            ],
+            "consequence": "The swap stays without a replay."
+          }
         },
         {
           "label": "Blend both scores into one ship number",
@@ -769,7 +1080,20 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "Both jobs in one ship number."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Not readable on its own."
+              }
+            ],
+            "consequence": "The blend hides which job moved."
+          }
         }
       ],
       "explanation": "Offline eval is a replay on the frozen set. Read the two named scores. Then decide.",
@@ -785,6 +1109,11 @@
       "kind": "scenario",
       "prompt": "Recall@k rose. Faithfulness fell. The slide said quality up 8%.",
       "situation": "The new pile includes the gold page and also three junk pages. The write now invents a clause from the junk.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Slide",
+        "inputText": "Quality up 8%. Recall@k rose. Faithfulness fell."
+      },
       "options": [
         {
           "label": "Report both scores. Do not ship on a blended 8%",
@@ -794,7 +1123,24 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Up, shown on its own."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "Down, shown on its own."
+              },
+              {
+                "label": "Ship",
+                "text": "Blocked. The blend is not the gate."
+              }
+            ],
+            "consequence": "The write failure stays visible, so the 8% does not ship."
+          }
         },
         {
           "label": "Ship on the 8% blend and hide the Faithfulness drop",
@@ -804,7 +1150,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Slide",
+                "text": "Quality up 8%."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "The drop is hidden."
+              }
+            ],
+            "consequence": "The blend ships the write failure."
+          }
         },
         {
           "label": "Throw away the gold set because the scores disagreed",
@@ -814,7 +1173,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gold set",
+                "text": "Thrown away because the scores disagreed."
+              },
+              {
+                "label": "Scores",
+                "text": "Nothing left to read."
+              }
+            ],
+            "consequence": "Disagreement deletes the only set that showed it."
+          }
         }
       ],
       "explanation": "Disagreeing scores are the point. A blend would have hidden the write failure.",
@@ -830,6 +1202,11 @@
       "kind": "scenario",
       "prompt": "The suite has been green for a month. The same 12 asks never change.",
       "situation": "The bot overfit those 12. New traffic still misses. Offline is only as honest as the set.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Suite",
+        "inputText": "Green for a month. The same 12 asks."
+      },
       "options": [
         {
           "label": "Keep the run, and add new labeled misses so the suite can fail again",
@@ -839,7 +1216,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Run",
+                "text": "Kept."
+              },
+              {
+                "label": "New rows",
+                "text": "Labeled misses added, so the suite can fail."
+              }
+            ],
+            "consequence": "The same twelve asks stay, and new misses join them."
+          }
         },
         {
           "label": "Treat a month of green as proof the product is done",
@@ -849,7 +1239,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Suite",
+                "text": "A month of green."
+              },
+              {
+                "label": "Decision",
+                "text": "The product is done."
+              }
+            ],
+            "consequence": "Twelve unchanged asks are treated as every future ask."
+          }
         },
         {
           "label": "Stop running the suite to save the overnight bill",
@@ -859,7 +1262,20 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Run",
+                "text": "Stopped."
+              },
+              {
+                "label": "Scores",
+                "text": "The next miss is not replayed."
+              }
+            ],
+            "consequence": "Stopping the overnight run leaves the next miss unseen."
+          }
         }
       ],
       "explanation": "Offline catches regressions on what you labeled. It does not invent new traffic.",
@@ -1142,6 +1558,11 @@
       "kind": "scenario",
       "prompt": "The gold suite is green. Support tickets doubled after the deploy.",
       "situation": "Frozen asks still pass. Live users hit a new product name the set never had. Thumbs down and retries climbed.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Deploy",
+        "inputText": "Gold is green. Support tickets doubled."
+      },
       "options": [
         {
           "label": "Treat tickets, retries, and thumbs as a live signal and open new gold rows",
@@ -1151,7 +1572,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Live",
+                "text": "Tickets, retries, and thumbs noted."
+              },
+              {
+                "label": "Gold",
+                "text": "New rows opened from that signal."
+              }
+            ],
+            "consequence": "The live spike becomes labeled rows. The frozen set stays."
+          }
         },
         {
           "label": "Ignore live noise because the frozen suite is the only truth",
@@ -1161,7 +1595,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Live",
+                "text": "Ignored."
+              },
+              {
+                "label": "Gold",
+                "text": "Still the only truth, and still green."
+              }
+            ],
+            "consequence": "The doubled tickets never become a row."
+          }
         },
         {
           "label": "Turn the bot off until the suite is rewritten from scratch",
@@ -1171,7 +1618,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Bot",
+                "text": "Off until the suite is rewritten."
+              },
+              {
+                "label": "Live",
+                "text": "Unread."
+              }
+            ],
+            "consequence": "Turning the bot off does not label the tickets."
+          }
         }
       ],
       "explanation": "Online signals catch drift the frozen set never labeled. They do not replace it.",
@@ -1187,6 +1647,11 @@
       "kind": "scenario",
       "prompt": "Thumbs-up rose. Users now wait 3s and the bill jumped.",
       "situation": "Speed starts at 0.9s. Cost starts at $1.00. A slower, pricier path bought polite answers that still miss the cap.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Live",
+        "inputText": "Thumbs-up rose. Users wait 3s. The bill jumped."
+      },
       "options": [
         {
           "label": "Read wait, bill, and whether the needed page still arrives \u2014 not thumbs alone",
@@ -1196,7 +1661,24 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Wait",
+                "text": "Lower."
+              },
+              {
+                "label": "Bill",
+                "text": "Lower."
+              },
+              {
+                "label": "Page",
+                "text": "Still checked, not thumbs alone."
+              }
+            ],
+            "consequence": "The ship picture includes the wait, the bill, and the page."
+          }
         },
         {
           "label": "Ship because thumbs-up is the only live score that matters",
@@ -1206,7 +1688,24 @@
             "latencyMs": 180,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "Thumbs-up only."
+              },
+              {
+                "label": "Wait",
+                "text": "Higher."
+              },
+              {
+                "label": "Bill",
+                "text": "Higher."
+              }
+            ],
+            "consequence": "A higher thumb score ships a slower, more expensive reply."
+          }
         },
         {
           "label": "Ignore wait and bill; they are not quality",
@@ -1216,7 +1715,24 @@
             "latencyMs": 160,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Card",
+                "text": "Wait and bill left off."
+              },
+              {
+                "label": "Wait",
+                "text": "Still higher."
+              },
+              {
+                "label": "Bill",
+                "text": "Still higher."
+              }
+            ],
+            "consequence": "Leaving wait and bill off the card does not bring them down."
+          }
         }
       ],
       "explanation": "Live quality is not only thumbs. Wait and bill are part of the same ship picture.",
@@ -1232,6 +1748,11 @@
       "kind": "scenario",
       "prompt": "A nightly sample of live traces is unread.",
       "situation": "Logs hold retries and abandoned asks. Nobody promotes those traces into labeled rows.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Traces",
+        "inputText": "A nightly sample of live failures, unread."
+      },
       "options": [
         {
           "label": "Sample failures into the gold set after a person labels them",
@@ -1241,7 +1762,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Sample",
+                "text": "Failures pulled from the night."
+              },
+              {
+                "label": "Labels",
+                "text": "A person writes the gold row."
+              }
+            ],
+            "consequence": "What the net caught becomes a gold row after a person labels it."
+          }
         },
         {
           "label": "Automate labels from thumbs without a person",
@@ -1251,7 +1785,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Labels",
+                "text": "Taken from thumbs, no person."
+              },
+              {
+                "label": "Gold",
+                "text": "Those rows are easy to game."
+              }
+            ],
+            "consequence": "A thumb is not a labeled page and claim."
+          }
         },
         {
           "label": "Delete traces after a day so the bill stays flat",
@@ -1261,7 +1808,24 @@
             "latencyMs": -20,
             "costUsdPer1k": -0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Traces",
+                "text": "Deleted after a day."
+              },
+              {
+                "label": "Bill",
+                "text": "Flat."
+              },
+              {
+                "label": "Gold",
+                "text": "No new rows."
+              }
+            ],
+            "consequence": "Deleting the traces keeps the bill flat and the set frozen."
+          }
         }
       ],
       "explanation": "Online is a net. Gold grows when a person labels what the net caught.",
@@ -1504,6 +2068,11 @@
       "kind": "scenario",
       "prompt": "Recall@k dropped on gold. The launch thread is already written.",
       "situation": "A rewrite change looks prettier. The frozen set lost three required pages. Marketing wants to post at noon.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Launch",
+        "inputText": "Recall@k dropped on gold. The launch thread is written."
+      },
       "options": [
         {
           "label": "Block the ship. A gold drop is a gate, not a suggestion",
@@ -1513,7 +2082,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Down."
+              },
+              {
+                "label": "Gate",
+                "text": "The change does not reach everyone."
+              }
+            ],
+            "consequence": "The launch thread stays a draft while the gold page is missing."
+          }
         },
         {
           "label": "Ship at noon and watch tickets as the real gate",
@@ -1523,7 +2105,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gate",
+                "text": "Tickets after noon."
+              },
+              {
+                "label": "Ship",
+                "text": "Everyone, with the gold drop."
+              }
+            ],
+            "consequence": "Tickets become the gate after the miss has already shipped."
+          }
         },
         {
           "label": "Blend the drop into an 8% quality-up slide",
@@ -1533,7 +2128,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Slide",
+                "text": "An 8% quality-up."
+              },
+              {
+                "label": "Recall@k",
+                "text": "The drop is inside the blend."
+              }
+            ],
+            "consequence": "The blend turns a gold drop into a launch slide."
+          }
         }
       ],
       "explanation": "A gate means the change does not reach everyone while gold is worse.",
@@ -1549,6 +2157,11 @@
       "kind": "scenario",
       "prompt": "Gold is flat. You still want the change. Live might move.",
       "situation": "Offline did not regress. A full ship is still a risk on unlabeled traffic.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Gold",
+        "inputText": "Flat. Live might still move."
+      },
       "options": [
         {
           "label": "Canary a slice, watch live signals, keep a rollback",
@@ -1558,7 +2171,20 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gold",
+                "text": "Flat, so a slice can go."
+              },
+              {
+                "label": "Canary",
+                "text": "A slice, with live signals and a rollback."
+              }
+            ],
+            "consequence": "Flat gold opens a slice, not the whole audience."
+          }
         },
         {
           "label": "Ship to everyone because gold is flat",
@@ -1568,7 +2194,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gold",
+                "text": "Flat."
+              },
+              {
+                "label": "Ship",
+                "text": "Everyone. No canary."
+              }
+            ],
+            "consequence": "A flat suite sends the change to everyone."
+          }
         },
         {
           "label": "Skip canary; rollback plans are for outages, not quality",
@@ -1578,7 +2217,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Canary",
+                "text": "Skipped."
+              },
+              {
+                "label": "Rollback",
+                "text": "Saved for outages only."
+              }
+            ],
+            "consequence": "A quality miss has no rollback waiting."
+          }
         }
       ],
       "explanation": "Flat gold is a necessary gate, not a sufficient one. Canary and rollback remain.",
@@ -1594,6 +2246,11 @@
       "kind": "scenario",
       "prompt": "Two scores gate independently. Someone wants one threshold.",
       "situation": "Faithfulness is fine. Recall@k is under the line. A blended pass would ship a miss.",
+      "evidence": {
+        "kind": "scorecard",
+        "inputLabel": "Gate",
+        "inputText": "Recall@k fell. Faithfulness held."
+      },
       "options": [
         {
           "label": "Fail the gate on the Recall@k line even if Faithfulness is fine",
@@ -1603,7 +2260,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Fails the gate on its own."
+              },
+              {
+                "label": "Faithfulness",
+                "text": "Fine, and it does not cancel the fail."
+              }
+            ],
+            "consequence": "The find line blocks the ship by itself."
+          }
         },
         {
           "label": "Average the two so the miss can pass",
@@ -1613,7 +2283,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Gate",
+                "text": "The two scores averaged."
+              },
+              {
+                "label": "Recall@k",
+                "text": "The miss can pass."
+              }
+            ],
+            "consequence": "The average lets a missing page through."
+          }
         },
         {
           "label": "Remove the Recall@k line because it blocks launches",
@@ -1623,7 +2306,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "The line is removed."
+              },
+              {
+                "label": "Gate",
+                "text": "A miss no longer blocks a launch."
+              }
+            ],
+            "consequence": "Taking the find line off the gate lets misses ship."
+          }
         }
       ],
       "explanation": "Gates are per job. A blend is how misses ship.",

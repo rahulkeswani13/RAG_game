@@ -34,7 +34,7 @@ test('review plays a hunt contradiction clone', async ({ page }) => {
 
   await page.goto('/review')
   await expect(page.getByText(/review · box 1/i)).toBeVisible()
-  await expect(page.getByText(/exactly one claim contradicts/i)).toBeVisible()
+  await expect(page.getByText(/one claim fights that year/i)).toBeVisible()
   await page.getByTestId('hunt-claim').nth(2).click()
   await page.getByRole('button', { name: /^Ship$/ }).click()
   await expect(page.getByRole('button', { name: /Next|See results/ })).toBeVisible()

@@ -10,6 +10,7 @@ import {
 } from '../../game/engine/meter-labels'
 import { Raggy } from '../visuals/Raggy'
 import { LinkifiedText } from '../GlossaryTip'
+import { ScenarioEvidence } from './ScenarioEvidence'
 
 function Meters({
   recallAtK,
@@ -141,7 +142,8 @@ export function ScenarioPrompt({
       </div>
       {locked && (
         <div className="mt-4 border-t border-line pt-3">
-          <div className="flex items-start gap-2">
+          <ScenarioEvidence item={item} selectedIndex={value} shipped={locked} />
+          <div className={`flex items-start gap-2 ${item.evidence ? 'mt-3' : ''}`}>
             {lastCorrect != null && <Raggy mood={lastCorrect ? 'correct' : 'wrong'} size={44} className="shrink-0" />}
             <div className="min-w-0">
               {moodLine && (

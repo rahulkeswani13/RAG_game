@@ -15,6 +15,11 @@
       "kind": "scenario",
       "prompt": "The bot compares the question to every stored page before it answers.",
       "situation": "A refund question waits while search walks the whole handbook. The useful page sits next to the question\u2019s meaning point. Traffic is piling up.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "What is the refund window?"
+      },
       "options": [
         {
           "label": "Start at the question and take the closest pages",
@@ -24,7 +29,20 @@
             "latencyMs": -200,
             "costUsdPer1k": -0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "1",
+                "text": "Refunds: 30 days."
+              },
+              {
+                "label": "Checked",
+                "text": "The closest pages, not the whole handbook."
+              }
+            ],
+            "consequence": "The useful page arrives without a full walk."
+          }
         },
         {
           "label": "Tell users they must pick the page themselves",
@@ -34,7 +52,16 @@
             "latencyMs": -80,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "No page. The customer has to choose."
+              }
+            ],
+            "consequence": "Search never brings the refund page."
+          }
         },
         {
           "label": "Walk every page twice so nothing is missed",
@@ -44,7 +71,20 @@
             "latencyMs": 400,
             "costUsdPer1k": 0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Checked",
+                "text": "Every handbook page, twice."
+              },
+              {
+                "label": "1",
+                "text": "Refunds: 30 days, after the long walk."
+              }
+            ],
+            "consequence": "The same page arrives, and the wait doubles."
+          }
         }
       ],
       "explanation": "Nearest pages already sit by the question. A full walk is exact and slow.",
@@ -57,6 +97,11 @@
       "kind": "scenario",
       "prompt": "Search returns the most-clicked pages, not the closest ones.",
       "situation": "A parental-leave question gets the homepage and a popular login FAQ. The leave policy sits unused because click counts outrank closeness.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "Where is the parental-leave rule?"
+      },
       "options": [
         {
           "label": "Return the pages whose points sit nearest the question",
@@ -66,7 +111,16 @@
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "1",
+                "text": "Parental leave: 14 days."
+              }
+            ],
+            "consequence": "The leave page is the closest point."
+          }
         },
         {
           "label": "Boost whatever was clicked most last week",
@@ -76,7 +130,20 @@
             "latencyMs": -20,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "1",
+                "text": "Homepage."
+              },
+              {
+                "label": "2",
+                "text": "Login FAQ."
+              }
+            ],
+            "consequence": "Clicks outrank the leave page."
+          }
         },
         {
           "label": "Always return the shortest page to stay fast",
@@ -86,7 +153,16 @@
             "latencyMs": -200,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "The shortest page, not the leave rule."
+              }
+            ],
+            "consequence": "A short page wins. Closeness never votes."
+          }
         }
       ],
       "explanation": "Popularity is not closeness. Nearest neighbors are the pages next to the question.",
@@ -99,6 +175,11 @@
       "kind": "scenario",
       "prompt": "A new policy page is live, but lookup still misses it.",
       "situation": "The page is in the folder. Search never looks near the question\u2019s point, so it never arrives. Agents paste the URL by hand.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "New page",
+        "inputText": "The policy page is in the folder. Search has not placed it."
+      },
       "options": [
         {
           "label": "Place the page by meaning so nearby lookup can find it",
@@ -108,7 +189,20 @@
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Placed",
+                "text": "Next to questions about that policy."
+              },
+              {
+                "label": "Returned",
+                "text": "The new policy page."
+              }
+            ],
+            "consequence": "Nearby lookup can reach it."
+          }
         },
         {
           "label": "Pin the URL on the homepage and stop searching",
@@ -118,7 +212,16 @@
             "latencyMs": -40,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "A homepage link. Search still misses the page."
+              }
+            ],
+            "consequence": "The pin is not a neighbor of the question."
+          }
         },
         {
           "label": "Give every new page a random slot in the pile",
@@ -128,7 +231,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Placed",
+                "text": "A random slot, far from the question."
+              },
+              {
+                "label": "Returned",
+                "text": "The new page does not arrive."
+              }
+            ],
+            "consequence": "A random slot is not near the question."
+          }
         }
       ],
       "explanation": "A page that is not near the question cannot be a nearest neighbor.",
@@ -319,6 +435,11 @@
       "kind": "scenario",
       "prompt": "The catalog grew to millions. Search still compares every page.",
       "situation": "At launch, a full walk felt instant. The pile exploded. Every question still checks each page before a reply.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Catalog",
+        "inputText": "Millions of pages. Every question still checks each one."
+      },
       "options": [
         {
           "label": "Organize the points first, then compare inside the promising set",
@@ -328,7 +449,20 @@
             "latencyMs": -400,
             "costUsdPer1k": -0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "Points organized. Search opens the promising set."
+              },
+              {
+                "label": "Returned",
+                "text": "The catalog page that answers."
+              }
+            ],
+            "consequence": "Search skips most of the pile."
+          }
         },
         {
           "label": "Compare every page twice to catch misses",
@@ -338,7 +472,20 @@
             "latencyMs": 600,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Checked",
+                "text": "Every page, twice."
+              },
+              {
+                "label": "Wait",
+                "text": "Grows with the pile."
+              }
+            ],
+            "consequence": "A second full pass does not skip anyone."
+          }
         },
         {
           "label": "Cap search at the first 500 pages forever",
@@ -348,7 +495,20 @@
             "latencyMs": -300,
             "costUsdPer1k": -0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Checked",
+                "text": "The first 500 pages only."
+              },
+              {
+                "label": "Returned",
+                "text": "The answer page is outside that 500."
+              }
+            ],
+            "consequence": "A hard cap drops pages that never got a chance."
+          }
         }
       ],
       "explanation": "A full scan grows with the pile. An index lets search skip most pages.",
@@ -361,6 +521,11 @@
       "kind": "scenario",
       "prompt": "A teammate wants two copies of every page so search feels faster.",
       "situation": "Storage doubles. Questions still walk both copies. Wait barely moves. Leadership wants a cheaper plan tonight.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Stored pages",
+        "inputText": "Two copies of every page. Questions still walk both."
+      },
       "options": [
         {
           "label": "Build an index so search can skip most pages",
@@ -370,7 +535,20 @@
             "latencyMs": -240,
             "costUsdPer1k": -0.3
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "One organized set. Search skips the rest."
+              },
+              {
+                "label": "Wait",
+                "text": "Lower than walking both copies."
+              }
+            ],
+            "consequence": "Organization replaces the second copy."
+          }
         },
         {
           "label": "Keep both copies and hope the extra set helps",
@@ -380,7 +558,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Checked",
+                "text": "Both copies, page by page."
+              },
+              {
+                "label": "Storage",
+                "text": "Doubled."
+              }
+            ],
+            "consequence": "The extra copy is still a full walk."
+          }
         },
         {
           "label": "Delete half the corpus at random to speed up",
@@ -390,7 +581,20 @@
             "latencyMs": -120,
             "costUsdPer1k": -0.3
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Kept",
+                "text": "A random half of the pages."
+              },
+              {
+                "label": "Missing",
+                "text": "The page that answered was deleted."
+              }
+            ],
+            "consequence": "Speed comes from losing pages."
+          }
         }
       ],
       "explanation": "Copies are not an index. Organize the points, then skip the rest.",
@@ -403,6 +607,11 @@
       "kind": "scenario",
       "prompt": "The handbook is 400 pages. Someone wants a heavy graph before launch.",
       "situation": "Traffic is tiny. A full walk finishes in a blink. The graph would take a night to build and a week to explain.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Handbook",
+        "inputText": "400 pages. A full walk already finishes in a blink."
+      },
       "options": [
         {
           "label": "Keep a flat check-everyone store \u2014 the pile is small",
@@ -412,7 +621,20 @@
             "latencyMs": 20,
             "costUsdPer1k": -0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Store",
+                "text": "Flat. Check everyone."
+              },
+              {
+                "label": "Wait",
+                "text": "A blink. The right page arrives."
+              }
+            ],
+            "consequence": "A small pile does not need a graph."
+          }
         },
         {
           "label": "Build the heaviest graph you can, just in case",
@@ -422,7 +644,20 @@
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Store",
+                "text": "A heavy graph, built overnight."
+              },
+              {
+                "label": "Wait",
+                "text": "Still a blink, plus the build."
+              }
+            ],
+            "consequence": "The graph adds a build and no faster answer."
+          }
         },
         {
           "label": "Sample 20 random pages and call it search",
@@ -432,7 +667,16 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "20 random pages. The handbook page is absent."
+              }
+            ],
+            "consequence": "A sample is not a search of this pile."
+          }
         }
       ],
       "explanation": "A flat store is fine on a small pile. Organization pays off when compares explode.",
@@ -659,6 +903,11 @@
       "kind": "scenario",
       "prompt": "Exact search is 800ms. The budget allows 50ms.",
       "situation": "A full scan still returns the true nearest pages. Traffic doubled. The wait budget is gone. Product will not rewrite the budget.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Budget",
+        "inputText": "Full scan is 800ms. The budget allows 50ms."
+      },
       "options": [
         {
           "label": "Ship approximate search; accept a small Recall@k drop if wait clears",
@@ -668,7 +917,20 @@
             "latencyMs": -750,
             "costUsdPer1k": 0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "ANN. A small drop versus the exact neighbors."
+              },
+              {
+                "label": "Wait",
+                "text": "Under 50ms."
+              }
+            ],
+            "consequence": "Approximate search clears the wait."
+          }
         },
         {
           "label": "Buy sixteen copies of the full scan and merge them",
@@ -678,7 +940,24 @@
             "latencyMs": -200,
             "costUsdPer1k": 3.5
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Same as the full scan."
+              },
+              {
+                "label": "Wait",
+                "text": "Still over the budget."
+              },
+              {
+                "label": "Bill",
+                "text": "Sixteen full scans."
+              }
+            ],
+            "consequence": "Copies do not meet 50ms."
+          }
         },
         {
           "label": "Rewrite the budget to allow 900ms",
@@ -688,7 +967,20 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Unchanged."
+              },
+              {
+                "label": "Wait",
+                "text": "800ms, now called acceptable."
+              }
+            ],
+            "consequence": "The scan is the same. The budget moved."
+          }
         }
       ],
       "explanation": "ANN trades a little Recall@k for much less wait. Measure both.",
@@ -701,6 +993,11 @@
       "kind": "scenario",
       "prompt": "After the faster index, labeled Recall@k fell below the bar.",
       "situation": "Wait improved a lot. Golden questions now miss a needed page. Product wants speed without silent misses.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Labeled questions",
+        "inputText": "Golden set after the faster index: a needed page is missing."
+      },
       "options": [
         {
           "label": "Widen how far the index looks until Recall@k clears, then pin it",
@@ -710,7 +1007,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.02
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Clears the bar after the index looks farther."
+              },
+              {
+                "label": "Wait",
+                "text": "A little more, still under budget."
+              }
+            ],
+            "consequence": "Width buys the misses back."
+          }
         },
         {
           "label": "Ship it \u2014 users rarely notice a missed neighbor",
@@ -720,7 +1030,20 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "Still below the bar."
+              },
+              {
+                "label": "Wait",
+                "text": "Stays fast."
+              }
+            ],
+            "consequence": "The missed neighbor stays missed."
+          }
         },
         {
           "label": "Revert to a full scan forever",
@@ -730,7 +1053,20 @@
             "latencyMs": 700,
             "costUsdPer1k": 2.0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Recall@k",
+                "text": "The true neighbors return."
+              },
+              {
+                "label": "Wait",
+                "text": "Back to the full scan."
+              }
+            ],
+            "consequence": "Exact search restores the page and the wait."
+          }
         }
       ],
       "explanation": "Width buys Recall@k back. Pin the smallest width that still clears.",
@@ -743,6 +1079,11 @@
       "kind": "scenario",
       "prompt": "The corpus is 800 pages. A teammate wants approximate search \u201cto be ready.\u201d",
       "situation": "A full scan is already instant. Building a skip index adds knobs you do not need. Traffic is a handful of questions a day.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Corpus",
+        "inputText": "800 pages. A handful of questions a day."
+      },
       "options": [
         {
           "label": "Keep the exact scan \u2014 approximation buys nothing here",
@@ -752,7 +1093,20 @@
             "latencyMs": 0,
             "costUsdPer1k": -0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scan",
+                "text": "Exact. Every page checked."
+              },
+              {
+                "label": "Wait",
+                "text": "Already instant."
+              }
+            ],
+            "consequence": "Approximation buys nothing on this pile."
+          }
         },
         {
           "label": "Ship the skip index anyway for future-proofing",
@@ -762,7 +1116,20 @@
             "latencyMs": 80,
             "costUsdPer1k": 0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Scan",
+                "text": "ANN. A needed neighbor can be skipped."
+              },
+              {
+                "label": "Wait",
+                "text": "No faster than the exact scan."
+              }
+            ],
+            "consequence": "The skip index adds a miss you do not need."
+          }
         },
         {
           "label": "Return random pages to save microseconds",
@@ -772,7 +1139,20 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "Random pages."
+              },
+              {
+                "label": "Recall@k",
+                "text": "The needed page is a coin flip."
+              }
+            ],
+            "consequence": "Random is not exact, and it is not ANN."
+          }
         }
       ],
       "explanation": "On a tiny pile, exact search is simpler and correct.",
@@ -963,6 +1343,11 @@
       "kind": "scenario",
       "prompt": "Another tenant\u2019s page reached the writer. The prompt said \u201cdo not leak.\u201d",
       "situation": "Search is global. The nearest page belongs to a different customer. The write hid nothing. Compliance is in the thread.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "Tenant A asks for the refund window."
+      },
       "options": [
         {
           "label": "Apply the tenant rule when you search so that page never enters",
@@ -972,7 +1357,20 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "Tenant A refund page."
+              },
+              {
+                "label": "Blocked",
+                "text": "Tenant B page never enters."
+              }
+            ],
+            "consequence": "The other tenant is filtered at search."
+          }
         },
         {
           "label": "Keep global search and tell the writer to skip other tenants",
@@ -982,7 +1380,16 @@
             "latencyMs": -10,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "Tenant B page, plus a note to be careful."
+              }
+            ],
+            "consequence": "The leak is already in the shortlist."
+          }
         },
         {
           "label": "Delete the other tenant\u2019s corpus tonight",
@@ -992,7 +1399,20 @@
             "latencyMs": -20,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "Tenant A only."
+              },
+              {
+                "label": "Missing",
+                "text": "Tenant B users lose their own pages."
+              }
+            ],
+            "consequence": "Isolation by deletion breaks the other tenant."
+          }
         }
       ],
       "explanation": "Hard rules belong in the search. A polite write is not a filter.",
@@ -1008,6 +1428,11 @@
       "kind": "scenario",
       "prompt": "A region filter after the nearest ten returns two results.",
       "situation": "Users ask for their region. Only a thin slice of pages qualify. Search finds ten global neighbors, then drops eight. The legal neighbors never made the ten.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Question",
+        "inputText": "West-region users ask for their own pages."
+      },
       "options": [
         {
           "label": "Constrain search to that region first, or scan just those pages",
@@ -1017,7 +1442,16 @@
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "West pages that answer. The shortlist is full."
+              }
+            ],
+            "consequence": "The region is applied before the nearest ten."
+          }
         },
         {
           "label": "Keep the ten, then drop \u2014 two results are fine",
@@ -1027,7 +1461,24 @@
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "2 west pages."
+              },
+              {
+                "label": "Dropped",
+                "text": "8 global neighbors."
+              },
+              {
+                "label": "Missing",
+                "text": "Legal west pages that never made the ten."
+              }
+            ],
+            "consequence": "The drop empties a shortlist that should be full."
+          }
         },
         {
           "label": "Ignore the region and show the global ten",
@@ -1037,7 +1488,16 @@
             "latencyMs": -12,
             "costUsdPer1k": -0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "The global ten, including other regions."
+              }
+            ],
+            "consequence": "The region rule never runs."
+          }
         }
       ],
       "explanation": "Postfilter after a small k starves the shortlist. Filter first.",
@@ -1053,6 +1513,11 @@
       "kind": "scenario",
       "prompt": "A teammate wants k=5000, then drop whatever fails the rule.",
       "situation": "The filter is sharp. Over-fetch burns wait and the bill. Some legal neighbors still sit outside the 5000. Leadership wants k=50 that are actually legal.",
+      "evidence": {
+        "kind": "ranked-matches",
+        "inputLabel": "Rule",
+        "inputText": "Only legal pages may be returned. The target is 50."
+      },
       "options": [
         {
           "label": "Filter first. Over-fetch then drop is a workaround, not a guarantee",
@@ -1062,7 +1527,20 @@
             "latencyMs": -80,
             "costUsdPer1k": -0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "50 legal pages."
+              },
+              {
+                "label": "Wait",
+                "text": "Lower than fetching 5000."
+              }
+            ],
+            "consequence": "The rule steers the search."
+          }
         },
         {
           "label": "Ship k=5000 and hide the wait",
@@ -1072,7 +1550,24 @@
             "latencyMs": 240,
             "costUsdPer1k": 0.9
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "A long list, then a drop."
+              },
+              {
+                "label": "Missing",
+                "text": "Legal pages that sat outside the 5000."
+              },
+              {
+                "label": "Wait",
+                "text": "The bill for 5000 compares."
+              }
+            ],
+            "consequence": "The wait stays hidden, and legal pages stay outside the net."
+          }
         },
         {
           "label": "Turn the filter off so the shortlist looks full",
@@ -1082,7 +1577,16 @@
             "latencyMs": -20,
             "costUsdPer1k": -0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "50 nearest pages, including ones the rule forbids."
+              }
+            ],
+            "consequence": "A full-looking list includes illegal pages."
+          }
         }
       ],
       "explanation": "A bigger net still misses pages the filter never steered toward.",
@@ -1306,6 +1810,11 @@
       "kind": "scenario",
       "prompt": "20 million pages, RAM is fine, wait must stay low, Recall@k must hold.",
       "situation": "Reads dominate. You can afford extra memory for links. Weekly rebuilds happen off-peak. A full scan blows the budget.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Corpus",
+        "inputText": "20 million pages. RAM is available. Wait must stay low."
+      },
       "options": [
         {
           "label": "Use HNSW and widen hop search until labeled questions clear",
@@ -1315,7 +1824,24 @@
             "latencyMs": -30,
             "costUsdPer1k": 0.4
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "HNSW hop search, widened."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Holds on the labeled questions."
+              },
+              {
+                "label": "Wait",
+                "text": "Under budget. Extra memory for links."
+              }
+            ],
+            "consequence": "Hop search spends RAM to keep the wait down."
+          }
         },
         {
           "label": "Visit one cluster only and hope",
@@ -1325,7 +1851,20 @@
             "latencyMs": -10,
             "costUsdPer1k": -0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "One cluster visited."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Needed pages in other clusters are missed."
+              }
+            ],
+            "consequence": "One cluster is not the whole map."
+          }
         },
         {
           "label": "Scan everyone on every question",
@@ -1335,7 +1874,20 @@
             "latencyMs": 400,
             "costUsdPer1k": 1.6
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "Full scan of 20 million pages."
+              },
+              {
+                "label": "Wait",
+                "text": "Blows the budget."
+              }
+            ],
+            "consequence": "Checking everyone misses the wait limit."
+          }
         }
       ],
       "explanation": "HNSW spends RAM for hop search. Widen until your questions clear.",
@@ -1351,6 +1903,11 @@
       "kind": "scenario",
       "prompt": "RAM is tight. The corpus is mostly static. Wait can give a little.",
       "situation": "Leadership will not buy more memory. Rebuilds can run overnight. You still need Recall@k on the labeled set.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Corpus",
+        "inputText": "Mostly static pages. RAM is tight. Rebuilds can run overnight."
+      },
       "options": [
         {
           "label": "Use IVF and visit more groups until Recall@k holds",
@@ -1360,7 +1917,24 @@
             "latencyMs": 15,
             "costUsdPer1k": -0.2
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "IVF. More groups visited."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Holds."
+              },
+              {
+                "label": "Memory",
+                "text": "Cluster training, not graph links."
+              }
+            ],
+            "consequence": "Buckets spend training instead of link memory."
+          }
         },
         {
           "label": "Force HNSW and hide the memory bill",
@@ -1370,7 +1944,20 @@
             "latencyMs": -10,
             "costUsdPer1k": 0.8
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "HNSW."
+              },
+              {
+                "label": "Memory",
+                "text": "Link storage the machines do not have."
+              }
+            ],
+            "consequence": "Hop search asks for RAM you will not buy."
+          }
         },
         {
           "label": "Drop random pages until it fits",
@@ -1380,7 +1967,20 @@
             "latencyMs": -40,
             "costUsdPer1k": -0.4
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Index",
+                "text": "Random pages removed until it fits."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Deleted pages cannot be found."
+              }
+            ],
+            "consequence": "The fit comes from losing pages."
+          }
         }
       ],
       "explanation": "IVF spends cluster training, not graph links. Visit more groups to buy recall.",
@@ -1396,6 +1996,11 @@
       "kind": "scenario",
       "prompt": "Fifty thousand tenants share one index. Filters starve and sometimes leak.",
       "situation": "Each tenant is a tiny slice. A shared hop search plus a late drop returns empty or, worse, the wrong tenant. Compliance wants isolation.",
+      "evidence": {
+        "kind": "tradeoff",
+        "inputLabel": "Tenants",
+        "inputText": "Fifty thousand tenants share one index."
+      },
       "options": [
         {
           "label": "Give extreme tenants their own indexes and route by claim",
@@ -1405,7 +2010,20 @@
             "latencyMs": 10,
             "costUsdPer1k": 0.5
           },
-          "best": true
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Route",
+                "text": "The tenant claim picks that tenant's index."
+              },
+              {
+                "label": "Returned",
+                "text": "Only that tenant's pages."
+              }
+            ],
+            "consequence": "A tiny allowed set is its own index."
+          }
         },
         {
           "label": "Keep one index and trust a late drop",
@@ -1415,7 +2033,16 @@
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "Empty, or another tenant's page."
+              }
+            ],
+            "consequence": "A late drop starves or leaks."
+          }
         },
         {
           "label": "Encrypt at rest and leave search global",
@@ -1425,7 +2052,20 @@
             "latencyMs": 0,
             "costUsdPer1k": 0.2
           },
-          "best": false
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Returned",
+                "text": "Global nearest pages."
+              },
+              {
+                "label": "Note",
+                "text": "Encryption did not filter the tenant."
+              }
+            ],
+            "consequence": "Encryption at rest leaves search global."
+          }
         }
       ],
       "explanation": "A tiny allowed set does not hop well on a huge shared graph. Isolate or scan that set.",

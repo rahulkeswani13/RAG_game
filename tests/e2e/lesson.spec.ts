@@ -33,6 +33,7 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
         await opt.click()
         await expect(page.getByText('55% → 80%')).toBeVisible()
         await expect(page.getByText('60% → 90%')).toBeVisible()
+        await expect(page.getByText(/illustrative example/i)).toHaveCount(0)
       }
       else {
         await page.locator('section button').first().click().catch(async () => await page.keyboard.press('1'))
@@ -50,6 +51,7 @@ test('complete a depth-1 lesson end to end and persist progress', async ({ page 
     }
     await expect(ship).toBeEnabled({ timeout: 2000 }).catch(() => {})
     await ship.click()
+    if (step === 0) await expect(page.getByText('Illustrative example', { exact: true })).toBeVisible()
     const next = page.getByRole('button', { name: /Next|See results/ })
     await expect(next).toBeVisible({ timeout: 5000 })
     await next.click()
