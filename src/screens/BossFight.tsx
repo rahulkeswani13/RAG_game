@@ -10,6 +10,8 @@ import { Raggy } from '../design/visuals/Raggy'
 import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
+import { choiceOrder } from '../game/engine/shuffle'
+import { dayKey } from '../game/progression/streaks'
 
 const QUESTION_TIME_MS = 20_000
 const LIVES = 3
@@ -81,14 +83,18 @@ export default function BossFight() {
       }
       if (checked) return
       const n = Number(e.key)
-      if (q.format === 'mcq') {
-        if (n >= 1 && n <= q.choices.length) setResponse(n - 1)
-      } else if (q.format === 'multi') {
-        if (n >= 1 && n <= q.choices.length)
+      if (q.format === 'mcq' || q.format === 'multi') {
+        const order = choiceOrder(q.id, q.choices.length, dayKey(new Date()))
+        if (n < 1 || n > order.length) return
+        const original = order[n - 1]
+        if (original === undefined) return
+        if (q.format === 'mcq') setResponse(original)
+        else {
           setResponse((r) => {
             const arr = Array.isArray(r) ? r : []
-            return arr.includes(n - 1) ? arr.filter((v) => v !== n - 1) : [...arr, n - 1]
+            return arr.includes(original) ? arr.filter((v) => v !== original) : [...arr, original]
           })
+        }
       }
     }
     window.addEventListener('keydown', onKey)
@@ -209,47 +215,53 @@ export default function BossFight() {
 
         <div className="mt-4 space-y-2">
           {q?.format === 'mcq' &&
-            q.choices.map((c, i) => (
+            choiceOrder(q.id, q.choices.length, dayKey(new Date())).map((original, display) => {
+              const c = q.choices[original]
+              if (c === undefined) return null
+              return (
               <button
-                key={i}
-                onClick={() => !checked && setResponse(i)}
+                key={original}
+                onClick={() => !checked && setResponse(original)}
                 disabled={checked}
                 className={`press block w-full rounded-xl border p-3 text-left text-sm ${
-                  !checked && response === i ? 'border-agentic bg-agentic/10' : 'border-line hover:border-mid'
+                  !checked && response === original ? 'border-agentic bg-agentic/10' : 'border-line hover:border-mid'
                 } ${
-                  checked && i === q.answerIndex ? 'border-evalmint' : ''
-                } ${checked && response === i && !(i === q.answerIndex) ? 'line-through opacity-70 decoration-danger decoration-2' : ''}`}
+                  checked && original === q.answerIndex ? 'border-evalmint' : ''
+                } ${checked && response === original && original !== q.answerIndex ? 'line-through opacity-70 decoration-danger decoration-2' : ''}`}
               >
-                <span className="mr-2 font-code text-xs text-mid">{i + 1}</span>
+                <span className="mr-2 font-code text-xs text-mid">{display + 1}</span>
                 {c}
               </button>
-            ))}
+              )
+            })}
 
           {q?.format === 'multi' && (
             <>
               <p className="font-code text-[11px] uppercase tracking-widest text-mid">select all that apply</p>
-              {q.choices.map((c, i) => {
-                const sel = Array.isArray(response) && response.includes(i)
-                const pickedWrong = checked && sel && !q.answerIndices.includes(i)
+              {choiceOrder(q.id, q.choices.length, dayKey(new Date())).map((original, display) => {
+                const c = q.choices[original]
+                if (c === undefined) return null
+                const sel = Array.isArray(response) && response.includes(original)
+                const pickedWrong = checked && sel && !q.answerIndices.includes(original)
                 return (
                   <button
-                    key={i}
+                    key={original}
                     onClick={() =>
                       !checked &&
                       setResponse((r) => {
                         const arr = Array.isArray(r) ? r : []
-                        return arr.includes(i) ? arr.filter((v) => v !== i) : [...arr, i]
+                        return arr.includes(original) ? arr.filter((v) => v !== original) : [...arr, original]
                       })
                     }
                     disabled={checked}
                     className={`press flex w-full items-center gap-3 rounded-xl border p-3 text-left text-sm ${
                       sel && !checked ? 'border-agentic bg-agentic/10' : 'border-line hover:border-mid'
-                    } ${checked && q.answerIndices.includes(i) ? 'border-evalmint' : ''} ${pickedWrong ? 'line-through opacity-70 decoration-danger decoration-2' : ''}`}
+                    } ${checked && q.answerIndices.includes(original) ? 'border-evalmint' : ''} ${pickedWrong ? 'line-through opacity-70 decoration-danger decoration-2' : ''}`}
                   >
                     <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border font-code text-[10px] ${sel ? 'border-agentic bg-agentic text-on-accent' : 'border-line'}`}>
                       {sel ? '✓' : ''}
                     </span>
-                    <span className="mr-1 font-code text-xs text-mid">{i + 1}</span>
+                    <span className="mr-1 font-code text-xs text-mid">{display + 1}</span>
                     {c}
                   </button>
                 )

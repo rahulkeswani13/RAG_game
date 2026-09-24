@@ -89,10 +89,10 @@ test('/learn redirects to /play and no-lesson depth still clears', async ({ page
   await page.getByRole('button', { name: /^Ship$/ }).click()
   await page.getByRole('button', { name: /Next/ }).click()
 
-  // teach path: first three d4 quizzes are mcq answers 0, 1, 1
-  for (const choice of [0, 1, 1]) {
+  // Teach path: first three depth-4 quizzes. Click the correct text; display order is shuffled.
+  for (const choice of [/50.150ms per query/i, /Reading a long pile of retrieved pages/i, /Did the needed page make the kept-set cut/i]) {
     await expect(page.getByText(/check · quiz/i).first()).toBeVisible({ timeout: 5000 })
-    await page.locator('section button.w-full').nth(choice).click()
+    await page.getByRole('button', { name: choice }).click()
     const ship = page.getByRole('button', { name: /^Ship$/ })
     await expect(ship).toBeEnabled({ timeout: 2000 })
     await ship.click()

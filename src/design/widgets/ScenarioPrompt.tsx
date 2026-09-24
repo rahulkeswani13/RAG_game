@@ -10,6 +10,8 @@ import {
 } from '../../game/engine/meter-labels'
 import { Raggy } from '../visuals/Raggy'
 import { isOn } from '../../config/features'
+import { choiceOrder } from '../../game/engine/shuffle'
+import { dayKey } from '../../game/progression/streaks'
 import { LinkifiedText } from '../GlossaryTip'
 import { ScenarioEvidence } from './ScenarioEvidence'
 
@@ -117,13 +119,15 @@ export function ScenarioPrompt({
         worldId={item.worldId}
       />
       <div className="mt-3 grid gap-2">
-        {item.options.map((o, i) => {
-          const selected = value === i
+        {choiceOrder(item.id, item.options.length, dayKey(new Date())).map((original) => {
+          const o = item.options[original]
+          if (!o) return null
+          const selected = value === original
           return (
             <button
-              key={i}
+              key={original}
               type="button"
-              onClick={() => !locked && onChange(i)}
+              onClick={() => !locked && onChange(original)}
               disabled={locked}
               aria-pressed={selected}
               className={`press min-h-11 w-full rounded-sm border p-3 text-left font-ui text-sm leading-snug ${

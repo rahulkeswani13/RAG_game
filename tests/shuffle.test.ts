@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { seededOrder, toOriginalIndex } from '../src/game/engine/shuffle'
+import { choiceOrder, seededOrder, toOriginalIndex } from '../src/game/engine/shuffle'
 
 function expectPermutation(order: number[], n: number): void {
   expect(order).toHaveLength(n)
@@ -39,6 +39,13 @@ describe('seededOrder', () => {
     const fraction = atFront / trials
     expect(fraction).toBeGreaterThanOrEqual(0.25)
     expect(fraction).toBeLessThanOrEqual(0.42)
+  })
+})
+
+describe('choiceOrder', () => {
+  it('uses the item id and day as the seed', () => {
+    expect(choiceOrder('q1', 4, '2026-09-24')).toEqual(seededOrder(4, 'q1:2026-09-24'))
+    expect(choiceOrder('q1', 4, '2026-09-25')).not.toEqual(choiceOrder('q1', 4, '2026-09-24'))
   })
 })
 

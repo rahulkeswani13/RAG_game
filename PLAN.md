@@ -696,7 +696,7 @@ projects green).
 ### Phases
 
 - [x] 0 Feature switches, lazy hidden routes, launch vs all-features Playwright, docs
-- [ ] 1 Seeded answer shuffle and quality rules
+- [x] 1 Seeded answer shuffle and quality rules
 - [ ] 2 Content rewrite (rationales, misconceptions, sources, ReportLink)
 - [ ] 3 Home, system theme, real globe
 - [ ] 4 Corpus and retrieval engine

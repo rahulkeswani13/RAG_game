@@ -5,6 +5,14 @@ import { worldFileSchema, type ContentItem, glossaryFileSchema, spellbookFileSch
 import { earlyTeachMomentTerms, evidenceTextBlob, missingScenarioEvidence } from '../src/game/engine/scenario-evidence'
 import { checkTagPrerequisites } from '../src/content/prerequisites'
 import { isHireHintItem } from '../src/content/hire-set'
+import {
+  absoluteWordWarning,
+  bannedDistractorHits,
+  lengthWarning,
+  longestCorrectRate,
+  xpBaseMismatch,
+  type XpDepth,
+} from '../src/content/quality'
 
 const WORLDS_DIR = join(import.meta.dirname!, '..', 'src', 'content', 'worlds')
 
@@ -189,6 +197,89 @@ try {
   }
 } catch {
   findings.push({ level: 'error', where: 'spellbook.json', message: 'missing spellbook catalog' })
+}
+
+function optionPair(item: ContentItem): { correct: string | null; wrongs: string[] } | null {
+  if (item.kind === 'scenario') {
+    const best = item.options.filter((o) => o.best)
+    if (best.length !== 1) return null
+    return {
+      correct: best[0]!.label,
+      wrongs: item.options.filter((o) => !o.best).map((o) => o.label),
+    }
+  }
+  if (item.kind !== 'quiz') return null
+  if (item.format === 'mcq') {
+    const correct = item.choices[item.answerIndex]
+    if (correct === undefined) return null
+    return { correct, wrongs: item.choices.filter((_, i) => i !== item.answerIndex) }
+  }
+  if (item.format === 'multi') {
+    return { correct: null, wrongs: item.choices.filter((_, i) => !item.answerIndices.includes(i)) }
+  }
+  return null
+}
+
+const byWorld = new Map<string, ContentItem[]>()
+for (const item of allItems) {
+  const list = byWorld.get(item.worldId) ?? []
+  list.push(item)
+  byWorld.set(item.worldId, list)
+}
+
+for (const [worldId, items] of byWorld) {
+  const rate = longestCorrectRate(items)
+  if (rate > 0.4) {
+    findings.push({
+      level: 'warn',
+      where: worldId,
+      message: `correct option is strictly longest on ${Math.round(rate * 100)}% of mcq and scenario items (warning until the phase 2 rewrite)`,
+    })
+  }
+  let lengthFlags = 0
+  let absoluteFlags = 0
+  for (const item of items) {
+    const pair = optionPair(item)
+    if (!pair) continue
+    for (const wrong of pair.wrongs) {
+      for (const hit of bannedDistractorHits(wrong)) {
+        findings.push({
+          level: 'warn',
+          where: `${worldId}:${item.id}`,
+          message: `banned distractor "${hit}" (warning until the phase 2 rewrite)`,
+        })
+      }
+      if (absoluteWordWarning(wrong)) absoluteFlags += 1
+    }
+    if (pair.correct !== null && lengthWarning(pair.correct, pair.wrongs)) lengthFlags += 1
+  }
+  if (lengthFlags > 0) {
+    findings.push({
+      level: 'warn',
+      where: worldId,
+      message: `${lengthFlags} items have a correct option outside 0.6–1.5× the average wrong-option length`,
+    })
+  }
+  if (absoluteFlags > 0) {
+    findings.push({
+      level: 'warn',
+      where: worldId,
+      message: `${absoluteFlags} wrong options use always or never`,
+    })
+  }
+}
+
+const xpChecked = allItems.flatMap((item) => {
+  if (item.depth < 1 || item.depth > 5) return []
+  return [{ id: item.id, depth: item.depth as XpDepth, xpBase: item.xpBase }]
+})
+const xpMiss = xpBaseMismatch(xpChecked)
+if (xpMiss.length > 0) {
+  findings.push({
+    level: 'warn',
+    where: 'xpBase',
+    message: `${xpMiss.length} items do not match the 10/18/26/36/50 ladder (warning until the content rewrite)`,
+  })
 }
 
 const errors = findings.filter((f) => f.level === 'error')

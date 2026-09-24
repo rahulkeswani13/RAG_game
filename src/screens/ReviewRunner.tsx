@@ -22,6 +22,7 @@ import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
 import { HintLadder } from '../design/widgets/HintLadder'
 import { isOn } from '../config/features'
+import { choiceOrder } from '../game/engine/shuffle'
 import { LinkifiedText } from '../design/GlossaryTip'
 
 type ReviewItem = QuizItem | ScenarioItem
@@ -191,7 +192,9 @@ export default function ReviewRunner() {
       if (isHeldKey(e)) return
       if (!step || step.item.kind !== 'scenario' || checked) return
       const n = Number(e.key)
-      if (Number.isInteger(n) && n >= 1 && n <= step.item.options.length) setResponse(n - 1)
+      if (!Number.isInteger(n) || n < 1 || n > step.item.options.length) return
+      const original = choiceOrder(step.item.id, step.item.options.length, dayKey(new Date()))[n - 1]
+      if (original !== undefined) setResponse(original)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

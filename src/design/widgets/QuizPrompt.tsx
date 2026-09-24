@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { choiceOrder } from '../../game/engine/shuffle'
+import { dayKey } from '../../game/progression/streaks'
 import type { QuizItem } from '../../content/schema'
 import { isHeldKey } from '../../game/engine/play-input'
 import type { Response } from '../../game/engine/scoring'
@@ -59,21 +61,27 @@ export function useQuizKeys({
       }
       if (locked || !item || typing) return
       if (item.format === 'mcq' || item.format === 'multi') {
+        const order = choiceOrder(item.id, item.choices.length, dayKey(new Date()))
         const n = Number(e.key)
-        if (!Number.isInteger(n) || n < 1 || n > item.choices.length) return
+        if (!Number.isInteger(n) || n < 1 || n > order.length) return
+        const original = order[n - 1]
+        if (original === undefined) return
         if (item.format === 'multi') {
           onChange((r) => {
             const arr = Array.isArray(r) ? r : []
-            return arr.includes(n - 1) ? arr.filter((v) => v !== n - 1) : [...arr, n - 1]
+            return arr.includes(original) ? arr.filter((v) => v !== original) : [...arr, original]
           })
         } else {
-          onChange(n - 1)
+          onChange(original)
         }
         return
       }
       if (item.format === 'hunt') {
+        const order = choiceOrder(item.id, item.claims.length, dayKey(new Date()))
         const n = Number(e.key)
-        if (Number.isInteger(n) && n >= 1 && n <= item.claims.length) onChange(n - 1)
+        if (!Number.isInteger(n) || n < 1 || n > order.length) return
+        const original = order[n - 1]
+        if (original !== undefined) onChange(original)
         return
       }
       if (item.format === 'judge') {
@@ -143,34 +151,42 @@ function QuizPromptFields({
   onChange: React.Dispatch<React.SetStateAction<Response | null>>
 }) {
   if (item.format === 'mcq') {
+    const order = choiceOrder(item.id, item.choices.length, dayKey(new Date()))
     return (
       <>
-        {item.choices.map((c, i) => (
-          <button
-            key={i}
-            onClick={() => !locked && onChange(i)}
-            disabled={locked}
-            className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === i ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && i === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && value === i && i !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
-          >
-            {c}
-          </button>
-        ))}
+        {order.map((original) => {
+          const c = item.choices[original]
+          if (c === undefined) return null
+          return (
+            <button
+              key={original}
+              onClick={() => !locked && onChange(original)}
+              disabled={locked}
+              className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === original ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && original === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && value === original && original !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
+            >
+              {c}
+            </button>
+          )
+        })}
       </>
     )
   }
   if (item.format === 'multi') {
+    const order = choiceOrder(item.id, item.choices.length, dayKey(new Date()))
     return (
       <>
-        {item.choices.map((c, i) => {
-          const sel = Array.isArray(value) && value.includes(i)
+        {order.map((original) => {
+          const c = item.choices[original]
+          if (c === undefined) return null
+          const sel = Array.isArray(value) && value.includes(original)
           return (
             <button
-              key={i}
+              key={original}
               onClick={() =>
                 !locked &&
                 onChange((r) => {
                   const arr = Array.isArray(r) ? r : []
-                  return arr.includes(i) ? arr.filter((v) => v !== i) : [...arr, i]
+                  return arr.includes(original) ? arr.filter((v) => v !== original) : [...arr, original]
                 })
               }
               disabled={locked}

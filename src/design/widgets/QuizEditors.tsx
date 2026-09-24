@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CANONICAL_PIPELINE_STAGES, pipelineOrder } from '../../content/schema'
-import { hashString, lcgNext } from '../../game/engine/hash'
+import { choiceOrder } from '../../game/engine/shuffle'
+import { dayKey } from '../../game/progression/streaks'
 import { parseNumericInput } from '../../game/engine/play-input'
 
 /**
@@ -60,7 +61,7 @@ export function BucketsEditor({ item, locked, value, onChange }: { item: { bucke
 }
 
 /** Cloze: fill blanks from a word bank. Value: (bankIndex | undefined)[] per blank. */
-export function ClozeEditor({ item, locked, value, onChange }: { item: { template: string; options: string[]; answers?: number[] }; locked: boolean; value: (number | undefined)[] | null; onChange: (v: (number | undefined)[]) => void }) {
+export function ClozeEditor({ item, locked, value, onChange }: { item: { id?: string; template: string; options: string[]; answers?: number[] }; locked: boolean; value: (number | undefined)[] | null; onChange: (v: (number | undefined)[]) => void }) {
   const blanks = (item.template.match(/___/g) ?? []).length
   const current = value ?? Array.from({ length: blanks }, () => undefined)
   if (blanks === 0) return <p className="font-code text-xs text-mid">No blanks in template.</p>
@@ -97,7 +98,9 @@ export function ClozeEditor({ item, locked, value, onChange }: { item: { templat
         ))}
       </p>
       <div className="flex flex-wrap gap-2" role="group" aria-label="word bank">
-        {item.options.map((opt, oi) => {
+        {choiceOrder(item.id ?? 'cloze', item.options.length, dayKey(new Date())).map((oi) => {
+          const opt = item.options[oi]
+          if (opt === undefined) return null
           const taken = current.includes(oi)
           return (
             <button
@@ -190,9 +193,9 @@ export function StagesEditor({
   )
 }
 
-export function OrderingEditor({ item, locked, spoil = true, value, onChange }: { item: { steps: string[]; correctOrder: number[] }; locked: boolean; spoil?: boolean; value: number[] | null; onChange: (v: number[]) => void }) {
+export function OrderingEditor({ item, locked, spoil = true, value, onChange }: { item: { id?: string; steps: string[]; correctOrder: number[] }; locked: boolean; spoil?: boolean; value: number[] | null; onChange: (v: number[]) => void }) {
   const stepsLen = item?.steps?.length ?? 0
-  const order = value ?? Array.from({ length: stepsLen }, (_, i) => i)
+  const order = value ?? choiceOrder(item.id ?? 'ordering', stepsLen, dayKey(new Date()))
   const safeOrder = order.filter((idx) => idx >= 0 && idx < stepsLen)
   const displayOrder = safeOrder.length === stepsLen ? safeOrder : Array.from({ length: stepsLen }, (_, i) => i)
   const move = (pos: number, dir: -1 | 1) => {
@@ -292,7 +295,7 @@ export function NumericEditor({ item, locked, value, onChange }: { item: { answe
  * Hallucination hunt: context lines on top; click the unsupported claim.
  * Value contract: claim index (number | null).
  */
-export function HuntEditor({ item, locked, value, onChange }: { item: { context: string[]; claims: string[] }; locked: boolean; value: number | null; onChange: (v: number) => void }) {
+export function HuntEditor({ item, locked, value, onChange }: { item: { id: string; context: string[]; claims: string[] }; locked: boolean; value: number | null; onChange: (v: number) => void }) {
   return (
     <div className="grid gap-3">
       <div className="rounded-sm border border-dashed border-line bg-base p-3">
@@ -304,18 +307,20 @@ export function HuntEditor({ item, locked, value, onChange }: { item: { context:
         </ul>
       </div>
       <div className="grid gap-2" role="group" aria-label="claims in the answer">
-        {item.claims.map((claim, i) => {
-          const selected = value === i
+        {choiceOrder(item.id, item.claims.length, dayKey(new Date())).map((original, display) => {
+          const claim = item.claims[original]
+          if (claim === undefined) return null
+          const selected = value === original
           return (
             <button
-              key={i}
+              key={original}
               data-testid="hunt-claim"
               disabled={locked}
               aria-pressed={selected}
-              onClick={() => onChange(i)}
+              onClick={() => onChange(original)}
               className={`press w-full rounded-sm border p-3 text-left font-ui text-sm leading-snug ${selected && !locked ? 'border-danger bg-danger/10' : 'border-line bg-base hover:border-mid'}`}
             >
-              <span className="mr-2 font-code text-xs text-mid">{String.fromCharCode(65 + i)}</span>{claim}
+              <span className="mr-2 font-code text-xs text-mid">{String.fromCharCode(65 + display)}</span>{claim}
             </button>
           )
         })}
@@ -498,17 +503,10 @@ export function MatchingEditor({ item, locked, spoil = true, value, onChange }: 
   const pairLen = item?.pairs?.length ?? 0
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null)
 
-  // seeded shuffle of the right column's display order (stable per item id)
-  const displayOrder = useMemo(() => {
-    try {
-      let h = hashString(item.id ?? '')
-      const arr = Array.from({ length: pairLen }, (_, i) => i)
-      for (let i = arr.length - 1; i > 0; i--) { h = lcgNext(h); const j = h % (i + 1);[arr[i], arr[j]] = [arr[j], arr[i]] }
-      return arr
-    } catch {
-      return Array.from({ length: pairLen }, (_, i) => i)
-    }
-  }, [item.id, pairLen])
+  const displayOrder = useMemo(
+    () => choiceOrder(item.id || 'matching', pairLen, dayKey(new Date())),
+    [item.id, pairLen],
+  )
 
   const current = value ?? {}
   const usedRights = new Set(Object.values(current))

@@ -7,7 +7,7 @@ todos:
     status: pending
   - id: p1-shuffle
     content: "Phase 1: seededOrder shuffle applied to mcq, multi, scenario, boss, interview, weekly, and review with original-index responses; move quality rules into src/content/quality.ts; always-first bot test at 42% or less"
-    status: pending
+    status: completed
   - id: p2-rewrite
     content: "Phase 2: schema rationales, misconceptions, why, and sources; content rubric plus stand-in word ban; rewrite all 12 worlds, lessons, glossary, and spellbook with a blind-solver pass per world; ReportLink; soft-launch preview"
     status: pending

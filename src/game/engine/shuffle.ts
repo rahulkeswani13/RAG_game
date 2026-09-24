@@ -31,6 +31,11 @@ export function seededOrder(n: number, seed: string): number[] {
   return order
 }
 
+/** Daily display order for an item. Same id and day always yield the same permutation. */
+export function choiceOrder(itemId: string, count: number, day: string): number[] {
+  return seededOrder(count, `${itemId}:${day}`)
+}
+
 /** Map a displayed position back to the original index (`order[displayIndex]`). */
 export function toOriginalIndex(order: number[], displayIndex: number): number {
   if (!Number.isInteger(displayIndex) || displayIndex < 0 || displayIndex >= order.length) {
