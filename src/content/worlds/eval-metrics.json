@@ -3,9 +3,9 @@
     "id": "eval-metrics",
     "order": 8,
     "title": "Eval metrics",
-    "blurb": "Score the two jobs on labeled asks before a change reaches everyone.",
+    "blurb": "Compare retrieval coverage and claim support against labeled questions.",
     "hue": "evalmint",
-    "objective": "Score answers first. Gold sets, offline runs, live signals, and gates come later."
+    "objective": "Build repeatable checks for RAG quality before and after a change."
   },
   "items": [
     {
@@ -13,92 +13,93 @@
       "worldId": "eval-metrics",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "One blended score hid which job broke.",
-      "situation": "Lookup missed the refund cap. The write stayed on the wrong pages and sounded sure. A single 72% quality number said the bot was fine.",
+      "prompt": "One quality score hides a missed source and an unsupported claim.",
+      "situation": "The candidate misses the refund-cap chunk, then states a cap that no retrieved text supports. Its single 72% score still appears acceptable.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Answers",
-        "inputText": "One tile says 72% quality."
+        "inputLabel": "Candidate run",
+        "inputText": "The required refund chunk is absent; one answer claim has no support."
       },
       "options": [
         {
-          "label": "Score page finding and page use against known answers",
+          "label": "Average both checks into one dashboard score and release based on that single result",
           "metrics": {
-            "recallAtK": 0.22,
-            "faithfulness": 0.2,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Score",
+                "text": "One blended value."
+              },
+              {
+                "label": "Failure",
+                "text": "The two causes are hidden."
+              }
+            ],
+            "consequence": "The dashboard still cannot identify the failed step."
+          },
+          "why": "A single average can hide a retrieval miss or an unsupported claim.",
+          "misconception": "recall-faithfulness-confused"
+        },
+        {
+          "label": "Add the required chunk, then measure retrieval and claim support separately",
+          "metrics": {
+            "recallAtK": 0.14,
+            "faithfulness": 0.12,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Find",
-                "text": "Scored against the official pages."
+                "label": "Retrieval",
+                "text": "Required chunk now appears."
               },
               {
-                "label": "Stick",
-                "text": "Scored on its own line."
+                "label": "Answer",
+                "text": "Claims checked against supplied text."
               }
             ],
-            "consequence": "The miss and the invention show up on different lines."
-          }
+            "consequence": "The candidate can be judged on both jobs."
+          },
+          "why": "Adding the missing source can improve retrieval, while separate checks expose claim support."
         },
         {
-          "label": "Keep one blended quality number so leadership sees a single green tile",
+          "label": "Polish the answer wording and assume the missing chunk matters less",
           "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.1,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Tile",
-                "text": "One green number."
+                "label": "Answer",
+                "text": "Wording is revised, but the cap claim remains unsupported."
               },
               {
-                "label": "Find",
-                "text": "Hidden inside the blend."
-              },
-              {
-                "label": "Stick",
-                "text": "Hidden inside the blend."
+                "label": "Retrieval",
+                "text": "Required chunk remains absent."
               }
             ],
-            "consequence": "The tile is green, and neither job is visible."
-          }
-        },
-        {
-          "label": "Ask the writer to sound less sure and skip measuring lookup",
-          "metrics": {
-            "recallAtK": 0.0,
-            "faithfulness": 0.04,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "consequence": "The answer still lacks the policy source after its wording changes."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Stick",
-                "text": "The writer sounds less sure."
-              },
-              {
-                "label": "Find",
-                "text": "Not counted."
-              }
-            ],
-            "consequence": "A softer tone does not show whether the page arrived."
-          }
+          "why": "Polished wording does not retrieve the missing refund-cap chunk.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "Two jobs, two scores. A blend hides whether lookup or the write failed.",
-      "hint1": "How many jobs did you measure?",
-      "hint2": "Finding pages and sticking to them.",
-      "reveal": "Split the score. Do not blend the two jobs.",
+      "explanation": "Separate checks show whether retrieval or answer support needs repair.",
+      "hint1": "Which two results could fail here?",
+      "hint2": "Check the retrieved evidence and each claim.",
+      "reveal": "Measure retrieval and claim support separately before accepting the candidate.",
       "xpBase": 10
     },
     {
@@ -106,92 +107,93 @@
       "worldId": "eval-metrics",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Reviewers say the new answers feel better. Nobody counted.",
-      "situation": "A model swap shipped on taste. Users still miss the exception page. There is an official answer list on the desk.",
+      "prompt": "Reviewers prefer the candidate, but its answers still miss an exception.",
+      "situation": "Three teammates like the new tone. The known exception chunk is absent from several answers, and no one compared the versions against expected results.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Review",
-        "inputText": "Three teammates prefer the new tone."
+        "inputLabel": "Review sample",
+        "inputText": "Three positive tone ratings; no retrieval or support checks."
       },
       "options": [
         {
-          "label": "Check each answer against the official list, job by job",
+          "label": "Keep one overall score and raise its threshold to reduce disagreement",
           "metrics": {
-            "recallAtK": 0.24,
-            "faithfulness": 0.18,
-            "latencyMs": 100,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Threshold",
+                "text": "Higher on one score."
+              },
+              {
+                "label": "Diagnosis",
+                "text": "Retrieval and support remain blended."
+              }
+            ],
+            "consequence": "The score changes while the cause stays unclear."
+          },
+          "why": "A stricter blended score still hides which job failed.",
+          "misconception": "recall-faithfulness-confused"
+        },
+        {
+          "label": "Ship because reviewer preferences are the clearest quality evidence",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Decision",
+                "text": "Based on tone ratings."
+              },
+              {
+                "label": "Expected results",
+                "text": "Not checked."
+              }
+            ],
+            "consequence": "The known exception remains missing after release."
+          },
+          "why": "Preferences do not establish retrieval coverage or claim support.",
+          "misconception": "feedback-is-ground-truth"
+        },
+        {
+          "label": "Compare both versions with expected evidence and claims for each question",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Official list",
-                "text": "Each answer checked."
+                "label": "Questions",
+                "text": "Same examples for both versions."
               },
               {
-                "label": "Find",
-                "text": "Counted."
-              },
-              {
-                "label": "Stick",
-                "text": "Counted."
+                "label": "Checks",
+                "text": "Evidence and claims scored separately."
               }
             ],
-            "consequence": "The official list, not the tone, is the score."
-          }
-        },
-        {
-          "label": "Ship because three teammates prefer the new tone",
-          "metrics": {
-            "recallAtK": -0.12,
-            "faithfulness": -0.08,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.0
+            "consequence": "The review can locate a regression instead of scoring tone."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Gate",
-                "text": "Three teammates prefer the tone."
-              },
-              {
-                "label": "Count",
-                "text": "None."
-              }
-            ],
-            "consequence": "A preferred tone ships with no count against the official list."
-          }
-        },
-        {
-          "label": "Raise the blended dashboard target from 70 to 80 without splitting jobs",
-          "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.06,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Tile",
-                "text": "The blend target moves from 70 to 80."
-              },
-              {
-                "label": "Jobs",
-                "text": "Still one number."
-              }
-            ],
-            "consequence": "A higher target on one tile still hides which job broke."
-          }
+          "why": "Expected results make the comparison repeatable and show which job changed."
         }
       ],
-      "explanation": "Feeling better is not a score. Count against the official answers.",
-      "hint1": "What turns an opinion into a count?",
-      "hint2": "The official answer list.",
-      "reveal": "Grade against the list. Not against taste.",
+      "explanation": "A repeatable comparison checks both jobs against expected results.",
+      "hint1": "What evidence do tone ratings leave out?",
+      "hint2": "Compare retrieved chunks and supported claims.",
+      "reveal": "Use the same expected results to compare each version.",
       "xpBase": 10
     },
     {
@@ -199,88 +201,93 @@
       "worldId": "eval-metrics",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The write is clean. The needed page never arrived.",
-      "situation": "Every claim sits on a retrieved page. Those pages never included the cap. A single 'grounded' cheer marked the bot as passing.",
+      "prompt": "The answer follows its sources, but retrieval missed the required rule.",
+      "situation": "Every generated claim matches the supplied chunks. The refund exception is absent from those chunks, yet the team marks the whole run as successful.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Answer",
-        "inputText": "The write stayed on the pile. The needed page never arrived."
+        "inputLabel": "Answer sample",
+        "inputText": "Claims match supplied text; required refund exception is missing."
       },
       "options": [
         {
-          "label": "Mark page-finding as failed even though the write stayed on the pile",
+          "label": "Record the retrieval miss separately from the supported claims",
           "metrics": {
-            "recallAtK": 0.18,
-            "faithfulness": 0.06,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Find",
-                "text": "Failed."
+                "label": "Retrieval",
+                "text": "Required exception not found."
               },
               {
-                "label": "Stick",
-                "text": "The write stayed on the pile it got."
+                "label": "Answer",
+                "text": "Claims supported by supplied chunks."
               }
             ],
-            "consequence": "The find line fails even though nothing was invented."
-          }
+            "consequence": "The report shows a retrieval failure and supported answer claims."
+          },
+          "why": "The answer can be supported by its supplied text while retrieval misses the needed source."
         },
         {
-          "label": "Call it a pass because no claim was invented",
+          "label": "Count only answer support because retrieval is a separate component",
           "metrics": {
-            "recallAtK": -0.16,
-            "faithfulness": 0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Find",
-                "text": "Called a pass."
+                "label": "Report",
+                "text": "Answer support only."
               },
               {
-                "label": "Reason",
-                "text": "No claim was invented."
+                "label": "Retrieval",
+                "text": "Omitted from evaluation."
               }
             ],
-            "consequence": "The missing page is marked as success."
-          }
+            "consequence": "The report cannot show this retrieval failure."
+          },
+          "why": "A separate component still needs its own score in the full system.",
+          "misconception": "recall-faithfulness-confused"
         },
         {
-          "label": "Average the two jobs so the miss disappears into 60%",
+          "label": "Mark the whole run successful because every claim matches a chunk",
           "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": -0.04,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "The two jobs averaged to 60%."
+                "label": "Status",
+                "text": "Overall pass."
               },
               {
-                "label": "Find",
-                "text": "The miss disappears."
+                "label": "Retrieval",
+                "text": "Missing exception is not counted."
               }
             ],
-            "consequence": "The average hides a page that never arrived."
-          }
+            "consequence": "The missing rule disappears inside the pass."
+          },
+          "why": "Supported claims do not prove that retrieval found the required evidence.",
+          "misconception": "recall-faithfulness-confused"
         }
       ],
-      "explanation": "Sticking to a useless pile is not success. Score the miss on the find job.",
-      "hint1": "Did the needed page arrive?",
-      "hint2": "If not, finding failed.",
-      "reveal": "A grounded miss is still a find failure.",
+      "explanation": "A supported answer can still follow a retrieval miss.",
+      "hint1": "Did the required exception reach the model?",
+      "hint2": "Keep the retrieval result visible on its own.",
+      "reveal": "Report the missing evidence even when supplied claims are supported.",
       "xpBase": 10
     },
     {
@@ -289,18 +296,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why score lookup and the write separately?",
-      "explanation": "A blend hides which job broke. You then fix the wrong half.",
-      "hint1": "What does one number hide?",
-      "hint2": "Which job failed.",
-      "reveal": "Two jobs, two scores.",
+      "prompt": "Why score retrieval and claim support separately?",
+      "explanation": "Separate results show whether retrieval missed evidence or a claim lacked support.",
+      "hint1": "Which of the two outcomes can fail?",
+      "hint2": "Separate retrieved evidence from claim support.",
+      "reveal": "Measure retrieval and claim support as separate outcomes.",
       "xpBase": 10,
       "choices": [
-        "A blend hides which job broke",
-        "The write cannot be wrong if lookup ran",
-        "Scores only exist for cost"
+        "Average them because both checks describe overall answer quality.",
+        "Keep two results visible so each failed step can be located.",
+        "Score answer fluency only because retrieval already returned chunks."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        null,
+        "recall-faithfulness-confused"
+      ],
+      "rationales": [
+        "This collapses evidence retrieval and claim support into one result.",
+        "Separate results show whether retrieval missed evidence or a claim lacked support.",
+        "This collapses evidence retrieval and claim support into one result."
+      ]
     },
     {
       "id": "eval-metrics.d1.q2",
@@ -308,18 +325,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An official answer list lets you\u2026",
-      "explanation": "Compare the bot to a known right page and a known right claim set.",
-      "hint1": "What do you compare to?",
-      "hint2": "The official answers.",
-      "reveal": "Count against the list, not vibes.",
+      "prompt": "What does a fixed expected-results list make possible?",
+      "explanation": "Fixed expected results make repeated comparisons consistent across versions.",
+      "hint1": "Which of the two outcomes can fail?",
+      "hint2": "Separate retrieved evidence from claim support.",
+      "reveal": "Measure retrieval and claim support as separate outcomes.",
       "xpBase": 10,
       "choices": [
-        "Compare outputs with known answers",
-        "Replace lookup with a larger model",
-        "Skip scoring when answers sound fluent"
+        "Ask reviewers which version felt clearer after seeing the outputs.",
+        "Treat the latest generated answer as the expected correct result.",
+        "Compare each version on the same questions and expected evidence."
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        "feedback-is-ground-truth",
+        null
+      ],
+      "rationales": [
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "Generated labels need source review before they count as expected truth.",
+        "Fixed expected results make repeated comparisons consistent across versions."
+      ]
     },
     {
       "id": "eval-metrics.d1.q3",
@@ -327,18 +354,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The write stayed on the pages. The needed page was never in the pile. That is\u2026",
-      "explanation": "Finding failed. Sticking succeeded on the wrong pile.",
-      "hint1": "Which job missed?",
-      "hint2": "Finding the needed page.",
-      "reveal": "A miss is a find failure, even if the write is clean.",
+      "prompt": "Retrieval misses a needed chunk, but the answer matches supplied text. What failed?",
+      "explanation": "The answer may be supported while retrieval still misses required evidence.",
+      "hint1": "Which of the two outcomes can fail?",
+      "hint2": "Separate retrieved evidence from claim support.",
+      "reveal": "Measure retrieval and claim support as separate outcomes.",
       "xpBase": 10,
       "choices": [
-        "A find failure, even if no claim was invented",
-        "A write failure, because the tone was confident",
-        "A pass, because the blend still reads as 70%"
+        "Answer support failed because retrieval omitted a different chunk.",
+        "Retrieval failed; record answer support as a separate result.",
+        "The full run passed because the supplied text was followed."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        null,
+        "recall-faithfulness-confused"
+      ],
+      "rationales": [
+        "This collapses evidence retrieval and claim support into one result.",
+        "The answer may be supported while retrieval still misses required evidence.",
+        "This collapses evidence retrieval and claim support into one result."
+      ]
     },
     {
       "id": "eval-metrics.d1.q4",
@@ -346,18 +383,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Shipping on \u201cit feels better\u201d is a bad score because\u2026",
-      "explanation": "Taste is not repeatable. Two reviewers will disagree tomorrow.",
-      "hint1": "Can you rerun a feeling?",
-      "hint2": "No. You can rerun a list.",
-      "reveal": "Counts beat taste.",
+      "prompt": "Why should a team score before accepting a change?",
+      "explanation": "A repeatable check exposes changes that preference and polish can miss.",
+      "hint1": "Which of the two outcomes can fail?",
+      "hint2": "Separate retrieved evidence from claim support.",
+      "reveal": "Measure retrieval and claim support as separate outcomes.",
       "xpBase": 10,
       "choices": [
-        "You cannot rerun a feeling the same way tomorrow",
-        "Feelings always match the official list",
-        "Taste is the only score users care about"
+        "A repeatable check can reveal a regression before wider use.",
+        "A positive teammate rating guarantees the expected evidence arrived.",
+        "A polished answer proves every generated claim has source support."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "feedback-is-ground-truth",
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "A repeatable check exposes changes that preference and polish can miss.",
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "A rating alone does not verify retrieved evidence or claim support."
+      ]
     },
     {
       "id": "eval-metrics.d1.q5",
@@ -365,21 +412,33 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO jobs you must score on an answer.",
-      "explanation": "Did the needed page arrive? Did the write stay on those pages?",
-      "hint1": "What are the two jobs?",
-      "hint2": "Find, then stick.",
-      "reveal": "Find the page. Stick to the page.",
+      "prompt": "Pick TWO checks to record for each answer.",
+      "explanation": "Record retrieval and claim support as separate evaluation results.",
+      "hint1": "Which of the two outcomes can fail?",
+      "hint2": "Separate retrieved evidence from claim support.",
+      "reveal": "Measure retrieval and claim support as separate outcomes.",
       "xpBase": 10,
       "choices": [
-        "Did the needed page arrive?",
-        "Did the write stay on those pages?",
-        "Did the sentence win a style contest?",
-        "Did we use the longest model?"
+        "Whether teammates preferred the answer tone.",
+        "Whether the required source chunk was retrieved.",
+        "Whether each generated claim is supported by supplied text.",
+        "Whether one blended score could hide a failed check."
       ],
       "answerIndices": [
-        0,
-        1
+        1,
+        2
+      ],
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        null,
+        null,
+        "recall-faithfulness-confused"
+      ],
+      "rationales": [
+        "Preference does not establish retrieval or support quality.",
+        "Retrieval coverage shows whether required evidence arrived.",
+        "Claim support checks whether the answer uses supplied text.",
+        "The model version is useful metadata, not an answer-quality outcome."
       ]
     },
     {
@@ -389,22 +448,22 @@
       "kind": "quiz",
       "format": "ordering",
       "prompt": "Put scoring in order.",
-      "explanation": "Know the official answers, score finding, score sticking, then decide what to fix.",
-      "hint1": "What comes first?",
-      "hint2": "The official answers.",
-      "reveal": "List \u2192 find score \u2192 stick score \u2192 fix.",
+      "explanation": "Check the expected results before diagnosing either job.",
+      "hint1": "Which expected result should both versions use?",
+      "hint2": "Compare retrieved evidence and claim support.",
+      "reveal": "Check the same expected results before choosing a repair.",
       "xpBase": 10,
       "steps": [
-        "Score whether the write stayed on those pages",
-        "Open the official answers",
-        "Decide which job to fix",
-        "Score whether the needed page arrived"
+        "Open the fixed expected results",
+        "Check whether required chunks arrived",
+        "Check whether claims have support",
+        "Choose which step needs repair"
       ],
       "correctOrder": [
-        1,
-        3,
         0,
-        2
+        1,
+        2,
+        3
       ]
     },
     {
@@ -414,23 +473,23 @@
       "kind": "quiz",
       "format": "matching",
       "prompt": "Match the failure to the job.",
-      "explanation": "Missed page, invented claim, blended hide.",
-      "hint1": "Which job owns each miss?",
-      "hint2": "Find, stick, or the blend.",
-      "reveal": "Missed page = find. Invented claim = stick.",
+      "explanation": "Each result points to a different system failure.",
+      "hint1": "Which part does each example describe?",
+      "hint2": "Evidence retrieval or claim support.",
+      "reveal": "A missing chunk and an unsupported claim are different failures.",
       "xpBase": 10,
       "pairs": [
         {
-          "left": "Needed page never arrived",
-          "right": "Find job failed"
+          "left": "Required chunk was missing",
+          "right": "Retrieval check failed"
         },
         {
-          "left": "Page arrived; claim was invented",
-          "right": "Stick job failed"
+          "left": "Claim lacked source support",
+          "right": "Answer-support check failed"
         },
         {
-          "left": "One 72% tile",
-          "right": "Both jobs hidden"
+          "left": "One overall score only",
+          "right": "Separate failures are hidden"
         }
       ]
     },
@@ -440,18 +499,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A useful score is\u2026",
-      "explanation": "Tied to a job you can fix. Not a slogan on a slide.",
-      "hint1": "What makes a score useful?",
-      "hint2": "It names a job.",
-      "reveal": "Name the job. Then count.",
+      "prompt": "What makes a quality result useful to an engineer?",
+      "explanation": "A result linked to a step helps target the next investigation.",
+      "hint1": "Which of the two outcomes can fail?",
+      "hint2": "Separate retrieved evidence from claim support.",
+      "reveal": "Measure retrieval and claim support as separate outcomes.",
       "xpBase": 10,
       "choices": [
-        "A count tied to a job you can fix",
-        "A single green tile for the whole bot",
-        "A ranking of who wrote the friendliest prose"
+        "It compresses every outcome into one score for a status display.",
+        "It ranks answer style without showing expected evidence or claims.",
+        "It ties each measured outcome to a step the team can investigate."
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        "feedback-is-ground-truth",
+        null
+      ],
+      "rationales": [
+        "This collapses evidence retrieval and claim support into one result.",
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "A result linked to a step helps target the next investigation."
+      ]
     },
     {
       "id": "eval-metrics.d1.q9",
@@ -459,18 +528,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "You already know the two page jobs from earlier worlds. This world\u2019s new move is\u2026",
-      "explanation": "Count them on purpose, against official answers, before you ship.",
-      "hint1": "What is new here?",
-      "hint2": "Scoring on purpose.",
-      "reveal": "Count the two jobs. Do not vibe them.",
+      "prompt": "A candidate changes retrieval. How should the team compare it?",
+      "explanation": "Using the same examples makes the comparison interpretable.",
+      "hint1": "Which of the two outcomes can fail?",
+      "hint2": "Separate retrieved evidence from claim support.",
+      "reveal": "Measure retrieval and claim support as separate outcomes.",
       "xpBase": 10,
       "choices": [
-        "Score both jobs against answers",
-        "Replace lookup with a longer window",
-        "Drop scoring once the write sounds sure"
+        "Choose the version with the friendlier answer on one sample.",
+        "Run the old and new versions on the same expected examples.",
+        "Change each version to easier examples so its score stays stable."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        null,
+        "eval-queries-match-docs"
+      ],
+      "rationales": [
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "Using the same examples makes the comparison interpretable.",
+        "Common cases do not represent difficult requests or known failures."
+      ]
     },
     {
       "id": "eval-metrics.d1.q10",
@@ -478,110 +557,121 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Score answers means\u2026",
-      "explanation": "Measure find and stick separately. A blend is not a diagnosis.",
-      "hint1": "How many scores do you keep?",
-      "hint2": "Keep two scores, not one blend.",
-      "reveal": "Two jobs, two scores, official answers.",
+      "prompt": "Scoring the two RAG jobs means checking…",
+      "explanation": "The checks cover retrieval evidence and support for generated claims.",
+      "hint1": "Which of the two outcomes can fail?",
+      "hint2": "Separate retrieved evidence from claim support.",
+      "reveal": "Measure retrieval and claim support as separate outcomes.",
       "xpBase": 10,
       "choices": [
-        "Measure find and stick separately against official answers",
-        "Pick the answer a teammate likes most",
-        "Ship when the blended tile is green"
+        "Whether needed evidence arrived and whether claims use that evidence.",
+        "Whether the answer sounds confident and uses familiar terminology.",
+        "Whether retrieval ran and the response stayed below its time limit."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "recall-faithfulness-confused"
+      ],
+      "rationales": [
+        "The checks cover retrieval evidence and support for generated claims.",
+        "This collapses evidence retrieval and claim support into one result.",
+        "This collapses evidence retrieval and claim support into one result."
+      ]
     },
     {
       "id": "eval-metrics.d2.s1",
       "worldId": "eval-metrics",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "There is no labeled set. Every debate restarts from memory.",
-      "situation": "Two engineers argue whether the refund bot got worse. Nobody can replay last week\u2019s asks with known right pages.",
+      "prompt": "Engineers disagree because no one can replay the same questions.",
+      "situation": "The team remembers different refund conversations. They have no reviewed rows that say which chunks should arrive and which claims are supported.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Set",
-        "inputText": "No labeled asks. Debates restart from the last chat."
+        "inputLabel": "Evaluation set",
+        "inputText": "No fixed questions, expected chunks, or reviewed claim labels."
       },
       "options": [
         {
-          "label": "Label real asks with required pages and claims",
+          "label": "Keep only common refund questions so the set stays easy to pass across every run",
           "metrics": {
-            "recallAtK": 0.26,
-            "faithfulness": 0.16,
-            "latencyMs": 120,
-            "costUsdPer1k": 0.4
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Coverage",
+                "text": "Popular questions only."
+              },
+              {
+                "label": "Known misses",
+                "text": "Not represented."
+              }
+            ],
+            "consequence": "The suite stays green while difficult failures remain unseen."
+          },
+          "why": "Common cases alone do not represent hard requests and known failures.",
+          "misconception": "eval-queries-match-docs"
+        },
+        {
+          "label": "Label representative questions with their required chunks and supported claims",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Asks",
-                "text": "Real questions, stored."
+                "label": "Rows",
+                "text": "Question plus expected results."
               },
               {
-                "label": "Pages",
-                "text": "The ones that must arrive."
-              },
-              {
-                "label": "Claims",
-                "text": "The ones that must hold."
+                "label": "Review",
+                "text": "Sources and labels verified."
               }
             ],
-            "consequence": "The next debate starts from the labeled rows."
-          }
+            "consequence": "The next comparison can replay the same labeled cases."
+          },
+          "why": "A reviewed gold set makes expected evidence and claim checks repeatable."
         },
         {
-          "label": "Keep arguing from the last chat you remember",
+          "label": "Accept generated questions and labels without checking their sources",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
-              {
-                "label": "Set",
-                "text": "The last chat you remember."
-              },
               {
                 "label": "Rows",
-                "text": "None."
-              }
-            ],
-            "consequence": "The next debate starts over from memory."
-          }
-        },
-        {
-          "label": "Generate 5,000 synthetic asks and trust them without a hand check",
-          "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.1,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.8
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Asks",
-                "text": "5,000 generated questions."
+                "text": "Generated automatically."
               },
               {
-                "label": "Check",
-                "text": "Nobody compared them to real pages."
+                "label": "Source review",
+                "text": "Not performed."
               }
             ],
-            "consequence": "Volume without a hand check is not a labeled set."
-          }
+            "consequence": "The set repeats unchecked labels as if they were correct."
+          },
+          "why": "Generated labels can be wrong until reviewers verify them against sources.",
+          "misconception": "feedback-is-ground-truth"
         }
       ],
-      "explanation": "A gold set is labeled asks with known pages and claims. Memory is not a set.",
-      "hint1": "What is missing?",
-      "hint2": "Replayable labeled asks.",
-      "reveal": "Write the gold set. Then you can argue with counts.",
+      "explanation": "A reviewed gold set gives the team repeatable labeled examples.",
+      "hint1": "What would let both engineers rerun a comparison?",
+      "hint2": "Store questions with verified expected results.",
+      "reveal": "Review representative questions and labels before scoring changes.",
       "xpBase": 18
     },
     {
@@ -589,88 +679,93 @@
       "worldId": "eval-metrics",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The labeled set is only happy-path refunds.",
-      "situation": "Every fixture is 'what is the return window?' Production is full of ticket ids, angry follow-ups, and missing-policy asks.",
+      "prompt": "The gold set contains only common refund questions.",
+      "situation": "The suite stays green, but users also send exact identifiers, paraphrases, and questions with no matching policy. Those cases have no labeled rows.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Set",
-        "inputText": "Happy-path refunds only."
+        "inputLabel": "Gold set",
+        "inputText": "Common refund questions only; identifiers and known misses are absent."
       },
       "options": [
         {
-          "label": "Add real ids, refusals, and known misses",
+          "label": "Use a public benchmark score as proof that this set is broad enough",
           "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0.14,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Benchmark",
+                "text": "Different questions and corpus."
+              },
+              {
+                "label": "Local set",
+                "text": "Still missing known cases."
+              }
+            ],
+            "consequence": "The local coverage gap remains unmeasured."
+          },
+          "why": "A public benchmark does not establish coverage for this workload.",
+          "misconception": "public-benchmark-transfers"
+        },
+        {
+          "label": "Keep the common questions and assume they cover difficult requests",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Rows",
+                "text": "Common questions remain."
+              },
+              {
+                "label": "Coverage",
+                "text": "Hard requests still absent."
+              }
+            ],
+            "consequence": "The score says nothing about the missing query types."
+          },
+          "why": "Easy questions cannot stand in for identifiers and known failures.",
+          "misconception": "eval-queries-match-docs"
+        },
+        {
+          "label": "Add reviewed identifiers, paraphrases, and known failure cases",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
                 "label": "Rows",
-                "text": "Ids, refusals, and known misses added."
+                "text": "Identifiers, paraphrases, and misses."
               },
               {
-                "label": "Happy path",
-                "text": "Still there."
+                "label": "Labels",
+                "text": "Expected results reviewed."
               }
             ],
-            "consequence": "The suite can fail on the traffic you already see."
-          }
-        },
-        {
-          "label": "Keep the happy path so the suite stays green",
-          "metrics": {
-            "recallAtK": -0.14,
-            "faithfulness": -0.06,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "consequence": "The suite can expose errors beyond the common path."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Rows",
-                "text": "Happy-path refunds only."
-              },
-              {
-                "label": "Suite",
-                "text": "Stays green."
-              }
-            ],
-            "consequence": "The known misses never get a row."
-          }
-        },
-        {
-          "label": "Drop the set and go back to taste review",
-          "metrics": {
-            "recallAtK": -0.16,
-            "faithfulness": -0.1,
-            "latencyMs": -20,
-            "costUsdPer1k": 0.0
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Set",
-                "text": "Deleted."
-              },
-              {
-                "label": "Review",
-                "text": "Taste again."
-              }
-            ],
-            "consequence": "With the set gone, the next review is taste."
-          }
+          "why": "A representative set includes the query types and failures that matter in use."
         }
       ],
-      "explanation": "A gold set that skips real traffic lies. Include the misses you already know.",
-      "hint1": "What is the set missing?",
-      "hint2": "The asks users actually send.",
-      "reveal": "Cover real traffic, including known misses.",
+      "explanation": "A useful gold set includes representative questions and known misses.",
+      "hint1": "Which real query types are missing?",
+      "hint2": "Include identifiers, paraphrases, and difficult cases.",
+      "reveal": "Expand the reviewed set to cover known failures and real phrasing.",
       "xpBase": 18
     },
     {
@@ -678,88 +773,93 @@
       "worldId": "eval-metrics",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "A teammate added 200 generated questions overnight.",
-      "situation": "Many asks no user would type. Some 'right pages' are just the chunk the generator saw. The suite looks huge and useless.",
+      "prompt": "A generated batch makes the evaluation set larger overnight.",
+      "situation": "The batch contains fluent questions, but some expected chunks came from the generator draft rather than a reviewed source. No one checked its labels.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Batch",
-        "inputText": "200 generated questions, unchecked."
+        "inputLabel": "Generated batch",
+        "inputText": "Generated questions and expected chunks have not been source-checked."
       },
       "options": [
         {
-          "label": "Keep a human-checked sample against real pages",
+          "label": "Review a varied sample against source text before keeping its labels",
           "metrics": {
-            "recallAtK": 0.14,
-            "faithfulness": 0.12,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
                 "label": "Sample",
-                "text": "A person checks them against real pages."
+                "text": "Questions checked against sources."
               },
               {
-                "label": "Kept",
-                "text": "Only the ones that match."
+                "label": "Labels",
+                "text": "Only verified rows retained."
               }
             ],
-            "consequence": "Generated asks stay only after that check."
-          }
+            "consequence": "Generated cases become usable after their labels pass review."
+          },
+          "why": "Human review catches synthetic labels that do not match the source corpus."
         },
         {
-          "label": "Trust the batch because volume looks serious",
+          "label": "Copy policy headings into questions and treat the match as coverage",
           "metrics": {
-            "recallAtK": -0.12,
-            "faithfulness": -0.1,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Questions",
+                "text": "Mirror source headings."
+              },
+              {
+                "label": "Coverage",
+                "text": "Natural query phrasing absent."
+              }
+            ],
+            "consequence": "The set rewards wording overlap instead of representative coverage."
+          },
+          "why": "Document wording alone does not show how users phrase questions.",
+          "misconception": "eval-queries-match-docs"
+        },
+        {
+          "label": "Trust the generated questions because the batch adds enough volume",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
                 "label": "Batch",
-                "text": "All 200 kept."
+                "text": "All generated rows retained."
               },
               {
-                "label": "Check",
-                "text": "None."
+                "label": "Source review",
+                "text": "Skipped."
               }
             ],
-            "consequence": "The unchecked batch becomes the score."
-          }
-        },
-        {
-          "label": "Score against the generator\u2019s original wording only",
-          "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": -0.14,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.2
+            "consequence": "The score now depends on labels no one checked."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Score",
-                "text": "The bot against the generator’s own wording."
-              },
-              {
-                "label": "Pages",
-                "text": "The real ones are not the target."
-              }
-            ],
-            "consequence": "The generator grades its own draft."
-          }
+          "why": "More rows do not make unverified expected results correct.",
+          "misconception": "feedback-is-ground-truth"
         }
       ],
-      "explanation": "Generated fixtures can bootstrap. A person still has to accept them.",
-      "hint1": "Who signs the label?",
-      "hint2": "A person, on a sample.",
-      "reveal": "Hand-check generated gold. Do not rubber-stamp it.",
+      "explanation": "Generated examples need source review before their labels count.",
+      "hint1": "Who verified the expected chunks?",
+      "hint2": "Compare generated labels with the source text.",
+      "reveal": "Keep synthetic examples only after reviewers verify their labels.",
       "xpBase": 18
     },
     {
@@ -768,18 +868,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A gold set is\u2026",
-      "explanation": "Labeled asks plus the pages and claims you will count as right.",
-      "hint1": "What sits in each row?",
-      "hint2": "Ask, pages, claims.",
-      "reveal": "Gold = labeled asks with known right pages.",
+      "prompt": "A gold set is…",
+      "explanation": "A gold set stores expected results that reviewers can verify and replay.",
+      "hint1": "What should the reviewer verify?",
+      "hint2": "Check whether the question and labels were reviewed.",
+      "reveal": "Use reviewed labels and representative questions for evaluation.",
       "xpBase": 18,
       "choices": [
-        "Labeled asks with known right pages and claims",
-        "A dashboard of green tiles with no rows behind them",
-        "The model\u2019s own last answer, treated as truth"
+        "Generated questions and labels accepted without checking their sources.",
+        "Reviewed questions with labeled relevant chunks and expected claims.",
+        "Source headings copied into questions as proof of user coverage."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        null,
+        "eval-queries-match-docs"
+      ],
+      "rationales": [
+        "Generated labels need source review before they count as expected truth.",
+        "A gold set stores expected results that reviewers can verify and replay.",
+        "Copied source wording does not represent varied user questions."
+      ]
     },
     {
       "id": "eval-metrics.d2.q2",
@@ -787,18 +897,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why write the gold set down?",
-      "explanation": "So two people can rerun the same asks tomorrow and get the same count.",
-      "hint1": "What does writing it down buy?",
-      "hint2": "A replay you can run again.",
-      "reveal": "Replayable labels. Not a remembered chat.",
+      "prompt": "Why keep the gold set fixed during a comparison?",
+      "explanation": "A fixed set makes the two results comparable.",
+      "hint1": "What should the reviewer verify?",
+      "hint2": "Check whether the question and labels were reviewed.",
+      "reveal": "Use reviewed labels and representative questions for evaluation.",
       "xpBase": 18,
       "choices": [
-        "You can replay the same asks and compare counts",
-        "The index rebuilds itself from the labels",
-        "Reviewers never need to read a page again"
+        "Both versions face the same labeled cases and expected results.",
+        "The model can update the labels after each answer.",
+        "Reviewers can replace hard questions with easier ones during a run."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "feedback-is-ground-truth",
+        "eval-queries-match-docs"
+      ],
+      "rationales": [
+        "A fixed set makes the two results comparable.",
+        "Generated labels need source review before they count as expected truth.",
+        "Common cases do not represent difficult requests or known failures."
+      ]
     },
     {
       "id": "eval-metrics.d2.q3",
@@ -806,18 +926,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A happy-path-only set is dangerous because\u2026",
-      "explanation": "It never sees the ids and misses that break production.",
-      "hint1": "What did you leave out?",
-      "hint2": "The hard asks.",
-      "reveal": "Include real traffic, especially known misses.",
+      "prompt": "A set with only common refund questions may miss…",
+      "explanation": "A narrow set leaves important user phrasing and failure types unmeasured.",
+      "hint1": "What should the reviewer verify?",
+      "hint2": "Check whether the question and labels were reviewed.",
+      "reveal": "Use reviewed labels and representative questions for evaluation.",
       "xpBase": 18,
       "choices": [
-        "It never scores the hard asks users actually send",
-        "Happy-path asks are illegal to store",
-        "Gold sets may contain only ticket ids"
+        "The policy headings that appear in its source documents.",
+        "Identifiers, paraphrases, and failures outside the common path.",
+        "Questions that reviewers can verify against source text."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "eval-queries-match-docs",
+        null,
+        "eval-queries-match-docs"
+      ],
+      "rationales": [
+        "Copied source wording does not represent varied user questions.",
+        "A narrow set leaves important user phrasing and failure types unmeasured.",
+        "Common cases do not represent difficult requests or known failures."
+      ]
     },
     {
       "id": "eval-metrics.d2.q4",
@@ -825,18 +955,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Generated questions are safe to add when\u2026",
-      "explanation": "A person checked a sample against real pages. Volume is not a substitute.",
-      "hint1": "What is the gate?",
-      "hint2": "A human sample check.",
-      "reveal": "Hand-check the sample. Then keep the rest carefully.",
+      "prompt": "When can generated questions join a gold set?",
+      "explanation": "Verify each retained gold row against source text before using its labels.",
+      "hint1": "What should the reviewer verify?",
+      "hint2": "Check whether the question and labels were reviewed.",
+      "reveal": "Use reviewed labels and representative questions for evaluation.",
       "xpBase": 18,
       "choices": [
-        "A person checked a sample against real pages",
-        "The generator produced at least a thousand rows",
-        "The rows made the suite look greener"
+        "After reviewers verify every retained question and label against source text.",
+        "As soon as the batch is large enough to smooth out errors.",
+        "When generated labels match the wording of source headings."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "feedback-is-ground-truth",
+        "eval-queries-match-docs"
+      ],
+      "rationales": [
+        "Each retained gold row needs a checked question, source, and expected label.",
+        "Generated labels need source review before they count as expected truth.",
+        "Copied source wording does not represent varied user questions."
+      ]
     },
     {
       "id": "eval-metrics.d2.q5",
@@ -844,21 +984,33 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO fields a gold row needs.",
-      "explanation": "The ask, and what right looks like \u2014 pages and/or claims.",
-      "hint1": "What do you label?",
-      "hint2": "The ask and the right pages.",
-      "reveal": "Ask + right pages. A vibe is not a field.",
+      "prompt": "Pick TWO fields that belong in a reviewed gold row.",
+      "explanation": "A gold row needs a question and reviewed expected results.",
+      "hint1": "What should the reviewer verify?",
+      "hint2": "Check whether the question and labels were reviewed.",
+      "reveal": "Use reviewed labels and representative questions for evaluation.",
       "xpBase": 18,
       "choices": [
-        "The user ask",
-        "The pages that must arrive",
-        "The dashboard layout",
-        "A teammate\u2019s favorite adjective"
+        "A teammate’s rating without expected evidence.",
+        "A representative user question.",
+        "The relevant source chunks and expected claims.",
+        "An unchecked generated label and its confidence."
       ],
       "answerIndices": [
-        0,
-        1
+        1,
+        2
+      ],
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        null,
+        null,
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "A rating alone does not provide expected retrieval or answer results.",
+        "The question defines which request the row evaluates.",
+        "Verified chunks and claims define the expected result.",
+        "Confidence does not verify a generated label against sources."
       ]
     },
     {
@@ -868,22 +1020,22 @@
       "kind": "quiz",
       "format": "ordering",
       "prompt": "Put gold-set care in order.",
-      "explanation": "Pick real asks, label right pages, include known misses, then freeze the set for a run.",
-      "hint1": "What is labeled first?",
-      "hint2": "Real asks.",
-      "reveal": "Real asks \u2192 labels \u2192 known misses \u2192 freeze.",
+      "explanation": "Reviewed labels let engineers replay the same questions.",
+      "hint1": "What comes before freezing the set?",
+      "hint2": "Label and review the expected results.",
+      "reveal": "Choose representative questions, review their labels, then freeze the set.",
       "xpBase": 18,
       "steps": [
-        "Freeze that set for a scoring run",
-        "Label the pages that must arrive",
-        "Pick asks from real traffic",
-        "Add known production misses"
+        "Choose representative user questions",
+        "Label relevant chunks and expected claims",
+        "Review labels against source text",
+        "Freeze the reviewed set for comparison"
       ],
       "correctOrder": [
-        2,
+        0,
         1,
-        3,
-        0
+        2,
+        3
       ]
     },
     {
@@ -893,23 +1045,23 @@
       "kind": "quiz",
       "format": "matching",
       "prompt": "Match the row to the problem.",
-      "explanation": "Memory, happy path, unchecked generation.",
-      "hint1": "What is each row missing?",
-      "hint2": "A label, coverage, or a check.",
-      "reveal": "Write it. Cover the ugly. Check generated rows.",
+      "explanation": "Reliable rows have reviewed results and representative coverage.",
+      "hint1": "What makes a row trustworthy?",
+      "hint2": "Verified expected evidence and claims.",
+      "reveal": "Review the labels and cover more than common questions.",
       "xpBase": 18,
       "pairs": [
         {
-          "left": "Last week\u2019s remembered chat",
-          "right": "Not a gold set"
+          "left": "Question with reviewed chunks",
+          "right": "Usable gold row"
         },
         {
-          "left": "Only easy refund asks",
-          "right": "Coverage lie"
+          "left": "Only common questions",
+          "right": "Coverage gap"
         },
         {
-          "left": "2,000 unchecked generated asks",
-          "right": "Rubber-stamp risk"
+          "left": "Unchecked generated labels",
+          "right": "Unverified expected results"
         }
       ]
     },
@@ -919,18 +1071,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Treating the model\u2019s last answer as gold is wrong because\u2026",
-      "explanation": "You would score the bot against itself. Regressions become invisible.",
-      "hint1": "Who labeled it?",
-      "hint2": "The bot, circularly.",
-      "reveal": "Gold comes from a person, not the bot\u2019s last draft.",
+      "prompt": "Setting expected claims from the model’s last answer creates what risk?",
+      "explanation": "Expected results need an independent source review.",
+      "hint1": "What should the reviewer verify?",
+      "hint2": "Check whether the question and labels were reviewed.",
+      "reveal": "Use reviewed labels and representative questions for evaluation.",
       "xpBase": 18,
       "choices": [
-        "You would score the bot against itself",
-        "Last answers are always the official policy",
-        "Gold sets cannot store pages"
+        "A high model confidence score verifies every generated claim.",
+        "The system grades its own output, so regressions can disappear.",
+        "The answer’s wording cannot be compared with retrieved text."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "plausibility-is-support",
+        null,
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "Model confidence does not prove that claims have source support.",
+        "Expected results need an independent source review.",
+        "Generated labels need source review before they count as expected truth."
+      ]
     },
     {
       "id": "eval-metrics.d2.q9",
@@ -938,18 +1100,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A small, ugly, hand-labeled set beats a huge unchecked pile because\u2026",
-      "explanation": "Each row is a real decision. Fake volume is noise.",
-      "hint1": "What makes a row valuable?",
-      "hint2": "A true label.",
-      "reveal": "Truth over volume.",
+      "prompt": "Why is a small reviewed set often more useful than an unchecked large one?",
+      "explanation": "Verified labels give the comparison a dependable target.",
+      "hint1": "What should the reviewer verify?",
+      "hint2": "Check whether the question and labels were reviewed.",
+      "reveal": "Use reviewed labels and representative questions for evaluation.",
       "xpBase": 18,
       "choices": [
-        "Each row is a decision you can trust",
-        "Small sets are illegal in scoring",
-        "Huge piles always catch more misses"
+        "Reviewers can trust each expected result when interpreting a score.",
+        "A small set automatically represents every difficult request.",
+        "An unchecked set becomes reliable when it repeats common wording."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "eval-queries-match-docs",
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "Verified labels give the comparison a dependable target.",
+        "Common cases do not represent difficult requests or known failures.",
+        "Generated labels need source review before they count as expected truth."
+      ]
     },
     {
       "id": "eval-metrics.d2.q10",
@@ -957,18 +1129,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Gold sets means\u2026",
-      "explanation": "A frozen, labeled sample of asks with known right pages.",
-      "hint1": "Must the sample be frozen and labeled?",
-      "hint2": "Yes \u2014 frozen labels you can replay.",
-      "reveal": "Labeled asks you can replay.",
+      "prompt": "Which choice makes a gold set representative?",
+      "explanation": "Varied cases make the set more informative about actual query types.",
+      "hint1": "What should the reviewer verify?",
+      "hint2": "Check whether the question and labels were reviewed.",
+      "reveal": "Use reviewed labels and representative questions for evaluation.",
       "xpBase": 18,
       "choices": [
-        "A frozen labeled sample of asks with known right pages",
-        "A live stream of thumbs with no stored rows",
-        "A blended 72% tile with no fixtures"
+        "Keep only easy questions so the measured score stays stable.",
+        "Copy source headings and assume users phrase questions the same way.",
+        "Include verified common, difficult, and known failure questions."
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "misconceptions": [
+        "eval-queries-match-docs",
+        "eval-queries-match-docs",
+        null
+      ],
+      "rationales": [
+        "Common cases do not represent difficult requests or known failures.",
+        "Copied source wording does not represent varied user questions.",
+        "Varied cases make the set more informative about actual query types."
+      ]
     },
     {
       "id": "eval-metrics.d2.q11",
@@ -977,34 +1159,34 @@
       "kind": "quiz",
       "format": "buckets",
       "prompt": "Sort each item by whether it belongs in a gold set.",
-      "explanation": "Gold is a labeled fixture. An anecdote is not a row you can replay.",
-      "hint1": "Can you replay it with a label?",
-      "hint2": "Then it can be gold.",
-      "reveal": "Labeled fixtures in. Anecdotes out.",
+      "explanation": "A gold row needs reviewed expected results for replay.",
+      "hint1": "Can a reviewer verify the expected results?",
+      "hint2": "Verified rows can join the gold set.",
+      "reveal": "Keep reviewed questions and labels; investigate opinions separately.",
       "xpBase": 18,
       "buckets": [
         {
           "label": "Gold set"
         },
         {
-          "label": "Anecdote"
+          "label": "Unverified opinion"
         }
       ],
       "chips": [
         {
-          "label": "Ask plus the page that must arrive",
+          "label": "Question plus reviewed relevant chunks",
           "to": 0
         },
         {
-          "label": "A teammate liked yesterday\u2019s tone",
+          "label": "A teammate preferred the new tone",
           "to": 1
         },
         {
-          "label": "A known miss you labeled by hand",
+          "label": "Known miss labeled against source text",
           "to": 0
         },
         {
-          "label": "I think refunds got worse",
+          "label": "An unchecked generated label",
           "to": 1
         }
       ]
@@ -1014,92 +1196,93 @@
       "worldId": "eval-metrics",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The gold set exists. Nobody ran the bot against it before the swap.",
-      "situation": "An embedder change shipped. Reviewers liked two answers. The frozen asks were never scored. Recall@k later showed the cap page gone.",
+      "prompt": "The team changed retrieval without replaying the reviewed set.",
+      "situation": "The proposed version may improve one job and hurt the other. Reviewers liked a few answers, but no side-by-side run exists.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Swap",
-        "inputText": "The gold set exists. The bot has not been replayed."
+        "inputLabel": "Version comparison",
+        "inputText": "Current and proposed versions have not run on the same gold set."
       },
       "options": [
         {
-          "label": "Replay gold; read both scores first",
+          "label": "Blend Recall@k and Faithfulness before deciding which version wins",
           "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0.16,
-            "latencyMs": 140,
-            "costUsdPer1k": 0.5
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Report",
+                "text": "One blended number."
+              },
+              {
+                "label": "Failure",
+                "text": "The weaker score is obscured."
+              }
+            ],
+            "consequence": "The team cannot tell which job regressed."
+          },
+          "why": "A combined average can hide a regression in either named score.",
+          "misconception": "recall-faithfulness-confused"
+        },
+        {
+          "label": "Replay both versions on one gold set and report both scores separately",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Replay",
-                "text": "The frozen asks, before the swap stays."
+                "label": "Run",
+                "text": "Both versions; same labeled questions."
               },
               {
-                "label": "Recall@k",
-                "text": "Read on its own."
-              },
-              {
-                "label": "Faithfulness",
-                "text": "Read on its own."
+                "label": "Scores",
+                "text": "Recall@k and Faithfulness shown separately."
               }
             ],
-            "consequence": "Both scores are read before the swap stays."
-          }
+            "consequence": "Each version has comparable retrieval and support results."
+          },
+          "why": "The same cases make the comparison fair, and separate scores expose tradeoffs."
         },
         {
-          "label": "Keep the swap because two answers looked nicer",
+          "label": "Choose the version reviewers liked without running the gold set",
           "metrics": {
-            "recallAtK": -0.14,
-            "faithfulness": -0.08,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Gate",
-                "text": "Two answers looked nicer."
+                "label": "Review",
+                "text": "A few preferred answers."
               },
               {
-                "label": "Replay",
-                "text": "Skipped."
+                "label": "Run",
+                "text": "No matched evaluation."
               }
             ],
-            "consequence": "The swap stays without a replay."
-          }
-        },
-        {
-          "label": "Blend both scores into one ship number",
-          "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.06,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.1
+            "consequence": "The proposed change wins without comparable evidence."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Score",
-                "text": "Both jobs in one ship number."
-              },
-              {
-                "label": "Recall@k",
-                "text": "Not readable on its own."
-              }
-            ],
-            "consequence": "The blend hides which job moved."
-          }
+          "why": "Preference does not measure labeled retrieval coverage or claim support.",
+          "misconception": "feedback-is-ground-truth"
         }
       ],
-      "explanation": "Offline eval is a replay on the frozen set. Read the two named scores. Then decide.",
-      "hint1": "What do you rerun?",
-      "hint2": "The frozen asks.",
-      "reveal": "Replay the gold set. Read both scores.",
+      "explanation": "Offline evaluation compares versions on the same labeled questions.",
+      "hint1": "What must both versions share?",
+      "hint2": "Replay the same reviewed gold set.",
+      "reveal": "Run both versions on identical cases and keep the scores separate.",
       "xpBase": 26
     },
     {
@@ -1107,92 +1290,93 @@
       "worldId": "eval-metrics",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Recall@k rose. Faithfulness fell. The slide said quality up 8%.",
-      "situation": "The new pile includes the gold page and also three junk pages. The write now invents a clause from the junk.",
+      "prompt": "Recall@k falls while Faithfulness rises on the same run.",
+      "situation": "The proposed version supports its generated claims better, but fewer required chunks appear in the first k results. A blended score looks unchanged.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Slide",
-        "inputText": "Quality up 8%. Recall@k rose. Faithfulness fell."
+        "inputLabel": "Offline scores",
+        "inputText": "Recall@k decreased; Faithfulness increased; the average is flat."
       },
       "options": [
         {
-          "label": "Report both scores. Do not ship on a blended 8%",
+          "label": "Raise k because more retrieved chunks will guarantee supported claims",
           "metrics": {
             "recallAtK": 0.08,
-            "faithfulness": 0.18,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "faithfulness": 0,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "k",
+                "text": "Increased without a replay."
+              },
+              {
+                "label": "Claims",
+                "text": "Still need support checks."
+              }
+            ],
+            "consequence": "More results can improve coverage, but each generated claim still needs its own support check."
+          },
+          "why": "A larger k can include more required chunks, but it adds work and cannot guarantee claim support.",
+          "misconception": "topk-fixes-faithfulness"
+        },
+        {
+          "label": "Accept the average because better Faithfulness offsets lower Recall@k",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Average",
+                "text": "Flat."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Regression concealed."
+              }
+            ],
+            "consequence": "The weaker retrieval result reaches the decision unnoticed."
+          },
+          "why": "A better support score does not restore missing retrieved evidence.",
+          "misconception": "recall-faithfulness-confused"
+        },
+        {
+          "label": "Keep both results visible and investigate the retrieval regression",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
                 "label": "Recall@k",
-                "text": "Up, shown on its own."
+                "text": "Below the current version."
               },
               {
                 "label": "Faithfulness",
-                "text": "Down, shown on its own."
-              },
-              {
-                "label": "Ship",
-                "text": "Blocked. The blend is not the gate."
+                "text": "Higher; cannot offset retrieval loss."
               }
             ],
-            "consequence": "The write failure stays visible, so the 8% does not ship."
-          }
-        },
-        {
-          "label": "Ship on the 8% blend and hide the Faithfulness drop",
-          "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.16,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "consequence": "The team investigates the job that lost relevant evidence."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Slide",
-                "text": "Quality up 8%."
-              },
-              {
-                "label": "Faithfulness",
-                "text": "The drop is hidden."
-              }
-            ],
-            "consequence": "The blend ships the write failure."
-          }
-        },
-        {
-          "label": "Throw away the gold set because the scores disagreed",
-          "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Gold set",
-                "text": "Thrown away because the scores disagreed."
-              },
-              {
-                "label": "Scores",
-                "text": "Nothing left to read."
-              }
-            ],
-            "consequence": "Disagreement deletes the only set that showed it."
-          }
+          "why": "The separate scores preserve the retrieval failure instead of hiding it."
         }
       ],
-      "explanation": "Disagreeing scores are the point. A blend would have hidden the write failure.",
-      "hint1": "Which score fell?",
-      "hint2": "Faithfulness.",
-      "reveal": "Keep both scores visible. Do not blend.",
+      "explanation": "Recall@k and Faithfulness measure different parts of the system.",
+      "hint1": "Which score lost relevant evidence?",
+      "hint2": "Do not let one score cancel the other.",
+      "reveal": "Investigate each score separately when their directions differ.",
       "xpBase": 26
     },
     {
@@ -1200,88 +1384,93 @@
       "worldId": "eval-metrics",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The suite has been green for a month. The same 12 asks never change.",
-      "situation": "The bot overfit those 12. New traffic still misses. Offline is only as honest as the set.",
+      "prompt": "Twelve easy questions pass, but the evaluation set has narrow coverage.",
+      "situation": "Every row uses common refund wording. The proposed version looks strong, but identifiers and known failure cases are not in the set.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Suite",
-        "inputText": "Green for a month. The same 12 asks."
+        "inputLabel": "Offline coverage",
+        "inputText": "12 common questions pass; exact identifiers and known misses are absent."
       },
       "options": [
         {
-          "label": "Keep the run, and add new labeled misses so the suite can fail again",
+          "label": "Add reviewed identifiers and known misses, then rerun both versions",
           "metrics": {
-            "recallAtK": 0.16,
-            "faithfulness": 0.1,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Run",
-                "text": "Kept."
+                "label": "Set",
+                "text": "Identifiers and known misses added."
               },
               {
-                "label": "New rows",
-                "text": "Labeled misses added, so the suite can fail."
+                "label": "Run",
+                "text": "Both versions replayed."
               }
             ],
-            "consequence": "The same twelve asks stay, and new misses join them."
-          }
+            "consequence": "The result covers more than the easy questions."
+          },
+          "why": "Broader labeled cases show whether the change handles the omitted failures."
         },
         {
-          "label": "Treat a month of green as proof the product is done",
+          "label": "Mirror the source headings so the same wording stays reproducible",
           "metrics": {
-            "recallAtK": -0.12,
-            "faithfulness": -0.06,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Suite",
-                "text": "A month of green."
+                "label": "Set",
+                "text": "Headings copied into questions."
               },
               {
-                "label": "Decision",
-                "text": "The product is done."
+                "label": "Query types",
+                "text": "Identifiers remain absent."
               }
             ],
-            "consequence": "Twelve unchanged asks are treated as every future ask."
-          }
+            "consequence": "The replay is consistent but still unrepresentative."
+          },
+          "why": "Matching document wording does not represent varied user questions.",
+          "misconception": "eval-queries-match-docs"
         },
         {
-          "label": "Stop running the suite to save the overnight bill",
+          "label": "Keep the set because twelve clean rows prove broad coverage",
           "metrics": {
-            "recallAtK": -0.14,
-            "faithfulness": -0.08,
-            "latencyMs": -40,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Run",
-                "text": "Stopped."
+                "label": "Set",
+                "text": "Still common questions only."
               },
               {
-                "label": "Scores",
-                "text": "The next miss is not replayed."
+                "label": "Coverage",
+                "text": "Not expanded."
               }
             ],
-            "consequence": "Stopping the overnight run leaves the next miss unseen."
-          }
+            "consequence": "The clean result continues to miss the known gaps."
+          },
+          "why": "A narrow set cannot establish performance on omitted query types.",
+          "misconception": "eval-queries-match-docs"
         }
       ],
-      "explanation": "Offline catches regressions on what you labeled. It does not invent new traffic.",
-      "hint1": "What can a frozen set miss?",
-      "hint2": "Asks you never labeled.",
-      "reveal": "Replay is honest only on labeled rows. Grow the set.",
+      "explanation": "A repeatable run still needs representative labeled cases.",
+      "hint1": "Which known failures are outside the set?",
+      "hint2": "Add those cases before trusting the comparison.",
+      "reveal": "Expand coverage before interpreting a clean offline score.",
       "xpBase": 26
     },
     {
@@ -1290,18 +1479,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Offline eval means\u2026",
-      "explanation": "Replay the frozen gold set through the bot and read the scores.",
-      "hint1": "When does it run?",
-      "hint2": "On a frozen set, before live risk.",
-      "reveal": "Replay gold. Read scores. Then decide.",
+      "prompt": "Offline evaluation means…",
+      "explanation": "The shared set holds questions and expected results constant.",
+      "hint1": "Which metric matches the stated outcome?",
+      "hint2": "Recall@k checks evidence; Faithfulness checks claim support.",
+      "reveal": "Replay a shared set and report both metrics separately.",
       "xpBase": 26,
       "choices": [
-        "Replay the frozen set and read scores",
-        "Watch thumbs on live traffic and skip the set",
-        "Ask a scorer to invent new policies"
+        "Run current and proposed versions on the same reviewed gold set.",
+        "Choose the version users rate highest after seeing the answers.",
+        "Let the proposed version generate its own expected labels."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "feedback-is-ground-truth",
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "The shared set holds questions and expected results constant.",
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "Generated labels need source review before they count as expected truth."
+      ]
     },
     {
       "id": "eval-metrics.d3.q2",
@@ -1309,18 +1508,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Recall@k on a gold run asks\u2026",
-      "explanation": "Did the needed gold page make the cut for that ask?",
-      "hint1": "What is the first bar?",
-      "hint2": "Did the gold page arrive?",
-      "reveal": "Recall@k = the needed page made the cut.",
+      "prompt": "Recall@k measures whether…",
+      "explanation": "Recall@k measures retrieval coverage for labeled relevant chunks.",
+      "hint1": "Which metric matches the stated outcome?",
+      "hint2": "Recall@k checks evidence; Faithfulness checks claim support.",
+      "reveal": "Replay a shared set and report both metrics separately.",
       "xpBase": 26,
       "choices": [
-        "Whether the needed gold page made the cut",
-        "Whether the write stayed inside those pages",
-        "Whether reviewers enjoyed the tone"
+        "Generated claims are supported by text supplied to generation.",
+        "Relevant labeled evidence appears among the first k results.",
+        "Every retrieved chunk should be supplied to generation."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        null,
+        "topk-is-the-context-budget"
+      ],
+      "rationales": [
+        "This collapses evidence retrieval and claim support into one result.",
+        "Recall@k measures retrieval coverage for labeled relevant chunks.",
+        "Retrieved chunks still need selection before they enter the prompt."
+      ]
     },
     {
       "id": "eval-metrics.d3.q3",
@@ -1328,18 +1537,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Faithfulness on a gold run asks\u2026",
-      "explanation": "Did the write stay inside the pages that arrived?",
-      "hint1": "What is the second bar?",
-      "hint2": "Did the write stay?",
-      "reveal": "Faithfulness = the write stayed on those pages.",
+      "prompt": "Faithfulness measures whether…",
+      "explanation": "Faithfulness evaluates claim support against the text the model received.",
+      "hint1": "Which metric matches the stated outcome?",
+      "hint2": "Recall@k checks evidence; Faithfulness checks claim support.",
+      "reveal": "Replay a shared set and report both metrics separately.",
       "xpBase": 26,
       "choices": [
-        "Did the answer stick to retrieved pages?",
-        "Whether every gold page in the corpus was stored",
-        "Whether the suite used a public leaderboard"
+        "Generated claims are supported by text supplied to generation.",
+        "Relevant labeled chunks appear among the first k results.",
+        "Similarity scores rank every retrieved chunk as a supported claim."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "cosine-equals-relevance"
+      ],
+      "rationales": [
+        "Faithfulness evaluates claim support against the text the model received.",
+        "This collapses evidence retrieval and claim support into one result.",
+        "A similarity rank does not prove a claim has support."
+      ]
     },
     {
       "id": "eval-metrics.d3.q4",
@@ -1347,18 +1566,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A blended \u201cquality up 8%\u201d slide is dangerous because\u2026",
-      "explanation": "One job can rise while the other falls. The blend hides the fall.",
-      "hint1": "What disappears?",
-      "hint2": "The falling job.",
-      "reveal": "Keep the two scores. Do not blend.",
+      "prompt": "Why report Recall@k and Faithfulness separately?",
+      "explanation": "Separate results preserve changes in both retrieval and claim support.",
+      "hint1": "Which metric matches the stated outcome?",
+      "hint2": "Recall@k checks evidence; Faithfulness checks claim support.",
+      "reveal": "Replay a shared set and report both metrics separately.",
       "xpBase": 26,
       "choices": [
-        "One job can fall while the blend still rises",
-        "Blends are required to name Recall@k",
-        "Gold sets forbid two scores"
+        "The two scores use the same labels and move together.",
+        "The higher score can replace the lower one in a release decision.",
+        "One can fall while the other rises, so a blend hides a regression."
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        "recall-faithfulness-confused",
+        null
+      ],
+      "rationales": [
+        "This collapses evidence retrieval and claim support into one result.",
+        "This collapses evidence retrieval and claim support into one result.",
+        "Separate results preserve changes in both retrieval and claim support."
+      ]
     },
     {
       "id": "eval-metrics.d3.q5",
@@ -1366,21 +1595,33 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO things an offline run can tell you.",
-      "explanation": "Regressions on labeled asks. Not tomorrow\u2019s unseen traffic.",
-      "hint1": "What is in the set?",
-      "hint2": "Only labeled rows.",
-      "reveal": "Replay labeled rows. It cannot see unlabeled traffic.",
+      "prompt": "Pick TWO outcomes an offline run measures on its gold set.",
+      "explanation": "Offline results describe measured cases, not every future request.",
+      "hint1": "Which metric matches the stated outcome?",
+      "hint2": "Recall@k checks evidence; Faithfulness checks claim support.",
+      "reveal": "Replay a shared set and report both metrics separately.",
       "xpBase": 26,
       "choices": [
-        "Whether a change dropped a labeled gold page",
-        "Whether the write left those pages on a labeled ask",
-        "Whether next week\u2019s unseen ask will fail",
-        "Whether users will like the new tone"
+        "Whether every future question will be handled correctly.",
+        "Whether relevant chunks appear among the first k results.",
+        "Whether generated claims are supported by text supplied to generation.",
+        "Whether users will prefer the new answer tone."
       ],
       "answerIndices": [
-        0,
-        1
+        1,
+        2
+      ],
+      "misconceptions": [
+        "eval-queries-match-docs",
+        null,
+        null,
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "The run only covers its labeled examples, not all future questions.",
+        "That is the retrieval coverage measured by Recall@k.",
+        "That is claim support measured by Faithfulness.",
+        "Preference alone does not measure either named quality score."
       ]
     },
     {
@@ -1390,22 +1631,22 @@
       "kind": "quiz",
       "format": "ordering",
       "prompt": "Put an offline ship check in order.",
-      "explanation": "Freeze the set, run the bot, read both scores, then decide.",
-      "hint1": "What is frozen first?",
-      "hint2": "The gold set.",
-      "reveal": "Freeze \u2192 run \u2192 read both \u2192 decide.",
+      "explanation": "A matched replay makes the two versions comparable.",
+      "hint1": "What must stay identical between runs?",
+      "hint2": "Use the same questions and labels.",
+      "reveal": "Run both versions against one set and inspect each score.",
       "xpBase": 26,
       "steps": [
-        "Read Recall@k and Faithfulness",
-        "Run the current bot on that set",
-        "Decide whether the change stays",
-        "Freeze the gold set"
+        "Run the current version on the gold set",
+        "Run the proposed version on the same set",
+        "Read Recall@k and Faithfulness separately",
+        "Investigate any score that declined"
       ],
       "correctOrder": [
-        3,
-        1,
         0,
-        2
+        1,
+        2,
+        3
       ]
     },
     {
@@ -1415,23 +1656,23 @@
       "kind": "quiz",
       "format": "matching",
       "prompt": "Match the score to the question.",
-      "explanation": "Coverage, grounding, blend.",
-      "hint1": "Which bar is coverage?",
-      "hint2": "Recall@k.",
-      "reveal": "Recall@k = arrived. Faithfulness = stayed.",
+      "explanation": "The named scores measure separate evaluation results.",
+      "hint1": "Which score checks retrieved evidence?",
+      "hint2": "Recall@k checks retrieval coverage.",
+      "reveal": "Recall@k checks evidence; Faithfulness checks supplied-text support.",
       "xpBase": 26,
       "pairs": [
         {
-          "left": "Recall@k",
-          "right": "Gold page made the cut"
+          "left": "Relevant chunks in the first k",
+          "right": "Recall@k"
         },
         {
-          "left": "Faithfulness",
-          "right": "Write stayed on those pages"
+          "left": "Claims supported by supplied text",
+          "right": "Faithfulness"
         },
         {
-          "left": "One 8% tile",
-          "right": "Hides a falling job"
+          "left": "Both scores combined into one",
+          "right": "A regression can be hidden"
         }
       ]
     },
@@ -1441,18 +1682,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A month of green on 12 asks means\u2026",
-      "explanation": "Those 12 did not regress. It does not mean the product is done.",
-      "hint1": "What was measured?",
-      "hint2": "Only those 12.",
-      "reveal": "Green on the set \u2260 done for all traffic.",
+      "prompt": "A set of twelve cases stays green. What does that establish?",
+      "explanation": "The result supports a conclusion about those twelve cases only.",
+      "hint1": "Which metric matches the stated outcome?",
+      "hint2": "Recall@k checks evidence; Faithfulness checks claim support.",
+      "reveal": "Replay a shared set and report both metrics separately.",
       "xpBase": 26,
       "choices": [
-        "Those 12 labeled asks did not regress",
-        "Every future user ask is now safe",
-        "Offline eval replaces the need for a gold set"
+        "Those twelve labeled cases passed the current comparison.",
+        "The version is safe for every question users may send.",
+        "The easy cases in the set stand in for every difficult query type."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "eval-queries-match-docs",
+        "eval-queries-match-docs"
+      ],
+      "rationales": [
+        "The result supports a conclusion about those twelve cases only.",
+        "Common cases do not represent difficult requests or known failures.",
+        "Common cases do not represent difficult requests or known failures."
+      ]
     },
     {
       "id": "eval-metrics.d3.q9",
@@ -1460,18 +1711,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "You should run offline eval\u2026",
-      "explanation": "Before a change reaches everyone. That is the point of a frozen replay.",
-      "hint1": "Before or after everyone has it?",
-      "hint2": "Run the replay before you promote.",
-      "reveal": "Replay before you promote the change.",
+      "prompt": "When should the team run offline evaluation?",
+      "explanation": "A pre-release replay can reveal a regression before wider use.",
+      "hint1": "Which metric matches the stated outcome?",
+      "hint2": "Recall@k checks evidence; Faithfulness checks claim support.",
+      "reveal": "Replay a shared set and report both metrics separately.",
       "xpBase": 26,
       "choices": [
-        "Before a change reaches everyone",
-        "Only after users complain for a week",
-        "Never, if the sentences look finished"
+        "Trust reviewer preferences instead of replaying the fixed set.",
+        "Before promoting a candidate, while both versions can use the same set.",
+        "Run only after expected labels come from the proposed version’s own answer."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        null,
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "A pre-release replay can reveal a regression before wider use.",
+        "This collapses evidence retrieval and claim support into one result."
+      ]
     },
     {
       "id": "eval-metrics.d3.q10",
@@ -1479,18 +1740,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "6 of 10 returned pages were gold. That share is a pile-purity count. It is not\u2026",
-      "explanation": "Recall@k asks whether the needed page arrived. Purity can be high while a needed page is missing.",
-      "hint1": "Did the needed page arrive?",
-      "hint2": "Purity does not say.",
-      "reveal": "Purity \u2260 Recall@k. Count both.",
+      "prompt": "Recall@k and Faithfulness answer different questions. Which pairing is correct?",
+      "explanation": "The first score covers retrieval; the second checks supplied-text support.",
+      "hint1": "Which metric matches the stated outcome?",
+      "hint2": "Recall@k checks evidence; Faithfulness checks claim support.",
+      "reveal": "Replay a shared set and report both metrics separately.",
       "xpBase": 26,
       "choices": [
-        "Proof the needed page arrived \u2014 that is Recall@k",
-        "A count of how much of the pile was gold",
-        "A reason to stop scoring Faithfulness"
+        "Recall@k checks claim support; Faithfulness checks retrieved evidence.",
+        "Both scores count how many chunks the model received.",
+        "Recall@k checks retrieved evidence; Faithfulness checks supplied-text support."
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        "recall-faithfulness-confused",
+        null
+      ],
+      "rationales": [
+        "This collapses evidence retrieval and claim support into one result.",
+        "This collapses evidence retrieval and claim support into one result.",
+        "The first score covers retrieval; the second checks supplied-text support."
+      ]
     },
     {
       "id": "eval-metrics.d3.q11",
@@ -1498,31 +1769,11 @@
       "depth": 3,
       "kind": "quiz",
       "format": "numeric",
-      "prompt": "Top-10 results come back and exactly 6 are gold. What share of the pile is gold, in percent?",
-      "explanation": "6 / 10 = 60%. This only looks at what came back, not at what you missed.",
-      "hint1": "Gold in the pile over pile size?",
-      "hint2": "6 of 10.",
-      "reveal": "6/10 = 60%. That is pile purity, not Recall@k.",
-      "xpBase": 26,
-      "unit": "%",
-      "answer": 60,
-      "tolerance": 1,
-      "placeholder": "e.g. 55",
-      "tags": [
-        "context-precision"
-      ]
-    },
-    {
-      "id": "eval-metrics.d3.q12",
-      "worldId": "eval-metrics",
-      "depth": 3,
-      "kind": "quiz",
-      "format": "numeric",
-      "prompt": "The gold set lists 40 needed pages; the run found 30 of them. Recall, in percent?",
-      "explanation": "Found / all needed = 30/40 = 75%. That is coverage of the labeled pages.",
-      "hint1": "Found over all needed?",
-      "hint2": "30 of 40.",
-      "reveal": "30/40 = 75%. That is Recall on the gold pages.",
+      "prompt": "The gold set marks 4 relevant chunks. The first 5 results contain 3 of them. What is Recall@5, in percent?",
+      "explanation": "Three of four relevant chunks gives 75% Recall@5.",
+      "hint1": "How many relevant chunks were found?",
+      "hint2": "Divide found chunks by all four relevant chunks.",
+      "reveal": "Three divided by four gives 75% Recall@5.",
       "xpBase": 26,
       "unit": "%",
       "answer": 75,
@@ -1533,22 +1784,42 @@
       ]
     },
     {
+      "id": "eval-metrics.d3.q12",
+      "worldId": "eval-metrics",
+      "depth": 3,
+      "kind": "quiz",
+      "format": "numeric",
+      "prompt": "Eight of ten generated claims are supported by text supplied to generation. What is Faithfulness, in percent?",
+      "explanation": "Eight supported claims out of ten gives 80% Faithfulness.",
+      "hint1": "How many claims have source support?",
+      "hint2": "Divide eight supported claims by ten total claims.",
+      "reveal": "Eight divided by ten gives 80% Faithfulness.",
+      "xpBase": 26,
+      "unit": "%",
+      "answer": 80,
+      "tolerance": 1,
+      "placeholder": "e.g. 70",
+      "tags": [
+        "faithfulness"
+      ]
+    },
+    {
       "id": "eval-metrics.d3.q13",
       "worldId": "eval-metrics",
       "depth": 3,
       "kind": "quiz",
       "format": "numeric",
-      "prompt": "80% of the top 5 are gold and 50% of the top 10 are gold. How many gold pages sit in positions 6\u201310?",
-      "explanation": "Top 10 at 50% is 5 gold. Top 5 at 80% is 4 gold. Positions 6\u201310 hold 1.",
-      "hint1": "Gold in 10 minus gold in 5?",
-      "hint2": "5 minus 4.",
-      "reveal": "One gold page sits in 6\u201310.",
+      "prompt": "The first 20 results contain 12 of 20 relevant chunks. How many additional relevant chunks make Recall@20 reach 80%?",
+      "explanation": "Eighty percent of twenty is sixteen; four more reaches that target.",
+      "hint1": "How many chunks equal 80% of twenty?",
+      "hint2": "Subtract the twelve already found.",
+      "reveal": "The run needs four additional relevant chunks to reach 80%.",
       "xpBase": 26,
-      "answer": 1,
+      "answer": 4,
       "tolerance": 0,
       "placeholder": "a whole number",
       "tags": [
-        "context-precision"
+        "context-recall"
       ]
     },
     {
@@ -1556,88 +1827,93 @@
       "worldId": "eval-metrics",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The gold suite is green. Support tickets doubled after the deploy.",
-      "situation": "Frozen asks still pass. Live users hit a new product name the set never had. Thumbs down and retries climbed.",
+      "prompt": "The gold set stays green while reports rise for a new product name.",
+      "situation": "Customers retry questions about a product introduced after the set was labeled. Sampled answers often omit its policy chunk.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Deploy",
-        "inputText": "Gold is green. Support tickets doubled."
+        "inputLabel": "Production signals",
+        "inputText": "Retries and support reports rise for a product absent from the gold set."
       },
       "options": [
         {
-          "label": "Use tickets and retries to add labeled gold rows",
+          "label": "Ignore reports because the existing gold set remains green",
           "metrics": {
-            "recallAtK": 0.16,
-            "faithfulness": 0.1,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Reports",
+                "text": "Ignored."
+              },
+              {
+                "label": "Gold set",
+                "text": "Still lacks the new product."
+              }
+            ],
+            "consequence": "The known production gap remains outside evaluation."
+          },
+          "why": "A green narrow set does not cover newly observed production questions.",
+          "misconception": "eval-queries-match-docs"
+        },
+        {
+          "label": "Sample those failures, verify their sources, then add labeled rows",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Live",
-                "text": "Tickets, retries, and thumbs noted."
+                "label": "Sample",
+                "text": "New product failures reviewed."
               },
               {
-                "label": "Gold",
-                "text": "New rows opened from that signal."
+                "label": "Gold set",
+                "text": "Verified questions added."
               }
             ],
-            "consequence": "The live spike becomes labeled rows. The frozen set stays."
-          }
+            "consequence": "The next offline run can include the newly observed query type."
+          },
+          "why": "Reviewed production failures expose missing coverage and can guide a targeted repair."
         },
         {
-          "label": "Ignore live noise because the frozen suite is the only truth",
+          "label": "Treat every retry as a verified label without reading its answer",
           "metrics": {
-            "recallAtK": -0.12,
-            "faithfulness": -0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Live",
-                "text": "Ignored."
+                "label": "Retries",
+                "text": "Copied directly into labels."
               },
               {
-                "label": "Gold",
-                "text": "Still the only truth, and still green."
+                "label": "Source review",
+                "text": "Skipped."
               }
             ],
-            "consequence": "The doubled tickets never become a row."
-          }
-        },
-        {
-          "label": "Turn the bot off until the suite is rewritten from scratch",
-          "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": -0.04,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.2
+            "consequence": "The new rows record a signal without verified expected results."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Bot",
-                "text": "Off until the suite is rewritten."
-              },
-              {
-                "label": "Live",
-                "text": "Unread."
-              }
-            ],
-            "consequence": "Turning the bot off does not label the tickets."
-          }
+          "why": "A retry signals trouble but does not say which source or claim is wrong.",
+          "misconception": "feedback-is-ground-truth"
         }
       ],
-      "explanation": "Online signals catch drift the frozen set never labeled. They do not replace it.",
-      "hint1": "What did live traffic see that gold did not?",
-      "hint2": "A new product name.",
-      "reveal": "Read live signals. Then add gold rows.",
+      "explanation": "Production signals identify cases that reviewers should inspect.",
+      "hint1": "What do retries reveal, and what do they not?",
+      "hint2": "They identify trouble but do not supply labels.",
+      "reveal": "Review live failures, verify their sources, and add good cases.",
       "xpBase": 36
     },
     {
@@ -1645,100 +1921,93 @@
       "worldId": "eval-metrics",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Thumbs-up rose. Users now wait 3s and the bill jumped.",
-      "situation": "Speed starts at 0.9s. Cost starts at $1.00. A slower, pricier path bought polite answers that still miss the cap.",
+      "prompt": "Positive ratings rise, but response time and request cost also rise.",
+      "situation": "The candidate answers more politely, yet the measured response time reaches 2.8 seconds and per-request spend grows. Required evidence is still sometimes missing.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Live",
-        "inputText": "Thumbs-up rose. Users wait 3s. The bill jumped."
+        "inputLabel": "Serving sample",
+        "inputText": "Ratings rose; response time is 2.8 s; cost increased; retrieval still misses."
       },
       "options": [
         {
-          "label": "Read wait, bill, and whether the needed page still arrives \u2014 not thumbs alone",
+          "label": "Trust positive ratings and omit review of slower, costlier cases",
           "metrics": {
-            "recallAtK": 0.12,
-            "faithfulness": 0.14,
-            "latencyMs": -80,
-            "costUsdPer1k": -0.3
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ratings",
+                "text": "Positive."
+              },
+              {
+                "label": "Slow cases",
+                "text": "Removed from the review."
+              }
+            ],
+            "consequence": "The report omits service behavior that still affects users."
+          },
+          "why": "Positive ratings cannot verify quality or justify hiding slow cases.",
+          "misconception": "feedback-is-ground-truth"
+        },
+        {
+          "label": "Ship on positive ratings because user preference captures answer quality",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Ratings",
+                "text": "Positive."
+              },
+              {
+                "label": "Time and cost",
+                "text": "Worse; not considered."
+              }
+            ],
+            "consequence": "The candidate ships with slower and more expensive responses."
+          },
+          "why": "Ratings alone cannot establish evidence coverage or claim support.",
+          "misconception": "feedback-is-ground-truth"
+        },
+        {
+          "label": "Compare response time and cost alongside both quality checks",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Wait",
-                "text": "Lower."
+                "label": "Quality",
+                "text": "Retrieval and support checked."
               },
               {
-                "label": "Bill",
-                "text": "Lower."
-              },
-              {
-                "label": "Page",
-                "text": "Still checked, not thumbs alone."
+                "label": "Serving",
+                "text": "Time and cost compared."
               }
             ],
-            "consequence": "The ship picture includes the wait, the bill, and the page."
-          }
-        },
-        {
-          "label": "Ship because thumbs-up is the only live score that matters",
-          "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.08,
-            "latencyMs": 180,
-            "costUsdPer1k": 0.8
+            "consequence": "The release decision includes quality, response time, and spend."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Score",
-                "text": "Thumbs-up only."
-              },
-              {
-                "label": "Wait",
-                "text": "Higher."
-              },
-              {
-                "label": "Bill",
-                "text": "Higher."
-              }
-            ],
-            "consequence": "A higher thumb score ships a slower, more expensive reply."
-          }
-        },
-        {
-          "label": "Ignore wait and bill; they are not quality",
-          "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.06,
-            "latencyMs": 160,
-            "costUsdPer1k": 0.6
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Card",
-                "text": "Wait and bill left off."
-              },
-              {
-                "label": "Wait",
-                "text": "Still higher."
-              },
-              {
-                "label": "Bill",
-                "text": "Still higher."
-              }
-            ],
-            "consequence": "Leaving wait and bill off the card does not bring them down."
-          }
+          "why": "A candidate only helps if quality holds while serving time and cost stay acceptable."
         }
       ],
-      "explanation": "Live quality is not only thumbs. Wait and bill are part of the same ship picture.",
-      "hint1": "What else moved?",
-      "hint2": "Wait and bill.",
-      "reveal": "Thumbs without wait and coverage lie.",
+      "explanation": "Review service time and cost while checking answer quality.",
+      "hint1": "What changed besides user ratings?",
+      "hint2": "Compare response time, spend, and both quality checks.",
+      "reveal": "Ratings do not replace quality, latency, and cost measurements.",
       "xpBase": 36
     },
     {
@@ -1746,92 +2015,93 @@
       "worldId": "eval-metrics",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "A nightly sample of live traces is unread.",
-      "situation": "Logs hold retries and abandoned asks. Nobody promotes those traces into labeled rows.",
+      "prompt": "A sampled production trace shows a failure, but no one reviews it.",
+      "situation": "The request was retried twice and then abandoned. The trace includes the question and retrieved chunks, but expected results have not been checked.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Traces",
-        "inputText": "A nightly sample of live failures, unread."
+        "inputLabel": "Sampled trace",
+        "inputText": "Two retries, one abandonment, and retrieved chunks available for review."
       },
       "options": [
         {
-          "label": "Sample failures into the gold set after a person labels them",
+          "label": "Have a reviewer inspect the trace and verify its expected results",
           "metrics": {
-            "recallAtK": 0.18,
-            "faithfulness": 0.12,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Sample",
-                "text": "Failures pulled from the night."
+                "label": "Trace",
+                "text": "Question and chunks inspected."
               },
               {
                 "label": "Labels",
-                "text": "A person writes the gold row."
+                "text": "Expected results verified."
               }
             ],
-            "consequence": "What the net caught becomes a gold row after a person labels it."
-          }
+            "consequence": "The failure can become a trustworthy labeled example."
+          },
+          "why": "Review connects the behavior signal to the actual evidence and supported claims."
         },
         {
-          "label": "Automate labels from thumbs without a person",
+          "label": "Discard the trace because the gold set already passed its checks",
           "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": -0.12,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Labels",
-                "text": "Taken from thumbs, no person."
+                "label": "Trace",
+                "text": "Discarded."
               },
               {
-                "label": "Gold",
-                "text": "Those rows are easy to game."
+                "label": "Gold set",
+                "text": "Unchanged."
               }
             ],
-            "consequence": "A thumb is not a labeled page and claim."
-          }
+            "consequence": "The unseen failure cannot improve the next evaluation."
+          },
+          "why": "A passing set cannot explain a failure on an omitted production request.",
+          "misconception": "eval-queries-match-docs"
         },
         {
-          "label": "Delete traces after a day so the bill stays flat",
+          "label": "Assign correct labels from the retry count without reading the trace",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.06,
-            "latencyMs": -20,
-            "costUsdPer1k": -0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Traces",
-                "text": "Deleted after a day."
+                "label": "Trace",
+                "text": "Not reviewed."
               },
               {
-                "label": "Bill",
-                "text": "Flat."
-              },
-              {
-                "label": "Gold",
-                "text": "No new rows."
+                "label": "Labels",
+                "text": "Inferred from retries alone."
               }
             ],
-            "consequence": "Deleting the traces keeps the bill flat and the set frozen."
-          }
+            "consequence": "The cause stays unknown and the label may be wrong."
+          },
+          "why": "Retries show friction but cannot identify the correct evidence or answer.",
+          "misconception": "feedback-is-ground-truth"
         }
       ],
-      "explanation": "Online is a net. Gold grows when a person labels what the net caught.",
-      "hint1": "Who labels a live miss?",
-      "hint2": "A person.",
-      "reveal": "Sample live failures. Label them. Grow gold.",
+      "explanation": "Reviewers must verify a trace before its labels count.",
+      "hint1": "Can retry behavior name the correct source?",
+      "hint2": "Inspect the question and retrieved chunks.",
+      "reveal": "Use the trace as a lead, then verify its expected results.",
       "xpBase": 36
     },
     {
@@ -1840,18 +2110,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Online signals are\u2026",
-      "explanation": "What live users do: thumbs, retries, tickets, abandon. Noisy, and they see new traffic.",
-      "hint1": "Where do they come from?",
-      "hint2": "Live users.",
-      "reveal": "Live behavior. Not a frozen row.",
+      "prompt": "Online signals come from…",
+      "explanation": "Production behavior can reveal cases the fixed set did not include.",
+      "hint1": "What can this production signal establish?",
+      "hint2": "Inspect a sample before assigning a cause.",
+      "reveal": "Use production signals to find cases that need review.",
       "xpBase": 36,
       "choices": [
-        "Live behavior the frozen set did not label",
-        "A second name for Recall@k on the gold set",
-        "A nightly scorer that invents official answers"
+        "Observed behavior and reviewed samples from real use.",
+        "The frozen labels from the gold set alone.",
+        "A guarantee that every production claim has source support."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "eval-queries-match-docs",
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "Production behavior can reveal cases the fixed set did not include.",
+        "Common cases do not represent difficult requests or known failures.",
+        "A rating alone does not verify retrieved evidence or claim support."
+      ]
     },
     {
       "id": "eval-metrics.d4.q2",
@@ -1859,18 +2139,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A green gold suite plus rising tickets usually means\u2026",
-      "explanation": "Live traffic left the set. The suite did not lie. It was incomplete.",
-      "hint1": "Did the set cover this ask?",
-      "hint2": "No \u2014 live traffic left the labels.",
-      "reveal": "The set missed that traffic. Add a row.",
+      "prompt": "The gold set passes while reports rise for a new product. What follows?",
+      "explanation": "The reported requests may fall outside the current labeled coverage.",
+      "hint1": "What can this production signal establish?",
+      "hint2": "Inspect a sample before assigning a cause.",
+      "reveal": "Use production signals to find cases that need review.",
       "xpBase": 36,
       "choices": [
-        "Live traffic left the labeled set",
-        "The suite math is broken and must be deleted",
-        "Tickets are never a quality signal"
+        "The narrow set covers new-product requests because its current score is green.",
+        "A few positive ratings prove that the new product is covered.",
+        "The set may not cover that product, so review and label its cases."
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "misconceptions": [
+        "eval-queries-match-docs",
+        "feedback-is-ground-truth",
+        null
+      ],
+      "rationales": [
+        "Common cases do not establish results for new-product requests.",
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "The reported requests may fall outside the current labeled coverage."
+      ]
     },
     {
       "id": "eval-metrics.d4.q3",
@@ -1878,18 +2168,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Speed on this path is\u2026",
-      "explanation": "Wait before the first word. Lower is better. Thumbs can hide a stall.",
-      "hint1": "Which way is good?",
-      "hint2": "Lower wait.",
-      "reveal": "Speed = wait. Lower is better.",
+      "prompt": "When measuring response latency, which scope should count?",
+      "explanation": "End-to-end latency includes the serving steps before and during generation.",
+      "hint1": "What can this production signal establish?",
+      "hint2": "Inspect a sample before assigning a cause.",
+      "reveal": "Use production signals to find cases that need review.",
       "xpBase": 36,
       "choices": [
-        "Wait before the first word. Lower is better",
-        "How many gold rows you stored",
-        "A second name for Faithfulness"
+        "Only the time the language model spends generating tokens.",
+        "Elapsed time across retrieval, generation, and other serving steps.",
+        "No retrieval time when parallel calls overlap in the request."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "hybrid-parallel-is-free",
+        null,
+        "hybrid-parallel-is-free"
+      ],
+      "rationales": [
+        "End-to-end latency also includes retrieval and other serving steps.",
+        "End-to-end latency includes the serving steps before and during generation.",
+        "Parallel calls still consume resources even when their work overlaps."
+      ]
     },
     {
       "id": "eval-metrics.d4.q4",
@@ -1897,18 +2197,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Cost on this path is\u2026",
-      "explanation": "What you paid to answer live traffic. Lower is better.",
-      "hint1": "What are you billed for?",
-      "hint2": "The live run.",
-      "reveal": "Cost = the live bill. Lower is better.",
+      "prompt": "Per-request cost should include…",
+      "explanation": "A per-request total should include the work used to serve that request.",
+      "hint1": "What can this production signal establish?",
+      "hint2": "Inspect a sample before assigning a cause.",
+      "reveal": "Use production signals to find cases that need review.",
       "xpBase": 36,
       "choices": [
-        "What you paid to answer live traffic",
-        "How many teammates liked the tone",
-        "The count of green tiles on the gold suite"
+        "The serving work and model calls used to answer the request.",
+        "Only generation spend, excluding any added rewrite call.",
+        "No retrieval spend when two retrieval methods run in parallel."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "hybrid-parallel-is-free",
+        "hybrid-parallel-is-free"
+      ],
+      "rationales": [
+        "A per-request total should include the work used to serve that request.",
+        "An added query-rewriting call still contributes to request cost.",
+        "Parallel calls still consume resources even when their work overlaps."
+      ]
     },
     {
       "id": "eval-metrics.d4.q5",
@@ -1916,21 +2226,33 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO live signals worth reading.",
-      "explanation": "Retries and tickets. A single thumbs-up is weak alone.",
-      "hint1": "What did the user do?",
-      "hint2": "Retry or escalate.",
-      "reveal": "Retries and tickets beat a lone thumb.",
+      "prompt": "Pick TWO production signals that can point to failures.",
+      "explanation": "Production signals are leads that reviewers should investigate.",
+      "hint1": "What can this production signal establish?",
+      "hint2": "Inspect a sample before assigning a cause.",
+      "reveal": "Use production signals to find cases that need review.",
       "xpBase": 36,
       "choices": [
-        "Users retried the same ask",
-        "Support tickets named the missing page",
-        "One thumbs-up from an internal demo",
-        "The dashboard theme changed"
+        "One unreviewed thumbs-up from an internal demo.",
+        "Repeated retries on similar questions.",
+        "Support reports about missing product information.",
+        "A passing result on a narrow gold set."
       ],
       "answerIndices": [
-        0,
-        1
+        1,
+        2
+      ],
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        null,
+        null,
+        "eval-queries-match-docs"
+      ],
+      "rationales": [
+        "One rating does not verify retrieval coverage or claim support.",
+        "Repeated retries can reveal an issue worth inspecting.",
+        "Specific reports help reviewers find uncovered query types.",
+        "A narrow offline set cannot show what users report outside it."
       ]
     },
     {
@@ -1940,22 +2262,22 @@
       "kind": "quiz",
       "format": "ordering",
       "prompt": "Put a live miss back into scoring.",
-      "explanation": "See the signal, sample the trace, label it, add the gold row.",
-      "hint1": "What is last?",
-      "hint2": "A new gold row.",
-      "reveal": "Signal \u2192 sample \u2192 label \u2192 gold row.",
+      "explanation": "A reviewer verifies a production case before adding labels.",
+      "hint1": "What must happen before labeling?",
+      "hint2": "Inspect the trace against source text.",
+      "reveal": "Notice a signal, review its trace, and verify its labels.",
       "xpBase": 36,
       "steps": [
-        "Add the labeled row to the gold set",
-        "A person labels the right page",
-        "Sample the failing trace",
-        "Notice retries or tickets rising"
+        "Notice retries or reports rising",
+        "Sample the related production trace",
+        "Verify expected chunks and claims",
+        "Add the reviewed question to the set"
       ],
       "correctOrder": [
-        3,
-        2,
+        0,
         1,
-        0
+        2,
+        3
       ]
     },
     {
@@ -1965,23 +2287,23 @@
       "kind": "quiz",
       "format": "matching",
       "prompt": "Match the signal to what it can say.",
-      "explanation": "Thumbs are weak. Retries and wait are sharper.",
-      "hint1": "Which signal is sharp?",
-      "hint2": "Retry and wait.",
-      "reveal": "Thumbs are noisy. Retries and wait are sharper.",
+      "explanation": "Signals describe behavior, while latency and cost measure service.",
+      "hint1": "Which values use seconds and dollars?",
+      "hint2": "Latency uses seconds; cost uses dollars.",
+      "reveal": "Track user behavior, response time, and per-request cost.",
       "xpBase": 36,
       "pairs": [
         {
-          "left": "Thumbs-up",
-          "right": "Weak, easy to game"
+          "left": "Repeated retry",
+          "right": "Behavioral signal to inspect"
         },
         {
-          "left": "Retry the same ask",
-          "right": "The first answer failed the user"
+          "left": "Response time in seconds",
+          "right": "Latency; lower is better"
         },
         {
-          "left": "Wait before the first word",
-          "right": "Speed, lower is better"
+          "left": "Cost per request",
+          "right": "Serving spend; lower is better"
         }
       ]
     },
@@ -1991,18 +2313,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "0.9s and $1.00 on the meters are\u2026",
-      "explanation": "The bot right now, not your grade.",
-      "hint1": "Whose numbers?",
-      "hint2": "The bot\u2019s.",
-      "reveal": "Starting speed and cost \u2014 the bot now.",
+      "prompt": "The meters show 0.9 seconds and $1.00 before selection. What do they label?",
+      "explanation": "The values establish a baseline for the running bot.",
+      "hint1": "Whose running measurements do these numbers represent?",
+      "hint2": "The values are the current bot’s wait and cost before a choice.",
+      "reveal": "The 0.9-second and $1.00 meters show the current bot’s baseline.",
       "xpBase": 36,
       "choices": [
-        "The bot\u2019s current wait and bill, not your grade",
-        "A pass mark you must beat to continue",
-        "Proof live signals are free"
+        "LLM generation time only, with retrieval excluded.",
+        "An aggregate quality grade inferred from user thumbs.",
+        "The current bot’s response time and spend baseline."
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "misconceptions": [
+        "hybrid-parallel-is-free",
+        "feedback-is-ground-truth",
+        null
+      ],
+      "rationales": [
+        "End-to-end latency also includes retrieval and other serving steps.",
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "The values establish a baseline for the running bot."
+      ]
     },
     {
       "id": "eval-metrics.d4.q9",
@@ -2010,18 +2342,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Online signals should not replace the gold set because\u2026",
-      "explanation": "They are delayed, noisy, and hard to replay. Gold is the repeatable count.",
-      "hint1": "Can you replay a thumb?",
-      "hint2": "Not cleanly.",
-      "reveal": "Live is a net. Gold is the replay.",
+      "prompt": "Why inspect samples behind production ratings?",
+      "explanation": "Reviewers need the answer and supplied evidence to verify the cause.",
+      "hint1": "What can this production signal establish?",
+      "hint2": "Inspect a sample before assigning a cause.",
+      "reveal": "Use production signals to find cases that need review.",
       "xpBase": 36,
       "choices": [
-        "They are noisy and hard to replay the same way",
-        "Live traffic never includes new product names",
-        "Gold sets expire when anyone leaves a thumb"
+        "A positive rating is a complete label for retrieval coverage.",
+        "Ratings can point to friction but do not verify sources or claims.",
+        "A negative rating identifies the exact unsupported claim by itself."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        null,
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "Reviewers need the answer and supplied evidence to verify the cause.",
+        "A rating alone does not verify retrieved evidence or claim support."
+      ]
     },
     {
       "id": "eval-metrics.d4.q10",
@@ -2029,18 +2371,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "4 of 16 live asks were retried. What share is that?",
-      "explanation": "4 / 16 = 0.25. A retry share is a live signal, not a gold Recall@k.",
-      "hint1": "Retries over asks?",
-      "hint2": "4 of 16.",
-      "reveal": "4/16 = 0.25. That is a live retry share.",
+      "prompt": "What can a retry rate say about a new release?",
+      "explanation": "A retry rate summarizes observed behavior in that sample.",
+      "hint1": "What can this production signal establish?",
+      "hint2": "Inspect a sample before assigning a cause.",
+      "reveal": "Use production signals to find cases that need review.",
       "xpBase": 36,
       "choices": [
-        "0.25 \u2014 a live retry share, not a gold score",
-        "4 \u2014 retries are counted as whole pages",
-        "16 \u2014 you report the ask count, not the share"
+        "How often requests were retried in the observed sample.",
+        "Whether every retried answer failed Faithfulness on the gold set.",
+        "Whether all unobserved users received a correct response."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "feedback-is-ground-truth",
+        "eval-queries-match-docs"
+      ],
+      "rationales": [
+        "A retry rate summarizes observed behavior in that sample.",
+        "A retry rate does not identify which source or claim failed.",
+        "Common cases do not represent difficult requests or known failures."
+      ]
     },
     {
       "id": "eval-metrics.d4.q11",
@@ -2048,106 +2400,109 @@
       "depth": 4,
       "kind": "quiz",
       "format": "numeric",
-      "prompt": "The first relevant hit sits at rank 4. Users retried until they saw it. What is 1 divided by that rank?",
-      "explanation": "1 / 4 = 0.25. First-hit place is a sharp live clue when people keep scanning.",
-      "hint1": "One over the rank of the first useful hit?",
-      "hint2": "The first useful hit is rank 4.",
-      "reveal": "1/4 = 0.25. Type the decimal.",
+      "prompt": "The response-time target is 1.5 seconds; the measured time is 2.4 seconds. How many seconds above target is it?",
+      "explanation": "The measured response time exceeds its target by 0.9 seconds.",
+      "hint1": "Subtract the target from the measured time.",
+      "hint2": "Calculate 2.4 minus 1.5 seconds.",
+      "reveal": "The response time is 0.9 seconds above target.",
       "xpBase": 36,
-      "answer": 0.25,
+      "answer": 0.9,
       "tolerance": 0.01,
-      "placeholder": "e.g. 0.25",
-      "tags": [
-        "context-precision"
-      ]
+      "placeholder": "e.g. 0.5",
+      "unit": "s"
     },
     {
       "id": "eval-metrics.d5.s1",
       "worldId": "eval-metrics",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Recall@k dropped on gold. The launch thread is already written.",
-      "situation": "A rewrite change looks prettier. The frozen set lost three required pages. Marketing wants to post at noon.",
+      "prompt": "Recall@k falls below its gate just before the planned release.",
+      "situation": "Faithfulness holds, but the proposed version misses required chunks on the reviewed set. The launch message is ready to post.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Launch",
-        "inputText": "Recall@k dropped on gold. The launch thread is written."
+        "inputLabel": "Release check",
+        "inputText": "Recall@k failed its threshold; Faithfulness passed; launch is planned."
       },
       "options": [
         {
-          "label": "Block ship when Recall@k drops on gold",
+          "label": "Average the two scores and ship because Faithfulness stayed above threshold",
           "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0.1,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Average",
+                "text": "Passes."
+              },
+              {
+                "label": "Recall@k",
+                "text": "Failure concealed."
+              }
+            ],
+            "consequence": "The release sends a version with a known retrieval regression."
+          },
+          "why": "A passing support score cannot cancel a failed retrieval threshold.",
+          "misconception": "recall-faithfulness-confused"
+        },
+        {
+          "label": "Block release because the retrieval threshold failed on reviewed cases",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
                 "label": "Recall@k",
-                "text": "Down."
+                "text": "Below its threshold."
               },
               {
-                "label": "Gate",
-                "text": "The change does not reach everyone."
+                "label": "Release",
+                "text": "Blocked until investigated."
               }
             ],
-            "consequence": "The launch thread stays a draft while the gold page is missing."
-          }
+            "consequence": "The worse candidate does not reach the full audience."
+          },
+          "why": "Separate gates prevent a passing score from masking a known retrieval regression."
         },
         {
-          "label": "Ship at noon and watch tickets as the real gate",
+          "label": "Ignore a small set of misses because most reviewed cases remain easy",
           "metrics": {
-            "recallAtK": -0.16,
-            "faithfulness": -0.08,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Gate",
-                "text": "Tickets after noon."
+                "label": "Misses",
+                "text": "Below the specified threshold."
               },
               {
-                "label": "Ship",
-                "text": "Everyone, with the gold drop."
+                "label": "Decision",
+                "text": "Excused as easy-case noise."
               }
             ],
-            "consequence": "Tickets become the gate after the miss has already shipped."
-          }
-        },
-        {
-          "label": "Blend the drop into an 8% quality-up slide",
-          "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "consequence": "The release gate no longer enforces its stated condition."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Slide",
-                "text": "An 8% quality-up."
-              },
-              {
-                "label": "Recall@k",
-                "text": "The drop is inside the blend."
-              }
-            ],
-            "consequence": "The blend turns a gold drop into a launch slide."
-          }
+          "why": "A threshold failure on reviewed cases still matters, even when other cases pass.",
+          "misconception": "eval-queries-match-docs"
         }
       ],
-      "explanation": "A gate means the change does not reach everyone while gold is worse.",
-      "hint1": "Did gold get worse?",
-      "hint2": "Then do not ship.",
-      "reveal": "Gold drop blocks the ship.",
+      "explanation": "A failed per-job threshold blocks release despite the other score.",
+      "hint1": "Did every required threshold pass?",
+      "hint2": "Faithfulness cannot cancel failed retrieval coverage.",
+      "reveal": "Block a candidate when either required quality gate fails.",
       "xpBase": 50
     },
     {
@@ -2155,88 +2510,93 @@
       "worldId": "eval-metrics",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Gold is flat. You still want the change. Live might move.",
-      "situation": "Offline did not regress. A full ship is still a risk on unlabeled traffic.",
+      "prompt": "Both gold scores hold, but the proposed version has not seen full traffic.",
+      "situation": "The candidate passes its reviewed set. New requests may still expose gaps, and the team can watch sampled errors, response time, and cost during a small rollout.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Gold",
-        "inputText": "Flat. Live might still move."
+        "inputLabel": "Release plan",
+        "inputText": "Gold checks pass; live behavior is not yet observed for this version."
       },
       "options": [
         {
-          "label": "Canary a slice, watch live signals, keep a rollback",
+          "label": "Skip monitoring because positive user ratings replace a rollback plan",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.08,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Signals",
+                "text": "Not reviewed."
+              },
+              {
+                "label": "Rollback",
+                "text": "Not prepared."
+              }
+            ],
+            "consequence": "The team may miss a quality regression after rollout."
+          },
+          "why": "Ratings alone do not detect every retrieval or support regression.",
+          "misconception": "feedback-is-ground-truth"
+        },
+        {
+          "label": "Send the candidate to everyone because a passing set covers future requests",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Traffic",
+                "text": "Full rollout immediately."
+              },
+              {
+                "label": "Coverage",
+                "text": "Unseen requests assumed safe."
+              }
+            ],
+            "consequence": "A gap can affect everyone before the team detects it."
+          },
+          "why": "Passing labeled examples cannot guarantee behavior on unseen requests.",
+          "misconception": "eval-queries-match-docs"
+        },
+        {
+          "label": "Release to a small share, monitor the signals, and keep rollback ready",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Gold",
-                "text": "Flat, so a slice can go."
+                "label": "Traffic",
+                "text": "Small share receives the candidate."
               },
               {
-                "label": "Canary",
-                "text": "A slice, with live signals and a rollback."
+                "label": "Control",
+                "text": "Signals watched; rollback ready."
               }
             ],
-            "consequence": "Flat gold opens a slice, not the whole audience."
-          }
-        },
-        {
-          "label": "Ship to everyone because gold is flat",
-          "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.04,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "consequence": "A live regression can be caught before full rollout."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Gold",
-                "text": "Flat."
-              },
-              {
-                "label": "Ship",
-                "text": "Everyone. No canary."
-              }
-            ],
-            "consequence": "A flat suite sends the change to everyone."
-          }
-        },
-        {
-          "label": "Skip canary; rollback plans are for outages, not quality",
-          "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": -0.06,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Canary",
-                "text": "Skipped."
-              },
-              {
-                "label": "Rollback",
-                "text": "Saved for outages only."
-              }
-            ],
-            "consequence": "A quality miss has no rollback waiting."
-          }
+          "why": "A canary limits exposure while the team checks real behavior and can reverse a regression."
         }
       ],
-      "explanation": "Flat gold is a necessary gate, not a sufficient one. Canary and rollback remain.",
-      "hint1": "Is flat gold enough to go 100%?",
-      "hint2": "No \u2014 canary a slice next.",
-      "reveal": "Canary. Watch live. Keep rollback.",
+      "explanation": "Passing gold checks support a canary, not an unobserved full rollout.",
+      "hint1": "What remains unknown after the gold run?",
+      "hint2": "Watch a small rollout before expanding traffic.",
+      "reveal": "Canary the candidate and keep a path to roll back.",
       "xpBase": 50
     },
     {
@@ -2244,88 +2604,93 @@
       "worldId": "eval-metrics",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Two scores gate independently. Someone wants one threshold.",
-      "situation": "Faithfulness is fine. Recall@k is under the line. A blended pass would ship a miss.",
+      "prompt": "The release uses separate thresholds, and only one score fails.",
+      "situation": "Faithfulness meets its target, but Recall@k is below its minimum. A single blended target would allow the candidate through.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Gate",
-        "inputText": "Recall@k fell. Faithfulness held."
+        "inputLabel": "Gate report",
+        "inputText": "Recall@k below minimum; Faithfulness meets target; blended average passes."
       },
       "options": [
         {
-          "label": "Fail the gate on the Recall@k line even if Faithfulness is fine",
+          "label": "Fail the candidate on Recall@k even though Faithfulness passes",
           "metrics": {
-            "recallAtK": 0.18,
-            "faithfulness": 0.06,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
                 "label": "Recall@k",
-                "text": "Fails the gate on its own."
+                "text": "Fails its own minimum."
               },
               {
                 "label": "Faithfulness",
-                "text": "Fine, and it does not cancel the fail."
+                "text": "Passes separately."
               }
             ],
-            "consequence": "The find line blocks the ship by itself."
-          }
+            "consequence": "The failed retrieval condition blocks the candidate."
+          },
+          "why": "Each gate checks a distinct job, so one passing score cannot cancel the other failure."
         },
         {
-          "label": "Average the two so the miss can pass",
+          "label": "Excuse the misses because the common questions passed the review set",
           "metrics": {
-            "recallAtK": -0.14,
-            "faithfulness": -0.06,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Gate",
-                "text": "The two scores averaged."
+                "label": "Common cases",
+                "text": "They pass."
               },
               {
-                "label": "Recall@k",
-                "text": "The miss can pass."
+                "label": "Known misses",
+                "text": "Still below the threshold."
               }
             ],
-            "consequence": "The average lets a missing page through."
-          }
+            "consequence": "The required threshold is ignored because easy cases passed."
+          },
+          "why": "Passing common questions does not erase a failed measured threshold.",
+          "misconception": "eval-queries-match-docs"
         },
         {
-          "label": "Remove the Recall@k line because it blocks launches",
+          "label": "Use the blended average because it passes the combined target",
           "metrics": {
-            "recallAtK": -0.16,
-            "faithfulness": -0.04,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Recall@k",
-                "text": "The line is removed."
+                "label": "Average",
+                "text": "Combined target passes."
               },
               {
-                "label": "Gate",
-                "text": "A miss no longer blocks a launch."
+                "label": "Recall@k",
+                "text": "Below minimum."
               }
             ],
-            "consequence": "Taking the find line off the gate lets misses ship."
-          }
+            "consequence": "The candidate passes despite missing required evidence."
+          },
+          "why": "A blend conceals the one failed condition the gate must enforce.",
+          "misconception": "recall-faithfulness-confused"
         }
       ],
-      "explanation": "Gates are per job. A blend is how misses ship.",
-      "hint1": "Which line failed?",
-      "hint2": "Recall@k.",
-      "reveal": "Per-job gates. No blended pass.",
+      "explanation": "A release gate fails when either required score misses its threshold.",
+      "hint1": "Which independent condition did not pass?",
+      "hint2": "A passing score cannot cancel a failed gate.",
+      "reveal": "Apply each release threshold independently before rollout.",
       "xpBase": 50
     },
     {
@@ -2334,18 +2699,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A ship gate on gold means\u2026",
-      "explanation": "If the frozen scores get worse, the change does not reach everyone.",
-      "hint1": "What happens on a drop?",
-      "hint2": "You block.",
-      "reveal": "Gold drop blocks the ship.",
+      "prompt": "A release gate is…",
+      "explanation": "A gate turns measured requirements into a release decision.",
+      "hint1": "Which threshold or rollout control matters?",
+      "hint2": "Keep each gate and rollout control separate.",
+      "reveal": "Block failed gates, then monitor a small rollout.",
       "xpBase": 50,
       "choices": [
-        "A gold drop blocks the change from reaching everyone",
-        "A gold drop is noted in a doc and you ship anyway",
-        "Gates only apply to cost, never to pages found"
+        "A blended score that can pass when one required job fails.",
+        "A measured condition a candidate must meet before promotion.",
+        "An approval from positive ratings after the change ships."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        null,
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "This collapses evidence retrieval and claim support into one result.",
+        "A gate turns measured requirements into a release decision.",
+        "A rating alone does not verify retrieved evidence or claim support."
+      ]
     },
     {
       "id": "eval-metrics.d5.q2",
@@ -2353,18 +2728,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why gate the two scores separately?",
-      "explanation": "A find miss and a stick miss need different fixes. A blend ships one of them.",
-      "hint1": "What does a blend hide?",
-      "hint2": "The failing job.",
-      "reveal": "Two lines. Two jobs.",
+      "prompt": "Why set separate thresholds for Recall@k and Faithfulness?",
+      "explanation": "Separate thresholds stop one metric from canceling the other.",
+      "hint1": "Which threshold or rollout control matters?",
+      "hint2": "Keep each gate and rollout control separate.",
+      "reveal": "Block failed gates, then monitor a small rollout.",
       "xpBase": 50,
       "choices": [
-        "A blend can pass while one job failed",
-        "Separate gates are slower to type",
-        "Faithfulness already includes Recall@k"
+        "Each quality job can fail independently and needs its own minimum.",
+        "A high Faithfulness score proves retrieval found every needed chunk.",
+        "One passing average makes both thresholds unnecessary."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "recall-faithfulness-confused"
+      ],
+      "rationales": [
+        "Separate thresholds stop one metric from canceling the other.",
+        "This collapses evidence retrieval and claim support into one result.",
+        "This collapses evidence retrieval and claim support into one result."
+      ]
     },
     {
       "id": "eval-metrics.d5.q3",
@@ -2372,18 +2757,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Gold is flat. The next safe step is usually\u2026",
-      "explanation": "A canary plus live watch, with a rollback, not a silent 100% ship.",
-      "hint1": "100% or a slice?",
-      "hint2": "A slice.",
-      "reveal": "Canary, watch live, keep rollback.",
+      "prompt": "Gold checks pass. What is a safer next rollout step?",
+      "explanation": "A small rollout tests behavior beyond the reviewed cases.",
+      "hint1": "Which threshold or rollout control matters?",
+      "hint2": "Keep each gate and rollout control separate.",
+      "reveal": "Block failed gates, then monitor a small rollout.",
       "xpBase": 50,
       "choices": [
-        "Canary a slice and watch live signals",
-        "Ship to everyone and remove the gold set",
-        "Turn scoring off so launches stay fast"
+        "Send it to everyone because labeled cases cover unseen requests.",
+        "Skip monitoring because a high rating replaces a rollback plan.",
+        "Send the candidate to a small share and watch production signals."
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "misconceptions": [
+        "eval-queries-match-docs",
+        "feedback-is-ground-truth",
+        null
+      ],
+      "rationales": [
+        "Common cases do not represent difficult requests or known failures.",
+        "A rating alone does not verify retrieved evidence or claim support.",
+        "A small rollout tests behavior beyond the reviewed cases."
+      ]
     },
     {
       "id": "eval-metrics.d5.q4",
@@ -2391,18 +2786,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Rollback belongs in a quality gate because\u2026",
-      "explanation": "Live can still break after a green suite. You need a way back.",
-      "hint1": "Is green gold enough forever?",
-      "hint2": "No \u2014 live can still break.",
-      "reveal": "Keep a way back after you promote.",
+      "prompt": "Why keep rollback available during a canary?",
+      "explanation": "The offline set cannot cover every production case.",
+      "hint1": "Which threshold or rollout control matters?",
+      "hint2": "Keep each gate and rollout control separate.",
+      "reveal": "Block failed gates, then monitor a small rollout.",
       "xpBase": 50,
       "choices": [
-        "Live traffic can still break after a green suite",
-        "Rollback is only for database outages",
-        "Gold sets make rollback illegal"
+        "Live behavior may regress even after a passing offline run.",
+        "A gold set proves no future request can fail.",
+        "Positive ratings guarantee every claim has source support."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "eval-queries-match-docs",
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "The offline set cannot cover every production case.",
+        "Common cases do not represent difficult requests or known failures.",
+        "A rating alone does not verify retrieved evidence or claim support."
+      ]
     },
     {
       "id": "eval-metrics.d5.q5",
@@ -2410,21 +2815,33 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO things a real gate checks.",
-      "explanation": "No gold regression, and a plan if live moves the wrong way.",
-      "hint1": "What is necessary? What is next?",
-      "hint2": "Gold, then live watch.",
-      "reveal": "No gold drop. Canary and rollback.",
+      "prompt": "Pick TWO requirements for a safe release gate.",
+      "explanation": "Safe release needs separate offline passes and live controls.",
+      "hint1": "Which threshold or rollout control matters?",
+      "hint2": "Keep each gate and rollout control separate.",
+      "reveal": "Block failed gates, then monitor a small rollout.",
       "xpBase": 50,
       "choices": [
-        "Recall@k and Faithfulness did not drop on gold",
-        "A canary and rollback exist",
-        "The launch thread is already written",
-        "A blended 8% slide is green"
+        "A blended average passes even if one threshold fails.",
+        "Recall@k and Faithfulness each meet their own threshold.",
+        "A canary rollout has monitoring and rollback ready.",
+        "Positive ratings replace review of production failures."
       ],
       "answerIndices": [
-        0,
-        1
+        1,
+        2
+      ],
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        null,
+        null,
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "A blend can hide the failed score.",
+        "Each score must meet the condition for the job it measures.",
+        "A small monitored rollout limits exposure if live behavior regresses.",
+        "Ratings alone do not establish source coverage or claim support."
       ]
     },
     {
@@ -2434,22 +2851,22 @@
       "kind": "quiz",
       "format": "ordering",
       "prompt": "Put a gated change in order.",
-      "explanation": "Run gold, block if worse, canary if flat, rollback if live sours.",
-      "hint1": "What is first?",
-      "hint2": "The gold run.",
-      "reveal": "Gold \u2192 block or canary \u2192 watch \u2192 rollback if needed.",
+      "explanation": "The gate comes before a monitored limited rollout.",
+      "hint1": "What decision follows a failed threshold?",
+      "hint2": "Block before canarying a passing candidate.",
+      "reveal": "Run gold, enforce gates, then canary and monitor.",
       "xpBase": 50,
       "steps": [
-        "Rollback if live signals sour",
-        "Canary a slice if gold is flat",
-        "Block if gold got worse",
-        "Run the frozen gold set"
+        "Run the candidate on the reviewed gold set",
+        "Block it if either threshold fails",
+        "Canary a passing candidate to a small share",
+        "Monitor signals and roll back if quality drops"
       ],
       "correctOrder": [
-        3,
-        2,
+        0,
         1,
-        0
+        2,
+        3
       ]
     },
     {
@@ -2459,23 +2876,23 @@
       "kind": "quiz",
       "format": "matching",
       "prompt": "Match the result to the action.",
-      "explanation": "Drop, flat, live sour.",
-      "hint1": "What do you do in each case?",
-      "hint2": "Block, canary, rollback.",
-      "reveal": "Drop blocks. Flat canaries. Live sour rolls back.",
+      "explanation": "Each release result maps to a specific action.",
+      "hint1": "What happens after a failed gate?",
+      "hint2": "Block, canary, or roll back.",
+      "reveal": "Block a failed candidate, canary a pass, and roll back a regression.",
       "xpBase": 50,
       "pairs": [
         {
-          "left": "Gold Recall@k dropped",
-          "right": "Block the ship"
+          "left": "Recall@k misses its threshold",
+          "right": "Block promotion"
         },
         {
-          "left": "Gold is flat",
-          "right": "Canary a slice"
+          "left": "Both gold scores pass",
+          "right": "Canary a small share"
         },
         {
-          "left": "Live retries jump",
-          "right": "Rollback"
+          "left": "Live quality declines",
+          "right": "Roll back the candidate"
         }
       ]
     },
@@ -2485,18 +2902,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Marketing already wrote the launch thread. The gold drop still\u2026",
-      "explanation": "The gate does not care about the thread. The pages were worse.",
-      "hint1": "Does a launch thread override gold?",
-      "hint2": "No. The drop still blocks.",
-      "reveal": "The drop still blocks.",
+      "prompt": "Recall@k misses its gate while Faithfulness passes. What should happen?",
+      "explanation": "A required gate fails when its retrieval condition misses the target.",
+      "hint1": "Which threshold or rollout control matters?",
+      "hint2": "Keep each gate and rollout control separate.",
+      "reveal": "Block failed gates, then monitor a small rollout.",
       "xpBase": 50,
       "choices": [
-        "Blocks the ship",
-        "Is filed as a footnote after you ship",
-        "Only matters if tickets have already doubled"
+        "Average the scores and release if the combined value passes.",
+        "Block promotion because one required quality condition failed.",
+        "Trust positive ratings because they outweigh the retrieval miss."
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        null,
+        "feedback-is-ground-truth"
+      ],
+      "rationales": [
+        "This collapses evidence retrieval and claim support into one result.",
+        "A required gate fails when its retrieval condition misses the target.",
+        "A rating alone does not verify retrieved evidence or claim support."
+      ]
     },
     {
       "id": "eval-metrics.d5.q9",
@@ -2504,18 +2931,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "55% and 60% on late meters are\u2026",
-      "explanation": "The bot right now. Use them to see if the gated change helped.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s starting scores.",
-      "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
+      "prompt": "The bot starts at Recall@k 55% and Faithfulness 60%. These values are…",
+      "explanation": "The displayed values establish the candidate comparison baseline.",
+      "hint1": "Are the percentages measurements of the bot or of you?",
+      "hint2": "Both scores describe the current bot before a choice.",
+      "reveal": "The starting percentages measure the bot, not the player.",
       "xpBase": 50,
       "choices": [
-        "Starting Recall@k and Faithfulness for the bot, not your grade",
-        "A hire-bar you must clear to finish the level",
-        "Proof the gate is already production-safe"
+        "The current bot’s starting scores, not the player’s grade.",
+        "A combined passing score that proves release readiness.",
+        "Proof the gold set covers every difficult query type."
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "eval-queries-match-docs"
+      ],
+      "rationales": [
+        "The displayed values establish the candidate comparison baseline.",
+        "This collapses evidence retrieval and claim support into one result.",
+        "Common cases do not represent difficult requests or known failures."
+      ]
     },
     {
       "id": "eval-metrics.d5.q10",
@@ -2523,18 +2960,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Gate changes means\u2026",
-      "explanation": "Do not promote a worse gold run. Canary what is flat. Roll back if live sours.",
-      "hint1": "What is the rule?",
-      "hint2": "Worse gold does not ship.",
-      "reveal": "Block drops. Canary flats. Rollback live sour.",
+      "prompt": "A release gate should…",
+      "explanation": "This process preserves independent checks and limits rollout exposure.",
+      "hint1": "Which threshold or rollout control matters?",
+      "hint2": "Keep each gate and rollout control separate.",
+      "reveal": "Block failed gates, then monitor a small rollout.",
       "xpBase": 50,
       "choices": [
-        "Block a gold drop, canary a flat run, rollback if live sours",
-        "Ship on a blended slide if the thread is written",
-        "Replace gold with thumbs so launches stay fast"
+        "Average both scores and rely on ratings after full release.",
+        "Replace the failed threshold with positive user ratings.",
+        "Block a failed threshold, then canary a pass and monitor it."
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        "feedback-is-ground-truth",
+        null
+      ],
+      "rationales": [
+        "This collapses evidence retrieval and claim support into one result.",
+        "Ratings alone do not verify the required retrieval result.",
+        "This process preserves independent checks and limits rollout exposure."
+      ]
     }
   ]
 }

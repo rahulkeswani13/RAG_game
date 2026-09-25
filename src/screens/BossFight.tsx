@@ -12,6 +12,8 @@ import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
 import { choiceOrder } from '../game/engine/shuffle'
 import { dayKey } from '../game/progression/streaks'
+import { ReportLink } from '../design/ReportLink'
+import { reportAnswer } from '../content/report'
 
 const QUESTION_TIME_MS = 20_000
 const LIVES = 3
@@ -271,6 +273,7 @@ export default function BossFight() {
         </div>
 
         {checked && <p className="card-in mt-4 text-sm italic text-mid">“{taunt}”</p>}
+        {q && <ReportLink id={q.id} worldId={q.worldId} depth={q.depth} answer={reportAnswer(q, response)} />}
       </section>
 
       <footer className="mt-4">

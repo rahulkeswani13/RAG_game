@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { correctDisplayedKey, freezeDailySeed } from './shuffle-helpers'
 
+const worldOneTitle = 'Retrieval-Augmented Generation (RAG)'
+
 test('keyboard-only playthrough', async ({ page }) => {
   await freezeDailySeed(page)
   await page.goto('/')
   // map → world node
-  await page.getByLabel('Open world: What is RAG?').first().focus()
+  await page.getByLabel(`Open world: ${worldOneTitle}`).first().focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'What is RAG?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: worldOneTitle })).toBeVisible()
 
   // node → first Play button (one path: explain when present, then scenario + quiz)
   await page.getByRole('button', { name: /^Play$/ }).first().focus()

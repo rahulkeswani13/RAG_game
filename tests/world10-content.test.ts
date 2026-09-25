@@ -39,7 +39,7 @@ describe('World 10 play items stay adult and altitude-scoped', () => {
   it('loads context-eng without later-world chrome', () => {
     expect(world?.world.id).toBe('context-eng')
     expect(world?.world.title).toBe('Context engineering')
-    expect(world?.world.blurb).toMatch(/pack/i)
+    expect(world?.world.blurb).toMatch(/select|retrieved chunks/i)
     expect(`${world?.world.title} ${world?.world.blurb}`).not.toMatch(/citation|acl|agent/i)
     expect(`${world?.world.title} ${world?.world.blurb} ${world?.world.objective}`).not.toMatch(FACT_CHECK)
   })
@@ -86,12 +86,12 @@ describe('World 10 play items stay adult and altitude-scoped', () => {
     expect(d5).toMatch(/policy/i)
   })
 
-  it('L1 s1 best option moves the two page bars 55→77 and 60→80', () => {
+  it('L1 s1 changes answer support without claiming retrieval improved', () => {
     const s1 = world!.items.find((i) => i.id === 'context-eng.d1.s1')
     expect(s1?.kind).toBe('scenario')
     if (s1?.kind !== 'scenario') return
     const best = s1.options.find((o) => o.best)
-    expect(best?.metrics.recallAtK).toBe(0.22)
+    expect(best?.metrics.recallAtK).toBe(0)
     expect(best?.metrics.faithfulness).toBe(0.20)
   })
 
@@ -105,7 +105,7 @@ describe('World 10 play items stay adult and altitude-scoped', () => {
     expect(hunt?.kind).toBe('quiz')
     if (hunt?.kind === 'quiz' && hunt.format === 'hunt') {
       expect(hunt.badIndex).toBe(2)
-      expect(hunt.claims[2]).toMatch(/custom domain/i)
+      expect(hunt.claims[2]).toMatch(/Pro includes/i)
     }
     const judge = world!.items.find((i) => i.id === 'context-eng.d3.q12')
     expect(judge?.kind).toBe('quiz')

@@ -3,6 +3,7 @@ import { CANONICAL_PIPELINE_STAGES, pipelineOrder } from '../../content/schema'
 import { choiceOrder, toOriginalIndex } from '../../game/engine/shuffle'
 import { dayKey } from '../../game/progression/streaks'
 import { parseNumericInput } from '../../game/engine/play-input'
+import { queryLabTermHit } from '../../game/engine/scoring'
 
 /**
  * Shared interactive editors for ordering + matching items.
@@ -357,9 +358,9 @@ export function JudgeEditor({ item, locked, value, onChange }: { item: { answerA
  * Query lab: type your own rewritten query. Live coverage chips show which
  * gold concepts you've hit. Value: the raw string.
  */
-export function QueryLabEditor({ item, locked, value, onChange }: { item: { goldTerms: string[]; minCoverage: number; antiTerms?: string[] }; locked: boolean; value: string | null; onChange: (v: string) => void }) {
+export function QueryLabEditor({ item, locked, value, onChange }: { item: { goldTerms: string[]; goldAlternates?: Record<string, string[]>; minCoverage: number; antiTerms?: string[] }; locked: boolean; value: string | null; onChange: (v: string) => void }) {
   const q = (value ?? '').toLowerCase()
-  const hit = (t: string) => q.includes(t.toLowerCase())
+  const hit = (t: string) => queryLabTermHit(item, t, q)
   const covered = item.goldTerms.filter(hit).length
   const meetsBar = covered >= item.minCoverage
   const antiHits = (item.antiTerms ?? []).filter((t) => q.includes(t.toLowerCase()))
@@ -429,17 +430,10 @@ export function ScatterEditor({ item, locked, value, onChange }: { item: { chips
   return (
     <div className="grid gap-3">
       {/* chip tray */}
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="documents to pin">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="items to place">
         {item.chips.map((c, i) => {
           const placed = current[i]
           const isSelected = selected === i
-          const tol = item.tolerance ?? 0
-          const inTol =
-            placed != null &&
-            typeof c.gx === 'number' &&
-            typeof c.gy === 'number' &&
-            Math.abs(placed.gx - c.gx) <= tol &&
-            Math.abs(placed.gy - c.gy) <= tol
           return (
             <button
               key={i}
@@ -450,11 +444,9 @@ export function ScatterEditor({ item, locked, value, onChange }: { item: { chips
               className={`press min-h-11 rounded-sm border px-2.5 py-1.5 font-code text-xs ${
                 isSelected && !locked
                   ? 'border-generation bg-generation/15 font-bold text-hi'
-                  : inTol
-                    ? 'border-evalmint/50 bg-evalmint/5 text-evalmint'
-                    : placed
-                      ? 'border-danger/50 bg-danger/5 text-danger'
-                      : 'border-line bg-base text-hi hover:border-mid'
+                  : placed
+                    ? 'border-retrieval/50 bg-retrieval/5 text-hi'
+                    : 'border-line bg-base text-hi hover:border-mid'
               }`}
             >
               {placed ? `📍 ${c.label}` : c.label}
@@ -487,7 +479,7 @@ export function ScatterEditor({ item, locked, value, onChange }: { item: { chips
         )}
       </div>
       {selected != null && !locked && (
-        <p className="font-code text-xs text-generation" role="status">Now tap a cell for “{item.chips[selected].label}”. Similar docs should land near each other.</p>
+        <p className="font-code text-xs text-generation" role="status">Now tap a cell for “{item.chips[selected].label}”. Related items should land near each other.</p>
       )}
     </div>
   )

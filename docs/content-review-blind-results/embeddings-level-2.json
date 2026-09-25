@@ -1,0 +1,20 @@
+{
+  "worldId": "embeddings",
+  "depth": 2,
+  "answers": [
+    { "id": "embeddings.d2.s1", "response": 1, "flags": [] },
+    { "id": "embeddings.d2.s2", "response": 1, "flags": [] },
+    { "id": "embeddings.d2.s3", "response": 2, "flags": [] },
+    { "id": "embeddings.d2.q1", "response": 1, "flags": [] },
+    { "id": "embeddings.d2.q2", "response": 3, "flags": [] },
+    { "id": "embeddings.d2.q3", "response": 1, "flags": [] },
+    { "id": "embeddings.d2.q4", "response": 3, "flags": [] },
+    { "id": "embeddings.d2.q5", "response": [1, 3], "flags": [] },
+    { "id": "embeddings.d2.q6", "response": [3, 2, 4, 1], "flags": [] },
+    { "id": "embeddings.d2.q7", "response": [3, 1, 2], "flags": [] },
+    { "id": "embeddings.d2.q8", "response": 1, "flags": [] },
+    { "id": "embeddings.d2.q9", "response": 3, "flags": [] },
+    { "id": "embeddings.d2.q10", "response": 2, "flags": [] },
+    { "id": "embeddings.d2.q11", "response": [[1, 1], [2, 1], [7, 5]], "flags": [] }
+  ]
+}

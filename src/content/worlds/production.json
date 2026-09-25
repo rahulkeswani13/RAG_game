@@ -5,7 +5,7 @@
     "title": "Production RAG",
     "blurb": "Ship only when the two jobs hold for live users.",
     "hue": "generation",
-    "objective": "Ship safely first. Freshness, permissions, bills, and the playbook come later."
+    "objective": "Send a small live slice, compare results, and expand safely."
   },
   "items": [
     {
@@ -13,88 +13,93 @@
       "worldId": "production",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The launch thread is ready. Last night\u2019s twelve-ask sample looks fine.",
-      "situation": "Live users will hit asks you never labeled. The two jobs were not replayed on the frozen set. Someone wants to flip everyone over at noon.",
+      "prompt": "The labeled replay passed, and a release owner proposes sending the change to every user.",
+      "situation": "Live questions differ from the test set. The proposed version would go to full traffic unless a small watched slice is compared first.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Launch",
-        "inputText": "The thread is ready. Twelve asks looked fine last night."
+        "inputLabel": "Release state",
+        "inputText": "Replay passed; unfamiliar live requests have not been compared."
       },
       "options": [
         {
-          "label": "Replay the two jobs on gold before shipping",
+          "label": "Try a small live slice, compare results, keep rollback ready",
           "metrics": {
-            "recallAtK": 0.22,
-            "faithfulness": 0.2,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Replay",
-                "text": "The two jobs on the frozen set, before anyone else."
+                "label": "Change",
+                "text": "Five percent gets the new release; the rest stays current."
               },
               {
-                "label": "Ship",
-                "text": "Held."
+                "label": "Live result",
+                "text": "The team can spot a live regression before expansion."
               }
             ],
-            "consequence": "The thread waits until the two jobs are replayed."
-          }
+            "consequence": "A measured slice catches a live regression before wider rollout."
+          },
+          "why": "A canary checks unfamiliar live requests before rollout expands."
         },
         {
-          "label": "Flip everyone now; the thread is already written",
+          "label": "Send everyone the change because the labeled replay passed",
           "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": -0.16,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Ship",
-                "text": "Everyone, because the thread is written."
+                "label": "Change",
+                "text": "All traffic moves before live behavior is compared."
               },
               {
-                "label": "Replay",
-                "text": "Not the gate."
+                "label": "Live result",
+                "text": "The new release reaches every user at once."
               }
             ],
-            "consequence": "The written thread sends the change to everyone."
-          }
+            "consequence": "A live regression affects everyone before the team can compare."
+          },
+          "why": "Offline replay cannot establish how unfamiliar live traffic behaves.",
+          "misconception": "offline-replay-replaces-canary"
         },
         {
-          "label": "Ship to everyone, then sample three chats after lunch",
+          "label": "Prepare rollback, then release without watching a live slice",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.12,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Ship",
-                "text": "Everyone."
+                "label": "Change",
+                "text": "Rollback exists, but the live slice has no comparison."
               },
               {
-                "label": "Sample",
-                "text": "Three chats after lunch."
+                "label": "Live result",
+                "text": "No one sees whether the new release regresses."
               }
             ],
-            "consequence": "The sample starts after everyone already has the change."
-          }
+            "consequence": "The team has no signal to trigger its rollback."
+          },
+          "why": "A rollback plan cannot reveal a regression without live monitoring.",
+          "misconception": "offline-replay-replaces-canary"
         }
       ],
-      "explanation": "Ship safely means the two jobs hold before everyone gets the change. A thread is not a gate.",
-      "hint1": "Is a launch thread a gate?",
-      "hint2": "No. Replay the two jobs first.",
-      "reveal": "Hold. Evidence first. Then a small slice.",
+      "explanation": "A small live canary checks unfamiliar requests before the rollout expands.",
+      "hint1": "Has the release faced a small live trial?",
+      "hint2": "The replay passed, but live results remain unknown.",
+      "reveal": "Compare a small live slice before expanding traffic.",
       "xpBase": 10
     },
     {
@@ -102,88 +107,93 @@
       "worldId": "production",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "A teammate wants to ship because the demo write sounded confident.",
-      "situation": "No official asks were replayed. The demo used one happy-path question. Tickets from last week are still open.",
+      "prompt": "One polished demo answer is being used to approve a release.",
+      "situation": "The demo covers one familiar question. Labeled cases include recent failures, and no one compared a live slice.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Demo",
-        "inputText": "The demo write sounded confident."
+        "inputLabel": "Demo evidence",
+        "inputText": "One familiar question passed; labeled cases and live behavior remain unchecked."
       },
       "options": [
         {
-          "label": "Hold; confidence is not a ship check",
+          "label": "Replay labeled cases before a small watched release trial",
           "metrics": {
-            "recallAtK": 0.12,
-            "faithfulness": 0.16,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Gate",
-                "text": "Confidence is not a check."
+                "label": "Change",
+                "text": "Labeled failures are checked before a small live release."
               },
               {
-                "label": "Replay",
-                "text": "Still required."
+                "label": "Live result",
+                "text": "The team can stop before broader release if they return."
               }
             ],
-            "consequence": "The confident demo does not open the ship."
-          }
+            "consequence": "Known failures are checked before a small live release."
+          },
+          "why": "Replay checks known failures before a monitored live trial."
         },
         {
-          "label": "Ship because fluent answers are what users notice",
+          "label": "Treat positive demo reactions as proof of release safety",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.18,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Ship",
-                "text": "Because the demo sounded fluent."
+                "label": "Change",
+                "text": "Demo reactions stand in for labeled case review."
               },
               {
-                "label": "Replay",
-                "text": "Skipped."
+                "label": "Live result",
+                "text": "Known failures remain absent from the release decision."
               }
             ],
-            "consequence": "Users notice the tone, and the two jobs were not replayed."
-          }
+            "consequence": "The release can carry known failures into live traffic."
+          },
+          "why": "Positive reactions do not label whether answers were supported.",
+          "misconception": "feedback-is-ground-truth"
         },
         {
-          "label": "Ship and watch thumbs for an hour",
+          "label": "Keep rollback ready and skip comparison on live traffic",
           "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.12,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Watch",
-                "text": "Thumbs for an hour."
+                "label": "Change",
+                "text": "Rollback is ready, but live results are not watched."
               },
               {
-                "label": "Replay",
-                "text": "Skipped."
+                "label": "Live result",
+                "text": "No measured signal tells the team when to roll back."
               }
             ],
-            "consequence": "An hour of thumbs replaces the replay."
-          }
+            "consequence": "The prepared rollback has no comparison signal to act on."
+          },
+          "why": "Rollback readiness cannot show whether live answers regress.",
+          "misconception": "offline-replay-replaces-canary"
         }
       ],
-      "explanation": "A confident demo is not evidence. Replay, then ship a slice.",
-      "hint1": "Does fluency replace replay?",
-      "hint2": "No. Replay the two jobs.",
-      "reveal": "Confidence is not a gate.",
+      "explanation": "A confident demo does not show how a release handles unfamiliar questions.",
+      "hint1": "What evidence covers more than one demo?",
+      "hint2": "Replay labeled cases, then compare a live slice.",
+      "reveal": "Use replay and a watched live trial before release.",
       "xpBase": 10
     },
     {
@@ -191,88 +201,93 @@
       "worldId": "production",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The frozen set is flat. Someone still wants 100% of traffic at once.",
-      "situation": "The two jobs held on the labeled asks. Live traffic includes asks you never labeled.",
+      "prompt": "The labeled replay is flat, and the release owner wants a full rollout.",
+      "situation": "The new version passed labeled cases. Live questions remain different, and the release has not faced a small monitored slice.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Gold",
-        "inputText": "Flat. Someone wants all traffic at once."
+        "inputLabel": "Rollout request",
+        "inputText": "Labeled replay passed; no monitored live slice has run."
       },
       "options": [
         {
-          "label": "Canary a slice, keep rollback, then grow",
+          "label": "Expose a small share, watch results, keep rollback ready",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.14,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Slice",
-                "text": "A canary."
+                "label": "Change",
+                "text": "A small share moves while the current version stays available."
               },
               {
-                "label": "Rollback",
-                "text": "Kept, then the slice can grow."
+                "label": "Live result",
+                "text": "The team compares live answers before widening release."
               }
             ],
-            "consequence": "Flat gold opens a slice with a rollback, not everyone."
-          }
+            "consequence": "The team can expand or roll back with live evidence."
+          },
+          "why": "A monitored canary tests live behavior before expansion."
         },
         {
-          "label": "Flip 100% because the suite was green",
+          "label": "Expand to all users because the offline replay stayed flat",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.1,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Ship",
-                "text": "All traffic, because the suite was green."
+                "label": "Change",
+                "text": "Every user receives the change without a live comparison."
               },
               {
-                "label": "Canary",
-                "text": "Skipped."
+                "label": "Live result",
+                "text": "A live regression could affect the whole service."
               }
             ],
-            "consequence": "A green suite sends the change to everyone."
-          }
+            "consequence": "The full rollout removes the chance to catch issues early."
+          },
+          "why": "A labeled replay does not cover every live question.",
+          "misconception": "offline-replay-replaces-canary"
         },
         {
-          "label": "Skip the canary; rollback is enough later",
+          "label": "Rely on rollback without comparing canary outcomes",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Canary",
-                "text": "Skipped."
+                "label": "Change",
+                "text": "A rollback plan exists, but nobody checks live outcomes."
               },
               {
-                "label": "Rollback",
-                "text": "Saved for later."
+                "label": "Live result",
+                "text": "The team cannot tell when to restore the old version."
               }
             ],
-            "consequence": "There is no slice, and the rollback is not ready."
-          }
+            "consequence": "The release has no live signal to guide a rollback."
+          },
+          "why": "Rollback needs a monitored signal to reveal a regression.",
+          "misconception": "offline-replay-replaces-canary"
         }
       ],
-      "explanation": "Flat gold is necessary, not sufficient. A slice plus a rollback is how you ship.",
-      "hint1": "Green suite, 100%?",
-      "hint2": "No. Canary a slice.",
-      "reveal": "Flat, then a slice, then grow.",
+      "explanation": "A small monitored slice tests live behavior before wider rollout.",
+      "hint1": "What has not been measured yet?",
+      "hint2": "Live questions have not faced the release.",
+      "reveal": "Watch a small live slice before wider release.",
       "xpBase": 10
     },
     {
@@ -281,18 +296,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Ship safely means\u2026",
-      "explanation": "The two jobs hold on labeled asks, then a small live slice, with a rollback ready.",
-      "hint1": "Thread or evidence?",
-      "hint2": "Evidence, then a slice.",
-      "reveal": "Replay. Slice. Rollback stays ready.",
+      "prompt": "A canary release gives the team…",
+      "explanation": "A small live trial provides evidence before the release expands.",
+      "hint1": "Does it begin with every user?",
+      "hint2": "It starts with a small live share.",
+      "reveal": "Compare a small live share before wider release.",
       "xpBase": 10,
       "choices": [
-        "Replay both jobs; canary with rollback",
-        "Ship when the launch thread is written",
-        "Ship on a confident demo"
+        "A small live trial before the release expands",
+        "A full rollout after the labeled replay passes",
+        "A rollback plan without live monitoring"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A canary exposes limited traffic before wider rollout begins.",
+        "A passing replay still leaves live behavior unmeasured.",
+        "Rollback readiness alone does not reveal live regressions."
+      ],
+      "misconceptions": [
+        null,
+        "offline-replay-replaces-canary",
+        "offline-replay-replaces-canary"
+      ]
     },
     {
       "id": "production.d1.q2",
@@ -300,18 +325,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A twelve-ask happy-path sample is not enough to ship because\u2026",
-      "explanation": "Live users hit asks you never labeled, including last week\u2019s tickets.",
-      "hint1": "What did the sample miss?",
-      "hint2": "The ugly asks.",
-      "reveal": "Include tickets. Then replay.",
+      "prompt": "Why does one polished demo fail to clear the release gate?",
+      "explanation": "One familiar question may miss failures in labeled cases and live traffic.",
+      "hint1": "Does the demo include known failures?",
+      "hint2": "Replay labeled cases and watch a live slice.",
+      "reveal": "A demo cannot replace replay and live comparison.",
       "xpBase": 10,
       "choices": [
-        "Live traffic includes unlabeled asks",
-        "Twelve is always a complete set",
-        "Happy-path asks are the only real asks"
+        "It may miss labeled failures and unfamiliar live questions",
+        "Positive reactions prove that answers work for every user",
+        "A rollback plan guarantees stable answers after rollout"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A demo covers too little to represent varied live questions.",
+        "Reactions do not verify answer support or retrieval coverage.",
+        "Rollback cannot prevent a regression before it reaches users."
+      ],
+      "misconceptions": [
+        null,
+        "feedback-is-ground-truth",
+        "offline-replay-replaces-canary"
+      ]
     },
     {
       "id": "production.d1.q3",
@@ -319,18 +354,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A launch thread does not override a failed replay because\u2026",
-      "explanation": "Users get the change, not the thread. The gate is the two jobs.",
-      "hint1": "Thread or gate?",
-      "hint2": "The gate.",
-      "reveal": "Failed replay blocks the ship.",
+      "prompt": "A launch thread cannot replace a monitored live comparison because…",
+      "explanation": "A written approval does not show how unfamiliar live questions behave.",
+      "hint1": "Does a thread contain live result evidence?",
+      "hint2": "No; compare a small live share first.",
+      "reveal": "Use live results to guide the release decision.",
       "xpBase": 10,
       "choices": [
-        "Users get the change, not the thread",
-        "Threads are scored instead of asks",
-        "Replays are optional once the launch thread is approved"
+        "A small live comparison shows behavior the thread cannot",
+        "A passing offline replay makes live comparison unnecessary",
+        "A prepared rollback makes monitoring unnecessary"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Live evidence shows how the release handles current requests.",
+        "Offline replay cannot predict every unfamiliar live request.",
+        "A rollback requires monitoring to detect when it should run."
+      ],
+      "misconceptions": [
+        null,
+        "offline-replay-replaces-canary",
+        "offline-replay-replaces-canary"
+      ]
     },
     {
       "id": "production.d1.q4",
@@ -338,18 +383,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "After a flat replay, the next ship step is\u2026",
-      "explanation": "A live slice with a rollback. Not 100% of traffic.",
-      "hint1": "Slice or everyone?",
-      "hint2": "A slice.",
-      "reveal": "Canary, keep rollback, then grow.",
+      "prompt": "After a labeled replay passes, the next release step is…",
+      "explanation": "Try a small monitored live slice before expanding the rollout.",
+      "hint1": "What has not faced real traffic?",
+      "hint2": "The new release needs a small live trial.",
+      "reveal": "Monitor a small slice, then expand or roll back.",
       "xpBase": 10,
       "choices": [
-        "Canary a slice and keep a rollback",
-        "Flip 100% because gold was flat",
-        "Skip live watch; gold is enough"
+        "Try a small live slice and monitor its results",
+        "Send the change to every user on the flat score",
+        "Skip comparison because rollback is already prepared"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A monitored slice tests live behavior with limited exposure.",
+        "A flat replay does not cover all live questions.",
+        "Rollback readiness does not replace live monitoring."
+      ],
+      "misconceptions": [
+        null,
+        "offline-replay-replaces-canary",
+        "offline-replay-replaces-canary"
+      ]
     },
     {
       "id": "production.d1.q5",
@@ -357,21 +412,33 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO ship checks before everyone gets the change.",
-      "explanation": "The two jobs held on labeled asks, and a rollback exists. Fluency is not a check.",
-      "hint1": "What two?",
-      "hint2": "Replay and rollback.",
-      "reveal": "Jobs held. Rollback ready.",
+      "prompt": "Pick TWO checks before a release reaches a wider audience.",
+      "explanation": "Replay labeled cases and compare a monitored live slice before expansion.",
+      "hint1": "Name one offline and one live check.",
+      "hint2": "Replay labeled cases and monitor a canary.",
+      "reveal": "Replay, monitor a small slice, then expand.",
       "xpBase": 10,
       "choices": [
-        "The two jobs held on the frozen set",
-        "A rollback is ready",
-        "The demo write sounded sure",
-        "The thread has enough reviewers"
+        "Replay labeled cases and check the release evidence",
+        "Canary a small live share while rollback is ready",
+        "Treat demo reactions as a substitute for live comparison",
+        "Start at full traffic after an offline replay passes"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Labeled replay checks known cases before a live trial.",
+        "A monitored canary limits exposure and keeps rollback ready.",
+        "Reactions do not verify answers against labeled cases.",
+        "Offline replay does not replace a live comparison."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "feedback-is-ground-truth",
+        "offline-replay-replaces-canary"
       ]
     },
     {
@@ -380,23 +447,23 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Ship a change safely.",
-      "explanation": "Replay the two jobs, canary a slice, watch live, then grow or roll back.",
-      "hint1": "What is first?",
-      "hint2": "The replay.",
-      "reveal": "Replay \u2192 slice \u2192 watch \u2192 grow or roll back.",
+      "prompt": "Put the release checks in order.",
+      "explanation": "Replay known cases, compare a small live slice, then decide.",
+      "hint1": "Which check uses labeled cases?",
+      "hint2": "Replay first, then monitor live behavior.",
+      "reveal": "Replay, canary, compare results, then decide.",
       "xpBase": 10,
       "steps": [
-        "Grow the slice or roll back",
-        "Replay the two jobs on labeled asks",
-        "Watch the live slice",
-        "Canary a small slice"
+        "Compare live results with the current version",
+        "Expand traffic or roll back",
+        "Replay labeled questions",
+        "Expose a small live share"
       ],
       "correctOrder": [
-        1,
-        3,
         2,
-        0
+        3,
+        0,
+        1
       ]
     },
     {
@@ -405,24 +472,24 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the miss to the ship failure.",
-      "explanation": "Thread, demo, 100% flip.",
-      "hint1": "What replaced evidence?",
-      "hint2": "A thread, a vibe, or a full flip.",
-      "reveal": "Replay. Slice. Rollback.",
+      "prompt": "Match each release condition to the next useful move.",
+      "explanation": "Replay known cases, monitor live results, and keep rollback ready.",
+      "hint1": "Which condition needs a live comparison?",
+      "hint2": "Use a small slice after replay.",
+      "reveal": "Known failures need replay; live risk needs a canary.",
       "xpBase": 10,
       "pairs": [
         {
-          "left": "Launch thread ready, replay failed",
-          "right": "Blocked ship"
+          "left": "Replay passed; live behavior is unknown",
+          "right": "Try a monitored small slice"
         },
         {
-          "left": "Confident demo, no labeled asks",
-          "right": "No evidence"
+          "left": "Known failure still appears in replay",
+          "right": "Hold release and fix the failure"
         },
         {
-          "left": "Green suite, 100% at noon",
-          "right": "Skipped the canary"
+          "left": "Canary results remain stable",
+          "right": "Expand traffic carefully"
         }
       ]
     },
@@ -432,18 +499,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Thumbs on the demo are a weak ship check because\u2026",
-      "explanation": "They miss a failed replay and they are easy to game.",
-      "hint1": "Do thumbs see the replay?",
-      "hint2": "No. Replay does.",
-      "reveal": "Labeled asks beat thumbs.",
+      "prompt": "During a canary, the team should compare…",
+      "explanation": "Compare answer failures and response time with the current version.",
+      "hint1": "Which signals show a live regression?",
+      "hint2": "Check answer failures and response time.",
+      "reveal": "Compare live quality and response time before expansion.",
       "xpBase": 10,
       "choices": [
-        "They miss a failed replay and are easy to game",
-        "Thumbs replace labeled asks",
-        "Thumbs measure both jobs"
+        "Answer failures and response time against the current version",
+        "Positive reactions while ignoring unanswered questions",
+        "User reports after live monitoring has already stopped"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These signals show whether the new release regresses.",
+        "Reactions alone do not verify answer quality.",
+        "Delayed reports cannot guide a monitored release decision."
+      ],
+      "misconceptions": [
+        null,
+        "feedback-is-ground-truth",
+        "feedback-is-ground-truth"
+      ]
     },
     {
       "id": "production.d1.q9",
@@ -451,18 +528,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "55% and 60% on the bars are\u2026",
-      "explanation": "The bot right now. A safer ship moves them. They are not your grade.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s starting scores.",
-      "reveal": "Starting find and stick \u2014 the bot now.",
+      "prompt": "Before a live choice, 55% coverage and 60% support describe…",
+      "explanation": "Those are the bot’s starting scores, not the player’s grade.",
+      "hint1": "Are these starting values yours or the bot’s?",
+      "hint2": "They describe the bot before your choice.",
+      "reveal": "The bars show the bot’s current starting scores.",
       "xpBase": 10,
       "choices": [
-        "Starting scores for the bot, not your grade",
-        "A hire-bar you must clear to finish",
-        "Proof the ship is already safe"
+        "The bot’s starting coverage and support, not your grade",
+        "A player score required to clear the level",
+        "Proof that the release is already safe for all traffic"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The values describe the bot before your release choice.",
+        "The bars are not a grade for the player.",
+        "Starting scores do not prove live behavior is safe."
+      ],
+      "misconceptions": [
+        null,
+        "starting-meters-are-player-grade",
+        "offline-replay-replaces-canary"
+      ]
     },
     {
       "id": "production.d1.q10",
@@ -470,37 +557,47 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The first production move is\u2026",
-      "explanation": "Treat ship as a gate on the two jobs, not a calendar event.",
-      "hint1": "Calendar or gate?",
-      "hint2": "A ship gate.",
-      "reveal": "Jobs first. Then a slice.",
+      "prompt": "The labeled replay passed. How should the team release?",
+      "explanation": "Monitor a small live slice and expand only when results hold.",
+      "hint1": "Does the replay cover every live question?",
+      "hint2": "Keep the first live exposure small.",
+      "reveal": "Canary a small share before widening the release.",
       "xpBase": 10,
       "choices": [
-        "Gate the two jobs, then canary",
-        "Ship on the calendar no matter the replay",
-        "Replace replay with a longer model"
+        "Canary a small share before rollout",
+        "Release to all users because the replay passed",
+        "Keep rollback ready but skip live monitoring"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A small monitored release checks live behavior first.",
+        "Labeled replay cannot represent every incoming question.",
+        "Rollback without a live signal cannot catch a regression."
+      ],
+      "misconceptions": [
+        null,
+        "offline-replay-replaces-canary",
+        "offline-replay-replaces-canary"
+      ]
     },
     {
       "id": "production.d2.s1",
       "worldId": "production",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The write is on the pages. The pages are last month\u2019s price list.",
-      "situation": "Every citation resolves. The live catalog changed yesterday. Buyers get a grounded wrong price.",
+      "prompt": "The retrieved document still lists last month’s price after the catalog changed yesterday.",
+      "situation": "The citation resolves, but the live catalog has a newer price. Buyers would receive an outdated value.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Pages",
-        "inputText": "The write stays on them. They are last month’s price list."
+        "inputLabel": "Source update",
+        "inputText": "The catalog changed yesterday; the indexed document still has last month’s price."
       },
       "options": [
         {
-          "label": "Block ship until index matches live catalog",
+          "label": "Refresh the index before citing the changed price",
           "metrics": {
             "recallAtK": 0.1,
-            "faithfulness": 0.18,
+            "faithfulness": 0,
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
@@ -508,45 +605,48 @@
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Last month’s prices."
+                "label": "Change",
+                "text": "The changed catalog version is indexed before retrieval."
               },
               {
-                "label": "Ship",
-                "text": "Blocked until the live catalog is what gets retrieved."
+                "label": "Live result",
+                "text": "The current price replaces last month’s value."
               }
             ],
-            "consequence": "A write that sticks to last month’s list stays unshipped."
-          }
+            "consequence": "The answer can use the current catalog instead of stale data."
+          },
+          "why": "The refreshed index can return the current catalog value."
         },
         {
-          "label": "Ship; grounded writes are always safe",
+          "label": "Keep the old price because its citation still resolves",
           "metrics": {
             "recallAtK": -0.04,
-            "faithfulness": -0.16,
+            "faithfulness": 0,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Write",
-                "text": "Grounded on last month’s list."
+                "label": "Change",
+                "text": "The old indexed value remains searchable."
               },
               {
-                "label": "Ship",
-                "text": "Sent, because it stuck to the pages."
+                "label": "Live result",
+                "text": "The stale price still reaches the buyer."
               }
             ],
-            "consequence": "Sticking to the stale list is treated as safe."
-          }
+            "consequence": "The answer remains outdated even though its citation resolves."
+          },
+          "why": "A resolving citation does not show that its source is current.",
+          "misconception": "retrieved-source-is-true"
         },
         {
-          "label": "Tell the writer to ignore dates in the pages",
+          "label": "Add a disclaimer while leaving the old index unchanged",
           "metrics": {
             "recallAtK": -0.02,
-            "faithfulness": -0.12,
+            "faithfulness": 0,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
@@ -554,22 +654,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Writer",
-                "text": "Told to ignore dates."
+                "label": "Change",
+                "text": "The old price remains indexed with a cautionary note."
               },
               {
-                "label": "Page",
-                "text": "Still last month’s prices."
+                "label": "Live result",
+                "text": "The buyer still receives the outdated catalog value."
               }
             ],
-            "consequence": "Ignoring the date leaves last month’s number in the reply."
-          }
+            "consequence": "The note leaves the underlying source stale."
+          },
+          "why": "A disclaimer does not update the source used for retrieval.",
+          "misconception": "retrain-for-fresh-facts"
         }
       ],
-      "explanation": "Freshness is a ship check. A grounded write on a stale pile is still wrong for the user.",
-      "hint1": "Did the pages match live?",
-      "hint2": "No. They are a month old.",
-      "reveal": "Refresh the index, then ship.",
+      "explanation": "A valid citation can still point to an outdated source version.",
+      "hint1": "Does a resolving citation prove the source is current?",
+      "hint2": "Check when the indexed document was updated.",
+      "reveal": "Refresh the changed source before using its old value.",
       "xpBase": 18
     },
     {
@@ -577,19 +679,19 @@
       "worldId": "production",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Nightly crawl is the only refresh. A policy changed at 9:00. Users ask at 10:00.",
-      "situation": "The SLA says policy pages must be current within an hour. The next crawl is at 02:00.",
+      "prompt": "A policy changes at 09:00, but the next scheduled index update starts at 02:00.",
+      "situation": "The freshness target allows no more than one hour between a source change and searchable content.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Clock",
-        "inputText": "Policy changed at 9:00. Users ask at 10:00. Refresh is nightly."
+        "inputLabel": "Update schedule",
+        "inputText": "A one-hour freshness target conflicts with the next overnight index update."
       },
       "options": [
         {
-          "label": "Use on-change refresh to meet the hour SLA",
+          "label": "Use change-triggered updates to meet the hourly target",
           "metrics": {
             "recallAtK": 0.12,
-            "faithfulness": 0.16,
+            "faithfulness": 0,
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
@@ -597,45 +699,48 @@
           "evidence": {
             "lines": [
               {
-                "label": "Line",
-                "text": "An hour."
+                "label": "Change",
+                "text": "The changed policy enters the index soon after 09:00."
               },
               {
-                "label": "Refresh",
-                "text": "On change, so the 9:00 policy is there at 10:00."
+                "label": "Live result",
+                "text": "Users can retrieve the updated policy within the hour."
               }
             ],
-            "consequence": "The hour line has a refresh that can meet it."
-          }
+            "consequence": "The source change becomes searchable within the target."
+          },
+          "why": "A change-triggered index update can meet the one-hour freshness requirement."
         },
         {
-          "label": "Keep nightly; most pages barely move",
+          "label": "Keep nightly updates because most documents stay stable",
           "metrics": {
             "recallAtK": -0.06,
-            "faithfulness": -0.14,
+            "faithfulness": 0,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Refresh",
-                "text": "Nightly."
+                "label": "Change",
+                "text": "The policy waits until the overnight update."
               },
               {
-                "label": "Page",
-                "text": "Still the pre-9:00 policy at 10:00."
+                "label": "Live result",
+                "text": "The one-hour freshness target expires first."
               }
             ],
-            "consequence": "The nightly crawl misses the hour line."
-          }
+            "consequence": "The scheduled update misses the stated freshness target."
+          },
+          "why": "Stable documents do not make this changed policy current.",
+          "misconception": "retrain-for-fresh-facts"
         },
         {
-          "label": "Leave the old page and add \u201cprices may vary\u201d to the write",
+          "label": "Publish the old policy with a note that it may change",
           "metrics": {
             "recallAtK": -0.04,
-            "faithfulness": -0.12,
+            "faithfulness": 0,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
@@ -643,22 +748,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Write",
-                "text": "Adds “prices may vary.”"
+                "label": "Change",
+                "text": "The old policy stays indexed with a caution."
               },
               {
-                "label": "Page",
-                "text": "Still the old policy."
+                "label": "Live result",
+                "text": "Users still receive content that predates the change."
               }
             ],
-            "consequence": "A hedge in the write does not refresh the page."
-          }
+            "consequence": "The warning leaves the source update delayed."
+          },
+          "why": "A note does not make the outdated policy searchable as current.",
+          "misconception": "retrain-for-fresh-facts"
         }
       ],
-      "explanation": "A freshness SLA is a time line for how old a page may be. Nightly cannot meet an hour line.",
-      "hint1": "Does nightly meet an hour line?",
-      "hint2": "No. Refresh on change.",
-      "reveal": "The SLA is a clock, not a vibe.",
+      "explanation": "The update process must make each change searchable within the promised hour.",
+      "hint1": "Can an overnight update meet a one-hour target?",
+      "hint2": "Use an update process that reacts to source changes.",
+      "reveal": "Choose an update process that meets the freshness target.",
       "xpBase": 18
     },
     {
@@ -666,19 +773,19 @@
       "worldId": "production",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Permissions changed this morning. Content did not. The old grant is still on the chunk.",
-      "situation": "A leftover grant still retrieves a page the user lost. The write is grounded on that page.",
+      "prompt": "A source changed at 09:00, but search still returns its 08:00 indexed version.",
+      "situation": "The source owner confirms a new rule. The index has not yet made that version searchable.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Grant",
-        "inputText": "Access changed this morning. The words on the page did not."
+        "inputLabel": "Indexed version",
+        "inputText": "Search returns the 08:00 version after the source changed at 09:00."
       },
       "options": [
         {
-          "label": "Refresh chunk permissions before retrieving",
+          "label": "Withhold the changed claim until its source is indexed",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.14,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 50,
             "costUsdPer1k": 0.2
           },
@@ -686,45 +793,48 @@
           "evidence": {
             "lines": [
               {
-                "label": "Grant",
-                "text": "Refreshed on the same pages."
+                "label": "Change",
+                "text": "The affected claim is held while the update runs."
               },
               {
-                "label": "Retrieve",
-                "text": "After that refresh."
+                "label": "Live result",
+                "text": "No outdated rule reaches the user."
               }
             ],
-            "consequence": "The morning access change is on the page before the next look."
-          }
+            "consequence": "The service waits until retrieval can return the current rule."
+          },
+          "why": "Withholding avoids presenting the earlier rule as current."
         },
         {
-          "label": "Wait for the next content crawl; the words did not change",
+          "label": "Trust the citation because the older document still resolves",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.16,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Refresh",
-                "text": "Waits for the next content crawl."
+                "label": "Change",
+                "text": "The earlier document remains the cited source."
               },
               {
-                "label": "Grant",
-                "text": "Still yesterday’s access."
+                "label": "Live result",
+                "text": "The answer repeats the superseded rule."
               }
             ],
-            "consequence": "Unchanged words keep yesterday’s access on the page."
-          }
+            "consequence": "The citation resolves but its source predates the change."
+          },
+          "why": "A working citation does not prove that its version is current.",
+          "misconception": "retrieved-source-is-true"
         },
         {
-          "label": "Prompt the writer not to mention hidden pages",
+          "label": "Keep the old value and add a short caution to the answer",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.18,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
@@ -732,22 +842,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Writer",
-                "text": "Told not to mention hidden pages."
+                "label": "Change",
+                "text": "The outdated value stays in the answer with a caveat."
               },
               {
-                "label": "Grant",
-                "text": "The old access is still retrieved."
+                "label": "Live result",
+                "text": "The user still sees the superseded rule."
               }
             ],
-            "consequence": "The warning arrives after the old access is already in the pile."
-          }
+            "consequence": "The caveat leaves the source freshness failure unresolved."
+          },
+          "why": "A caution does not replace retrieving the changed source.",
+          "misconception": "retrain-for-fresh-facts"
         }
       ],
-      "explanation": "Stale permissions are a freshness miss. Content unchanged does not mean access is current.",
-      "hint1": "Did the words change?",
-      "hint2": "No. Access did.",
-      "reveal": "Refresh grants, not only words.",
+      "explanation": "Withhold the affected claim until its current source is searchable.",
+      "hint1": "Which version can retrieval currently return?",
+      "hint2": "The index still contains the earlier version.",
+      "reveal": "Wait for the changed source to become searchable.",
       "xpBase": 18
     },
     {
@@ -756,18 +868,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A freshness SLA is\u2026",
-      "explanation": "A time line for how old a retrieved page may be before you must refresh it.",
-      "hint1": "Vibe or clock?",
-      "hint2": "A clock.",
-      "reveal": "How old may this page be?",
+      "prompt": "A freshness SLA defines…",
+      "explanation": "It limits the time from a source change until its update is searchable.",
+      "hint1": "What starts the freshness clock?",
+      "hint2": "A change to the source starts it.",
+      "reveal": "Measure the delay until changed content is searchable.",
       "xpBase": 18,
       "choices": [
-        "A max age for retrieved pages",
-        "A style guide with no clock",
-        "A hire-bar score for the player"
+        "Maximum time from a source change until its update is searchable",
+        "A schedule to skip refresh when most sources stay stable",
+        "A claim that a resolving citation proves the source is current"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The target measures how quickly changed content enters search.",
+        "Stable sources do not cancel a stated freshness target.",
+        "A resolving citation does not prove that source is current."
+      ],
+      "misconceptions": [
+        null,
+        "retrain-for-fresh-facts",
+        "retrieved-source-is-true"
+      ]
     },
     {
       "id": "production.d2.q2",
@@ -775,18 +897,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A grounded write on last month\u2019s price list is\u2026",
-      "explanation": "A freshness miss. Stuck to a stale pile is still wrong for the buyer.",
-      "hint1": "Grounded and live?",
-      "hint2": "Grounded, not live.",
-      "reveal": "Refresh, then ship.",
+      "prompt": "A grounded answer uses last month’s price list after a change. This is…",
+      "explanation": "The cited source is outdated even if its text supports the answer.",
+      "hint1": "Does grounded content prove current content?",
+      "hint2": "No; check the source version and update time.",
+      "reveal": "Grounded content can still come from an outdated source.",
       "xpBase": 18,
       "choices": [
-        "A freshness miss",
-        "A pass, because citations resolved",
-        "Proof the two jobs replace clocks"
+        "A freshness failure despite a citation to the old document",
+        "A valid answer because the source link still resolves",
+        "No issue when most source documents rarely change"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The answer uses an older source version than the live catalog.",
+        "A working link does not prove the indexed source is current.",
+        "A rarely changing corpus can still contain an outdated source."
+      ],
+      "misconceptions": [
+        null,
+        "retrieved-source-is-true",
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "production.d2.q3",
@@ -794,18 +926,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Nightly crawl cannot meet an hour policy line because\u2026",
-      "explanation": "The next run is hours away. On-change refresh is how you hit the line.",
-      "hint1": "When is the next crawl?",
-      "hint2": "Tonight. Too late.",
-      "reveal": "Refresh when the source changes.",
+      "prompt": "An overnight index update misses an hourly target because…",
+      "explanation": "The next scheduled update arrives after the freshness target expires.",
+      "hint1": "When can users search the changed source?",
+      "hint2": "Not until the overnight update runs.",
+      "reveal": "The next overnight update falls outside the promised hour.",
       "xpBase": 18,
       "choices": [
-        "The next run is hours away",
-        "Nightly crawls are illegal",
-        "Hour lines only apply to ads"
+        "Its next update arrives after the one-hour promise expires",
+        "Stable source content needs no update before another change",
+        "A disclaimer makes the delayed update acceptable to users"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The scheduled update happens after the source must be searchable.",
+        "A stable source can still change and need timely indexing.",
+        "A disclaimer does not meet the promised update time."
+      ],
+      "misconceptions": [
+        null,
+        "retrain-for-fresh-facts",
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "production.d2.q4",
@@ -813,18 +955,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Access changed and content did not. You still refresh because\u2026",
-      "explanation": "The grant on the chunk is now wrong. Stale permissions retrieve a hidden page.",
-      "hint1": "Words or grants?",
-      "hint2": "The grants.",
-      "reveal": "Refresh access metadata too.",
+      "prompt": "A citation resolves to a document changed yesterday. It proves…",
+      "explanation": "The document exists, but its indexed version may still be outdated.",
+      "hint1": "Does existence establish a current version?",
+      "hint2": "Compare the indexed version with the changed source.",
+      "reveal": "Check indexed freshness separately from citation resolution.",
       "xpBase": 18,
       "choices": [
-        "The grant on the chunk is now wrong",
-        "Unchanged words cannot leak",
-        "Permissions never sit on chunks"
+        "The document exists, but not that its indexed version is current",
+        "The answer includes the latest revision of the source",
+        "The freshness target is met whenever lookup succeeds"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Resolution checks access to a document, not its freshness.",
+        "A retrieved older version may differ from the latest source.",
+        "Lookup success does not measure time since the source changed."
+      ],
+      "misconceptions": [
+        null,
+        "retrieved-source-is-true",
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "production.d2.q5",
@@ -832,21 +984,33 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO freshness checks before you ship.",
-      "explanation": "The page is inside the time line, and grants match live access. Citations alone are not enough.",
-      "hint1": "Clock and grants?",
-      "hint2": "Yes. Both.",
-      "reveal": "New enough. Right access.",
+      "prompt": "Pick TWO checks that show changed source content is fresh.",
+      "explanation": "Compare the index update time with the target and verify the change is searchable.",
+      "hint1": "Check the clock and searchable content.",
+      "hint2": "Compare update delay and retrieve the changed source.",
+      "reveal": "Verify both the update time and searchable version.",
       "xpBase": 18,
       "choices": [
-        "The page is inside the time line",
-        "Grants match live access",
-        "The write used a long sentence",
-        "The crawl ran sometime this year"
+        "Compare indexed update time with the freshness target",
+        "Confirm changed source content is searchable before use",
+        "Treat a resolved citation as proof of current content",
+        "Wait overnight despite the one-hour freshness promise"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "The update time shows whether indexing met the target.",
+        "Search should return the changed source before use.",
+        "Citation resolution does not prove current source content.",
+        "An overnight delay exceeds the stated one-hour target."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "retrieved-source-is-true",
+        "retrain-for-fresh-facts"
       ]
     },
     {
@@ -855,23 +1019,23 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Fix a stale price page.",
-      "explanation": "Notice the live catalog moved, refresh the page, replay the two jobs, then ship a slice.",
-      "hint1": "What is first?",
-      "hint2": "Notice it is stale.",
-      "reveal": "Notice \u2192 refresh \u2192 replay \u2192 slice.",
+      "prompt": "Order the steps for using a changed source safely.",
+      "explanation": "Detect the change, refresh the index, confirm search, then use the current version.",
+      "hint1": "What starts the update process?",
+      "hint2": "Detect the source change before refreshing.",
+      "reveal": "Detect, refresh, verify, then use the changed source.",
       "xpBase": 18,
       "steps": [
-        "Canary a slice",
-        "Notice the live catalog moved",
-        "Replay the two jobs",
-        "Refresh the price page"
+        "Confirm the changed source is searchable",
+        "Refresh the changed source in the index",
+        "Detect that the source changed",
+        "Use the current version in an answer"
       ],
       "correctOrder": [
-        1,
-        3,
         2,
-        0
+        1,
+        0,
+        3
       ]
     },
     {
@@ -880,24 +1044,24 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the stale miss to the fix.",
-      "explanation": "Old price, nightly vs hour, old grant.",
-      "hint1": "What restores each?",
-      "hint2": "Refresh content, on-change, refresh grants.",
-      "reveal": "Clock, event, access.",
+      "prompt": "Match each freshness problem to the corrective action.",
+      "explanation": "Refresh changed content and verify the target before using it.",
+      "hint1": "Which action makes a changed source searchable?",
+      "hint2": "Update the index, then verify the result.",
+      "reveal": "Fix the update delay and check the indexed version.",
       "xpBase": 18,
       "pairs": [
         {
-          "left": "Last month\u2019s price, live catalog moved",
-          "right": "Refresh the page"
+          "left": "Old catalog value remains searchable",
+          "right": "Refresh the changed document"
         },
         {
-          "left": "Hour SLA, nightly crawl only",
-          "right": "Refresh on change"
+          "left": "One-hour target misses overnight update",
+          "right": "Change the update process"
         },
         {
-          "left": "Grant revoked, words unchanged",
-          "right": "Refresh permission metadata"
+          "left": "Changed source is not searchable yet",
+          "right": "Withhold the affected claim"
         }
       ]
     },
@@ -907,18 +1071,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "\u201cPrices may vary\u201d on a stale page fails because\u2026",
-      "explanation": "Users still treat the number as policy. Refresh the page.",
-      "hint1": "Does a disclaimer refresh the index?",
-      "hint2": "No. Refresh the page.",
-      "reveal": "A hedge is not a freshness fix.",
+      "prompt": "A “prices may change” note on an old source fails because…",
+      "explanation": "The note leaves the indexed price outdated for the buyer.",
+      "hint1": "Does a note refresh the indexed source?",
+      "hint2": "No; the old value remains searchable.",
+      "reveal": "Refresh changed content instead of excusing stale values.",
       "xpBase": 18,
       "choices": [
-        "Users still treat the number as policy",
-        "Disclaimers update the index",
-        "Hedges raise freshness"
+        "The buyer still receives a value from the old source version",
+        "The note updates the index but leaves its update time unchanged",
+        "The note meets the freshness target without a source update"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The answer still relies on content that predates the change.",
+        "Displaying a note does not update indexed source data.",
+        "A disclaimer cannot replace the promised update process."
+      ],
+      "misconceptions": [
+        null,
+        "retrain-for-fresh-facts",
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "production.d2.q9",
@@ -926,18 +1100,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Freshness is a different job from sticking to the pages because\u2026",
-      "explanation": "The write can stay on a pile that is no longer live.",
-      "hint1": "On-page or on-time?",
-      "hint2": "On-time is separate.",
-      "reveal": "Stuck to stale is still wrong.",
+      "prompt": "How can a cited answer be supported and still be outdated?",
+      "explanation": "The cited source may support the text while an older version is indexed.",
+      "hint1": "Can the citation point to an older version?",
+      "hint2": "Yes; the index may lag behind the source.",
+      "reveal": "Support and source freshness answer different questions.",
       "xpBase": 18,
       "choices": [
-        "The pile can be faithful and old",
-        "Freshness replaces citations",
-        "Old pages cannot be retrieved"
+        "Its source can be old despite supporting the answer",
+        "A citation proves the source content is current",
+        "Search cannot return a version older than the source"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "An older indexed version can still support the answer text.",
+        "Citation validity does not establish current source freshness.",
+        "An index can keep returning a previous source version."
+      ],
+      "misconceptions": [
+        null,
+        "retrieved-source-is-true",
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "production.d2.q10",
@@ -945,18 +1129,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Freshness SLA means\u2026",
-      "explanation": "A clock for how old a page or grant may be, and a refresh that can hit that clock.",
-      "hint1": "What is the line?",
-      "hint2": "A clock plus a refresh that can hit it.",
-      "reveal": "Time line. Then a refresh that meets it.",
+      "prompt": "To meet an hourly freshness target, the team should…",
+      "explanation": "Choose an update process that makes source changes searchable within one hour.",
+      "hint1": "Can nightly refresh meet the one-hour target?",
+      "hint2": "Select a process that updates after source changes.",
+      "reveal": "Make changed sources searchable within the promised hour.",
       "xpBase": 18,
       "choices": [
-        "A clock plus a refresh that can hit it",
-        "A nightly crawl no matter the line",
-        "A disclaimer on every stale number"
+        "Use an update process that indexes changes within sixty minutes",
+        "Keep nightly updates and add a disclaimer for old values",
+        "Wait for another source change before refreshing the index"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The update process must fit the maximum promised delay.",
+        "A disclaimer does not meet the freshness requirement.",
+        "The current change already needs a timely index update."
+      ],
+      "misconceptions": [
+        null,
+        "retrain-for-fresh-facts",
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "production.d2.q11",
@@ -964,35 +1158,35 @@
       "depth": 2,
       "kind": "quiz",
       "format": "buckets",
-      "prompt": "Sort each symptom: spend problem or answer-quality problem.",
-      "explanation": "A doubled bill is spend. A contradiction or empty citation is quality. Do not mix the piles.",
-      "hint1": "Bill or wrong answer?",
-      "hint2": "Bill is spend. Wrong answer is quality.",
-      "reveal": "Spend vs quality. Sort, then fix.",
+      "prompt": "Sort each source condition by whether it meets the freshness target.",
+      "explanation": "Compare each indexing delay with the target stated for that source.",
+      "hint1": "Which bucket has updates inside the target?",
+      "hint2": "Compare the delay against its stated limit.",
+      "reveal": "An update meets freshness only within its target.",
       "xpBase": 18,
       "buckets": [
         {
-          "label": "Spend"
+          "label": "Meets target"
         },
         {
-          "label": "Answer quality"
+          "label": "Misses target"
         }
       ],
       "chips": [
         {
-          "label": "Token bill doubled this week",
+          "label": "12-minute delay; one-hour target",
           "to": 0
         },
         {
-          "label": "Answers contradict the cited policy",
+          "label": "90-minute delay; one-hour target",
           "to": 1
         },
         {
-          "label": "Cache miss rate exploded",
+          "label": "15-minute delay; 30-minute target",
           "to": 0
         },
         {
-          "label": "Citations point at empty chunks",
+          "label": "Overnight delay; one-hour target",
           "to": 1
         }
       ]
@@ -1002,19 +1196,19 @@
       "worldId": "production",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The bot retrieved a finance page the user cannot open, then wrote from it.",
-      "situation": "Recall@k looks fine on a global grab. Faithfulness to a forbidden page is still a leak. The prompt said \u201cdo not mention hidden pages.\u201d",
+      "prompt": "Retrieval returns a finance document that the authenticated caller cannot read.",
+      "situation": "The generator receives restricted content before any prompt instruction asks it to avoid citing that material.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Page",
-        "inputText": "A finance page this user cannot open was retrieved, then written from."
+        "inputLabel": "Caller access",
+        "inputText": "The authenticated caller cannot read the finance document returned by retrieval."
       },
       "options": [
         {
-          "label": "Retrieve only pages this user may open",
+          "label": "Filter retrieval to documents this caller may read",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.2,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
@@ -1022,45 +1216,48 @@
           "evidence": {
             "lines": [
               {
-                "label": "Retrieve",
-                "text": "Only pages this user may open."
+                "label": "Change",
+                "text": "Only documents allowed for this caller enter the context."
               },
               {
-                "label": "Writer",
-                "text": "Sees that allowed set, not the finance page."
+                "label": "Live result",
+                "text": "The generator never receives the restricted document."
               }
             ],
-            "consequence": "The forbidden page never reaches the writer."
-          }
+            "consequence": "Unauthorized content stays outside generation."
+          },
+          "why": "The authenticated caller’s ACL filter excludes restricted content."
         },
         {
-          "label": "Keep the prompt rule; the writer will obey it",
+          "label": "Ask the generator to ignore restricted text after retrieval",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.18,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Retrieve",
-                "text": "The finance page is in the pile."
+                "label": "Change",
+                "text": "Restricted content enters context before the prompt rule."
               },
               {
-                "label": "Prompt",
-                "text": "Tells the writer not to leak it."
+                "label": "Live result",
+                "text": "The generator may use information it should not receive."
               }
             ],
-            "consequence": "The writer has already read the page the prompt forbids."
-          }
+            "consequence": "A prompt cannot undo access to restricted content."
+          },
+          "why": "The generator already received content that the caller cannot read.",
+          "misconception": "acl-after-generation"
         },
         {
-          "label": "Retrieve globally, then drop forbidden pages after the write",
+          "label": "Remove restricted sentences only after generation finishes",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.14,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 80,
             "costUsdPer1k": 0.3
           },
@@ -1068,22 +1265,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Write",
-                "text": "From the finance page."
+                "label": "Change",
+                "text": "The generator processes restricted content before output filtering."
               },
               {
-                "label": "Drop",
-                "text": "The forbidden page, after the write."
+                "label": "Live result",
+                "text": "Sensitive material can shape generated claims."
               }
             ],
-            "consequence": "Dropping the page after the write does not unwrite it."
-          }
+            "consequence": "An output cleanup step is too late to enforce access."
+          },
+          "why": "Removing output afterward does not undo the earlier disclosure.",
+          "misconception": "acl-after-generation"
         }
       ],
-      "explanation": "ACL filters belong at retrieve. A prompt cannot unsay a page the writer already read.",
-      "hint1": "When do you filter?",
-      "hint2": "At retrieve, before the write.",
-      "reveal": "Allowed pages only. Not a prompt.",
+      "explanation": "Apply the caller’s ACL filter before restricted content reaches generation.",
+      "hint1": "When should the access filter run?",
+      "hint2": "Use the authenticated caller before retrieval returns results.",
+      "reveal": "Filter retrieval using the authenticated caller’s access.",
       "xpBase": 26
     },
     {
@@ -1091,19 +1290,19 @@
       "worldId": "production",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Retrieve 50, then drop 45 the user cannot see. Five weak pages remain.",
-      "situation": "Recall@k on the authorized set collapses. The write now sits on leftovers. Someone wants to over-fetch to 500.",
+      "prompt": "Retrieval selects many documents the caller cannot access, leaving few useful results.",
+      "situation": "The service fetches a broad candidate list and removes unauthorized documents only after selection.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Grab",
-        "inputText": "Fifty pages retrieved. Forty-five dropped. Five weak pages left."
+        "inputLabel": "Candidate results",
+        "inputText": "Unauthorized documents fill the selected list before access filtering."
       },
       "options": [
         {
-          "label": "Filter first so the grab is only authorized pages",
+          "label": "Filter by caller access before selecting results",
           "metrics": {
             "recallAtK": 0.16,
-            "faithfulness": 0.14,
+            "faithfulness": 0,
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
@@ -1111,26 +1310,23 @@
           "evidence": {
             "lines": [
               {
-                "label": "Filter",
-                "text": "Before the grab."
+                "label": "Change",
+                "text": "Only allowed documents remain eligible during retrieval."
               },
               {
-                "label": "Grab",
-                "text": "Only pages this user may see."
-              },
-              {
-                "label": "Recall@k",
-                "text": "Counted on that allowed set."
+                "label": "Live result",
+                "text": "The selected results can cover the caller’s needs."
               }
             ],
-            "consequence": "The five leftovers are not the whole allowed set."
-          }
+            "consequence": "Authorized retrieval avoids losing candidates to late filtering."
+          },
+          "why": "Early filtering leaves the selection space for authorized content."
         },
         {
-          "label": "Over-fetch 500, then drop the forbidden ones",
+          "label": "Fetch a much larger global list, then discard restricted results",
           "metrics": {
             "recallAtK": 0.04,
-            "faithfulness": -0.08,
+            "faithfulness": 0,
             "latencyMs": 200,
             "costUsdPer1k": 0.8
           },
@@ -1138,22 +1334,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Grab",
-                "text": "500, then the forbidden ones drop."
+                "label": "Change",
+                "text": "Restricted documents fill the selected list before removal."
               },
               {
-                "label": "Left",
-                "text": "A thin allowed set."
+                "label": "Live result",
+                "text": "Useful documents may never enter the candidate set."
               }
             ],
-            "consequence": "A bigger grab still starves the pages this user may see."
-          }
+            "consequence": "Over-fetching does not guarantee a healthy authorized set."
+          },
+          "why": "Late filtering can still leave too few authorized candidates.",
+          "misconception": "filter-after-ann-is-safe"
         },
         {
-          "label": "Leave the five leftovers; at least something arrived",
+          "label": "Keep the small remaining list because some results arrived",
           "metrics": {
             "recallAtK": -0.1,
-            "faithfulness": -0.12,
+            "faithfulness": 0,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
@@ -1161,22 +1359,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Left",
-                "text": "The five weak pages."
+                "label": "Change",
+                "text": "The filtered list contains only weak remaining matches."
               },
               {
-                "label": "Allowed set",
-                "text": "Mostly never grabbed."
+                "label": "Live result",
+                "text": "The generator receives insufficient authorized evidence."
               }
             ],
-            "consequence": "Something arrived, and the allowed pages did not."
-          }
+            "consequence": "The service treats a starved result list as acceptable."
+          },
+          "why": "A few results do not show adequate authorized coverage.",
+          "misconception": "filter-after-ann-is-safe"
         }
       ],
-      "explanation": "Post-filter starves the authorized set. Filter first so Recall@k is measured on pages the user may see.",
-      "hint1": "Filter first or after?",
-      "hint2": "First. Then grab.",
-      "reveal": "Authorized set in. Then rank.",
+      "explanation": "Filter by caller access before selecting the final relevant results.",
+      "hint1": "Why are so few authorized results left?",
+      "hint2": "Unauthorized documents occupied places before filtering.",
+      "reveal": "Apply the caller filter before selecting results.",
       "xpBase": 26
     },
     {
@@ -1184,19 +1384,19 @@
       "worldId": "production",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Two tenants share an index. Tenant A\u2019s exception appears in Tenant B\u2019s pack.",
-      "situation": "The write for B cites A\u2019s page. Faithfulness to A is a leak, not a quality win.",
+      "prompt": "An authenticated caller receives a restricted document from another caller’s collection.",
+      "situation": "Both callers use one search service. The authenticated caller’s access scope is not applied before retrieval.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Pack",
-        "inputText": "Account A’s exception is in account B’s pack."
+        "inputLabel": "Caller boundary",
+        "inputText": "The caller is authenticated, but retrieval returns another caller’s restricted document."
       },
       "options": [
         {
-          "label": "Scope retrieve to Tenant B before ranking",
+          "label": "Authenticate the caller and filter to allowed documents",
           "metrics": {
-            "recallAtK": 0.12,
-            "faithfulness": 0.18,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
@@ -1204,22 +1404,23 @@
           "evidence": {
             "lines": [
               {
-                "label": "Retrieve",
-                "text": "Scoped to account B before ranking."
+                "label": "Change",
+                "text": "The ACL filter applies the authenticated caller’s access scope."
               },
               {
-                "label": "Claim",
-                "text": "Nothing from account A’s pages."
+                "label": "Live result",
+                "text": "The other caller’s restricted document stays out of results."
               }
             ],
-            "consequence": "Account B’s writer never sees account A’s exception."
-          }
+            "consequence": "The authenticated caller receives only authorized content."
+          },
+          "why": "The caller identity determines which documents may return."
         },
         {
-          "label": "Ask the writer to ignore other tenants",
+          "label": "Tell the generator to ignore the other caller’s content",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.16,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
@@ -1227,45 +1428,49 @@
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "Account A’s exception is present."
+                "label": "Change",
+                "text": "The restricted document still enters generation context."
               },
               {
-                "label": "Writer",
-                "text": "Told to ignore other accounts."
+                "label": "Live result",
+                "text": "The prompt must police content it should not receive."
               }
             ],
-            "consequence": "The other account’s page is already in the pack."
-          }
+            "consequence": "Prompt instructions leave the shared-collection exposure in place."
+          },
+          "why": "The generator must not receive restricted caller content.",
+          "misconception": "acl-after-generation"
         },
         {
-          "label": "Average Recall@k across both tenants so the leak disappears",
+          "label": "Retrieve both collections, then remove content after generation",
           "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.1,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Scores",
-                "text": "Recall@k averaged across both accounts."
+                "label": "Change",
+                "text": "Both callers’ documents reach generation before filtering."
               },
               {
-                "label": "Leak",
-                "text": "Hidden."
+                "label": "Live result",
+                "text": "Restricted information can shape the answer."
               }
             ],
-            "consequence": "The average hides a page the other account was not allowed."
-          }
+            "consequence": "The shared search service still exposes one caller to another."
+          },
+          "why": "Post-generation removal cannot undo access to another caller’s data.",
+          "misconception": "acl-after-generation"
         }
       ],
-      "explanation": "Tenant scope is an ACL filter. The writer must never see the other tenant\u2019s pages.",
-      "hint1": "Can B\u2019s writer see A\u2019s page?",
-      "hint2": "No. Scope retrieve to B.",
-      "reveal": "Filter tenants at retrieve.",
+      "explanation": "Authenticate the caller and filter retrieval before restricted content reaches generation.",
+      "hint1": "What identifies the allowed collection?",
+      "hint2": "Use the authenticated caller’s access rules.",
+      "reveal": "Scope retrieval to documents this caller may read.",
       "xpBase": 26
     },
     {
@@ -1274,18 +1479,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An ACL filter in this world is\u2026",
-      "explanation": "A retrieve-time rule that only returns pages this user may see.",
-      "hint1": "When does it run?",
-      "hint2": "At retrieve.",
-      "reveal": "Allowed pages only, before the write.",
+      "prompt": "An ACL filter applies…",
+      "explanation": "It limits retrieval to documents the authenticated caller may read.",
+      "hint1": "Does it act before or after generation?",
+      "hint2": "It filters retrieval before generation receives context.",
+      "reveal": "Apply access rules before restricted content reaches generation.",
       "xpBase": 26,
       "choices": [
-        "A per-user access filter",
-        "A prompt that says do not leak",
-        "A nightly audit with no filter"
+        "A caller-specific access rule during retrieval",
+        "A prompt telling the generator not to cite restricted text",
+        "A later audit that leaves retrieval unfiltered"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The authenticated caller’s access determines eligible documents.",
+        "A prompt runs after retrieved content has reached generation.",
+        "An audit cannot prevent restricted content from entering context."
+      ],
+      "misconceptions": [
+        null,
+        "acl-after-generation",
+        "acl-after-generation"
+      ]
     },
     {
       "id": "production.d3.q2",
@@ -1293,18 +1508,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A prompt that says \u201cdo not mention hidden pages\u201d fails because\u2026",
-      "explanation": "The writer already read them. Filtering after the read is too late.",
-      "hint1": "Did the writer see them?",
-      "hint2": "Yes. Too late.",
-      "reveal": "Filter before the writer reads.",
+      "prompt": "A prompt saying “do not cite restricted documents” fails because…",
+      "explanation": "The generator has already received content the caller cannot access.",
+      "hint1": "Did the restricted content reach generation?",
+      "hint2": "Yes; the access filter ran too late or not at all.",
+      "reveal": "Restrict retrieval before generation sees the content.",
       "xpBase": 26,
       "choices": [
-        "The model saw hidden pages",
-        "Prompts delete pages from the index",
-        "Hidden pages cannot be retrieved"
+        "The generator already saw documents outside the caller’s access",
+        "Rely on the prompt to block claims after retrieval",
+        "Filter after selection and assume coverage stays intact"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The security boundary must act before content reaches generation.",
+        "Prompt rules act after restricted content reaches generation.",
+        "Late filtering can starve the authorized result set."
+      ],
+      "misconceptions": [
+        null,
+        "acl-after-generation",
+        "filter-after-ann-is-safe"
+      ]
     },
     {
       "id": "production.d3.q3",
@@ -1312,18 +1537,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Retrieve-then-drop forbidden pages hurts Recall@k because\u2026",
-      "explanation": "The authorized leftovers are a starved set. Filter first.",
-      "hint1": "What remains after the drop?",
-      "hint2": "A starved authorized set.",
-      "reveal": "Filter first so the grab is legal.",
+      "prompt": "Filtering after candidate selection can reduce authorized coverage because…",
+      "explanation": "Restricted documents may occupy places before eligible results are selected.",
+      "hint1": "What can fill the candidate list?",
+      "hint2": "Documents outside the caller’s access.",
+      "reveal": "Filter first so authorized documents can be selected.",
       "xpBase": 26,
       "choices": [
-        "The allowed set is starved",
-        "Recall@k ignores authorized pages",
-        "Drops raise Recall@k by definition"
+        "Restricted results may crowd out eligible documents",
+        "Access filtering increases the number of relevant documents",
+        "A global result count proves caller-level coverage"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Late filtering can starve the caller’s eligible result set.",
+        "Filtering cannot make an unauthorized document relevant.",
+        "A global count does not measure authorized retrieval coverage."
+      ],
+      "misconceptions": [
+        null,
+        "filter-after-ann-is-safe",
+        "filter-after-ann-is-safe"
+      ]
     },
     {
       "id": "production.d3.q4",
@@ -1331,18 +1566,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Faithfulness to a forbidden page is\u2026",
-      "explanation": "A leak. Stick-to-the-pile does not make the pile allowed.",
-      "hint1": "Allowed pile?",
-      "hint2": "No. It was forbidden.",
-      "reveal": "Legal pages first. Then stick.",
+      "prompt": "A supported answer based on a restricted document is…",
+      "explanation": "The answer may follow its source and still violate caller access.",
+      "hint1": "Does support make restricted content authorized?",
+      "hint2": "No; support and access are separate checks.",
+      "reveal": "A well-supported answer can still expose restricted content.",
       "xpBase": 26,
       "choices": [
-        "A leak, not a quality win",
-        "A Faithfulness pass",
-        "Proof prompts replace filters"
+        "An access failure even if the source supports it",
+        "Safe if restricted output is stripped after generation",
+        "Safe if a prompt tells generation to ignore the source"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Caller authorization still applies to supported content.",
+        "Output stripping happens after restricted content was received.",
+        "Prompt instructions do not prevent earlier content exposure."
+      ],
+      "misconceptions": [
+        null,
+        "acl-after-generation",
+        "acl-after-generation"
+      ]
     },
     {
       "id": "production.d3.q5",
@@ -1350,21 +1595,33 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO reasons to filter at retrieve.",
-      "explanation": "The writer never sees a forbidden page, and Recall@k is measured on the authorized set.",
-      "hint1": "See and score?",
-      "hint2": "Never see. Score the legal set.",
-      "reveal": "Filter first. Then rank and write.",
+      "prompt": "Pick TWO reasons to filter retrieval using caller access.",
+      "explanation": "The generator sees only allowed content and coverage uses the authorized set.",
+      "hint1": "What must generation be allowed to receive?",
+      "hint2": "Only authorized content; score within that set.",
+      "reveal": "Protect context and measure retrieval inside the allowed set.",
       "xpBase": 26,
       "choices": [
-        "The writer never sees a forbidden page",
-        "Recall@k is on the authorized set",
-        "Prompts become unnecessary forever",
-        "You can skip citations"
+        "The generator never receives a restricted document",
+        "Coverage is measured on the caller’s authorized set",
+        "Prompt rules can remove restricted content after generation",
+        "Filter after selection without reducing allowed coverage"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Filtering first protects the generation context.",
+        "Caller-specific evaluation counts only eligible documents.",
+        "The generator already received restricted content.",
+        "Late filtering can leave too few authorized results."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "acl-after-generation",
+        "filter-after-ann-is-safe"
       ]
     },
     {
@@ -1373,22 +1630,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Answer an ask for Tenant B.",
-      "explanation": "Resolve who is asking, filter to B, retrieve, then write from those pages.",
-      "hint1": "What is first?",
-      "hint2": "Who is asking.",
-      "reveal": "Identity \u2192 filter \u2192 retrieve \u2192 write.",
+      "prompt": "Order access control for an authenticated request.",
+      "explanation": "Authenticate, filter retrieval, select authorized sources, then generate.",
+      "hint1": "What must happen before the filter can be scoped?",
+      "hint2": "Authenticate the caller first.",
+      "reveal": "Authenticate, filter, retrieve allowed sources, then generate.",
       "xpBase": 26,
       "steps": [
-        "Write from B\u2019s pages",
-        "Resolve the user is Tenant B",
-        "Retrieve inside that filter",
-        "Apply Tenant B\u2019s allow list"
+        "Generate from authorized context",
+        "Authenticate the caller",
+        "Apply the caller’s ACL filter before retrieval",
+        "Retrieve relevant authorized documents"
       ],
       "correctOrder": [
         1,
-        3,
         2,
+        3,
         0
       ]
     },
@@ -1398,24 +1655,24 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the ACL miss to the failure.",
-      "explanation": "Prompt only, post-filter, shared index.",
-      "hint1": "What leaked?",
-      "hint2": "A seen page, a starved set, a tenant mix.",
-      "reveal": "Filter first. Scope the tenant.",
+      "prompt": "Match each access-control mistake to its likely result.",
+      "explanation": "Filter during retrieval so restricted context cannot reach generation.",
+      "hint1": "Which mistake lets restricted content reach generation?",
+      "hint2": "A prompt-only rule acts too late.",
+      "reveal": "Authenticate and filter before retrieval returns content.",
       "xpBase": 26,
       "pairs": [
         {
-          "left": "Prompt-only \u201cdo not leak\u201d",
-          "right": "Writer already read it"
+          "left": "ACL appears only in the prompt",
+          "right": "Restricted content reaches generation"
         },
         {
-          "left": "Grab 50, drop 45",
-          "right": "Starved authorized set"
+          "left": "Filter runs after selection",
+          "right": "Authorized results can be starved"
         },
         {
-          "left": "Shared index, no tenant scope",
-          "right": "Cross-tenant page in the pack"
+          "left": "Caller scope is missing",
+          "right": "Another caller’s restricted document may return"
         }
       ]
     },
@@ -1425,18 +1682,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Recall@k on a global grab is the wrong score when\u2026",
-      "explanation": "Most of those pages are forbidden. Score the authorized set.",
-      "hint1": "Global or allowed?",
-      "hint2": "Allowed.",
-      "reveal": "Measure find on pages this user may see.",
+      "prompt": "Global Recall@k is misleading when…",
+      "explanation": "A global score can count relevant documents the caller cannot receive.",
+      "hint1": "Which results should count for this caller?",
+      "hint2": "Only documents this authenticated caller may access.",
+      "reveal": "Measure recall inside the caller’s authorized set.",
       "xpBase": 26,
       "choices": [
-        "Most of those pages are forbidden",
-        "Global grabs ignore Recall@k",
-        "Authorized sets cannot be scored"
+        "Many counted documents are outside the caller’s access",
+        "Filter after selection and assume coverage stays intact",
+        "Ask generation to remove restricted sources after reading"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Caller-specific coverage excludes documents the caller cannot access.",
+        "Late filtering can starve the caller’s authorized results.",
+        "Restricted sources should not reach generation."
+      ],
+      "misconceptions": [
+        null,
+        "filter-after-ann-is-safe",
+        "acl-after-generation"
+      ]
     },
     {
       "id": "production.d3.q9",
@@ -1444,18 +1711,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Stale grants and missing ACL filters are different because\u2026",
-      "explanation": "One is a freshness miss on metadata. The other is a retrieve-time rule that never ran.",
-      "hint1": "Clock or filter?",
-      "hint2": "Both, for different reasons.",
-      "reveal": "Refresh grants. And filter at retrieve.",
+      "prompt": "A caller is authenticated, but another caller’s document returns. What failed?",
+      "explanation": "Authentication identifies the caller; the ACL filter must still scope retrieval.",
+      "hint1": "Does identity alone restrict search results?",
+      "hint2": "The caller’s ACL filter must run during retrieval.",
+      "reveal": "Authentication and retrieval filtering work together.",
       "xpBase": 26,
       "choices": [
-        "Stale grants are old metadata; a missing filter never ran",
-        "They are the same bug",
-        "Filters refresh grants automatically"
+        "The caller’s access filter did not scope retrieval",
+        "Use prompt rules to hide the other caller’s document",
+        "Filter after selection without reducing eligible coverage"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Identity must be applied to the retrieval request.",
+        "Prompt rules act after retrieval returns restricted content.",
+        "Late filtering can starve the allowed result set."
+      ],
+      "misconceptions": [
+        null,
+        "acl-after-generation",
+        "filter-after-ann-is-safe"
+      ]
     },
     {
       "id": "production.d3.q10",
@@ -1463,18 +1740,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "ACL filters means\u2026",
-      "explanation": "Only pages this user may see enter the grab, before the writer reads anything.",
-      "hint1": "Before or after the write?",
-      "hint2": "Before. At retrieve.",
-      "reveal": "Allow list first. Then write.",
+      "prompt": "An ACL filter should run…",
+      "explanation": "Filter by the authenticated caller before selecting retrieval results.",
+      "hint1": "Should access be checked before generation?",
+      "hint2": "Apply the ACL filter during retrieval.",
+      "reveal": "Only authorized documents should reach generation.",
       "xpBase": 26,
       "choices": [
-        "Filter allowed pages at retrieve, before the write",
-        "Prompt the writer not to leak after the grab",
-        "Drop forbidden pages after the answer ships"
+        "During retrieval, before restricted content reaches generation",
+        "After the answer is generated but before display",
+        "Only in a periodic audit after requests finish"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Early filtering keeps restricted documents out of context.",
+        "Post-generation filtering cannot undo prior exposure.",
+        "A later audit finds failures only after they occurred."
+      ],
+      "misconceptions": [
+        null,
+        "acl-after-generation",
+        "acl-after-generation"
+      ]
     },
     {
       "id": "production.d3.q11",
@@ -1482,16 +1769,16 @@
       "depth": 3,
       "kind": "quiz",
       "format": "numeric",
-      "prompt": "Generate takes 500 ms. The latency SLO is 800 ms. How many ms remain for retrieve plus rerank?",
-      "explanation": "Leftover budget is SLO minus generate: 800 \u2212 500 = 300 ms. Retrieve and rerank share that remainder.",
-      "hint1": "What is left after generate?",
-      "hint2": "800 minus 500.",
-      "reveal": "300 ms remain for retrieve plus rerank.",
+      "prompt": "A caller may read 3 of 8 candidate documents. How many can pass the ACL filter?",
+      "explanation": "Only the three documents authorized for that caller can pass.",
+      "hint1": "How many of the eight are allowed?",
+      "hint2": "Three are in the caller’s authorized set.",
+      "reveal": "The ACL filter permits three authorized documents.",
       "xpBase": 26,
-      "unit": "ms",
-      "answer": 300,
+      "unit": "docs",
+      "answer": 3,
       "tolerance": 0,
-      "placeholder": "e.g. 300",
+      "placeholder": "Number allowed",
       "tags": [
         "production"
       ]
@@ -1501,19 +1788,19 @@
       "worldId": "production",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The bill doubled after someone turned on 100% judging and k=40.",
-      "situation": "Speed starts at 0.9s. Cost starts at $1.00. The two jobs did not improve. The ACL filter is still on.",
+      "prompt": "Serving cost doubled after duplicate retrieval calls and full-time model judging were enabled.",
+      "situation": "Response time starts at 0.9 seconds and cost at $1.00 per thousand requests. Required access checks still work.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Bill",
-        "inputText": "Doubled after judging every answer and a grab of 40."
+        "inputLabel": "Serving budget",
+        "inputText": "Duplicate calls and full-time judging raised cost without improving the labeled results."
       },
       "options": [
         {
-          "label": "Cap wait and bill; sample judge, keep ACL",
+          "label": "Cut duplicate calls, sample judging, keep required checks",
           "metrics": {
-            "recallAtK": 0.06,
-            "faithfulness": 0.12,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": -80,
             "costUsdPer1k": -0.4
           },
@@ -1521,26 +1808,23 @@
           "evidence": {
             "lines": [
               {
-                "label": "Wait and bill",
-                "text": "Capped."
+                "label": "Change",
+                "text": "Duplicate calls stop; judging samples a smaller share."
               },
               {
-                "label": "Judge",
-                "text": "Sampled."
-              },
-              {
-                "label": "ACL filter",
-                "text": "Kept."
+                "label": "Live result",
+                "text": "The required filters and release checks remain active."
               }
             ],
-            "consequence": "The cap cuts the judge and the wide grab. The filter stays."
-          }
+            "consequence": "Cost falls without removing the checks that protect users."
+          },
+          "why": "Optional calls can shrink spend while required safeguards remain."
         },
         {
-          "label": "Drop the ACL filter to save retrieve time",
+          "label": "Disable caller filtering whenever the cost cap is reached",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.18,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
@@ -1548,49 +1832,49 @@
           "evidence": {
             "lines": [
               {
-                "label": "ACL filter",
-                "text": "Dropped to save retrieve time."
+                "label": "Change",
+                "text": "The retrieval filter turns off as cost rises."
               },
               {
-                "label": "Wait and bill",
-                "text": "Lower."
-              },
-              {
-                "label": "Leak",
-                "text": "A forbidden page can enter."
+                "label": "Live result",
+                "text": "Restricted documents can reach unauthorized callers."
               }
             ],
-            "consequence": "Saving retrieve time removes the filter."
-          }
+            "consequence": "The lower bill comes with an access failure."
+          },
+          "why": "A spend cap does not make caller access optional.",
+          "misconception": "cost-cap-waives-gates"
         },
         {
-          "label": "Remove the cap so quality can \u201cuse what it needs\u201d",
+          "label": "Skip release replay so the cheaper setup ships today",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.08,
-            "latencyMs": 280,
-            "costUsdPer1k": 1.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Cap",
-                "text": "Removed."
+                "label": "Change",
+                "text": "The cheaper setup ships without replaying labeled cases."
               },
               {
-                "label": "Wait and bill",
-                "text": "Much higher."
+                "label": "Live result",
+                "text": "Known regressions may reach production unnoticed."
               }
             ],
-            "consequence": "Letting quality spend what it needs blows the wait and the bill."
-          }
+            "consequence": "The budget decision bypasses a required release check."
+          },
+          "why": "A cost target does not replace release evidence.",
+          "misconception": "cost-cap-waives-gates"
         }
       ],
-      "explanation": "A cost budget is a cap on wait and bill. It does not waive the ACL filter.",
-      "hint1": "May you drop the filter to save?",
-      "hint2": "No. Cap the bill. Keep the filter.",
-      "reveal": "Budgets cut spend. Not safety.",
+      "explanation": "Cut optional work first while keeping access, freshness, and release checks active.",
+      "hint1": "Which work is optional in this example?",
+      "hint2": "Reduce duplicate calls and sample expensive judging.",
+      "reveal": "Lower optional spend while required checks stay active.",
       "xpBase": 36
     },
     {
@@ -1598,42 +1882,43 @@
       "worldId": "production",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "A cache returns a near-miss refund policy from another ask.",
-      "situation": "Wait and bill drop. The write is confident and wrong. The ACL filter passed because both pages were allowed.",
+      "prompt": "A cached answer for one query returns an older policy to a different caller.",
+      "situation": "The cache reuses the response without checking the exact query, current source version, or caller access scope.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Cache",
-        "inputText": "A near-miss refund policy from another ask."
+        "inputLabel": "Cache match",
+        "inputText": "Cached response reuse ignores query identity, source version, and caller access."
       },
       "options": [
         {
-          "label": "Tighten the cache match and keep the cost cap",
+          "label": "Key reuse by exact query, source version, and caller access",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.16,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 20,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Match",
-                "text": "Tightened to the same ask."
+                "label": "Change",
+                "text": "Reuse requires the same query, source version, and scope."
               },
               {
-                "label": "Cap",
-                "text": "Kept."
+                "label": "Live result",
+                "text": "A different policy or caller receives a fresh response."
               }
             ],
-            "consequence": "A different ask’s policy no longer counts as a hit."
-          }
+            "consequence": "The cache reuses only a valid match for this request."
+          },
+          "why": "The key separates requests that can produce different answers."
         },
         {
-          "label": "Widen the cache so more asks hit and the bill falls",
+          "label": "Key by source and caller while ignoring the exact query",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.16,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": -80,
             "costUsdPer1k": -0.3
           },
@@ -1641,26 +1926,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Cache",
-                "text": "Widened so more asks hit."
+                "label": "Change",
+                "text": "Two distinct queries share the same cached response."
               },
               {
-                "label": "Bill",
-                "text": "Lower."
-              },
-              {
-                "label": "Policy",
-                "text": "The other ask’s refund page."
+                "label": "Live result",
+                "text": "The second query receives content prepared for the first."
               }
             ],
-            "consequence": "The bill falls because the wrong policy is served."
-          }
+            "consequence": "Ignoring query identity creates a wrong near-match."
+          },
+          "why": "A different query can require a different answer from one source.",
+          "misconception": "cache-ignores-acl"
         },
         {
-          "label": "Disable the cache; budgets forbid caching",
+          "label": "Key by query and source while sharing across callers",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": 0.04,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 160,
             "costUsdPer1k": 0.6
           },
@@ -1668,22 +1951,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Cache",
-                "text": "Off."
+                "label": "Change",
+                "text": "The cached response is reused across access scopes."
               },
               {
-                "label": "Wait and bill",
-                "text": "Higher."
+                "label": "Live result",
+                "text": "One caller may receive content from another caller’s scope."
               }
             ],
-            "consequence": "Turning the cache off raises the wait and the bill."
-          }
+            "consequence": "A shared cache can cross an access boundary."
+          },
+          "why": "Callers with different access may receive different evidence.",
+          "misconception": "cache-ignores-acl"
         }
       ],
-      "explanation": "Caches save bill only when the match is the same ask. A near-miss is a quality miss.",
-      "hint1": "Is a near-miss a hit?",
-      "hint2": "No. Tighten the match.",
-      "reveal": "Same ask. Then cache. Keep the cap.",
+      "explanation": "Reuse a cached response only when query, source version, and caller access match.",
+      "hint1": "Which request details can change the answer?",
+      "hint2": "Check query, source version, and caller access.",
+      "reveal": "Include all answer-changing fields in the cache key.",
       "xpBase": 36
     },
     {
@@ -1691,88 +1976,93 @@
       "worldId": "production",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The cost cap is hit mid-month. Someone wants to skip replay to ship a cheaper model.",
-      "situation": "The cheaper model has not passed the two jobs. The launch thread says the bill cannot wait.",
+      "prompt": "A monthly cost cap is reached, and a cheaper model has not passed replay.",
+      "situation": "The team wants to skip release checks and delay source updates to bring the bill down.",
       "evidence": {
         "kind": "scorecard",
-        "inputLabel": "Cap",
-        "inputText": "Hit mid-month. Someone wants to skip replay for a cheaper model."
+        "inputLabel": "Budget response",
+        "inputText": "The cap is reached; the cheaper model has not passed replay or a live trial."
       },
       "options": [
         {
-          "label": "Replay both jobs, then canary cheaper model",
+          "label": "Cut optional work, replay the model, then trial a small slice",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.14,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.3
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Replay",
-                "text": "The two jobs, on the cheaper model."
+                "label": "Change",
+                "text": "Extra judging is sampled; replay and canary remain required."
               },
               {
-                "label": "Then",
-                "text": "A canary."
+                "label": "Live result",
+                "text": "The cheaper model ships only after its checks hold."
               }
             ],
-            "consequence": "The cheaper model still has to pass the two jobs."
-          }
+            "consequence": "The team lowers spend while preserving release evidence."
+          },
+          "why": "Optional savings preserve evidence before a changed release expands."
         },
         {
-          "label": "Ship the cheaper model to 100% to save the month",
+          "label": "Ship the cheaper model to everyone without replay",
           "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": -0.14,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": -0.2
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Ship",
-                "text": "The cheaper model, to everyone, to save the month."
+                "label": "Change",
+                "text": "Full traffic moves before the cheaper model is evaluated."
               },
               {
-                "label": "Replay",
-                "text": "Skipped."
+                "label": "Live result",
+                "text": "Regressions can reach every user without a canary."
               }
             ],
-            "consequence": "The month’s bill is the reason the replay is skipped."
-          }
+            "consequence": "The cost cut removes both replay and limited exposure."
+          },
+          "why": "A lower price does not prove the model passed release checks.",
+          "misconception": "cost-cap-waives-gates"
         },
         {
-          "label": "Drop freshness refresh this week to save ingest bill",
+          "label": "Pause source updates until the monthly bill resets",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.12,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": -0.1
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Refresh",
-                "text": "Dropped this week to save the ingest bill."
+                "label": "Change",
+                "text": "Changed sources wait until the next billing period."
               },
               {
-                "label": "Pages",
-                "text": "Last week’s copies stay."
+                "label": "Live result",
+                "text": "Users can receive outdated indexed content."
               }
             ],
-            "consequence": "The ingest bill falls by keeping stale pages."
-          }
+            "consequence": "The cost response trades away required source freshness."
+          },
+          "why": "A spend cap does not cancel the freshness requirement.",
+          "misconception": "cost-cap-waives-gates"
         }
       ],
-      "explanation": "A cost cap does not waive replay or freshness. Cut spend that does not remove a gate.",
-      "hint1": "Does a cap waive replay?",
-      "hint2": "No. Replay, then canary.",
-      "reveal": "Save spend. Keep the gates.",
+      "explanation": "Cut optional cost, then replay and trial any changed release before expansion.",
+      "hint1": "Can the cap waive checks for a new release?",
+      "hint2": "No; reduce optional work and keep the release gate.",
+      "reveal": "Cut optional work, preserve safeguards, then recheck.",
       "xpBase": 36
     },
     {
@@ -1781,18 +2071,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A cost budget is\u2026",
-      "explanation": "A cap on wait and bill that still leaves safety gates in place.",
-      "hint1": "Cap or waiver?",
-      "hint2": "A cap, not a waiver.",
-      "reveal": "Cut spend. Keep ACL and replay.",
+      "prompt": "A production cost budget should…",
+      "explanation": "Limit serving expense while preserving the checks that protect answer quality and access.",
+      "hint1": "Can a budget remove an access check?",
+      "hint2": "Keep required checks and trim optional work.",
+      "reveal": "Control spend while keeping required safeguards active.",
       "xpBase": 36,
       "choices": [
-        "Cap wait and bill; keep safety gates",
-        "Budget caps may disable the ACL filter",
-        "A hire-bar the player must clear"
+        "Limit serving spend while keeping required safeguards",
+        "Disable caller filters whenever spend reaches the target",
+        "Pause source updates when indexing costs rise"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A budget controls expense without removing required checks.",
+        "Caller access remains required when costs increase.",
+        "Freshness remains required even when updates have a cost."
+      ],
+      "misconceptions": [
+        null,
+        "cost-cap-waives-gates",
+        "cost-cap-waives-gates"
+      ]
     },
     {
       "id": "production.d4.q2",
@@ -1800,18 +2100,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Dropping the ACL filter to save retrieve time fails because\u2026",
-      "explanation": "A cheaper leak is still a leak. Budgets cut spend, not the allow list.",
-      "hint1": "Filter or bill first?",
-      "hint2": "Keep the filter.",
-      "reveal": "Safety stays. Spend gets a cap.",
+      "prompt": "Dropping the caller’s ACL filter to save time fails because…",
+      "explanation": "Lower serving cost does not authorize returning restricted documents.",
+      "hint1": "Does a cheaper leak protect the caller?",
+      "hint2": "No; keep the caller filter active.",
+      "reveal": "Lower cost cannot replace caller access checks.",
       "xpBase": 36,
       "choices": [
-        "A cheaper leak is still a leak",
-        "Filters are the main cost center",
-        "Budgets require dropping filters"
+        "Lower cost does not authorize restricted content",
+        "Access filters are optional when response time is high",
+        "A prompt can remove restricted evidence after generation"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Caller access still controls which documents retrieval may return.",
+        "A response-time target does not cancel access requirements.",
+        "Generation should never receive content outside caller access."
+      ],
+      "misconceptions": [
+        null,
+        "cost-cap-waives-gates",
+        "acl-after-generation"
+      ]
     },
     {
       "id": "production.d4.q3",
@@ -1819,18 +2129,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A cache near-miss that saves bill is still a miss because\u2026",
-      "explanation": "The user got the wrong policy. Spend dropped. Quality died.",
-      "hint1": "Cheap and wrong?",
-      "hint2": "Yes. Tighten the match.",
-      "reveal": "Same ask only. Then cache.",
+      "prompt": "Which cache key preserves valid reuse when requests can change?",
+      "explanation": "Include the exact query, current source version, and caller access.",
+      "hint1": "Name every detail that can change evidence.",
+      "hint2": "Match the query, source version, and access scope.",
+      "reveal": "Reuse only when query, source, and caller scope match.",
       "xpBase": 36,
       "choices": [
-        "The user got the wrong policy",
-        "Near-misses are required by budgets",
-        "Caches replace replay"
+        "Include query, source version, and caller access scope",
+        "Ignore source changes whenever the query text is the same",
+        "Share a response across callers with different access"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Each field can change which evidence the caller may receive.",
+        "A newer source version can change the correct answer.",
+        "Different caller scopes may permit different source documents."
+      ],
+      "misconceptions": [
+        null,
+        "cache-ignores-acl",
+        "cache-ignores-acl"
+      ]
     },
     {
       "id": "production.d4.q4",
@@ -1838,18 +2158,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When the monthly cap is hit, you may cut\u2026",
-      "explanation": "Optional spend: extra hops, 100% judging, oversized k. Not replay, freshness, or ACL.",
-      "hint1": "What is optional?",
-      "hint2": "Extra hops and 100% judging.",
-      "reveal": "Cut extras. Keep the gates.",
+      "prompt": "When cost reaches its cap, the team may cut…",
+      "explanation": "Reduce optional work while required release and safety checks remain active.",
+      "hint1": "What work is not a safety gate?",
+      "hint2": "Sample optional judging and remove duplicate calls.",
+      "reveal": "Cut optional expense and preserve required safeguards.",
       "xpBase": 36,
       "choices": [
-        "Extra hops and 100% judging",
-        "The ACL filter",
-        "The freshness refresh"
+        "Duplicate retrieval calls and full-time model judging",
+        "The caller’s retrieval filter and current source updates",
+        "Replay and canary checks for a cheaper release"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Removing redundant work can lower expense without bypassing safeguards.",
+        "Access and source freshness remain required for safe answers.",
+        "A cost cap does not replace release evidence."
+      ],
+      "misconceptions": [
+        null,
+        "cost-cap-waives-gates",
+        "cost-cap-waives-gates"
+      ]
     },
     {
       "id": "production.d4.q5",
@@ -1857,21 +2187,33 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO numbers a cost budget must name.",
-      "explanation": "Wait before the first word, and what you paid. Lower is better on both.",
-      "hint1": "Wait and bill?",
-      "hint2": "Yes. Both.",
-      "reveal": "Speed and cost. Caps on each.",
+      "prompt": "Pick TWO values a serving budget should name.",
+      "explanation": "Set a response-time target and a serving-spend limit.",
+      "hint1": "Name one time measure and one money measure.",
+      "hint2": "Response time and serving spend.",
+      "reveal": "State both the response-time target and spend limit.",
       "xpBase": 36,
       "choices": [
-        "Wait before the first word",
-        "What you paid to answer",
-        "How confident the demo sounded",
-        "How many emojis the thread has"
+        "Maximum response time for a request",
+        "Serving spend allowed for the billing period",
+        "Which caller access rule may be skipped under pressure",
+        "Whether changed sources can wait until next month"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Response time sets the permitted wait for a request.",
+        "Spend limit sets the allowed serving expense.",
+        "Caller access remains required when a budget is tight.",
+        "Freshness requirements do not disappear at month end."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "cost-cap-waives-gates",
+        "cost-cap-waives-gates"
       ]
     },
     {
@@ -1880,22 +2222,22 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Hit a mid-month cap without dropping gates.",
-      "explanation": "Name the cap, cut optional spend, keep ACL and replay, then re-check the two jobs.",
-      "hint1": "What stays?",
-      "hint2": "ACL and replay.",
-      "reveal": "Cap \u2192 cut extras \u2192 keep gates \u2192 re-check.",
+      "prompt": "Order the response to a serving-cost cap.",
+      "explanation": "Measure spend, remove optional work, keep safeguards, and recheck the release.",
+      "hint1": "What should the team inspect first?",
+      "hint2": "Measure the current bill and response time.",
+      "reveal": "Measure, cut optional work, preserve gates, recheck.",
       "xpBase": 36,
       "steps": [
-        "Re-check the two jobs",
-        "Name the wait and bill caps",
-        "Keep ACL and replay",
-        "Cut extra hops and 100% judging"
+        "Recheck release and safety gates",
+        "Cut optional duplicate calls",
+        "Compare current cost and response time",
+        "Keep retrieval and freshness checks active"
       ],
       "correctOrder": [
+        2,
         1,
         3,
-        2,
         0
       ]
     },
@@ -1905,24 +2247,24 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the cut to whether the budget allows it.",
-      "explanation": "Extras, leak, stale.",
-      "hint1": "What may you cut?",
-      "hint2": "Extras only.",
-      "reveal": "Keep filter and freshness.",
+      "prompt": "Match each serving change to whether it preserves required checks.",
+      "explanation": "Cut optional expense but keep access and freshness protections.",
+      "hint1": "Which actions protect caller access and current sources?",
+      "hint2": "Keep filters and timely source updates active.",
+      "reveal": "Reduce optional work while the required checks remain.",
       "xpBase": 36,
       "pairs": [
         {
-          "left": "100% judging",
-          "right": "Optional spend \u2014 may cut"
+          "left": "Duplicate retrieval calls",
+          "right": "May reduce to cut optional spend"
         },
         {
-          "left": "ACL filter",
-          "right": "Never cut"
+          "left": "Caller access filter",
+          "right": "Keep active as a required check"
         },
         {
-          "left": "On-change freshness refresh",
-          "right": "Never cut"
+          "left": "Timely source update",
+          "right": "Keep active to meet freshness target"
         }
       ]
     },
@@ -1932,18 +2274,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "0.9s and $1.00 on the meters are\u2026",
-      "explanation": "The bot right now. A good cap moves them down. They are not your grade.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s wait and bill.",
-      "reveal": "Starting speed and cost \u2014 the bot now.",
+      "prompt": "The 0.9-second and $1.00 starting meters describe…",
+      "explanation": "They show the bot’s response time and spend, not your grade.",
+      "hint1": "Are these values your score or the bot’s?",
+      "hint2": "They are the bot’s starting time and spend.",
+      "reveal": "A good change lowers both response time and cost.",
       "xpBase": 36,
       "choices": [
-        "Starting speed and cost for the bot, not your grade",
-        "A hire-bar you must clear to finish",
-        "Proof the budget is already done"
+        "The bot’s current response time and spend, not your grade",
+        "A required player score for clearing the level",
+        "Proof that this month’s serving budget is complete"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These are the bot’s starting latency and cost values.",
+        "The meters do not score the player.",
+        "Starting numbers do not show that a budget is met."
+      ],
+      "misconceptions": [
+        null,
+        "starting-meters-are-player-grade",
+        "cost-cap-waives-gates"
+      ]
     },
     {
       "id": "production.d4.q9",
@@ -1951,18 +2303,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Shipping a cheaper model at 100% to save the month fails because\u2026",
-      "explanation": "The two jobs were not replayed. A cap is not a waive.",
-      "hint1": "Replay first?",
-      "hint2": "Yes. Then a canary.",
-      "reveal": "Cheaper still has to pass the gate.",
+      "prompt": "A cheaper model cannot go to full traffic before replay because…",
+      "explanation": "A cost target does not replace release evidence for the changed model.",
+      "hint1": "Has the cheaper model passed the release checks?",
+      "hint2": "Replay it and monitor a small live slice first.",
+      "reveal": "Evaluate and canary a cheaper model before expansion.",
       "xpBase": 36,
       "choices": [
-        "The two jobs were not replayed",
-        "Cheaper models skip replay by rule",
-        "Monthly caps replace canaries"
+        "Its changed answers still need replay and a live trial",
+        "A cheaper model is exempt from response monitoring",
+        "The monthly cap replaces the release gate"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Any changed release needs evidence before wider traffic.",
+        "Lower cost does not remove the need to monitor behavior.",
+        "A budget cap cannot waive a required release check."
+      ],
+      "misconceptions": [
+        null,
+        "cost-cap-waives-gates",
+        "cost-cap-waives-gates"
+      ]
     },
     {
       "id": "production.d4.q10",
@@ -1970,37 +2332,47 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Cost budgets means\u2026",
-      "explanation": "Cap wait and bill, keep ACL and freshness, and only cut spend that is not a gate.",
-      "hint1": "Cap what?",
-      "hint2": "Wait and bill. Keep the gates.",
-      "reveal": "Spend cap. Safety stays.",
+      "prompt": "A cache hit is safe to reuse when…",
+      "explanation": "The query, indexed source version, and caller access still match.",
+      "hint1": "Which request details can change the answer?",
+      "hint2": "Check query, source version, and caller access.",
+      "reveal": "Reuse only for the same query, source, and caller scope.",
       "xpBase": 36,
       "choices": [
-        "Cap wait and bill; keep safety gates",
-        "Drop the ACL filter when the bill spikes",
-        "Replace replay with a cheaper model at 100%"
+        "The query, source version, and caller access still match",
+        "The query matches even though the source version changed",
+        "The source matches while caller access is ignored"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "All answer-changing request fields match the cached result.",
+        "A changed source version can change the supported answer.",
+        "Different callers may be authorized for different documents."
+      ],
+      "misconceptions": [
+        null,
+        "cache-ignores-acl",
+        "cache-ignores-acl"
+      ]
     },
     {
       "id": "production.d5.s1",
       "worldId": "production",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Freshness broke at 09:12. Nobody knows who pages, who rolls back, or who tells users.",
-      "situation": "The index is an hour past the SLA. Writes are grounded on yesterday\u2019s policy. Slack is three threads of guesses.",
+      "prompt": "A freshness incident starts, but no one knows who owns the response.",
+      "situation": "The index has exceeded its target. Users may be receiving yesterday’s policy, and chat contains conflicting guesses.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Break",
-        "inputText": "Freshness failed at 09:12. No owner, no rollback, no user line."
+        "inputLabel": "Incident state",
+        "inputText": "Freshness target missed; response owner and rollback action are unclear."
       },
       "options": [
         {
-          "label": "Playbook: owner, rollback, user line",
+          "label": "Assign an owner, restore current content, tell users",
           "metrics": {
             "recallAtK": 0.1,
-            "faithfulness": 0.16,
+            "faithfulness": 0,
             "latencyMs": 40,
             "costUsdPer1k": 0.1
           },
@@ -2008,26 +2380,23 @@
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "The owner."
+                "label": "Change",
+                "text": "An owner refreshes or rolls back and prepares a user notice."
               },
               {
-                "label": "Rollback",
-                "text": "Run."
-              },
-              {
-                "label": "Users",
-                "text": "The written line goes out."
+                "label": "Live result",
+                "text": "The outdated policy stops reaching users."
               }
             ],
-            "consequence": "The break has an owner, a rollback, and a line for users."
-          }
+            "consequence": "The response follows a known owner and recovery path."
+          },
+          "why": "Named ownership, recovery, and communication guide the response."
         },
         {
-          "label": "Wait for a volunteer to appear in Slack",
+          "label": "Wait for a volunteer in chat to decide the next step",
           "metrics": {
             "recallAtK": -0.06,
-            "faithfulness": -0.14,
+            "faithfulness": 0,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
           },
@@ -2035,22 +2404,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chat",
-                "text": "Waiting for a volunteer."
+                "label": "Change",
+                "text": "No owner or recovery action is assigned."
               },
               {
-                "label": "Playbook",
-                "text": "None."
+                "label": "Live result",
+                "text": "Users continue receiving the outdated policy."
               }
             ],
-            "consequence": "The break waits on whoever happens to see the chat."
-          }
+            "consequence": "The incident waits for someone to volunteer."
+          },
+          "why": "Unassigned chat leaves the response and timing uncertain.",
+          "misconception": "incident-response-improvised"
         },
         {
-          "label": "Ship a new prompt that says prices may vary",
+          "label": "Add a caution to the answer and leave the index unchanged",
           "metrics": {
             "recallAtK": -0.04,
-            "faithfulness": -0.12,
+            "faithfulness": 0,
             "latencyMs": 30,
             "costUsdPer1k": 0.1
           },
@@ -2058,22 +2429,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Prompt",
-                "text": "Adds “prices may vary.”"
+                "label": "Change",
+                "text": "The outdated policy remains searchable with a warning."
               },
               {
-                "label": "Rollback",
-                "text": "Not run."
+                "label": "Live result",
+                "text": "Users can still receive yesterday’s policy."
               }
             ],
-            "consequence": "A hedge in the prompt replaces the rollback."
-          }
+            "consequence": "The response communicates risk but does not restore service."
+          },
+          "why": "A caution does not restore the current source version.",
+          "misconception": "retrain-for-fresh-facts"
         }
       ],
-      "explanation": "An ops playbook names who pages, who rolls back, and what users hear. Slack guesses are not a playbook.",
-      "hint1": "Who pages?",
-      "hint2": "The named owner.",
-      "reveal": "Page, roll back, tell users.",
+      "explanation": "An operations playbook names an owner, response steps, rollback, and user communication.",
+      "hint1": "What should responders know before an incident?",
+      "hint2": "Name the owner and the safe recovery steps.",
+      "reveal": "Assign an owner, restore service, and inform users.",
       "xpBase": 50
     },
     {
@@ -2081,88 +2454,93 @@
       "worldId": "production",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "An ACL leak shipped. The playbook says roll back. A launch thread says keep the new ranker.",
-      "situation": "Forbidden pages reached Tenant B. The two jobs on B\u2019s authorized set are worse.",
+      "prompt": "A cross-caller access leak is live, and a launch thread says to keep the release.",
+      "situation": "Restricted documents reached a caller without access. The operations playbook calls for rollback and user notification.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Leak",
-        "inputText": "A forbidden page shipped. The playbook says roll back. The thread says keep the ranker."
+        "inputLabel": "Access incident",
+        "inputText": "Restricted content reached an unauthorized caller; the playbook requires rollback."
       },
       "options": [
         {
-          "label": "Roll back, then fix the ACL filter",
+          "label": "Roll back, notify affected users, patch, then replay",
           "metrics": {
-            "recallAtK": 0.12,
-            "faithfulness": 0.18,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Playbook",
-                "text": "Roll back, then patch the filter."
+                "label": "Change",
+                "text": "The leaking version is rolled back; notice is prepared."
               },
               {
-                "label": "Ranker",
-                "text": "The new one does not stay up."
+                "label": "Live result",
+                "text": "The access failure stops while the filter is fixed."
               }
             ],
-            "consequence": "The filter failure comes down before the patch."
-          }
+            "consequence": "The team contains exposure before repairing the control."
+          },
+          "why": "Containment stops further exposure before repair and verification."
         },
         {
-          "label": "Keep the ranker; patch the filter later this week",
+          "label": "Keep the release live while an owner investigates later",
           "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": -0.16,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Ranker",
-                "text": "Kept."
+                "label": "Change",
+                "text": "The leaking release remains live without containment."
               },
               {
-                "label": "Filter",
-                "text": "Patched later this week."
+                "label": "Live result",
+                "text": "More unauthorized requests may receive restricted content."
               }
             ],
-            "consequence": "The new ranker stays up with the filter still open."
-          }
+            "consequence": "Investigation begins while the known exposure continues."
+          },
+          "why": "Delayed ownership leaves restricted content available to callers.",
+          "misconception": "incident-response-improvised"
         },
         {
-          "label": "Prompt Tenant B\u2019s writer not to cite other tenants",
+          "label": "Tell the generator to ignore restricted caller content",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.14,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Writer",
-                "text": "Told not to cite the other account."
+                "label": "Change",
+                "text": "The leaking version keeps retrieving restricted content."
               },
               {
-                "label": "Rollback",
-                "text": "Not run."
+                "label": "Live result",
+                "text": "Prompt instructions cannot prevent prior exposure."
               }
             ],
-            "consequence": "A prompt warning leaves the leaking ranker in place."
-          }
+            "consequence": "The response leaves the access leak live."
+          },
+          "why": "The generator must not receive content outside caller access.",
+          "misconception": "acl-after-generation"
         }
       ],
-      "explanation": "A playbook overrides a thread. Rollback first when the filter failed.",
-      "hint1": "Thread or playbook?",
-      "hint2": "The playbook. Roll back.",
-      "reveal": "Leak \u2192 rollback \u2192 then patch.",
+      "explanation": "Contain the access failure first, then patch the filter and replay affected cases.",
+      "hint1": "What does the playbook require first?",
+      "hint2": "Stop the leak with the prepared rollback.",
+      "reveal": "Roll back, notify affected users, patch, and replay.",
       "xpBase": 50
     },
     {
@@ -2170,88 +2548,93 @@
       "worldId": "production",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "The bill cap tripped. The playbook is silent on what to cut first.",
-      "situation": "People disable freshness and the ACL filter because those look expensive. Tickets will follow.",
+      "prompt": "The serving-cost cap trips, and the operations playbook has no cut order.",
+      "situation": "Responders consider disabling caller filters and source updates because they appear expensive.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Cap",
-        "inputText": "The bill cap tripped. The playbook does not say what to cut."
+        "inputLabel": "Cost response",
+        "inputText": "The cost cap tripped; responders do not know which work can be reduced."
       },
       "options": [
         {
-          "label": "Keep ACL and freshness; cut extras",
+          "label": "Keep access and freshness checks, cut optional work",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.14,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -60,
+            "costUsdPer1k": -0.3
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Cut first",
-                "text": "Extras."
+                "label": "Change",
+                "text": "Filters and source updates stay active; duplicate calls stop."
               },
               {
-                "label": "Never cut",
-                "text": "ACL and freshness."
+                "label": "Live result",
+                "text": "Spend falls without weakening access or freshness."
               }
             ],
-            "consequence": "The cap cuts extras. The filter and the clock stay."
-          }
+            "consequence": "The response cuts optional work and keeps required checks."
+          },
+          "why": "The playbook preserves required safeguards while lowering optional spend."
         },
         {
-          "label": "Leave it silent so on-call can choose",
+          "label": "Let whoever is on call choose safeguards during the incident",
           "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.12,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Playbook",
-                "text": "Silent."
+                "label": "Change",
+                "text": "No agreed list distinguishes required checks from optional work."
               },
               {
-                "label": "On-call",
-                "text": "Chooses what to cut."
+                "label": "Live result",
+                "text": "Different responders may disable different safeguards."
               }
             ],
-            "consequence": "The person on call invents the cut list during the break."
-          }
+            "consequence": "The incident response depends on an improvised choice."
+          },
+          "why": "A missing cut order forces responders to improvise under pressure.",
+          "misconception": "incident-response-improvised"
         },
         {
-          "label": "Write \u201cuse judgment\u201d and close the doc",
+          "label": "Disable access and source checks until the bill resets",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.1,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Clause",
-                "text": "Use judgment."
+                "label": "Change",
+                "text": "Both retrieval filtering and source updates stop."
               },
               {
-                "label": "Never-cut list",
-                "text": "None."
+                "label": "Live result",
+                "text": "Restricted or outdated content may reach users."
               }
             ],
-            "consequence": "Judgment stands where the never-cut list should be."
-          }
+            "consequence": "The short-term saving creates access and freshness failures."
+          },
+          "why": "A cost cap does not remove caller access or freshness requirements.",
+          "misconception": "cost-cap-waives-gates"
         }
       ],
-      "explanation": "A playbook must name the never-cut list. Judgment is not a clause.",
-      "hint1": "What is never cut?",
-      "hint2": "ACL and freshness.",
-      "reveal": "Name the untouchables. Cut extras.",
+      "explanation": "Keep required access and freshness checks active, then reduce optional serving work.",
+      "hint1": "Which checks protect callers and current answers?",
+      "hint2": "Keep access and freshness; trim optional work.",
+      "reveal": "Keep required checks active and cut optional expense.",
       "xpBase": 50
     },
     {
@@ -2260,18 +2643,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An ops playbook is\u2026",
-      "explanation": "A written who / what / when for freshness, ACL, and cost breaks, including rollback and the user line.",
-      "hint1": "Written or Slack?",
-      "hint2": "Written. Who, what, when.",
-      "reveal": "Page, rollback, user line.",
+      "prompt": "An operations playbook is…",
+      "explanation": "It names owners, detection signals, response steps, rollback, and user communication.",
+      "hint1": "What should responders not have to invent?",
+      "hint2": "The owner, response, recovery, and user update.",
+      "reveal": "Write down ownership, recovery steps, and user communication.",
       "xpBase": 50,
       "choices": [
-        "A written owner, action, and user-response plan",
-        "A Slack channel with no owner",
-        "A launch thread from last quarter"
+        "A written owner, detection, response, rollback, and user update",
+        "A chat channel where responders choose actions as they go",
+        "A past launch thread with no current response owner"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A playbook makes responsibilities and recovery steps explicit.",
+        "Improvised chat does not define ownership or safe actions.",
+        "Old approval does not assign an incident response owner."
+      ],
+      "misconceptions": [
+        null,
+        "incident-response-improvised",
+        "incident-response-improvised"
+      ]
     },
     {
       "id": "production.d5.q2",
@@ -2279,18 +2672,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When freshness breaks, the playbook\u2019s first move is\u2026",
-      "explanation": "Page the owner and roll back or refresh, then tell users. Not a new disclaimer.",
-      "hint1": "Disclaimer or rollback?",
-      "hint2": "Page and fix.",
-      "reveal": "Owner, fix, user line.",
+      "prompt": "When a freshness incident begins, the playbook should…",
+      "explanation": "Alert the owner, restore current content, and communicate the impact.",
+      "hint1": "Who is responsible for restoring current content?",
+      "hint2": "The named incident owner coordinates recovery.",
+      "reveal": "Alert the owner, restore freshness, and inform users.",
       "xpBase": 50,
       "choices": [
-        "Page the owner and restore a current index",
-        "Add \u201cprices may vary\u201d and wait",
-        "Silence until the nightly crawl"
+        "Alert the owner and restore a current indexed source",
+        "Add a caution and wait for the next scheduled update",
+        "Leave the response open for whoever sees the incident"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The owner can run the recovery steps already documented.",
+        "A caution does not make outdated content current.",
+        "Unassigned response delays recovery and user communication."
+      ],
+      "misconceptions": [
+        null,
+        "retrain-for-fresh-facts",
+        "incident-response-improvised"
+      ]
     },
     {
       "id": "production.d5.q3",
@@ -2298,18 +2701,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An ACL leak plus a launch thread means you\u2026",
-      "explanation": "Follow the playbook and roll back. The thread does not keep a leaking ranker.",
-      "hint1": "Keep the ranker?",
-      "hint2": "No. Roll back.",
-      "reveal": "Leak \u2192 rollback \u2192 patch.",
+      "prompt": "A live access leak conflicts with a launch thread. The team should…",
+      "explanation": "Contain the leak, notify affected users, repair the filter, and replay.",
+      "hint1": "Should the thread keep a leaking release live?",
+      "hint2": "Follow the playbook and contain the leak.",
+      "reveal": "Roll back first, then repair and verify the filter.",
       "xpBase": 50,
       "choices": [
-        "Roll back, then patch the filter",
-        "Keep the ranker for the thread",
-        "Prompt users not to notice"
+        "Roll back, notify affected users, patch, and replay",
+        "Keep the release live until someone can patch the filter",
+        "Ask generation to hide restricted text and continue serving"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Containment limits exposure before repair and verification.",
+        "Delayed repair leaves restricted content available to callers.",
+        "Generation must not receive content outside caller access."
+      ],
+      "misconceptions": [
+        null,
+        "incident-response-improvised",
+        "acl-after-generation"
+      ]
     },
     {
       "id": "production.d5.q4",
@@ -2317,18 +2730,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A silent playbook on a bill-cap trip is a miss because\u2026",
-      "explanation": "On-call will cut ACL or freshness. Name the never-cut list.",
-      "hint1": "What gets cut without a list?",
-      "hint2": "The gates.",
-      "reveal": "Write the never-cut list.",
+      "prompt": "A silent cost response plan is dangerous because…",
+      "explanation": "Responders may disable required access or freshness checks under pressure.",
+      "hint1": "What might an unplanned cost cut remove?",
+      "hint2": "It could remove caller and source safeguards.",
+      "reveal": "Document which checks remain active during cost incidents.",
       "xpBase": 50,
       "choices": [
-        "People will cut ACL or freshness",
-        "Silence makes on-call faster",
-        "Caps write their own playbooks"
+        "Responders may disable access or freshness checks under pressure",
+        "The on-call responder can choose safely without written guidance",
+        "A billing cap automatically records a recovery plan"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "An explicit cut order prevents unsafe choices during an incident.",
+        "Responders need a documented decision instead of an assumption.",
+        "A spending limit does not document incident ownership or recovery."
+      ],
+      "misconceptions": [
+        null,
+        "incident-response-improvised",
+        "incident-response-improvised"
+      ]
     },
     {
       "id": "production.d5.q5",
@@ -2336,21 +2759,33 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO things every break page must name.",
-      "explanation": "Who is paged, and what users hear. Vibes are not a clause.",
-      "hint1": "Owner and user line?",
-      "hint2": "Yes. Both.",
-      "reveal": "Who pages. What users hear.",
+      "prompt": "Pick TWO details every incident response plan should name.",
+      "explanation": "Name the response owner and the safe recovery or rollback action.",
+      "hint1": "Who coordinates, and how is service restored?",
+      "hint2": "Name the owner and recovery action.",
+      "reveal": "Every incident needs a named owner and safe recovery step.",
       "xpBase": 50,
       "choices": [
-        "Who is paged",
-        "What users hear",
-        "Which channel announces the incident",
-        "How confident the last demo was"
+        "The person who owns the response",
+        "The safe rollback or recovery action",
+        "A launch approval that replaces incident ownership",
+        "A caution that replaces fixing outdated content"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "A named owner coordinates the response and communication.",
+        "Documented recovery limits damage and restores safe service.",
+        "A past approval does not assign an incident owner.",
+        "A caution does not restore the current source."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "incident-response-improvised",
+        "retrain-for-fresh-facts"
       ]
     },
     {
@@ -2359,23 +2794,23 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Run the playbook on an ACL leak.",
-      "explanation": "Detect the leak, roll back, tell users, then patch the filter and replay.",
-      "hint1": "What is first after detect?",
-      "hint2": "Roll back.",
-      "reveal": "Detect \u2192 rollback \u2192 tell \u2192 patch.",
+      "prompt": "Order the operations playbook steps for an access leak.",
+      "explanation": "Detect and assign the incident, contain exposure, notify users, then repair and replay.",
+      "hint1": "What follows detection first?",
+      "hint2": "Assign the owner and contain the leak.",
+      "reveal": "Detect, contain, notify, repair, and replay.",
       "xpBase": 50,
       "steps": [
-        "Patch the filter and replay",
-        "Detect the leak",
-        "Tell users what they may have seen",
-        "Roll back the leaking change"
+        "Tell affected users through the agreed channel",
+        "Detect the leak and open the incident",
+        "Patch the filter and replay affected cases",
+        "Assign an owner and roll back the leaking release"
       ],
       "correctOrder": [
         1,
         3,
-        2,
-        0
+        0,
+        2
       ]
     },
     {
@@ -2384,24 +2819,24 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the break to the playbook move.",
-      "explanation": "Stale, leak, bill.",
-      "hint1": "What does each open?",
-      "hint2": "Refresh, rollback, cut extras.",
-      "reveal": "Clock, filter, cap.",
+      "prompt": "Match each production break to its playbook response.",
+      "explanation": "Use the documented response for freshness, access, and cost failures.",
+      "hint1": "Which checks stay active during a cost incident?",
+      "hint2": "Keep access and freshness while trimming optional work.",
+      "reveal": "Restore current sources, contain leaks, and reduce optional spend.",
       "xpBase": 50,
       "pairs": [
         {
-          "left": "Index past the freshness line",
-          "right": "Page and refresh or roll back"
+          "left": "Indexed source misses its freshness target",
+          "right": "Alert owner and restore current content"
         },
         {
-          "left": "Forbidden page in a pack",
-          "right": "Roll back, then patch ACL"
+          "left": "Restricted document reaches a caller",
+          "right": "Roll back, notify, patch, then replay"
         },
         {
-          "left": "Monthly bill cap tripped",
-          "right": "Cut extras, keep gates"
+          "left": "Serving cost cap is reached",
+          "right": "Keep safeguards and reduce optional work"
         }
       ]
     },
@@ -2411,18 +2846,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The playbook belongs in the ship path because\u2026",
-      "explanation": "A nightly write-up still left users on a stale or leaking pack first.",
-      "hint1": "When do users see the break?",
-      "hint2": "During the break.",
-      "reveal": "Run the page when it happens.",
+      "prompt": "The operations playbook belongs in the release process because…",
+      "explanation": "Responders need agreed actions ready before users experience a production break.",
+      "hint1": "Should recovery steps be written after the incident?",
+      "hint2": "Prepare ownership and recovery steps before release.",
+      "reveal": "Document the response before production users need it.",
       "xpBase": 50,
       "choices": [
-        "Users should not wait for a nightly write-up",
-        "Playbooks are illegal at ship time",
-        "Threads replace playbooks"
+        "Responders need agreed actions ready before a production break",
+        "A nightly summary can replace the live response plan",
+        "A launch thread gives every responder clear ownership"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Prepared steps support a timely and coordinated response.",
+        "A later summary cannot restore service during the break.",
+        "A launch thread does not define incident responsibilities."
+      ],
+      "misconceptions": [
+        null,
+        "incident-response-improvised",
+        "incident-response-improvised"
+      ]
     },
     {
       "id": "production.d5.q9",
@@ -2430,18 +2875,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "55% and 60% on late meters are\u2026",
-      "explanation": "The bot right now. Use them to see if the playbook restore helped.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s starting scores.",
-      "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
+      "prompt": "The 55% and 60% meters before a choice describe…",
+      "explanation": "They show the bot’s starting retrieval and support scores, not your grade.",
+      "hint1": "Whose starting values appear on the meters?",
+      "hint2": "The bot’s current retrieval and support scores.",
+      "reveal": "The meters begin with the bot’s scores, not yours.",
       "xpBase": 50,
       "choices": [
-        "Starting Recall@k and Faithfulness for the bot, not your grade",
-        "A hire-bar you must clear to finish the level",
-        "Proof the playbook is already done"
+        "The bot’s starting Recall@k and Faithfulness, not your grade",
+        "A required player score for clearing the level",
+        "Proof that the incident response is already complete"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These values describe the bot’s current retrieval and support.",
+        "The meters do not measure the player’s lesson score.",
+        "Starting values do not show that a recovery is complete."
+      ],
+      "misconceptions": [
+        null,
+        "starting-meters-are-player-grade",
+        "incident-response-improvised"
+      ]
     },
     {
       "id": "production.d5.q10",
@@ -2449,18 +2904,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Ops playbook means\u2026",
-      "explanation": "Named owners, rollback, user lines, and a never-cut list for freshness, ACL, and cost breaks.",
-      "hint1": "What is written down?",
-      "hint2": "Owners, rollback, user line, never-cut.",
-      "reveal": "Who, rollback, users, untouchables.",
+      "prompt": "An operations playbook should include…",
+      "explanation": "Name owners, detection, rollback, user communication, and safeguards that stay active.",
+      "hint1": "What decisions must be ready in advance?",
+      "hint2": "Ownership, recovery, communication, and required checks.",
+      "reveal": "Write the people, actions, and safeguards into the playbook.",
       "xpBase": 50,
       "choices": [
-        "Named owners, rollback, user lines, and a never-cut list",
-        "A Slack channel and a launch thread",
-        "A disclaimer on every stale price"
+        "The response owner, recovery step, and user notice",
+        "A chat thread and a caution for outdated answers",
+        "A spending cap with no rollback or access response"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These details let responders coordinate safe recovery.",
+        "A thread and caution do not define a response.",
+        "A cap does not say how to restore safe service."
+      ],
+      "misconceptions": [
+        null,
+        "incident-response-improvised",
+        "cost-cap-waives-gates"
+      ]
     }
   ]
 }

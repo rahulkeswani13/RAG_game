@@ -4,7 +4,7 @@ import { itemSchema } from './schema'
 const metrics = { recallAtK: 0, faithfulness: 0, latencyMs: 0, costUsdPer1k: 0 }
 
 function scenario(extra: Record<string, unknown> = {}) {
-  return {
+  const raw = {
     id: 'rag-basics.d1.s1',
     worldId: 'rag-basics',
     depth: 1,
@@ -19,6 +19,15 @@ function scenario(extra: Record<string, unknown> = {}) {
     explanation: 'Look up first, then write.',
     xpBase: 20,
     ...extra,
+  }
+  const options = raw.options as Array<Record<string, unknown>>
+  return {
+    ...raw,
+    options: options.map((option) => ({
+      ...option,
+      why: 'The choice changes whether the claim has a checked source.',
+      ...(option.best ? {} : { misconception: 'prompt-replaces-retrieval' }),
+    })),
   }
 }
 

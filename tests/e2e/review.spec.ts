@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { correctAnswerText, correctDisplayedKey, FIXED_TEST_DAY_KEY, freezeDailySeed } from './shuffle-helpers'
+import { correctAnswerText, correctDisplayedKey, FIXED_TEST_DAY_KEY, freezeDailySeed, scenarioOption } from './shuffle-helpers'
 
 /**
  * Review drill: seed a v3 progress blob with one due miss, then play it by keyboard.
@@ -82,7 +82,7 @@ test('review drill plays a due scenario miss', async ({ page }) => {
   await expect(submit).toBeEnabled()
   await submit.click()
   await expect(page.getByText('Illustrative example', { exact: true })).toBeVisible()
-  await expect(page.getByText('The reply quotes the page that was opened.')).toBeVisible()
+  await expect(page.getByText(scenarioOption(scenarioId, true).evidence!.consequence, { exact: true })).toBeVisible()
   await expect(page.getByText(/^Better/)).toHaveCount(0)
   const next = page.getByRole('button', { name: /Next|See results/ })
   await expect(next).toBeVisible()
@@ -93,6 +93,7 @@ test('review drill plays a due scenario miss', async ({ page }) => {
 test('a wrong scenario review shows both artifacts after Ship', async ({ page }) => {
   await freezeDailySeed(page)
   await page.goto('/')
+  const scenarioId = 'rag-basics.d4.s1'
 
   await page.evaluate(([id, dayKey]) => {
     const progress = {
@@ -112,12 +113,14 @@ test('a wrong scenario review shows both artifacts after Ship', async ({ page })
       gauntletBest: {},
     }
     localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress }, version: 3 }))
-  }, ['rag-basics.d4.s1', FIXED_TEST_DAY_KEY])
+  }, [scenarioId, FIXED_TEST_DAY_KEY])
 
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/review')
   await expect(page.getByText(/illustrative example/i)).toHaveCount(0)
-  await page.getByRole('button', { name: /precompute cached answers/i }).click()
+  const wrong = scenarioOption(scenarioId, false)
+  const best = scenarioOption(scenarioId, true)
+  await page.getByRole('button', { name: wrong.label, exact: true }).click()
   await expect(page.getByText(/illustrative example/i)).toHaveCount(0)
   await page.getByRole('button', { name: /^Ship$/ }).click()
   await expect(page.getByText('Illustrative example', { exact: true })).toBeVisible()
@@ -126,9 +129,9 @@ test('a wrong scenario review shows both artifacts after Ship', async ({ page })
   )
   await expect(page.getByRole('heading', { name: 'Your result' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Better result' })).toBeVisible()
-  await expect(page.getByText('The cached reply skips the wait and skips the current page.')).toBeVisible()
-  await expect(page.getByText('5 pages. The return line is near the top.')).toBeVisible()
-  await expect(page.getByText('Less to read before the first token. The useful line remains.')).toBeVisible()
+  await expect(page.getByText(wrong.evidence!.consequence, { exact: true })).toBeVisible()
+  await expect(page.getByText(best.evidence!.lines[0]!.text, { exact: true })).toBeVisible()
+  await expect(page.getByText(best.evidence!.consequence, { exact: true })).toBeVisible()
   const outcomes = page.locator('[data-evidence-outcomes]')
   const columnsAt360 = await outcomes.evaluate((el) => getComputedStyle(el).gridTemplateColumns)
   expect(columnsAt360.trim().split(/\s+/).filter(Boolean)).toHaveLength(1)

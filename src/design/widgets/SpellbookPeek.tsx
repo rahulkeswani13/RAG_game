@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { getSpellbookCard } from '../../content/spellbook'
+import { getSpellbookCard, spellbookTitle } from '../../content/spellbook'
 import { useSpellbookPeek } from '../../game/state/progress'
 import { Button } from '../primitives'
 
@@ -20,7 +20,7 @@ export function SpellbookPeek() {
       <div className="card-in w-full max-w-md rounded-sm border border-line bg-raised p-4 sm:p-5">
         <p className="font-code text-[11px] uppercase tracking-widest text-medal">spellbook · second miss</p>
         <h2 id="spellbook-peek-title" className="mt-1 font-display text-2xl font-extrabold tracking-tight">
-          {card.glossaryTerm}
+          {spellbookTitle(card)}
         </h2>
         <p className="mt-2 font-code text-xs leading-relaxed text-hi">{card.definition}</p>
         <p className="mt-3 font-code text-[11px] uppercase tracking-widest text-mid">example</p>

@@ -5,6 +5,11 @@ import { worldFileSchema, type ContentItem, glossaryFileSchema, spellbookFileSch
 import { earlyTeachMomentTerms, evidenceTextBlob, missingScenarioEvidence } from '../src/game/engine/scenario-evidence'
 import { checkTagPrerequisites } from '../src/content/prerequisites'
 import { isHireHintItem } from '../src/content/hire-set'
+import { lessons } from '../src/content/lessons'
+import { auditPhase2Item, auditPhase2Lesson, standInsInValues } from '../src/content/phase2-quality'
+import { INCIDENT_CATALOG } from '../src/content/incidents'
+import { raggyLines, raggyNoticing } from '../src/data/raggy-lines'
+import { interviewerLines } from '../src/data/interviewer-lines'
 import {
   absoluteWordWarning,
   bannedDistractorHits,
@@ -15,6 +20,8 @@ import {
 } from '../src/content/quality'
 
 const WORLDS_DIR = join(import.meta.dirname!, '..', 'src', 'content', 'worlds')
+const PHASE2_STRICT = process.env.PHASE2_STRICT === '1'
+const PHASE2_WORLD = process.env.PHASE2_WORLD
 
 const JARGON = [
   'ann',
@@ -99,6 +106,12 @@ for (const file of files) {
     allIds.set(item.id, file)
     allItems.push(item)
 
+    if (PHASE2_STRICT && (!PHASE2_WORLD || PHASE2_WORLD === world.id)) {
+      for (const message of auditPhase2Item(item, world.order)) {
+        findings.push({ level: 'error', where: w, message })
+      }
+    }
+
     if (item.worldId !== world.id) {
       findings.push({ level: 'error', where: w, message: `item.worldId "${item.worldId}" ≠ world.id "${world.id}"` })
     }
@@ -133,6 +146,17 @@ for (const file of files) {
   }
 }
 
+if (PHASE2_STRICT) {
+  for (const lesson of lessons) {
+    if (PHASE2_WORLD && lesson.worldId !== PHASE2_WORLD) continue
+    const order = orderByWorld.get(lesson.worldId)
+    if (order === undefined) continue
+    for (const message of auditPhase2Lesson(lesson, order)) {
+      findings.push({ level: 'error', where: `${lesson.worldId}:Level ${lesson.depth}`, message })
+    }
+  }
+}
+
 for (let i = 0; i < allItems.length; i++) {
   for (let j = i + 1; j < allItems.length; j++) {
     const a = allItems[i]
@@ -154,6 +178,13 @@ try {
     for (const iss of parsedGloss.error.issues) findings.push({ level: 'error', where: 'glossary.json', message: `${iss.path.join('.')}: ${iss.message}` })
   } else {
     const glossary = Array.isArray(parsedGloss.data) ? parsedGloss.data : parsedGloss.data.terms
+    if (PHASE2_STRICT && !PHASE2_WORLD) {
+      for (const entry of glossary) {
+        for (const hit of standInsInValues([entry.shortDef, entry.longDef], 3)) {
+          findings.push({ level: 'error', where: `glossary.json:${entry.tag}`, message: `stand-in "${hit}"` })
+        }
+      }
+    }
     const prereqFindings = checkTagPrerequisites(allItems, glossary, orderByWorld)
     // respect A warn-first: missing glossary is already handled above; prereq errors stay errors
     findings.push(...prereqFindings)
@@ -183,6 +214,11 @@ try {
       glossTags = new Set()
     }
     for (const c of cards) {
+      if (PHASE2_STRICT && !PHASE2_WORLD) {
+        for (const hit of standInsInValues([c.definition, c.example, c.antiPattern], 3)) {
+          findings.push({ level: 'error', where: `spellbook.json:${c.id}`, message: `stand-in "${hit}"` })
+        }
+      }
       if (ids.has(c.id)) findings.push({ level: 'error', where: `spellbook.json:${c.id}`, message: 'duplicate card id' })
       ids.add(c.id)
       if (terms.has(c.glossaryTerm)) findings.push({ level: 'error', where: `spellbook.json:${c.id}`, message: `duplicate glossaryTerm "${c.glossaryTerm}"` })
@@ -197,6 +233,21 @@ try {
   }
 } catch {
   findings.push({ level: 'error', where: 'spellbook.json', message: 'missing spellbook catalog' })
+}
+
+if (PHASE2_STRICT && !PHASE2_WORLD) {
+  for (const graph of INCIDENT_CATALOG) {
+    const copy = [graph.title, graph.blurb, graph.classLabel, graph.hint1, graph.hint2, graph.reveal]
+    for (const [nodeId, node] of Object.entries(graph.nodes)) {
+      for (const hit of standInsInValues([node.text, node.choices?.map((choice) => [choice.label, choice.note]), node.verdict], 3)) {
+        findings.push({ level: 'error', where: `incidents.ts:${graph.id}.${nodeId}`, message: `stand-in "${hit}"` })
+      }
+    }
+    for (const hit of standInsInValues(copy, 3)) findings.push({ level: 'error', where: `incidents.ts:${graph.id}`, message: `stand-in "${hit}"` })
+  }
+  for (const [file, copy] of [['raggy-lines.ts', [raggyLines, raggyNoticing]], ['interviewer-lines.ts', interviewerLines]] as const) {
+    for (const hit of standInsInValues(copy, 3)) findings.push({ level: 'error', where: file, message: `stand-in "${hit}"` })
+  }
 }
 
 function optionPair(item: ContentItem): { correct: string | null; wrongs: string[] } | null {

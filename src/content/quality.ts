@@ -42,6 +42,29 @@ const BANNED_PATTERNS: readonly { phrase: string; pattern: RegExp }[] = BANNED_D
 
 const ABSOLUTE_WORD = /\b(?:always|never)\b/i
 
+const STAND_INS = [
+  'first grab',
+  'writer',
+  'meaning point',
+  'pair-score',
+  'joint reader',
+  'smoother',
+  'seats',
+  'pack',
+  'tray',
+  'the ask',
+] as const
+
+/** Copy-only scanner: callers pass learner-facing prose, never ids or visual keys. */
+export function standInHits(text: string, worldOrder: number): string[] {
+  const terms: readonly string[] = worldOrder >= 2 ? [...STAND_INS, 'page'] : STAND_INS
+  return terms.filter((term) => {
+    const phrase = term === 'page' ? 'pages?' : term.split(/\s+/).map(escapeRegExp).join('\\s+')
+    const pattern = new RegExp(`\\b${phrase}\\b`, 'i')
+    return pattern.test(text)
+  })
+}
+
 export function xpBaseForDepth(depth: XpDepth): number {
   return XP_LADDER[depth]
 }

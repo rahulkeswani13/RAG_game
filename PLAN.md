@@ -697,7 +697,9 @@ projects green).
 
 - [x] 0 Feature switches, lazy hidden routes, launch vs all-features Playwright, docs
 - [x] 1 Seeded answer shuffle and quality rules
-- [ ] 2 Content rewrite (rationales, misconceptions, sources, ReportLink)
+- [ ] 2 Content rewrite and soft-launch checkpoint
+  - [x] Content rewrite (rationales, misconceptions, sources, ReportLink, and passing blind reviews for all 12 worlds)
+  - [ ] Cloudflare Pages preview and handoff for 5–10 engineer testers
 - [ ] 3 Home, system theme, real globe
 - [ ] 4 Corpus and retrieval engine
 - [ ] 5 Sixty real-data labs and measured scenario meters

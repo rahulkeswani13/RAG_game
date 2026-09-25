@@ -1,0 +1,22 @@
+{
+  "worldId": "eval-metrics",
+  "depth": 3,
+  "answers": [
+    {"id":"eval-metrics.d3.s1","response":1,"flags":[]},
+    {"id":"eval-metrics.d3.s2","response":2,"flags":[]},
+    {"id":"eval-metrics.d3.s3","response":1,"flags":[]},
+    {"id":"eval-metrics.d3.q1","response":2,"flags":[]},
+    {"id":"eval-metrics.d3.q2","response":3,"flags":[]},
+    {"id":"eval-metrics.d3.q3","response":2,"flags":[]},
+    {"id":"eval-metrics.d3.q4","response":1,"flags":[]},
+    {"id":"eval-metrics.d3.q5","response":[2,3],"flags":[]},
+    {"id":"eval-metrics.d3.q6","response":[4,1,2,3],"flags":[]},
+    {"id":"eval-metrics.d3.q7","response":[2,3,1],"flags":[]},
+    {"id":"eval-metrics.d3.q8","response":1,"flags":[]},
+    {"id":"eval-metrics.d3.q9","response":1,"flags":[]},
+    {"id":"eval-metrics.d3.q10","response":3,"flags":[]},
+    {"id":"eval-metrics.d3.q11","response":75,"flags":[]},
+    {"id":"eval-metrics.d3.q12","response":80,"flags":[]},
+    {"id":"eval-metrics.d3.q13","response":4,"flags":[]}
+  ]
+}

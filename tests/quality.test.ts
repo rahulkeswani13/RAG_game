@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MISCONCEPTION_IDS, MISCONCEPTIONS, isMisconception } from '../src/content/misconceptions'
+import { standInHits } from '../src/content/quality'
 import {
   BANNED_DISTRACTORS,
   XP_LADDER,
@@ -27,8 +28,9 @@ const REQUIRED_MISCONCEPTIONS = [
 ] as const
 
 describe('misconceptions', () => {
-  it('publishes about 40 unique kebab-case tags with one-sentence descriptions', () => {
-    expect(MISCONCEPTIONS.length).toBe(40)
+  it('publishes a controlled set of unique kebab-case tags with one-sentence descriptions', () => {
+    expect(MISCONCEPTIONS.length).toBeGreaterThanOrEqual(35)
+    expect(MISCONCEPTIONS.length).toBeLessThanOrEqual(50)
     expect(MISCONCEPTION_IDS).toEqual(MISCONCEPTIONS.map((entry) => entry.id))
     const seen = new Set<string>()
     for (const entry of MISCONCEPTIONS) {
@@ -149,5 +151,20 @@ describe('absoluteWordWarning', () => {
     expect(absoluteWordWarning('whenever the index updates')).toBe(false)
     expect(absoluteWordWarning('nevertheless the chunk stays')).toBe(false)
     expect(absoluteWordWarning('almost there')).toBe(false)
+  })
+})
+
+describe('standInHits', () => {
+  it('finds invented stand-ins in learner-facing prose', () => {
+    expect(standInHits('The writer puts a meaning point in the tray.', 3)).toEqual(['writer', 'meaning point', 'tray'])
+    expect(standInHits('Use first-stage retrieval and an embedding vector.', 3)).toEqual([])
+  })
+
+  it('allows page in World 1 but requires document or chunk once World 2 teaches chunks', () => {
+    expect(standInHits('Open the page.', 1)).toEqual([])
+    expect(standInHits('Open the page.', 2)).toEqual(['page'])
+    expect(standInHits('Open the page.', 3)).toEqual(['page'])
+    expect(standInHits('Review the pages.', 3)).toEqual(['page'])
+    expect(standInHits('Open the package.', 3)).toEqual([])
   })
 })

@@ -3,9 +3,9 @@
     "id": "context-eng",
     "order": 10,
     "title": "Context engineering",
-    "blurb": "Pack the few pages this ask needs, in an order the writer can use.",
+    "blurb": "Select relevant retrieved chunks, place them deliberately, and trim them to fit the prompt.",
     "hue": "agentic",
-    "objective": "Pack first. Middle, budget, order, and policy come later."
+    "objective": "Select evidence. Test position. Set a budget. Define a policy."
   },
   "items": [
     {
@@ -13,88 +13,93 @@
       "worldId": "context-eng",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The pack dumps twenty pages. The needed refund line is buried.",
-      "situation": "Lookup already found the exception page. The write tray also got nineteen neighbor pages. The writer never uses the exception.",
+      "prompt": "Search found the refund exception, but the model gives a generic answer. What should enter the prompt?",
+      "situation": "Search returned twenty policy chunks. One states the refund exception; nineteen cover nearby topics. The current prompt includes all twenty, and the model overlooks the exception.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Ask",
-        "inputText": "The refund exception, inside a twenty-page dump."
+        "inputLabel": "Search results",
+        "inputText": "The refund exception and nineteen nearby policy chunks."
       },
       "options": [
         {
-          "label": "Pack only needed pages, including the exception",
+          "label": "Keep the exception and remove unrelated chunks",
           "metrics": {
-            "recallAtK": 0.22,
+            "recallAtK": 0,
             "faithfulness": 0.2,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.2
+            "latencyMs": -80,
+            "costUsdPer1k": -0.3
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "The exception and the few pages this ask needs."
+                "label": "Selected context",
+                "text": "The exception chunk with its source identifier."
               },
               {
-                "label": "Left out",
-                "text": "The rest of the neighbor pile."
+                "label": "Excluded context",
+                "text": "Nineteen unrelated policy chunks."
               }
             ],
-            "consequence": "The writer sees the exception, not a buried line."
-          }
+            "consequence": "The model can answer from the supplied refund terms."
+          },
+          "why": "The exception is already retrieved, and selecting it makes its terms available to generation."
         },
         {
-          "label": "Pour the whole neighbor pile in so nothing can be missing",
+          "label": "Include all twenty retrieved chunks in the final prompt",
           "metrics": {
-            "recallAtK": 0.06,
-            "faithfulness": -0.16,
-            "latencyMs": 280,
-            "costUsdPer1k": 1.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "The whole neighbor pile."
+                "label": "Selected context",
+                "text": "All twenty chunks, including unrelated policies."
               },
               {
-                "label": "Exception",
-                "text": "Still buried."
+                "label": "Answer",
+                "text": "A generic refund statement unsupported by the exception."
               }
             ],
-            "consequence": "Nothing is missing, and the exception is still hard to use."
-          }
+            "consequence": "The crowded prompt still does not ground the refund terms."
+          },
+          "why": "Unrelated chunks take up prompt space, and the model can still overlook the exception.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Pack one title page and hope the writer remembers the rest",
+          "label": "Use model memory instead of retrieved source chunks",
           "metrics": {
-            "recallAtK": -0.12,
-            "faithfulness": -0.1,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": -0.2,
+            "latencyMs": -20,
+            "costUsdPer1k": -0.1
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "One title page."
+                "label": "Selected context",
+                "text": "No retrieved policy chunks."
               },
               {
-                "label": "Exception",
-                "text": "Left for the writer to remember."
+                "label": "Answer",
+                "text": "Refund conditions inferred from model memory."
               }
             ],
-            "consequence": "The title page is in the tray. The exception is not."
-          }
+            "consequence": "The response invents conditions absent from the supplied text."
+          },
+          "why": "Model memory does not provide the current policy text for this refund.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "Pack the few pages this ask needs. A bigger pile is not a safer pile.",
-      "hint1": "Did more pages help the writer?",
-      "hint2": "No. They buried the exception.",
-      "reveal": "Few useful pages beat the whole pile.",
+      "explanation": "Select the retrieved chunk that answers the query. Unrelated text can crowd it out.",
+      "hint1": "Did search return the refund exception?",
+      "hint2": "Yes. Check which chunks entered the prompt.",
+      "reveal": "Include the exception chunk in the final prompt.",
       "xpBase": 10
     },
     {
@@ -102,88 +107,93 @@
       "worldId": "context-eng",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The pack is a clean recitation of warehouse hours. The ask is the fee cap.",
-      "situation": "The pages include hours and the cap. The pack kept hours and dropped the cap page.",
+      "prompt": "Search found the fee cap, but the prompt contains warehouse hours. What should change?",
+      "situation": "Search returned a chunk with the warehouse hours and another with the fee cap. Context assembly kept the hours and omitted the cap. The model responds with hours instead of the requested limit.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Ask",
-        "inputText": "The fee cap. The pack recites warehouse hours."
+        "inputLabel": "Query",
+        "inputText": "What is the fee cap? Search returned hours and cap chunks."
       },
       "options": [
         {
-          "label": "Keep the cap; drop warehouse hours",
+          "label": "Include the fee-cap chunk and omit warehouse-hours text",
           "metrics": {
-            "recallAtK": 0.18,
+            "recallAtK": 0,
             "faithfulness": 0.14,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "latencyMs": -20,
+            "costUsdPer1k": -0.1
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Kept",
-                "text": "The cap page."
+                "label": "Prompt",
+                "text": "The fee-cap chunk."
               },
               {
-                "label": "Dropped",
-                "text": "The unused hours."
+                "label": "Omitted",
+                "text": "Warehouse hours unrelated to this query."
               }
             ],
-            "consequence": "The tray matches the fee-cap ask."
-          }
+            "consequence": "The model can answer with the retrieved fee limit."
+          },
+          "why": "The selected chunk contains the requested limit and its source."
         },
         {
-          "label": "Keep hours; a full recitation looks thorough",
+          "label": "Raise retrieval top-k because the fee-cap chunk was not found",
           "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": 0.04,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.15
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Kept",
-                "text": "Warehouse hours."
+                "label": "Search results",
+                "text": "The fee-cap chunk is already present."
               },
               {
-                "label": "Ask",
-                "text": "The fee cap, with no page for it."
+                "label": "Final prompt",
+                "text": "Warehouse hours only."
               }
             ],
-            "consequence": "A thorough recitation still answers the wrong ask."
-          }
+            "consequence": "More retrieval results still leave the fee-cap chunk outside the prompt."
+          },
+          "why": "The cap was retrieved already; a larger result set does not fix assembly.",
+          "misconception": "topk-is-the-context-budget"
         },
         {
-          "label": "Invent the cap from memory so the pack stays short",
+          "label": "Guess the fee cap from model memory without source text",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.22,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": -0.18,
+            "latencyMs": -10,
+            "costUsdPer1k": -0.05
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "Short, with no cap page."
+                "label": "Prompt",
+                "text": "No fee-cap source text."
               },
               {
-                "label": "Cap",
-                "text": "Written from memory."
+                "label": "Answer",
+                "text": "A guessed limit with no supporting chunk."
               }
             ],
-            "consequence": "The short tray never held the cap."
-          }
+            "consequence": "The response states a limit absent from the prompt."
+          },
+          "why": "A remembered value may conflict with the current policy and has no supplied support.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "Pack for this ask. A clean unused page still fails the user.",
-      "hint1": "What did the user ask?",
-      "hint2": "The fee cap.",
-      "reveal": "Keep the page that answers. Drop the rest.",
+      "explanation": "The cap chunk was retrieved but excluded during context assembly. Keep the evidence that answers the query.",
+      "hint1": "Was a fee-cap chunk retrieved?",
+      "hint2": "Yes. It did not enter the final prompt.",
+      "reveal": "Select the fee-cap chunk for the final prompt.",
       "xpBase": 10
     },
     {
@@ -191,88 +201,93 @@
       "worldId": "context-eng",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Two copies of the same policy fill half the pack.",
-      "situation": "The exception appears twice. Three other products fill the rest. The writer mixes SKUs.",
+      "prompt": "Repeated policy chunks crowd out the SKU conditions. Which context should remain?",
+      "situation": "Search returned two copies of the same exception plus chunks for three product SKUs. The prompt repeats the exception, and the model mixes SKU conditions.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Pack",
-        "inputText": "Two copies of the same policy, and an exception."
+        "inputLabel": "Retrieved chunks",
+        "inputText": "Two copies of one exception and conditions for three SKUs."
       },
       "options": [
         {
-          "label": "Deduplicate: keep exception and SKU pages",
+          "label": "Keep one exception chunk and the target SKU details",
           "metrics": {
-            "recallAtK": 0.14,
+            "recallAtK": 0,
             "faithfulness": 0.16,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.1
+            "latencyMs": -40,
+            "costUsdPer1k": -0.15
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Copy",
-                "text": "One policy."
+                "label": "Exception",
+                "text": "One copy retained."
               },
               {
-                "label": "Also kept",
-                "text": "The exception and the pages this SKU needs."
+                "label": "SKU details",
+                "text": "The requested product conditions remain."
               }
             ],
-            "consequence": "One policy copy remains, and the freed slot holds the exception."
-          }
+            "consequence": "The model has distinct evidence for the exception and target SKU."
+          },
+          "why": "One copy preserves the exception while leaving context for the requested SKU."
         },
         {
-          "label": "Keep both copies so the exception has two chances to arrive",
+          "label": "Keep both exception copies and all three SKU chunks",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.08,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.3
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.25
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Copies",
-                "text": "Both kept, so the exception is louder."
+                "label": "Exception",
+                "text": "Two identical copies retained."
               },
               {
-                "label": "Slots",
-                "text": "Half the tray is the same policy."
+                "label": "SKU details",
+                "text": "Some conditions fall beyond the useful context."
               }
             ],
-            "consequence": "The second copy crowds the tray without a new fact."
-          }
+            "consequence": "Repeated exception text and other SKU conditions can crowd the target rule."
+          },
+          "why": "Duplicate exception text and unrelated SKU conditions compete with the requested product’s rule.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Drop the exception to make room for more products",
+          "label": "Keep more SKU chunks and drop the exception",
           "metrics": {
-            "recallAtK": -0.14,
-            "faithfulness": -0.12,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -20,
+            "costUsdPer1k": -0.08
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Dropped",
-                "text": "The exception."
+                "label": "Exception",
+                "text": "Omitted from the final prompt."
               },
               {
-                "label": "Kept",
-                "text": "More product pages."
+                "label": "SKU details",
+                "text": "Several products remain."
               }
             ],
-            "consequence": "Room for more products removes the page this ask needed."
-          }
+            "consequence": "The model can report SKU terms but cannot answer the exception query."
+          },
+          "why": "The prompt is shorter, but the exception cannot support the requested answer.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "Duplicates steal slots. One good copy plus the pages this ask needs.",
-      "hint1": "Did the second copy add a new fact?",
-      "hint2": "No. It stole a slot.",
-      "reveal": "One copy. Then the pages this ask needs.",
+      "explanation": "A duplicate adds no new evidence. Keep one exception and the details for the target SKU.",
+      "hint1": "Does the duplicate state a new condition?",
+      "hint2": "No. It repeats the same exception.",
+      "reveal": "Remove duplicate chunks and retain the target SKU details.",
       "xpBase": 10
     },
     {
@@ -281,18 +296,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A good pack for this ask is\u2026",
-      "explanation": "The few retrieved pages that answer it. The whole pile is not safer.",
-      "hint1": "Whole pile or few pages?",
-      "hint2": "The few that answer.",
-      "reveal": "Pack what this ask needs. Drop the rest.",
+      "prompt": "For a query about refund eligibility, the context should include…",
+      "explanation": "Select retrieved chunks that answer the query and preserve their source identifiers.",
+      "hint1": "Which retrieved chunk states the exception?",
+      "hint2": "Keep that chunk and its relevant conditions.",
+      "reveal": "Include evidence that answers the current query.",
       "xpBase": 10,
       "choices": [
-        "The few pages that answer this ask",
-        "Every retrieved neighbor, twice",
-        "One title page and a longer model"
+        "The exception chunk and conditions needed to apply it",
+        "All retrieved chunks, including repeated and unrelated text",
+        "A likely answer from model memory without source text"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The retrieved exception supplies the policy evidence for this query.",
+        "Unrelated chunks take up prompt space without adding needed evidence.",
+        "Model memory does not provide the current policy source."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "context-eng.d1.q2",
@@ -300,18 +325,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Dumping extra pages into the pack usually\u2026",
-      "explanation": "Buries the useful line. The writer then mixes or skips it.",
-      "hint1": "What happens to the useful line?",
-      "hint2": "It gets buried.",
-      "reveal": "Extra pages hide the one you need.",
+      "prompt": "Adding unrelated chunks to a prompt can…",
+      "explanation": "Unrelated context can crowd useful evidence and make the prompt longer.",
+      "hint1": "What may happen to the relevant chunk?",
+      "hint2": "It can be crowded out or overlooked.",
+      "reveal": "Select context for the query instead of sending every result.",
       "xpBase": 10,
       "choices": [
-        "Buries the useful line",
-        "Guarantees the writer will cite it",
-        "Costs nothing and always helps"
+        "Crowd relevant evidence out or distract generation",
+        "Guarantee the model uses the most relevant source",
+        "Make every retrieved chunk necessary for the answer"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Extra text can hide useful evidence or distract the model.",
+        "More context does not guarantee that the model uses the best source.",
+        "Retrieval results still need selection for each query."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "topk-is-the-context-budget"
+      ]
     },
     {
       "id": "context-eng.d1.q3",
@@ -319,18 +354,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The pack recites hours. The ask is the fee cap. The miss is\u2026",
-      "explanation": "The pack kept the wrong page. Clean is not the same as useful.",
-      "hint1": "Was the cap page in the pack?",
-      "hint2": "No. Hours replaced it.",
-      "reveal": "Pack the page that answers the ask.",
+      "prompt": "Search returned the fee-cap chunk, but the final prompt contains hours only. What failed?",
+      "explanation": "The relevant chunk was retrieved, then excluded during context assembly.",
+      "hint1": "Was the fee-cap chunk in search results?",
+      "hint2": "Yes. It was omitted from the prompt.",
+      "reveal": "Separate retrieval results from the final prompt.",
       "xpBase": 10,
       "choices": [
-        "The pack kept the wrong page for the ask",
-        "Hours are always the safer page",
-        "The writer should invent the cap"
+        "Context assembly omitted a retrieved chunk",
+        "Retrieval returned the wrong source for this query",
+        "The model should rely on its training data"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The fee-cap chunk was found but did not enter the prompt.",
+        "Search did find the relevant chunk, so retrieval was not the failure.",
+        "Training data cannot replace the current policy source."
+      ],
+      "misconceptions": [
+        null,
+        "topk-is-the-context-budget",
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "context-eng.d1.q4",
@@ -338,18 +383,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Two identical exception pages in the pack\u2026",
-      "explanation": "Steal a slot another needed page could have used.",
-      "hint1": "New fact or stolen slot?",
-      "hint2": "Stolen slot.",
-      "reveal": "Deduplicate. Then pack this ask.",
+      "prompt": "A duplicate policy chunk in context…",
+      "explanation": "Remove duplicates when they consume room needed for distinct evidence.",
+      "hint1": "Does the second chunk add another fact?",
+      "hint2": "No. It repeats the same policy.",
+      "reveal": "Deduplicate before selecting the final context.",
       "xpBase": 10,
       "choices": [
-        "Steal a slot another page needed",
-        "Make the exception safer to use",
-        "Are required so the writer notices"
+        "Uses prompt space without adding distinct evidence",
+        "Raises recall because repeated text counts twice",
+        "Proves the exception is more authoritative"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "One copy already contains the policy evidence.",
+        "A repeated result does not count as another relevant source.",
+        "Repetition does not establish source authority."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "retrieved-source-is-true"
+      ]
     },
     {
       "id": "context-eng.d1.q5",
@@ -357,21 +412,33 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO packing checks before you ship the tray.",
-      "explanation": "Does this page answer the ask, and is it a duplicate? Fluency is not a check.",
-      "hint1": "What two checks?",
-      "hint2": "Useful, and not a copy.",
-      "reveal": "Answers the ask. Not a duplicate.",
+      "prompt": "Pick TWO checks when selecting retrieved chunks.",
+      "explanation": "Select chunks that answer the query and add distinct evidence.",
+      "hint1": "Which chunks add relevant, new information?",
+      "hint2": "Check relevance and duplication.",
+      "reveal": "Keep relevant evidence and remove repeated text.",
       "xpBase": 10,
       "choices": [
-        "This page answers the ask",
-        "This page is not a duplicate",
-        "This page makes the pack look long",
-        "This page came from training memory"
+        "Does this chunk answer the current query?",
+        "Does it add evidence not already included?",
+        "Will including it fill the entire available prompt?",
+        "Can the model supply missing policy details from memory?"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Query relevance determines whether the chunk belongs in context.",
+        "Distinct evidence is more useful than a duplicate.",
+        "Filling capacity is not a selection goal.",
+        "Memory does not replace the current source text."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "more-context-better",
+        "prompt-replaces-retrieval"
       ]
     },
     {
@@ -380,17 +447,17 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put a pack together in order.",
-      "explanation": "Read the ask, keep the pages that answer it, drop copies, then hand the short tray over.",
-      "hint1": "What comes first?",
-      "hint2": "The ask.",
-      "reveal": "Ask \u2192 keep answers \u2192 drop copies \u2192 hand over.",
+      "prompt": "Order the steps for assembling context.",
+      "explanation": "Read the query, select and deduplicate evidence, check its coverage, then send it to generation.",
+      "hint1": "What should guide selection?",
+      "hint2": "The current query and its evidence.",
+      "reveal": "Read, select, check evidence coverage, then send context.",
       "xpBase": 10,
       "steps": [
-        "Hand the short pack to the writer",
-        "Read the ask",
-        "Drop duplicate pages",
-        "Keep the pages that answer it"
+        "Send the checked context to the generator",
+        "Read the query",
+        "Check that selected chunks cover the answer need",
+        "Select relevant retrieved chunks and remove duplicates"
       ],
       "correctOrder": [
         1,
@@ -405,24 +472,24 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the pack to the problem.",
-      "explanation": "Whole pile, wrong page, duplicate copies.",
-      "hint1": "What broke each pack?",
-      "hint2": "Too many, wrong one, copies.",
-      "reveal": "Dump, off-ask, duplicate.",
+      "prompt": "Match each context problem to its result.",
+      "explanation": "Unrelated text can crowd evidence out; wrong selection misses the query; duplicates add no distinct fact.",
+      "hint1": "What does the prompt contain?",
+      "hint2": "Unrelated, off-query, or repeated chunks.",
+      "reveal": "Match each selection error to its context result.",
       "xpBase": 10,
       "pairs": [
         {
-          "left": "Twenty neighbor pages",
-          "right": "Useful line buried"
+          "left": "Many unrelated chunks",
+          "right": "Relevant evidence can be overlooked"
         },
         {
-          "left": "Hours instead of the cap",
-          "right": "Ask unanswered"
+          "left": "Hours without the fee cap",
+          "right": "Query remains unanswered"
         },
         {
           "left": "The same exception twice",
-          "right": "Stolen slot"
+          "right": "No distinct evidence added"
         }
       ]
     },
@@ -432,18 +499,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why not pack the whole retrieved pile?",
-      "explanation": "The writer has a limited tray. Extra pages hide the line that answers.",
-      "hint1": "Is a bigger tray safer?",
-      "hint2": "No. It hides the line.",
-      "reveal": "Few useful pages. Not the whole pile.",
+      "prompt": "Why should context assembly select from retrieval results?",
+      "explanation": "The final prompt should contain evidence that answers the query.",
+      "hint1": "What can irrelevant chunks do?",
+      "hint2": "They can crowd out useful evidence.",
+      "reveal": "Select useful context after retrieval for each query.",
       "xpBase": 10,
       "choices": [
-        "Extra pages hide the line that answers",
-        "The writer can only read one sentence ever",
-        "Retrieval already failed if you pack less"
+        "Irrelevant text can crowd out evidence for the answer",
+        "More retrieved chunks guarantee every claim is used",
+        "Top-k defines how many chunks the prompt must contain"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Selection keeps query-relevant evidence available to generation.",
+        "More text may distract the model instead of improving the answer.",
+        "Retrieval count and final prompt size are separate decisions."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "topk-is-the-context-budget"
+      ]
     },
     {
       "id": "context-eng.d1.q9",
@@ -451,18 +528,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "55% and 60% on the bars are\u2026",
-      "explanation": "The bot right now. A better pack moves them. They are not your grade.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s starting scores.",
-      "reveal": "Starting find and stick \u2014 the bot now.",
+      "prompt": "The 55% and 60% bars describe…",
+      "explanation": "These values describe the bot before your choice, not your grade.",
+      "hint1": "Are the bars your grade or the bot’s baseline?",
+      "hint2": "They show the bot’s current results.",
+      "reveal": "A good choice should move the bot’s scores in the right direction.",
       "xpBase": 10,
       "choices": [
-        "Starting scores for the bot, not your grade",
-        "A hire-bar you must clear to finish",
-        "Proof the pack is already done"
+        "The bot now: relevant chunks found and answers supported",
+        "One combined score for retrieval and answer support",
+        "The share of answer words copied from the sources"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These are the bot’s starting source-finding and source-use scores, not your grade.",
+        "Retrieval coverage and answer support measure different outcomes.",
+        "Answer support is not a count of copied words."
+      ],
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "faithfulness-is-word-overlap"
+      ]
     },
     {
       "id": "context-eng.d1.q10",
@@ -470,106 +557,121 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Pack context means\u2026",
-      "explanation": "Choose the few pages this ask needs, then hand only those to the writer.",
-      "hint1": "What do you choose?",
-      "hint2": "The few pages this ask needs.",
-      "reveal": "Select, then hand a short tray.",
+      "prompt": "Context assembly means…",
+      "explanation": "Context assembly selects retrieved evidence for the final prompt.",
+      "hint1": "Which stage chooses what generation can read?",
+      "hint2": "Context assembly.",
+      "reveal": "Select retrieved evidence before generation begins.",
       "xpBase": 10,
       "choices": [
-        "Give the model only pages this ask needs",
-        "Paste every retrieved neighbor into the prompt",
-        "Replace lookup with a longer window"
+        "Selecting retrieved chunks for the final prompt",
+        "Sending every retrieved chunk straight to generation",
+        "Training the model on these source documents"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Assembly selects retrieved evidence for the final prompt.",
+        "Sending every result skips query-specific selection.",
+        "Training changes model behavior, not context assembly."
+      ],
+      "misconceptions": [
+        null,
+        "topk-is-the-context-budget",
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "context-eng.d2.s1",
       "worldId": "context-eng",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The exception is in the pack, sitting between eighteen other pages.",
-      "situation": "The needed line is present. It sits in the middle of a long tray. The writer answers from the first and last pages and misses the exception.",
+      "prompt": "The refund exception is present in a long prompt, but the answer misses it. What should you test?",
+      "situation": "The exception chunk is in the final prompt among nineteen other chunks. The model uses details near the beginning and end, then guesses a refund condition absent from the source.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Pack",
-        "inputText": "The exception sits between eighteen other pages."
+        "inputLabel": "Prompt positions",
+        "inputText": "The needed exception is in the middle of a long prompt."
       },
       "options": [
         {
-          "label": "Move the exception to an edge of the pack",
+          "label": "Move the exception chunk to a tested edge position",
           "metrics": {
-            "recallAtK": 0.12,
+            "recallAtK": 0,
             "faithfulness": 0.18,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Edge",
-                "text": "The exception."
+                "label": "Before",
+                "text": "Exception chunk in the middle."
               },
               {
-                "label": "Middle",
-                "text": "The other pages."
+                "label": "After",
+                "text": "Same chunk moved near the beginning."
               }
             ],
-            "consequence": "The page that must be used sits where the writer looks."
-          }
+            "consequence": "The model uses the supplied exception and stops guessing."
+          },
+          "why": "The same evidence remains available, while the important chunk moves out of the weak middle."
         },
         {
-          "label": "Add ten more pages so the exception has company",
+          "label": "Add nearby chunks around it for fuller context",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.14,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.8
+            "recallAtK": 0,
+            "faithfulness": -0.12,
+            "latencyMs": 160,
+            "costUsdPer1k": 0.55
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Added",
-                "text": "Ten more pages beside the exception."
+                "label": "Before",
+                "text": "One long prompt with a middle exception."
               },
               {
-                "label": "Exception",
-                "text": "Still in a long middle."
+                "label": "After",
+                "text": "A longer prompt with the exception still in the middle."
               }
             ],
-            "consequence": "Company in the middle does not move the exception to an edge."
-          }
+            "consequence": "The model still misses the exception and guesses a condition."
+          },
+          "why": "More text deepens the prompt and leaves the exception in its current position.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Leave it in the middle; presence is enough",
+          "label": "Leave it in the middle because retrieval already found it",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.16,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Seat",
-                "text": "Middle of eighteen pages."
+                "label": "Evidence",
+                "text": "Exception remains in the prompt middle."
               },
               {
-                "label": "Use",
-                "text": "Presence is treated as enough."
+                "label": "Answer",
+                "text": "The model repeats an unsupported refund rule."
               }
             ],
-            "consequence": "The exception stays in the pack and stays in the middle."
-          }
+            "consequence": "The output remains unsupported despite retrieval success."
+          },
+          "why": "Retrieval coverage does not guarantee the model will use a middle chunk.",
+          "misconception": "context-order-does-not-matter"
         }
       ],
-      "explanation": "Present is not used. A needed page in the middle of a long pack is often skipped.",
-      "hint1": "Was the exception missing?",
-      "hint2": "No. It sat in the middle.",
-      "reveal": "Move the needed page to an edge.",
+      "explanation": "Long-context models can use middle evidence less reliably. Test a position change with the same chunks.",
+      "hint1": "Did retrieval or context assembly omit the exception?",
+      "hint2": "No. The exception is present in the prompt.",
+      "reveal": "Move the exception to a tested reliable position.",
       "xpBase": 18
     },
     {
@@ -577,88 +679,93 @@
       "worldId": "context-eng",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "A short pack of three pages puts the cap in the middle. The writer still uses it.",
-      "situation": "Three pages: hours, cap, SKU. The writer cites the cap. Someone wants to pad to twenty \u201cfor coverage.\u201d",
+      "prompt": "A three-chunk prompt already answers correctly. Should the team add seventeen more chunks?",
+      "situation": "Three chunks cover warehouse hours, the fee cap, and the target SKU. The model answers from the fee-cap chunk in the middle. A proposal would append seventeen unrelated chunks.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Pack",
-        "inputText": "Three pages. The cap is in the middle, and the writer uses it."
+        "inputLabel": "Current prompt",
+        "inputText": "Three relevant chunks already support the correct answer."
       },
       "options": [
         {
-          "label": "Keep the short pack; skip padding",
+          "label": "Keep the three-chunk prompt that already answers correctly",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.14,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "The three pages, unchanged."
+                "label": "Prompt",
+                "text": "Three chunks: hours, cap, and SKU."
               },
               {
-                "label": "Middle",
-                "text": "Left alone. No padding."
+                "label": "Answer",
+                "text": "The model answers from the fee-cap chunk."
               }
             ],
-            "consequence": "The short pack already works, so nothing is added around the cap."
-          }
+            "consequence": "The tested answer remains grounded without added input."
+          },
+          "why": "The current context contains the evidence, and evaluation shows the model uses it."
         },
         {
-          "label": "Pad to twenty pages so coverage looks serious",
+          "label": "Append seventeen nearby chunks for broader coverage",
           "metrics": {
-            "recallAtK": 0.04,
+            "recallAtK": 0,
             "faithfulness": -0.12,
             "latencyMs": 220,
-            "costUsdPer1k": 0.9
+            "costUsdPer1k": 0.8
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "Padded to twenty pages."
+                "label": "Prompt",
+                "text": "Twenty chunks, including seventeen unrelated items."
               },
               {
-                "label": "Cap",
-                "text": "Now in a long middle."
+                "label": "Answer",
+                "text": "The model overlooks the cap and guesses a limit."
               }
             ],
-            "consequence": "Padding creates a middle the short pack did not have."
-          }
+            "consequence": "The model misses the cap and guesses a limit in the longer prompt."
+          },
+          "why": "Added text creates a longer middle without fixing a known answer miss.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Drop the cap so the middle cannot be a risk",
+          "label": "Remove the fee-cap chunk because it sits in the middle",
           "metrics": {
-            "recallAtK": -0.16,
-            "faithfulness": -0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -10,
+            "costUsdPer1k": -0.04
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Cap",
-                "text": "Dropped."
+                "label": "Prompt",
+                "text": "Hours and SKU only; the cap chunk is omitted."
               },
               {
-                "label": "Middle",
-                "text": "Empty of the cap."
+                "label": "Answer",
+                "text": "The model cannot state the requested limit from context."
               }
             ],
-            "consequence": "Removing the cap removes the page the writer was using."
-          }
+            "consequence": "The answer no longer includes the supported fee cap."
+          },
+          "why": "The model loses the evidence that currently supports its correct answer.",
+          "misconception": "topk-is-the-context-budget"
         }
       ],
-      "explanation": "Lost in the middle shows up on long packs. Do not create a middle you then have to rescue.",
-      "hint1": "Is a short pack already working?",
-      "hint2": "Yes. Do not pad it.",
-      "reveal": "Keep it short. Padding creates a dead middle.",
+      "explanation": "Lost-in-the-middle effects concern long inputs. Do not add text when a short prompt already works.",
+      "hint1": "Does the current prompt answer correctly?",
+      "hint2": "Yes. No measured gap calls for more context.",
+      "reveal": "Keep the working prompt short until tests show a problem.",
       "xpBase": 18
     },
     {
@@ -666,64 +773,71 @@
       "worldId": "context-eng",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Two needed pages exist. Both were placed in the center of a long pack.",
-      "situation": "Fee cap and exception both sit mid-tray. Open and close pages are ads. The write misses both rules.",
+      "prompt": "Two needed chunks sit in the middle of a long prompt; unrelated text occupies both ends. What should change?",
+      "situation": "The fee-cap and refund-exception chunks are present in the middle. Unrelated account and shipping text starts and ends the prompt. The model guesses both policy limits.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Pages",
-        "inputText": "Two needed pages, both in the center of a long pack."
+        "inputLabel": "Current order",
+        "inputText": "Unrelated chunks are at both ends; needed policy chunks are in the middle."
       },
       "options": [
         {
-          "label": "Place both needed pages at the edges",
+          "label": "Move the exception and fee-cap chunks to reliable edges",
           "metrics": {
-            "recallAtK": 0.14,
+            "recallAtK": 0,
             "faithfulness": 0.16,
-            "latencyMs": 50,
-            "costUsdPer1k": 0.1
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Start",
-                "text": "One needed page."
+                "label": "Beginning",
+                "text": "Fee-cap chunk."
               },
               {
                 "label": "End",
-                "text": "The other needed page."
+                "text": "Refund-exception chunk."
+              },
+              {
+                "label": "Middle",
+                "text": "Unrelated account and shipping details."
               }
             ],
-            "consequence": "Both pages that must be used sit on an edge."
-          }
+            "consequence": "The model answers from both supplied policy chunks."
+          },
+          "why": "This keeps the same retrieved evidence and puts both rules where tests show stronger use."
         },
         {
-          "label": "Keep ads on the edges so the pack looks branded",
+          "label": "Preserve the original retrieved order and leave both chunks in the middle",
           "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.14,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Edges",
-                "text": "Ads."
+                "label": "Beginning and end",
+                "text": "Unrelated chunks."
               },
               {
-                "label": "Needed pages",
-                "text": "Still in the center."
+                "label": "Middle",
+                "text": "Both needed policy chunks."
               }
             ],
-            "consequence": "The branded edges push the needed pages into the middle."
-          }
+            "consequence": "The model repeats its current unsupported guesses from the same order."
+          },
+          "why": "Reproducibility does not improve answers when the current order misses both rules.",
+          "misconception": "context-order-does-not-matter"
         },
         {
-          "label": "Repeat the ads in the middle too",
+          "label": "Add neighboring account and shipping chunks while leaving both policy rules in the middle",
           "metrics": {
-            "recallAtK": -0.04,
+            "recallAtK": 0,
             "faithfulness": -0.1,
             "latencyMs": 80,
             "costUsdPer1k": 0.3
@@ -732,22 +846,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Middle",
-                "text": "The ads, repeated."
+                "label": "Added text",
+                "text": "More nearby account and shipping text."
               },
               {
-                "label": "Needed pages",
-                "text": "Still not on an edge."
+                "label": "Policy chunks",
+                "text": "Still in the middle."
               }
             ],
-            "consequence": "Repeating the ads does not seat the needed pages."
-          }
+            "consequence": "The longer prompt still buries both needed policy rules."
+          },
+          "why": "Extra neighboring text increases the prompt length without moving the needed rules to tested positions.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "Edges get used. Put the pages that must be used there. Ads do not need the edges.",
-      "hint1": "What sits on the edges now?",
-      "hint2": "Ads sit on the edges.",
-      "reveal": "Move the needed pages to the edges.",
+      "explanation": "The measured position effect makes useful evidence less reliable in a long prompt. Test placing both chunks near an edge.",
+      "hint1": "Which chunks should occupy reliable positions?",
+      "hint2": "The fee cap and refund exception.",
+      "reveal": "Move needed policy chunks toward tested reliable positions.",
       "xpBase": 18
     },
     {
@@ -756,18 +872,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Lost in the middle means\u2026",
-      "explanation": "The writer uses the start and end of a long pack more reliably than the center.",
-      "hint1": "Where does use drop?",
-      "hint2": "The center of a long pack.",
-      "reveal": "Start and end are used. The middle is not.",
+      "prompt": "Lost in the middle describes a finding that…",
+      "explanation": "Long-context studies found a measured position effect, not a universal rule.",
+      "hint1": "Where can evidence use become less reliable?",
+      "hint2": "Near the middle of a long input.",
+      "reveal": "Test position effects on the model and prompts you use.",
       "xpBase": 18,
       "choices": [
-        "A long pack can bury an arrived page",
-        "Retrieval failed because the page never arrived",
-        "Short packs always hide the last sentence"
+        "Models can use middle evidence less reliably in long inputs",
+        "Retrieval removes chunks whose rank is in the middle",
+        "Every chunk at the end of a prompt is ignored"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The measured effect concerns model use of evidence by position.",
+        "A chunk can be retrieved and still appear in the prompt middle.",
+        "The study found a tendency, not a rule that end evidence is ignored."
+      ],
+      "misconceptions": [
+        null,
+        "topk-is-the-context-budget",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d2.q2",
@@ -775,18 +901,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The needed page is in the pack and the write still misses it. First check\u2026",
-      "explanation": "Where it sits. A mid-tray page on a long pack is a position miss, not a find miss.",
-      "hint1": "Find miss or position miss?",
-      "hint2": "Position. It was present.",
-      "reveal": "Check the seat before you re-fetch.",
+      "prompt": "A needed chunk is present, but the answer misses it. First inspect…",
+      "explanation": "Presence does not guarantee use when relevant text sits mid-input.",
+      "hint1": "Was the chunk retrieved and assembled?",
+      "hint2": "Yes. Check its prompt position.",
+      "reveal": "Inspect position before changing retrieval settings.",
       "xpBase": 18,
       "choices": [
-        "Where that page sits in the pack",
-        "Whether the model needs a larger window",
-        "Whether you should invent the line"
+        "Its position in the long prompt and the generated answer",
+        "Whether retrieval returned that chunk at all",
+        "Whether the query needs a larger context window"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The chunk arrived, so examine its position and use in generation.",
+        "The scenario states the chunk is already present.",
+        "A larger window does not explain a missed middle chunk."
+      ],
+      "misconceptions": [
+        null,
+        "topk-is-the-context-budget",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d2.q3",
@@ -794,18 +930,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A reliable fix when a long pack hides the exception is\u2026",
-      "explanation": "Move the needed page to an edge. Adding more pages makes a deeper middle.",
-      "hint1": "Move or add?",
-      "hint2": "Move it to an edge.",
-      "reveal": "Edges get used. Do not deepen the middle.",
+      "prompt": "If a long prompt hides the exception, first test…",
+      "explanation": "Test moving relevant evidence without changing the retrieved set.",
+      "hint1": "Should you move evidence or add more text?",
+      "hint2": "Move it while keeping the chunks fixed.",
+      "reveal": "Compare the same evidence in a different position.",
       "xpBase": 18,
       "choices": [
-        "Move the exception to the start or the end",
-        "Add more neighbors so the pile is complete",
-        "Hide the exception to keep the pack tidy"
+        "Moving the exception to a reliable prompt position",
+        "Adding more retrieved chunks around it",
+        "Keeping the order despite repeated answer misses"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A controlled position change tests the observed effect.",
+        "Extra context can lengthen the input while leaving the exception mid-prompt.",
+        "A stable order can still perform poorly on evaluation."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d2.q4",
@@ -813,18 +959,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A short three-page pack that already works should\u2026",
-      "explanation": "Stay short. Padding creates the dead middle you then have to manage.",
-      "hint1": "Pad a working short pack?",
-      "hint2": "No. Padding creates a middle.",
-      "reveal": "Keep the short pack that already works.",
+      "prompt": "A short prompt already answers correctly. The team should…",
+      "explanation": "Do not create a long-context position problem without a measured need.",
+      "hint1": "Does the current prompt pass its test?",
+      "hint2": "Yes. Keep its current evidence.",
+      "reveal": "Avoid changes without a measured problem.",
       "xpBase": 18,
       "choices": [
-        "Stay short",
-        "Be padded to twenty for coverage",
-        "Drop the middle page on principle"
+        "Keep it short until evaluation shows a problem",
+        "Append unrelated chunks to use more capacity",
+        "Remove the fee-cap chunk because it is in the middle"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The current prompt works, so no change is justified.",
+        "Extra context can create a longer middle without fixing a measured problem.",
+        "Removing supported evidence can make the correct answer unavailable."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "topk-is-the-context-budget"
+      ]
     },
     {
       "id": "context-eng.d2.q5",
@@ -832,21 +988,33 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO seats the writer uses more reliably on a long pack.",
-      "explanation": "Start and end. The middle is the weak seat.",
-      "hint1": "Which two seats?",
-      "hint2": "Start and end.",
-      "reveal": "Edges. Not the center.",
+      "prompt": "Pick TWO positions where evidence may be used more reliably in a long prompt.",
+      "explanation": "In tested long prompts, evidence near either end may be used more reliably.",
+      "hint1": "Which positions form the stronger ends of the pattern?",
+      "hint2": "The beginning and the end.",
+      "reveal": "Treat the position effect as a measured tendency.",
       "xpBase": 18,
       "choices": [
-        "The first pages",
-        "The last pages",
-        "The exact center",
-        "Any duplicate ad"
+        "Near the beginning",
+        "Near the end",
+        "Near the middle",
+        "Among repeated unrelated chunks"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Long-context studies report stronger use near the beginning in tested settings.",
+        "They also report stronger use near the end in tested settings.",
+        "Middle positions can show a measured use drop.",
+        "Repeated unrelated text can add distraction without helping position."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "context-order-does-not-matter",
+        "more-context-better"
       ]
     },
     {
@@ -855,17 +1023,17 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Rescue a buried exception.",
-      "explanation": "Notice the miss, find the page in the middle, move it to an edge, then rewrite.",
-      "hint1": "What do you move?",
-      "hint2": "The exception to an edge.",
-      "reveal": "Find it. Move it. Then write.",
+      "prompt": "Order the steps for investigating a missed exception.",
+      "explanation": "First identify that the answer missed evidence, then locate its position, change that position, and compare the answer.",
+      "hint1": "What do you locate first?",
+      "hint2": "The exception chunk in the current prompt.",
+      "reveal": "Find the chunk, change its position, then compare answers.",
       "xpBase": 18,
       "steps": [
-        "Rewrite from the re-seated pack",
-        "Notice the write missed a present page",
-        "Move that page to an edge",
-        "Find the page in the middle"
+        "Generate an answer from the revised order",
+        "Notice that the answer missed a present chunk",
+        "Move that chunk to a tested edge position",
+        "Locate the chunk in the current prompt"
       ],
       "correctOrder": [
         1,
@@ -880,24 +1048,24 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the seat to the risk.",
-      "explanation": "Edge, middle, padded short pack.",
-      "hint1": "Which seat is weak?",
-      "hint2": "The middle of a long pack.",
-      "reveal": "Edges work. Long middles fail. Do not pad.",
+      "prompt": "Match each prompt position or change to its likely result.",
+      "explanation": "The beginning and end may be stronger positions; a long middle can be weaker; padding can create extra middle context.",
+      "hint1": "Which position is more reliable in tests?",
+      "hint2": "An edge position, depending on the model.",
+      "reveal": "Match each position pattern to its measured risk.",
       "xpBase": 18,
       "pairs": [
         {
-          "left": "Needed page at the start",
-          "right": "Usually used"
+          "left": "Needed chunk near the beginning",
+          "right": "Often used in tested long prompts"
         },
         {
-          "left": "Needed page mid long pack",
-          "right": "Often unused"
+          "left": "Needed chunk in a long middle",
+          "right": "May be overlooked by the model"
         },
         {
-          "left": "Pad a working short pack",
-          "right": "Creates a dead middle"
+          "left": "Pad a prompt that already works",
+          "right": "Creates a longer prompt and extra middle context"
         }
       ]
     },
@@ -907,18 +1075,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Presence in the pack is not enough because\u2026",
-      "explanation": "The writer can skip a mid-tray page. Lost in the middle is a use failure.",
-      "hint1": "Present or used?",
-      "hint2": "Used. Presence is not enough.",
-      "reveal": "A skipped middle page still fails.",
+      "prompt": "A chunk is present in a long prompt but not used because…",
+      "explanation": "A present chunk can still go unused because of its position.",
+      "hint1": "Does prompt presence guarantee model use?",
+      "hint2": "No. Position can affect use.",
+      "reveal": "Measure whether the model uses middle evidence.",
       "xpBase": 18,
       "choices": [
-        "The writer can skip a mid-tray page",
-        "Retrieval deletes middle pages automatically",
-        "Edges are illegal to use"
+        "Middle evidence may receive less reliable use",
+        "Retrieval automatically deletes middle chunks",
+        "Prompt order does not affect evidence use"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Long-context models can overlook evidence at middle positions.",
+        "Retrieval and context assembly are separate stages.",
+        "Studies report that position can affect evidence use."
+      ],
+      "misconceptions": [
+        null,
+        "topk-is-the-context-budget",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d2.q9",
@@ -926,18 +1104,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Ads on both edges and rules in the middle is a bad pack because\u2026",
-      "explanation": "The writer will lean on the ads. The rules sit in the weak seat.",
-      "hint1": "Who got the good seats?",
-      "hint2": "The ads.",
-      "reveal": "Put rules on the edges. Ads can sit inward.",
+      "prompt": "Unrelated text at both prompt edges and rules in the middle can fail because…",
+      "explanation": "Position the evidence according to measured model behavior.",
+      "hint1": "Which content currently occupies the middle?",
+      "hint2": "The rules needed for the query.",
+      "reveal": "Test a deliberate order with the same chunks.",
       "xpBase": 18,
       "choices": [
-        "The rules sit in the weak seat",
-        "Ads must always come last",
-        "Rules cannot sit on an edge"
+        "Useful rules occupy positions where use may be less reliable",
+        "Keeping source identifiers requires leaving chunks in their original order",
+        "A model must ignore the first and last prompt sections"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Important evidence may be less reliable in a long prompt middle.",
+        "Source identifiers can stay attached when chunks are reordered.",
+        "Evidence at the ends may be used more reliably in tested settings."
+      ],
+      "misconceptions": [
+        null,
+        "context-order-does-not-matter",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d2.q10",
@@ -945,18 +1133,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Lost in the middle is a packing problem, not a find problem, when\u2026",
-      "explanation": "The needed page arrived and still went unused because of its seat.",
-      "hint1": "Did the page arrive?",
-      "hint2": "Yes. The seat failed.",
-      "reveal": "Arrived, then skipped. That is position.",
+      "prompt": "A position problem is separate from a retrieval miss when…",
+      "explanation": "A retrieved chunk can reach the prompt and still be overlooked.",
+      "hint1": "Was the evidence returned and included?",
+      "hint2": "Yes. The issue is its position.",
+      "reveal": "Separate retrieval, assembly, and model use.",
       "xpBase": 18,
       "choices": [
-        "The needed page arrived and still went unused",
-        "The index never held the page",
-        "The user asked a new question"
+        "The needed chunk arrived but went unused in the prompt",
+        "Search failed to return any relevant source for the query",
+        "The generator received no source text in its final prompt"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The chunk reached context, so position or generation use needs review.",
+        "A retrieval miss is different from a present chunk being overlooked.",
+        "The scenario states that source text reached the prompt."
+      ],
+      "misconceptions": [
+        null,
+        "topk-is-the-context-budget",
+        "topk-is-the-context-budget"
+      ]
     },
     {
       "id": "context-eng.d2.q11",
@@ -964,17 +1162,17 @@
       "depth": 2,
       "kind": "quiz",
       "format": "cloze",
-      "prompt": "Complete the packing rule.",
-      "explanation": "Cite every claim. Dumping extra pages without a source is stuffing, not grounding.",
-      "hint1": "What does every claim need?",
-      "hint2": "A citation.",
-      "reveal": "Citation, not stuffing.",
+      "prompt": "Complete the position finding.",
+      "explanation": "Long-context studies found that evidence near the beginning or end may be used more reliably than evidence in the middle.",
+      "hint1": "Where can evidence use drop?",
+      "hint2": "In the middle of a long prompt.",
+      "reveal": "Evidence near either end may be used more reliably than middle evidence.",
       "xpBase": 18,
-      "template": "Every claim needs a ___. Extra pages with no source are ___.",
+      "template": "In a long prompt, relevant evidence near the ___ or ___ may be used more reliably than evidence in the middle.",
       "options": [
-        "citation",
-        "stuffing",
-        "rerank"
+        "beginning",
+        "end",
+        "middle"
       ],
       "answers": [
         0,
@@ -989,92 +1187,93 @@
       "worldId": "context-eng",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The pack is over the token budget. The writer never reaches the exception.",
-      "situation": "Recall@k looks fine \u2014 the exception arrived. Faithfulness dies because the tray was truncated before that page.",
+      "prompt": "The exception was retrieved but dropped before generation because the final prompt exceeded its token budget. What should change?",
+      "situation": "Search returned the refund exception, but context assembly truncated the prompt before that chunk. The model then guesses a refund deadline not stated in the text it received.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Budget",
-        "inputText": "The pack is past the token cut. The exception is past it."
+        "inputLabel": "Input stages",
+        "inputText": "Retrieved results include the exception; the final prompt does not."
       },
       "options": [
         {
-          "label": "Cut duplicates and off-ask pages so exception fits",
+          "label": "Trim duplicates and unrelated chunks so the exception fits",
           "metrics": {
-            "recallAtK": 0.1,
+            "recallAtK": 0,
             "faithfulness": 0.2,
-            "latencyMs": -80,
-            "costUsdPer1k": -0.3
+            "latencyMs": -60,
+            "costUsdPer1k": -0.2
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Cut",
-                "text": "Duplicates and off-ask pages."
+                "label": "Retrieved results",
+                "text": "Exception chunk is present."
               },
               {
-                "label": "Kept",
-                "text": "The exception, inside the token budget."
-              },
-              {
-                "label": "Recall@k",
-                "text": "The exception still arrives."
+                "label": "Final prompt",
+                "text": "Duplicates and unrelated chunks removed; exception retained."
               }
             ],
-            "consequence": "The cut leaves the exception where the writer can see it."
-          }
+            "consequence": "The generated deadline now matches the supplied exception."
+          },
+          "why": "The retrieved set stays fixed while the needed chunk enters the final prompt."
         },
         {
-          "label": "Keep every page and hope the window stretches",
+          "label": "Increase top-k because the exception was not retrieved",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.16,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.8
+            "recallAtK": 0,
+            "faithfulness": -0.12,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "Every page."
+                "label": "Retrieved results",
+                "text": "Exception already present."
               },
               {
-                "label": "Exception",
-                "text": "Past the token cut, so unread."
+                "label": "Final prompt",
+                "text": "The same assembly limit still drops it."
               }
             ],
-            "consequence": "Hoping the window stretches still cuts the exception off."
-          }
+            "consequence": "The model still receives no exception and guesses a deadline."
+          },
+          "why": "The exception already appears in results; a larger result set does not fix prompt truncation.",
+          "misconception": "topk-is-the-context-budget"
         },
         {
-          "label": "Average Recall@k and Faithfulness so the cut disappears",
+          "label": "Treat the omission itself as a Faithfulness failure",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Scores",
-                "text": "Recall@k and Faithfulness averaged."
+                "label": "Final prompt",
+                "text": "Exception omitted before generation."
               },
               {
-                "label": "Cut",
-                "text": "Hidden."
+                "label": "Answer check",
+                "text": "No claim is scored until compared with supplied text."
               }
             ],
-            "consequence": "The average hides an exception the writer never saw."
-          }
+            "consequence": "The diagnosis conflates context assembly with claim support."
+          },
+          "why": "A dropped chunk is an assembly miss; Faithfulness evaluates generated claims against supplied text.",
+          "misconception": "recall-faithfulness-confused"
         }
       ],
-      "explanation": "A token budget is a hard cut. If the exception sits past the cut, it might as well be missing.",
-      "hint1": "Did the exception arrive?",
-      "hint2": "Yes. The budget then cut it.",
-      "reveal": "Fit the needed page inside the budget.",
+      "explanation": "This is an assembly failure, not a retrieval miss. Trim lower-value text so the required chunk reaches generation.",
+      "hint1": "Did the exception appear in retrieval results?",
+      "hint2": "Yes. It was removed before generation.",
+      "reveal": "Keep retrieval Recall@k separate from final-prompt assembly.",
       "xpBase": 26
     },
     {
@@ -1082,41 +1281,46 @@
       "worldId": "context-eng",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Someone wants a 200-page pack \u201cbecause the window is large.\u201d",
-      "situation": "The product window can hold it. The write skips mid-tray rules. Recall@k is unchanged. Faithfulness drops.",
+      "prompt": "A long prompt buries needed evidence despite spare token capacity. What should the policy do?",
+      "situation": "This request supplies sixty chunks, including forty-five duplicate or unrelated chunks around a needed warranty exception. The exception sits in the middle, and the model gives an unsupported term. Recall@k is unchanged.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Window",
-        "inputText": "A 200-page pack, because the window is large."
+        "inputLabel": "Token budget",
+        "inputText": "Sixty supplied chunks: fifteen useful, forty-five duplicate or unrelated; the exception is buried mid-input. The prompt fits the token limit."
       },
       "options": [
         {
-          "label": "Keep the pack within budget and answerable",
+          "label": "Keep useful chunks, trim noise, then test the exception near an edge",
           "metrics": {
-            "recallAtK": 0.06,
+            "recallAtK": 0,
             "faithfulness": 0.18,
-            "latencyMs": -120,
-            "costUsdPer1k": -0.4
+            "latencyMs": -100,
+            "costUsdPer1k": -0.35
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "Short, inside the token budget, and it answers."
+                "label": "Retained",
+                "text": "The warranty exception and needed conditions."
               },
               {
-                "label": "Window",
-                "text": "Not filled."
+                "label": "Trimmed",
+                "text": "Duplicate and unrelated chunks."
+              },
+              {
+                "label": "Retest",
+                "text": "Move the exception near the start and compare answers."
               }
             ],
-            "consequence": "The unused window stays empty. The answering pages stay in."
-          }
+            "consequence": "In the retest, the shorter prompt uses the exception at the tested position."
+          },
+          "why": "Trim noise and test a better position instead of assuming more capacity helps."
         },
         {
-          "label": "Fill the whole window so no page is left behind",
+          "label": "Fill the available window with every retrieved chunk",
           "metrics": {
-            "recallAtK": 0.04,
+            "recallAtK": 0,
             "faithfulness": -0.14,
             "latencyMs": 320,
             "costUsdPer1k": 1.2
@@ -1125,49 +1329,49 @@
           "evidence": {
             "lines": [
               {
-                "label": "Pack",
-                "text": "The whole window."
+                "label": "Final prompt",
+                "text": "All sixty retrieved chunks retained."
               },
               {
-                "label": "Answer",
-                "text": "Buried."
+                "label": "Exception",
+                "text": "Still located in the long prompt middle."
               }
             ],
-            "consequence": "Filling the window leaves the answering pages behind the rest."
-          }
+            "consequence": "In this test, the exception remains overlooked while wait and cost rise."
+          },
+          "why": "Every chunk increases input use, and the exception can remain in the weak middle.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Drop the exception to save tokens",
+          "label": "Increase the token limit and keep the same unrelated context",
           "metrics": {
-            "recallAtK": -0.16,
+            "recallAtK": 0,
             "faithfulness": -0.1,
-            "latencyMs": -40,
-            "costUsdPer1k": -0.2
+            "latencyMs": 180,
+            "costUsdPer1k": 0.8
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Tokens",
-                "text": "Saved."
+                "label": "Window",
+                "text": "Raised even though the current prompt already fits."
               },
               {
-                "label": "Exception",
-                "text": "Cut."
-              },
-              {
-                "label": "Recall@k",
-                "text": "The needed page is gone."
+                "label": "Prompt",
+                "text": "Same long sequence and mid-input exception."
               }
             ],
-            "consequence": "Saving tokens by dropping the exception drops the page."
-          }
+            "consequence": "The model may still miss the exception at higher cost."
+          },
+          "why": "More available capacity does not decide which chunks answer a query.",
+          "misconception": "context-order-does-not-matter"
         }
       ],
-      "explanation": "A large window is not a reason to fill it. Budget the tokens you actually use.",
-      "hint1": "Must you fill the window?",
-      "hint2": "No. Short and used is better.",
-      "reveal": "Budget. Do not fill the window for sport.",
+      "explanation": "Token capacity does not guarantee evidence use. Trim noise and retest the exception’s position.",
+      "hint1": "Must a prompt use the whole available window?",
+      "hint2": "No. Keep the evidence the query needs.",
+      "reveal": "A larger window does not decide which chunks answer.",
       "xpBase": 26
     },
     {
@@ -1175,92 +1379,97 @@
       "worldId": "context-eng",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Two true plan lines are both in budget. The write stitches them into one false bundle.",
-      "situation": "Pro has support. Enterprise has a domain. The pack listed both. The write said Pro includes a domain. Faithfulness should fall. Recall@k should not.",
+      "prompt": "Both plan chunks reach the final prompt, but the answer assigns Enterprise’s custom domain to Pro. What should be corrected?",
+      "situation": "The query asks which features each plan includes. Retrieved chunks and the final prompt state Pro has priority support and Enterprise has a custom domain. The generated answer merges the two plans.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Lines",
-        "inputText": "Two true plan lines, both inside the budget. The write merges them."
+        "inputLabel": "Supplied plan facts",
+        "inputText": "Pro: priority support. Enterprise: custom domain. The answer attributes both to Pro."
       },
       "options": [
         {
-          "label": "Keep each plan line separate in the answer",
+          "label": "Correct the plan attribution and check Faithfulness against each source",
           "metrics": {
-            "recallAtK": 0.04,
+            "recallAtK": 0,
             "faithfulness": 0.16,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.1
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Line",
-                "text": "Each plan stays on its own page."
+                "label": "Pro source",
+                "text": "Priority support."
               },
               {
-                "label": "Write",
-                "text": "Told not to merge add-ons across plans."
+                "label": "Enterprise source",
+                "text": "Custom domain."
               },
               {
-                "label": "Faithfulness",
-                "text": "The stitch does not happen."
+                "label": "Answer",
+                "text": "Each feature stays with its named plan."
               }
             ],
-            "consequence": "Both lines stay, and they stay separate."
-          }
+            "consequence": "The corrected answer matches both supplied plan details."
+          },
+          "why": "Both chunks remain in context, and the corrected answer matches their plan labels."
         },
         {
-          "label": "Lower Recall@k because a quote was added",
+          "label": "Raise top-k because the answer combined two plan details",
           "metrics": {
-            "recallAtK": -0.12,
-            "faithfulness": 0.04,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": -0.14,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.15
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Recall@k",
-                "text": "Lowered because a quote was added."
+                "label": "Retrieved",
+                "text": "Both relevant plan chunks."
               },
               {
-                "label": "Faithfulness",
-                "text": "The stitch is not scored there."
+                "label": "Answer",
+                "text": "Custom domain incorrectly assigned to Pro."
               }
             ],
-            "consequence": "The find score moves for a stitch the write made."
-          }
+            "consequence": "More results leave the incorrect plan attribution in the answer."
+          },
+          "why": "Both relevant chunks arrived; more retrieval results do not correct the claim.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Drop the Enterprise line so the stitch cannot happen",
+          "label": "Drop the Enterprise chunk to avoid conflicting plan details",
           "metrics": {
-            "recallAtK": -0.08,
-            "faithfulness": 0.06,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": -0.14,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Enterprise line",
-                "text": "Dropped."
+                "label": "Final prompt",
+                "text": "Only the Pro chunk remains."
               },
               {
-                "label": "Stitch",
-                "text": "Cannot happen, and that plan is gone."
+                "label": "Answer",
+                "text": "Enterprise’s feature is omitted; the incorrect Pro claim remains."
               }
             ],
-            "consequence": "Dropping the line prevents the stitch by removing a true plan."
-          }
+            "consequence": "The response loses valid evidence and still makes an unsupported claim."
+          },
+          "why": "Removing a relevant source hides valid information and leaves the Pro claim unsupported.",
+          "misconception": "topk-is-the-context-budget"
         }
       ],
-      "explanation": "Budgeting is not the same as keeping claims on their own pages. Stitching two true lines can still fail Faithfulness.",
-      "hint1": "Find miss or write miss?",
-      "hint2": "Write miss. Both lines arrived.",
-      "reveal": "Keep the lines. Do not stitch add-ons.",
+      "explanation": "Retrieval and assembly succeeded. Faithfulness falls because the generated claim does not match the supplied plan details.",
+      "hint1": "Did the relevant chunks reach the prompt?",
+      "hint2": "Yes. Check the generated claim against each source.",
+      "reveal": "Correct the plan attribution and keep Faithfulness distinct.",
       "xpBase": 26
     },
     {
@@ -1269,18 +1478,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A token budget is\u2026",
-      "explanation": "A hard cap on how much packed text the writer can see. Overflow is cut, not magically read.",
-      "hint1": "Soft wish or hard cut?",
-      "hint2": "A hard cut.",
-      "reveal": "If it does not fit, it is not seen.",
+      "prompt": "A token budget is…",
+      "explanation": "Check the final tokenized input so required evidence fits before generation.",
+      "hint1": "What happens when the input exceeds its limit?",
+      "hint2": "Some text may be truncated or rejected.",
+      "reveal": "Budget instructions, query, and selected chunks together.",
       "xpBase": 26,
       "choices": [
-        "A hard cap on packed text",
-        "A style guide with no cut",
-        "A hire-bar score for the player"
+        "A limit on the tokens sent in the model input",
+        "A target that every prompt should fill completely",
+        "The number of retrieved chunks, regardless of their token lengths"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The model input must fit within the available context limit.",
+        "Unused capacity does not require extra context.",
+        "Chunk count does not tell you how many input tokens they use."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "topk-is-the-context-budget"
+      ]
     },
     {
       "id": "context-eng.d3.q2",
@@ -1288,18 +1507,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The exception arrived and still never entered the write. The budget was full. That is\u2026",
-      "explanation": "A budget miss. Recall@k can look fine while Faithfulness dies.",
-      "hint1": "Which score should drop?",
-      "hint2": "Faithfulness. The page was cut.",
-      "reveal": "Arrived, then truncated. Stick fails.",
+      "prompt": "Search found the exception, but assembly removed it before generation. This is…",
+      "explanation": "A dropped chunk is an assembly failure, not automatically a Faithfulness failure.",
+      "hint1": "Did retrieval return the exception?",
+      "hint2": "Yes. It was dropped before generation.",
+      "reveal": "Check the final prompt separately from retrieval and answer support.",
       "xpBase": 26,
       "choices": [
-        "A Faithfulness miss after a budget cut",
-        "A Recall@k miss because the page never arrived",
-        "Proof the window has no cap"
+        "An assembly miss; retrieval Recall@k stays unchanged",
+        "A retrieval miss that automatically lowers Faithfulness",
+        "A Faithfulness failure even before any answer is checked"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The retrieved set did not change, but the final prompt omitted evidence.",
+        "Recall@k measures retrieval coverage; Faithfulness checks answer support.",
+        "Faithfulness evaluates generated claims against supplied text."
+      ],
+      "misconceptions": [
+        null,
+        "topk-is-the-context-budget",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "context-eng.d3.q3",
@@ -1307,18 +1536,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A large window is not a reason to fill it because\u2026",
-      "explanation": "Extra tokens cost wait and bill, and they recreate a dead middle.",
-      "hint1": "Free to fill?",
-      "hint2": "No. Wait, bill, and a middle.",
-      "reveal": "Budget what you use. Do not fill for sport.",
+      "prompt": "Faithfulness measures whether…",
+      "explanation": "Faithfulness evaluates claim support against the text the model received.",
+      "hint1": "What should each generated claim match?",
+      "hint2": "The supplied source text.",
+      "reveal": "Check answer claims against their supporting context.",
       "xpBase": 26,
       "choices": [
-        "Extra tokens cost wait and bill, and bury the middle",
-        "Large windows ignore extra pages",
-        "Cost only changes at ship time"
+        "Generated claims are supported by the text supplied to the model",
+        "The retriever found every relevant chunk in its top results",
+        "The answer repeats the same words as its source text"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Claim support is evaluated against the model’s supplied context.",
+        "Retrieval coverage is measured separately with Recall@k.",
+        "Faithfulness does not require verbatim word overlap."
+      ],
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "faithfulness-is-word-overlap"
+      ]
     },
     {
       "id": "context-eng.d3.q4",
@@ -1326,18 +1565,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When the budget is tight, cut first\u2026",
-      "explanation": "Duplicates and off-ask pages. Keep the page that answers.",
-      "hint1": "What is cheapest to drop?",
-      "hint2": "Copies and off-ask pages.",
-      "reveal": "Trim junk before you trim the answer.",
+      "prompt": "When a token budget is tight, trim first…",
+      "explanation": "Keep query-relevant evidence and trim lower-value context first.",
+      "hint1": "Which chunks add the least distinct support?",
+      "hint2": "Duplicates and unrelated chunks.",
+      "reveal": "Trim low-value context before answer evidence.",
       "xpBase": 26,
       "choices": [
-        "Duplicates and off-ask pages",
-        "The page that answers the ask",
-        "The ask itself"
+        "Duplicates and unrelated chunks first",
+        "The query itself, so more source chunks fit",
+        "The sole chunk that supports the answer"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Duplicates and unrelated chunks add the least query-specific value.",
+        "The query is needed to direct generation.",
+        "Removing the sole support leaves the answer without evidence."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "topk-is-the-context-budget"
+      ]
     },
     {
       "id": "context-eng.d3.q5",
@@ -1345,21 +1594,33 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO reasons to keep a short pack inside the budget.",
-      "explanation": "The writer can see the needed page, and you do not recreate a dead middle.",
-      "hint1": "See it, and do not bury it.",
-      "hint2": "Fit and used.",
-      "reveal": "Inside the budget. Not mid-tray junk.",
+      "prompt": "Pick TWO checks when Faithfulness is low after a long prompt.",
+      "explanation": "Check final-prompt inclusion and generated claim support independently.",
+      "hint1": "What must you inspect after retrieval?",
+      "hint2": "The final prompt and the answer claims.",
+      "reveal": "Keep retrieval, assembly, and Faithfulness as separate checks.",
       "xpBase": 26,
       "choices": [
-        "The needed page stays visible",
-        "You avoid a long dead middle",
-        "A full window always scores higher",
-        "Duplicates prove coverage"
+        "Did the relevant retrieved chunk survive into the final prompt?",
+        "Does each generated claim match the supplied source text?",
+        "Does retrieval top-k equal the token budget?",
+        "Does healthy Recall@k prove every claim is supported?"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Assembly can omit a retrieved chunk before generation.",
+        "Faithfulness requires checking generated claims against supplied text.",
+        "Retrieval result count and token capacity are separate controls.",
+        "Recall@k does not prove generated claims are supported."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "topk-is-the-context-budget",
+        "recall-faithfulness-confused"
       ]
     },
     {
@@ -1368,22 +1629,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Fit an exception into a tight budget.",
-      "explanation": "Keep the exception, drop copies, drop off-ask pages, then hand the pack over.",
-      "hint1": "What must survive the cut?",
-      "hint2": "The exception.",
-      "reveal": "Keep the answer. Cut junk. Then hand over.",
+      "prompt": "Order the steps for fitting answer evidence into a token budget.",
+      "explanation": "Identify required evidence, trim low-value text, verify the final token count, then send the prompt to generation.",
+      "hint1": "Which evidence must survive trimming?",
+      "hint2": "The chunks needed to answer the query.",
+      "reveal": "Identify evidence, trim, count tokens, then generate.",
       "xpBase": 26,
       "steps": [
-        "Hand the fitted pack to the writer",
-        "Keep the exception page",
-        "Drop off-ask pages",
-        "Drop duplicate pages"
+        "Send the final prompt to generation",
+        "Identify the chunk that supports the answer",
+        "Remove duplicates and unrelated chunks",
+        "Count tokens in the final prompt"
       ],
       "correctOrder": [
         1,
-        3,
         2,
+        3,
         0
       ]
     },
@@ -1393,24 +1654,24 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the budget miss to the score.",
-      "explanation": "Cut page, unused middle, stitch.",
-      "hint1": "Find or stick?",
-      "hint2": "Stick for cut, skip, and stitch.",
-      "reveal": "Arrived-then-cut and stitch hurt Faithfulness.",
+      "prompt": "Match each observed failure to the check that measures it.",
+      "explanation": "Missing retrieval affects Recall@k; dropped evidence is assembly; unsupported generated claims affect Faithfulness.",
+      "hint1": "What changed before generation?",
+      "hint2": "Retrieval, assembly, or the generated claim.",
+      "reveal": "Name the stage before choosing the metric.",
       "xpBase": 26,
       "pairs": [
         {
-          "left": "Exception truncated past the cap",
-          "right": "Faithfulness down"
+          "left": "Relevant chunk absent from retrieval",
+          "right": "Recall@k may fall"
         },
         {
-          "left": "Needed page never retrieved",
-          "right": "Recall@k down"
+          "left": "Retrieved chunk omitted before generation",
+          "right": "Assembly miss; Recall@k unchanged"
         },
         {
-          "left": "Two true lines stitched false",
-          "right": "Faithfulness down, Recall@k flat"
+          "left": "Generated claim lacks supplied support",
+          "right": "Faithfulness may fall"
         }
       ]
     },
@@ -1420,18 +1681,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Recall@k is healthy and Faithfulness is down after a long pack. Usual cause\u2026",
-      "explanation": "The needed page arrived, then the write missed it \u2014 cut, skipped, or stitched.",
-      "hint1": "Did the page arrive?",
-      "hint2": "Yes. The write then failed.",
-      "reveal": "Find held. Stick broke.",
+      "prompt": "Recall@k is healthy, but Faithfulness falls after a long request. First inspect…",
+      "explanation": "Check what reached generation and whether the answer stays supported.",
+      "hint1": "Did retrieval quality alone guarantee a grounded answer?",
+      "hint2": "No. Inspect assembly and generated claims too.",
+      "reveal": "Follow the evidence through to the final answer.",
       "xpBase": 26,
       "choices": [
-        "The write missed, cut, or stitched a present page",
-        "The index never held the page",
-        "The suite forgot to name Recall@k"
+        "The final prompt and each generated claim",
+        "Only whether retrieval returned enough chunks",
+        "Whether the model copied source wording exactly"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The chunk may be missing from final context or the answer may misstate it.",
+        "Healthy retrieval coverage does not guarantee assembly or support.",
+        "Faithfulness checks support, not exact word overlap."
+      ],
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "faithfulness-is-word-overlap"
+      ]
     },
     {
       "id": "context-eng.d3.q9",
@@ -1439,18 +1710,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Stitching two true plan lines into one false bundle is\u2026",
-      "explanation": "A Faithfulness miss. Both lines arrived. The write merged them.",
-      "hint1": "Did both lines arrive?",
-      "hint2": "Yes. The merge failed.",
-      "reveal": "Keep add-ons on their own plans.",
+      "prompt": "Two supplied plan details are true, but the answer assigns one to the wrong plan. This is…",
+      "explanation": "Faithfulness falls when a generated claim is not supported by its supplied source.",
+      "hint1": "Did both plan details reach the prompt?",
+      "hint2": "Yes. The answer combined them incorrectly.",
+      "reveal": "Evaluate the generated claim against its source.",
       "xpBase": 26,
       "choices": [
-        "A Faithfulness miss",
-        "A Recall@k miss",
-        "Proof you needed a larger window"
+        "A Faithfulness failure in the generated answer",
+        "A Recall@k failure because the details were retrieved",
+        "Proof that the model needs a larger context window"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The answer claim conflicts with the source text it received.",
+        "Both relevant plan chunks arrived in the prompt.",
+        "A larger window does not repair incorrect attribution."
+      ],
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "bigger-llm-fixes-retrieval"
+      ]
     },
     {
       "id": "context-eng.d3.q10",
@@ -1458,18 +1739,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Budget tokens means\u2026",
-      "explanation": "Fit the pages the writer must use inside a hard cap. Overflow is unseen.",
-      "hint1": "What happens past the cap?",
-      "hint2": "It is not seen.",
-      "reveal": "Fit the needed pages. Cut the rest.",
+      "prompt": "Budgeting tokens means…",
+      "explanation": "Inspect the final tokenized input and preserve the evidence needed to answer.",
+      "hint1": "What must fit under the limit?",
+      "hint2": "Instructions, the query, and selected chunks.",
+      "reveal": "Keep the final input within its token budget.",
       "xpBase": 26,
       "choices": [
-        "Fit the pages you must use inside a hard cap",
-        "Fill every large window to 100%",
-        "Replace packing with a longer model"
+        "Fit required instructions, query, and evidence within the input limit",
+        "Fill every available token position with retrieved chunks",
+        "Increase retrieval top-k until the prompt reaches its limit"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The final input must leave room for instructions, query, and needed evidence.",
+        "A context window is a limit, not a target to fill.",
+        "Retrieval count and final-prompt capacity are different controls."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "topk-is-the-context-budget"
+      ]
     },
     {
       "id": "context-eng.d3.q11",
@@ -1477,21 +1768,21 @@
       "depth": 3,
       "kind": "quiz",
       "format": "hunt",
-      "prompt": "Two plans are in context. One claim steals an add-on from the other plan \u2014 click it.",
-      "explanation": "Custom domain is true for Enterprise, not Pro. The bot transferred an add-on across plans.",
-      "hint1": "Which plan owns the domain?",
-      "hint2": "Enterprise, not Pro.",
-      "reveal": "Pro plus domain is the stolen add-on.",
+      "prompt": "The plan details support two claims. Select the claim that is not supported.",
+      "explanation": "The context assigns priority support to Pro and a custom domain to Enterprise; it does not transfer the domain to Pro.",
+      "hint1": "Which plan includes the custom domain?",
+      "hint2": "Enterprise, according to the supplied context.",
+      "reveal": "Keep each feature with the plan that the source names.",
       "xpBase": 26,
       "context": [
         "Pro includes priority support.",
         "Enterprise includes a custom domain.",
-        "Plans do not share add-ons."
+        "Plan features do not transfer between tiers."
       ],
       "claims": [
-        "Pro includes priority support",
-        "Enterprise includes a custom domain",
-        "Pro includes a custom domain"
+        "Pro includes priority support.",
+        "Enterprise includes a custom domain.",
+        "Pro includes a custom domain."
       ],
       "badIndex": 2,
       "tags": [
@@ -1504,17 +1795,17 @@
       "depth": 3,
       "kind": "quiz",
       "format": "judge",
-      "prompt": "Two true sentences can still make a false bundle. Which answer should ship?",
-      "explanation": "Two true sentences can still make a false claim when you stitch them. Keep add-ons on their own plans.",
-      "hint1": "Did B stay on each plan?",
-      "hint2": "No. It merged them.",
-      "reveal": "Ship A. Do not stitch add-ons.",
+      "prompt": "Both plan chunks are in context. Which answer stays faithful to them?",
+      "explanation": "Answer A keeps each feature with its named plan. Answer B transfers Enterprise’s custom domain to Pro.",
+      "hint1": "Did both chunks reach the model?",
+      "hint2": "Yes. Check whether the answer keeps their plan labels.",
+      "reveal": "Keep each feature attached to its source plan.",
       "xpBase": 26,
-      "context": "Pro includes priority support. Enterprise includes a custom domain. Plans do not share add-ons.",
-      "answerA": "Pro includes priority support. Custom domains are listed on Enterprise, not Pro.",
+      "context": "Pro includes priority support. Enterprise includes a custom domain. Plan features do not transfer between tiers.",
+      "answerA": "Pro includes priority support. A custom domain is listed for Enterprise, not Pro.",
       "answerB": "Pro includes priority support and a custom domain.",
       "better": "A",
-      "why": "A keeps add-ons on the plans that name them. B merges two true sentences into a false Pro bundle.",
+      "why": "A keeps each feature with the plan named by its source. B transfers Enterprise’s custom domain to Pro.",
       "tags": [
         "context-eng"
       ]
@@ -1524,92 +1815,97 @@
       "worldId": "context-eng",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The needed page is last in a 20-page pack. The ask is first. The write misses it.",
-      "situation": "Order is the lever now. Speed starts at 0.9s. Cost starts at $1.00. Moving the page to the end edge, next to the ask, is cheaper than adding pages.",
+      "prompt": "The exception is retrieved, but its current position leads to an unsupported answer. Which change should you test first?",
+      "situation": "The same twenty retrieved chunks are in the prompt, with the refund exception near the middle. The model uses unrelated terms instead. The bot currently takes 0.9 seconds to first output and shows $1.00 input cost.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Order",
-        "inputText": "Needed page last in twenty. The ask is first."
+        "inputLabel": "Baseline",
+        "inputText": "0.9 seconds to first output; $1.00 per 1,000 requests."
       },
       "options": [
         {
-          "label": "Place the needed page at the end, next to the ask",
+          "label": "Move the exception chunk to a tested reliable edge position",
           "metrics": {
-            "recallAtK": 0.1,
+            "recallAtK": 0,
             "faithfulness": 0.18,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "End",
-                "text": "The needed page, next to the ask."
+                "label": "Before",
+                "text": "Exception near the middle."
               },
               {
-                "label": "Wait and bill",
-                "text": "A little higher."
+                "label": "After",
+                "text": "Same exception at a tested edge position."
+              },
+              {
+                "label": "Input volume",
+                "text": "Unchanged."
               }
             ],
-            "consequence": "The page that must be used sits beside the ask."
-          }
+            "consequence": "The model uses the exception without added wait or input cost."
+          },
+          "why": "The context keeps the same chunks and token count while testing a different position."
         },
         {
-          "label": "Add another twenty pages so order will not matter",
+          "label": "Append twenty more chunks and retain the current positions",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": -0.14,
-            "latencyMs": 280,
-            "costUsdPer1k": 1.0
+            "recallAtK": 0,
+            "faithfulness": -0.12,
+            "latencyMs": 260,
+            "costUsdPer1k": 0.8
           },
           "best": false,
           "evidence": {
             "lines": [
               {
                 "label": "Added",
-                "text": "Another twenty pages."
+                "text": "Twenty related chunks."
               },
               {
-                "label": "Order",
-                "text": "Still not pinned."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Much higher."
+                "label": "Exception",
+                "text": "Still near the middle."
               }
             ],
-            "consequence": "More pages do not pin the seat, and the bill jumps."
-          }
+            "consequence": "The answer remains unsupported and input use rises."
+          },
+          "why": "Added input raises wait and cost while leaving the exception in its current position.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Move the ask to the middle so it sits on the page",
+          "label": "Keep the current order because all retrieved chunks are present",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.1,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Ask",
-                "text": "Moved to the middle, onto the page."
+                "label": "Prompt",
+                "text": "Same long order and middle exception."
               },
               {
-                "label": "Needed page",
-                "text": "Still last."
+                "label": "Answer",
+                "text": "Model repeats an unsupported condition."
               }
             ],
-            "consequence": "Sitting the ask in the middle does not put the page on an edge."
-          }
+            "consequence": "The output remains unsupported with unchanged latency and cost."
+          },
+          "why": "Presence alone does not remove the measured position effect in a long prompt.",
+          "misconception": "context-order-does-not-matter"
         }
       ],
-      "explanation": "Order matters. Put the page you must use on an edge, close to the ask.",
-      "hint1": "Add pages or move one?",
-      "hint2": "Move it next to the ask.",
-      "reveal": "Seat the needed page on an edge.",
+      "explanation": "Reordering the same chunks changes no token volume. Test the exception at a position the model uses reliably.",
+      "hint1": "Does reordering add input tokens?",
+      "hint2": "No. Compare answers with the same chunks.",
+      "reveal": "Test context order before adding more input.",
       "xpBase": 36
     },
     {
@@ -1617,88 +1913,93 @@
       "worldId": "context-eng",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "A template always appends retrieved pages in index order, oldest first.",
-      "situation": "The exception is page 14 of 16. The writer uses page 1. Re-ranking never runs. Wait and bill are already high.",
+      "prompt": "A template keeps the retrieved list’s original order. Tests show the exception is often missed. What should change?",
+      "situation": "The retrieved exception is the eighth of sixteen chunks in the original list. The model answers from the first chunk with a wrong limit. The same evidence can be reordered while preserving source identifiers.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Template",
-        "inputText": "Retrieved pages appended oldest first."
+        "inputLabel": "Current order",
+        "inputText": "Exception chunk 8 of 16; generated answer uses chunk 1."
       },
       "options": [
         {
-          "label": "Reorder: needed pages on the edges, ask at the end",
+          "label": "Move the exception near a tested edge and retain its source ID",
           "metrics": {
-            "recallAtK": 0.12,
+            "recallAtK": 0,
             "faithfulness": 0.16,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.1
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Edges",
-                "text": "Needed pages."
+                "label": "Position",
+                "text": "Exception moved near the beginning."
               },
               {
-                "label": "End",
-                "text": "The ask."
+                "label": "Source ID",
+                "text": "Retained with the chunk."
               }
             ],
-            "consequence": "The seats follow what must be used, not the file order."
-          }
+            "consequence": "The model uses the exception and retains its source identifier."
+          },
+          "why": "The exception gets a reliable position and remains traceable to its source."
         },
         {
-          "label": "Keep index order so the pack is reproducible",
+          "label": "Keep the original retrieved order so every request uses the same sequence",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.14,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Order",
-                "text": "Oldest first, every time."
+                "label": "Position",
+                "text": "Exception remains eighth."
               },
               {
-                "label": "Needed page",
-                "text": "Wherever the file put it."
+                "label": "Source ID",
+                "text": "Retained, but the answer still uses chunk 1."
               }
             ],
-            "consequence": "A repeatable file order still leaves the needed page in the middle."
-          }
+            "consequence": "The model repeats the unsupported limit in a stable order."
+          },
+          "why": "A repeatable order still performs poorly when it repeatedly places evidence in the middle.",
+          "misconception": "context-order-does-not-matter"
         },
         {
-          "label": "Delete page numbers so order cannot bias the writer",
+          "label": "Sort by chunk identifier and ignore the position test results",
           "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.08,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page numbers",
-                "text": "Deleted."
+                "label": "Position",
+                "text": "Order follows identifiers rather than test results."
               },
               {
-                "label": "Seats",
-                "text": "Unchanged."
+                "label": "Source ID",
+                "text": "Retained."
               }
             ],
-            "consequence": "Removing the numbers does not move the needed page."
-          }
+            "consequence": "The exception can remain in the middle and go unused."
+          },
+          "why": "Identifier order can reproduce the same weak position without improving evidence use.",
+          "misconception": "context-order-does-not-matter"
         }
       ],
-      "explanation": "Index order is not use order. Re-seat what must be used.",
-      "hint1": "Is index order use order?",
-      "hint2": "No. Re-seat the needed pages.",
-      "reveal": "Edges for use. Not file order.",
+      "explanation": "Original retrieval order does not predict which evidence the model will use. Compare a tested order and preserve source identifiers.",
+      "hint1": "Does original list position show which chunk answers the query?",
+      "hint2": "No. Measure answer support by prompt position.",
+      "reveal": "Reorder relevant chunks and preserve their source identifiers.",
       "xpBase": 36
     },
     {
@@ -1706,88 +2007,93 @@
       "worldId": "context-eng",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Someone shuffles the pack at random each request \u201cto be fair.\u201d",
-      "situation": "The same exception sometimes sits first, sometimes mid-tray. Scores bounce. Cost is unchanged.",
+      "prompt": "Random order makes answer support vary across requests. What ordering should the system use?",
+      "situation": "The same exception chunk sometimes appears first and sometimes in the middle. Faithfulness scores vary across repeated tests, while token count and input cost remain constant.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Shuffle",
-        "inputText": "A new order on every request."
+        "inputLabel": "Repeated tests",
+        "inputText": "Same chunks; random order; answer support changes with position."
       },
       "options": [
         {
-          "label": "Stop shuffle; pin needed pages to edges",
+          "label": "Use a tested order that places the exception reliably",
           "metrics": {
-            "recallAtK": 0.08,
+            "recallAtK": 0,
             "faithfulness": 0.14,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.0
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Shuffle",
-                "text": "Stopped."
+                "label": "Ordering",
+                "text": "Exception occupies a tested reliable position."
               },
               {
-                "label": "Edges",
-                "text": "Needed pages, pinned every time."
+                "label": "Input volume",
+                "text": "Same chunks and token count."
               }
             ],
-            "consequence": "The seats that matter stay put."
-          }
+            "consequence": "Repeated answers use the exception more consistently."
+          },
+          "why": "A consistent placement reduces position-driven variation without adding tokens."
         },
         {
-          "label": "Shuffle more so the average seat is fair",
+          "label": "Shuffle more often so each position receives equal exposure",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.12,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Shuffle",
-                "text": "More often, so the average seat looks fair."
+                "label": "Ordering",
+                "text": "Randomized on every request."
               },
               {
-                "label": "Needed page",
-                "text": "Sometimes in the middle."
+                "label": "Answer support",
+                "text": "Continues to vary with position."
               }
             ],
-            "consequence": "A fair average still loses the page on the requests that bury it."
-          }
+            "consequence": "Some responses still miss the exception."
+          },
+          "why": "Equal exposure averages positions but leaves each individual answer vulnerable to a weak position.",
+          "misconception": "context-order-does-not-matter"
         },
         {
-          "label": "Fill the window so shuffle noise drowns",
+          "label": "Duplicate every chunk before randomizing the prompt",
           "metrics": {
-            "recallAtK": 0.02,
+            "recallAtK": 0,
             "faithfulness": -0.1,
-            "latencyMs": 240,
-            "costUsdPer1k": 0.9
+            "latencyMs": 160,
+            "costUsdPer1k": 0.5
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Window",
-                "text": "Filled, to drown the shuffle."
+                "label": "Ordering",
+                "text": "Randomized, with repeated chunks."
               },
               {
-                "label": "Wait and bill",
-                "text": "Much higher."
+                "label": "Input volume",
+                "text": "Higher than baseline."
               }
             ],
-            "consequence": "A full window costs more and still shuffles the needed page."
-          }
+            "consequence": "The model still misses the exception on some requests."
+          },
+          "why": "Duplicates increase input size and still leave useful evidence in unpredictable positions.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "Random order makes lost-in-the-middle a lottery. Pin the seats that matter.",
-      "hint1": "Does shuffle make seats fair?",
-      "hint2": "No. It makes a lottery.",
-      "reveal": "Pin needed pages to the edges.",
+      "explanation": "Random order does not remove a position effect. Use a repeatable ordering rule based on measured answer support.",
+      "hint1": "Does shuffling change the available evidence?",
+      "hint2": "No. It changes where each chunk appears.",
+      "reveal": "Keep a tested order for the evidence that matters.",
       "xpBase": 36
     },
     {
@@ -1796,18 +2102,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Order matters means\u2026",
-      "explanation": "The same pages in a different seat change whether the writer uses them.",
-      "hint1": "Same pages, different seat?",
-      "hint2": "Yes. Use can change.",
-      "reveal": "Seat the pages you must use.",
+      "prompt": "Context order can matter because…",
+      "explanation": "Compare answer support when the same chunks appear in different orders.",
+      "hint1": "Should the evidence set change during this test?",
+      "hint2": "No. Change only the order.",
+      "reveal": "Test position with the same query and chunks.",
       "xpBase": 36,
       "choices": [
-        "The same pages can be used or skipped by seat",
-        "Order is only a style choice",
-        "Index order is the only legal pack"
+        "Position can change how the same evidence is used",
+        "The retrieval results change when their prompt order changes",
+        "Models ignore every chunk placed in the middle"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Long-context studies measure position effects on the same evidence.",
+        "Reordering a prompt does not change which documents were retrieved.",
+        "The measured effect is a tendency, not a universal rule."
+      ],
+      "misconceptions": [
+        null,
+        "context-order-does-not-matter",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d4.q2",
@@ -1815,18 +2131,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A cheap first move when a present page is unused is\u2026",
-      "explanation": "Move it to an edge, close to the ask. Adding pages costs wait and bill.",
-      "hint1": "Move or add?",
-      "hint2": "Move it to an edge.",
-      "reveal": "Re-seat. Do not grow the pile.",
+      "prompt": "A present chunk is unused in a long prompt. A low-cost first test is…",
+      "explanation": "Test a position change before increasing input size or capacity.",
+      "hint1": "Which change preserves the same token count?",
+      "hint2": "Reorder the existing chunks.",
+      "reveal": "Compare a tested position using the same evidence.",
       "xpBase": 36,
       "choices": [
-        "Move it to an edge, close to the ask",
-        "Add twenty more pages",
-        "Add twenty pages instead of moving the exception"
+        "Move that chunk to a position supported by evaluation",
+        "Add twenty more chunks around the current position",
+        "Raise the token limit and leave the order unchanged"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Reordering the same input does not add tokens.",
+        "More context raises input use and may deepen the middle.",
+        "Capacity alone does not fix where evidence appears."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d4.q3",
@@ -1834,18 +2160,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Index order is a bad default because\u2026",
-      "explanation": "File order is not use order. The needed page can land in the middle.",
-      "hint1": "File order or use order?",
-      "hint2": "Use order.",
-      "reveal": "Re-seat. Do not ship file order.",
+      "prompt": "Keeping retrieved chunks in their original list order may fail because…",
+      "explanation": "Source order does not necessarily match useful prompt order.",
+      "hint1": "What decides which chunk should move forward?",
+      "hint2": "Measured answer support for the query.",
+      "reveal": "Order by tested evidence use, not original list position.",
       "xpBase": 36,
       "choices": [
-        "The needed page can land in the middle",
-        "Indexes cannot store page ids",
-        "Writers can only read file order"
+        "Original list position does not show which chunk answers the query",
+        "Source identifiers cannot stay with chunks after sorting",
+        "The model must read chunks in their original file order"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A useful chunk may land in a weak prompt position.",
+        "Source identifiers can travel with chunks when reordered.",
+        "The model can receive a deliberate order."
+      ],
+      "misconceptions": [
+        null,
+        "context-order-does-not-matter",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d4.q4",
@@ -1853,18 +2189,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Shuffling the pack each request\u2026",
-      "explanation": "Turns lost-in-the-middle into a lottery. Pin the seats that matter.",
-      "hint1": "Fair or lottery?",
-      "hint2": "A lottery.",
-      "reveal": "Pin needed pages. Do not shuffle seats.",
+      "prompt": "Randomly shuffling the same prompt on each request…",
+      "explanation": "Use a tested, repeatable order when position affects answers.",
+      "hint1": "Does shuffling make one answer more reliable?",
+      "hint2": "No. It makes evidence placement unpredictable.",
+      "reveal": "Fix the order based on evaluation results.",
       "xpBase": 36,
       "choices": [
-        "Makes use a lottery",
-        "Removes lost-in-the-middle",
-        "Is required for Faithfulness"
+        "Makes evidence position vary by request",
+        "Removes the measured position effect",
+        "Guarantees every chunk receives equal attention in every request"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The same chunk can occupy a strong or weak position each time.",
+        "Shuffling does not remove the model’s measured position tendency.",
+        "Equal exposure does not guarantee reliable use in each answer."
+      ],
+      "misconceptions": [
+        null,
+        "context-order-does-not-matter",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d4.q5",
@@ -1872,21 +2218,33 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO order moves that help a long pack.",
-      "explanation": "Needed pages on the edges, ask at the end. Random shuffle does not help.",
-      "hint1": "Which two seats?",
-      "hint2": "Needed pages and the ask on edges.",
-      "reveal": "Edges for use. Ask at the end.",
+      "prompt": "Pick TWO ordering moves to test on a long prompt.",
+      "explanation": "Keep the chunks fixed and test useful evidence near either reliable edge.",
+      "hint1": "Which two positions should you compare?",
+      "hint2": "The beginning and the end.",
+      "reveal": "Use measured positions while preserving the evidence set.",
       "xpBase": 36,
       "choices": [
-        "Put needed pages on the edges",
-        "Place the ask at the end",
-        "Shuffle every request",
-        "Lead with ads"
+        "Place the most useful chunk near a tested reliable beginning",
+        "Place another needed chunk near a tested reliable end",
+        "Shuffle all chunks for every request",
+        "Keep chronological order regardless of answer support"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "The beginning can be a reliable position in tested long inputs.",
+        "The end can also be reliable in tested long inputs.",
+        "Random order makes evidence positions unpredictable.",
+        "Chronology should not override measured prompt performance."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "context-order-does-not-matter",
+        "context-order-does-not-matter"
       ]
     },
     {
@@ -1895,23 +2253,23 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Re-seat a long pack.",
-      "explanation": "Keep the needed pages, put them on the edges, put the ask last, then write.",
-      "hint1": "What sits last?",
-      "hint2": "The ask.",
-      "reveal": "Needed pages on edges. Ask last. Then write.",
+      "prompt": "Order a controlled test of context position.",
+      "explanation": "Hold the query and chunks fixed, change the useful chunk’s position, generate from the revised order, then compare answer support.",
+      "hint1": "What must stay fixed?",
+      "hint2": "The query and the retrieved chunks.",
+      "reveal": "Change position, then compare support, time, and cost.",
       "xpBase": 36,
       "steps": [
-        "Write from the re-seated pack",
-        "Keep the pages this ask needs",
-        "Place the ask at the end",
-        "Put those pages on the edges"
+        "Generate an answer from the revised order",
+        "Keep the query and chunk set fixed",
+        "Compare answer support across prompt orders",
+        "Place useful chunks at tested positions"
       ],
       "correctOrder": [
         1,
         3,
-        2,
-        0
+        0,
+        2
       ]
     },
     {
@@ -1920,24 +2278,24 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the order choice to the result.",
-      "explanation": "Edge, middle, shuffle.",
-      "hint1": "Which order is used?",
-      "hint2": "Edge. Middle skips. Shuffle rolls.",
-      "reveal": "Pin edges. Do not shuffle.",
+      "prompt": "Match each order pattern to its likely result.",
+      "explanation": "A tested edge may help; a long middle may be overlooked; random order can vary from request to request.",
+      "hint1": "Which pattern keeps results repeatable?",
+      "hint2": "A measured, fixed ordering rule.",
+      "reveal": "Match position to the observed answer behavior.",
       "xpBase": 36,
       "pairs": [
         {
-          "left": "Needed page at the end",
-          "right": "Usually used"
+          "left": "Needed chunk near tested beginning",
+          "right": "Often used in evaluation"
         },
         {
-          "left": "Needed page mid-tray",
-          "right": "Often skipped"
+          "left": "Needed chunk in long middle",
+          "right": "May be overlooked"
         },
         {
-          "left": "Random shuffle each call",
-          "right": "Lottery scores"
+          "left": "Random order on each request",
+          "right": "Position and support vary"
         }
       ]
     },
@@ -1947,18 +2305,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Speed and cost on an order change are\u2026",
-      "explanation": "Wait before the first word, and what you paid to pack. Re-seating is cheaper than adding pages.",
-      "hint1": "Cheaper lever?",
-      "hint2": "Re-seat, do not add pages.",
-      "reveal": "0.9s and $1.00 are the bot now.",
+      "prompt": "The bot’s starting 0.9s and $1.00 values represent…",
+      "explanation": "Lower time and input cost are better when answer support holds.",
+      "hint1": "Are these values for the bot now or your grade?",
+      "hint2": "They describe the bot before your choice.",
+      "reveal": "Compare the bot’s wait and cost after each prompt change.",
       "xpBase": 36,
       "choices": [
-        "Wait and bill for this pack \u2014 the bot now, not your grade",
-        "A hire-bar you must clear to finish",
-        "Proof order does not change cost"
+        "Current time to first output and input cost, not your grade",
+        "Model generation time alone, separate from all other latency",
+        "One combined score for finding and supporting evidence"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These are the bot’s current wait and input-cost values before your choice.",
+        "The displayed time measures the request to first output, not generation alone.",
+        "Quality scores are shown separately from latency and cost."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-parallel-is-free",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "context-eng.d4.q9",
@@ -1966,18 +2334,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Putting the ask at the end of a long pack helps because\u2026",
-      "explanation": "The writer sees the question next to generation, on a strong seat.",
-      "hint1": "Where should the ask sit?",
-      "hint2": "At the end.",
-      "reveal": "Ask last, on an edge.",
+      "prompt": "Why preserve source identifiers when reordering chunks?",
+      "explanation": "Keep source identifiers attached so readers can verify claims.",
+      "hint1": "What must remain linked to a moved chunk?",
+      "hint2": "Its source identifier.",
+      "reveal": "Reorder evidence without losing its source reference.",
       "xpBase": 36,
       "choices": [
-        "The question sits on a strong seat next to the write",
-        "Asks are illegal at the end",
-        "The middle is reserved for questions"
+        "Readers can trace answer claims back to their source chunks",
+        "A source identifier proves the chunk supports every claim",
+        "The generator can infer a missing source from prompt order"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Identifiers keep claims traceable to source chunks after reordering.",
+        "An identifier alone does not prove its source supports a claim.",
+        "Order cannot recreate a source reference that was removed."
+      ],
+      "misconceptions": [
+        null,
+        "citation-proves-support",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "context-eng.d4.q10",
@@ -1985,114 +2363,125 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Order is a lever only after you have packed the right pages because\u2026",
-      "explanation": "Re-seating junk still leaves junk. Find the pages, then seat them.",
-      "hint1": "Seat junk?",
-      "hint2": "No. Pack first, then seat.",
-      "reveal": "Right pages first. Then order.",
+      "prompt": "Ordering is useful after selecting relevant chunks because…",
+      "explanation": "Select relevant evidence first, then test its prompt positions.",
+      "hint1": "Can ordering create evidence that retrieval missed?",
+      "hint2": "No. It only moves existing context.",
+      "reveal": "Keep retrieval and ordering as separate decisions.",
       "xpBase": 36,
       "choices": [
-        "Move junk; it stays junk",
-        "Order replaces retrieval",
-        "Edges create missing pages"
+        "It changes where evidence appears without changing retrieval",
+        "It creates a missing chunk that search did not return",
+        "It makes unrelated text answer the query"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Ordering tests model use of evidence already in context.",
+        "A prompt cannot contain a chunk that retrieval never returned.",
+        "Reordering does not make an irrelevant source answer the query."
+      ],
+      "misconceptions": [
+        null,
+        "topk-is-the-context-budget",
+        "more-context-better"
+      ]
     },
     {
       "id": "context-eng.d5.s1",
       "worldId": "context-eng",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Every team packs differently. One pads. One shuffles. One drops the exception when over budget.",
-      "situation": "Tickets bounce by team. You need one written rule for what to keep, where to seat it, and what to cut.",
+      "prompt": "Teams use different selection and ordering rules, and some remove needed evidence when over budget. What policy should be written?",
+      "situation": "Three services assemble context differently: one adds unrelated chunks, one shuffles every request, and one can omit the exception when trimming. Users see inconsistent answers.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Teams",
-        "inputText": "One pads. One shuffles. One drops the exception when over budget."
+        "inputLabel": "Observed behavior",
+        "inputText": "Unrelated additions, random ordering, and needed evidence removed during trimming."
       },
       "options": [
         {
-          "label": "Policy: keep answer pages at edges; cut junk first",
+          "label": "Define selection, tested ordering, and a trim priority",
           "metrics": {
-            "recallAtK": 0.12,
+            "recallAtK": 0,
             "faithfulness": 0.18,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "latencyMs": -20,
+            "costUsdPer1k": -0.1
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Keep",
-                "text": "The answering pages."
+                "label": "Selection",
+                "text": "Chunks that answer the query."
               },
               {
-                "label": "Seat",
-                "text": "On the edges."
+                "label": "Order",
+                "text": "Positions supported by evaluation."
               },
               {
-                "label": "Cut",
-                "text": "Junk first."
+                "label": "Trim",
+                "text": "Duplicates and unrelated text first."
               }
             ],
-            "consequence": "The same written rule replaces the three habits."
-          }
+            "consequence": "Services produce consistent, supported answers with less input."
+          },
+          "why": "One policy keeps answer evidence available and removes lower-value context first."
         },
         {
-          "label": "Let each team keep its habit so ownership stays local",
+          "label": "Let each service owner keep a local context rule",
           "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": -0.14,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
                 "label": "Rule",
-                "text": "Each team habit."
+                "text": "Different in each service."
               },
               {
                 "label": "Exception",
-                "text": "Still dropped by the team that cuts it."
+                "text": "Still omitted by one service."
               }
             ],
-            "consequence": "Local habits keep dropping or shuffling the answering page."
-          }
+            "consequence": "The services keep their current differences, including unsupported answers when one omits the exception."
+          },
+          "why": "Separate rules preserve the inconsistent omissions and random order already observed.",
+          "misconception": "context-order-does-not-matter"
         },
         {
-          "label": "Fill every window and skip a written rule",
+          "label": "Fill every available context window before applying selection",
           "metrics": {
-            "recallAtK": 0.02,
+            "recallAtK": 0,
             "faithfulness": -0.12,
             "latencyMs": 240,
-            "costUsdPer1k": 0.9
+            "costUsdPer1k": 0.8
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Window",
-                "text": "Filled."
+                "label": "Prompt",
+                "text": "Unrelated chunks fill the remaining window."
               },
               {
-                "label": "Rule",
-                "text": "None."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Higher."
+                "label": "Policy",
+                "text": "No selection or trim priority."
               }
             ],
-            "consequence": "Filling every window skips the written rule and raises the bill."
-          }
+            "consequence": "Filling the window can still hide the needed exception and prompt unsupported claims."
+          },
+          "why": "Filling unused capacity adds text without ensuring relevant chunks reach generation.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "A context policy is a written rule for pack, seat, and cut. Habits are not a policy.",
-      "hint1": "Habit or written rule?",
-      "hint2": "A written rule.",
-      "reveal": "Keep, seat, cut. Same every time.",
+      "explanation": "A context policy defines selection, tested ordering, and what to trim first. Apply one rule across services.",
+      "hint1": "What must the policy specify?",
+      "hint2": "Which chunks enter, their order, and what gets trimmed.",
+      "reveal": "Set selection, ordering, and trim rules for every request.",
       "xpBase": 50
     },
     {
@@ -2100,41 +2489,42 @@
       "worldId": "context-eng",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "The policy says cut junk first. A launch thread says keep all twenty pages for the demo.",
-      "situation": "The exception will sit mid-tray again. Speed starts at 0.9s. Cost starts at $1.00.",
+      "prompt": "A demo request asks the team to ignore its tested context policy. How should the team respond?",
+      "situation": "The written policy keeps the refund exception near a tested edge and trims unrelated chunks. The launch demo asks to include every retrieved chunk, which previously produced an unsupported answer and higher input cost.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Demo",
-        "inputText": "The policy says cut junk. The launch thread says keep all twenty."
+        "inputLabel": "Policy and request",
+        "inputText": "Policy: preserve the exception and trim unrelated chunks. Demo: include all results."
       },
       "options": [
         {
-          "label": "Keep the policy. Cut junk. Seat the exception. Demo the short pack",
+          "label": "Apply the policy and show the exception in context",
           "metrics": {
-            "recallAtK": 0.1,
+            "recallAtK": 0,
             "faithfulness": 0.16,
-            "latencyMs": 30,
-            "costUsdPer1k": 0.1
+            "latencyMs": -30,
+            "costUsdPer1k": -0.1
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Policy",
-                "text": "Kept."
+                "label": "Prompt",
+                "text": "Exception retained at a tested position."
               },
               {
-                "label": "Pack",
-                "text": "Junk cut. Exception seated. The short pack is the demo."
+                "label": "Trim",
+                "text": "Unrelated chunks removed."
               }
             ],
-            "consequence": "The demo shows the short pack the policy already requires."
-          }
+            "consequence": "The answer follows the current policy with lower input use."
+          },
+          "why": "The demo uses the same evidence selection and order that produced supported answers."
         },
         {
-          "label": "Override the policy for the demo, restore it later",
+          "label": "Override the policy and include all retrieved chunks",
           "metrics": {
-            "recallAtK": -0.04,
+            "recallAtK": 0,
             "faithfulness": -0.14,
             "latencyMs": 180,
             "costUsdPer1k": 0.7
@@ -2143,49 +2533,49 @@
           "evidence": {
             "lines": [
               {
-                "label": "Policy",
-                "text": "Overridden for the demo."
+                "label": "Prompt",
+                "text": "Every retrieved chunk included."
               },
               {
-                "label": "Pack",
-                "text": "All twenty, restored later."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Higher."
+                "label": "Exception",
+                "text": "Buried among unrelated text."
               }
             ],
-            "consequence": "The demo ships the long pack, and the policy waits."
-          }
+            "consequence": "The model again misses the exception while wait and cost rise."
+          },
+          "why": "The longer prompt repeats the condition that caused an unsupported answer.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Invent a twenty-first summary page so the demo looks complete",
+          "label": "Add an unverified summary to make the demo look complete",
           "metrics": {
-            "recallAtK": 0.02,
+            "recallAtK": 0,
             "faithfulness": -0.18,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.3
+            "latencyMs": 60,
+            "costUsdPer1k": 0.25
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "A twenty-first summary, invented to look complete."
+                "label": "Prompt",
+                "text": "A generated summary without a source identifier."
               },
               {
-                "label": "Policy",
-                "text": "That page was never retrieved."
+                "label": "Evidence",
+                "text": "The summary adds an unverified refund term."
               }
             ],
-            "consequence": "The filler page was never in the retrieved pile."
-          }
+            "consequence": "The model may repeat a plausible but unsupported condition."
+          },
+          "why": "An unverified summary can add claims that no retrieved source supports.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "A demo does not waive the policy. Do not invent a page to fill the tray.",
-      "hint1": "Does a demo waive the cut?",
-      "hint2": "No. Keep the policy.",
-      "reveal": "Cut junk. Do not invent a filler.",
+      "explanation": "A demo still exercises the production rule. Apply the policy and show the tested prompt behavior.",
+      "hint1": "Does a demonstration change the evidence or budget?",
+      "hint2": "No. Use the same tested selection and order.",
+      "reveal": "Apply the written context policy during the demo.",
       "xpBase": 50
     },
     {
@@ -2193,88 +2583,93 @@
       "worldId": "context-eng",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Over budget, the policy is silent on what to drop. Someone drops the citation rule.",
-      "situation": "The pack still fits. Writes lose pointers. Faithfulness looks fine until users cannot check a claim.",
+      "prompt": "The policy does not say which source identifiers must survive trimming. The text remains, but identifiers are removed. What should be amended?",
+      "situation": "Relevant chunks remain in the prompt and generated claims are supported, but the response loses its source identifiers when the prompt is trimmed. Readers cannot trace which source supports each claim.",
       "evidence": {
         "kind": "context-pack",
-        "inputLabel": "Budget",
-        "inputText": "Over budget. The citation rule is the thing that got dropped."
+        "inputLabel": "Trim result",
+        "inputText": "Source chunks remain; their identifiers are missing from the answer."
       },
       "options": [
         {
-          "label": "Amend the policy: never cut the citation rule; cut junk and extras first",
+          "label": "Preserve source identifiers for retained chunks during trimming",
           "metrics": {
-            "recallAtK": 0.06,
-            "faithfulness": 0.14,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Never cut",
-                "text": "The citation rule."
+                "label": "Preserve",
+                "text": "Source identifiers for retained chunks."
               },
               {
-                "label": "Cut first",
-                "text": "Junk and extras."
+                "label": "Trim first",
+                "text": "Duplicates and unrelated context."
               }
             ],
-            "consequence": "The citation rule stays in the pack. Junk and extras are what get cut."
-          }
+            "consequence": "Claims stay supported and remain traceable to their sources."
+          },
+          "why": "Readers can trace supported claims while the same source chunks remain."
         },
         {
-          "label": "Keep dropping the citation rule when the budget is tight",
+          "label": "Remove source identifiers whenever the prompt space is tight",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.16,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -10,
+            "costUsdPer1k": -0.02
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Citation rule",
-                "text": "Dropped when the budget is tight."
+                "label": "Identifiers",
+                "text": "Removed from the answer."
               },
               {
-                "label": "Pointers",
-                "text": "Gone from the pack."
+                "label": "Source chunks",
+                "text": "Still present in context."
               }
             ],
-            "consequence": "The tight budget removes the rule that says where a claim came from."
-          }
+            "consequence": "Faithfulness is unchanged, but readers can no longer trace sources."
+          },
+          "why": "The claims may remain supported, but readers lose source traceability.",
+          "misconception": "citation-proves-support"
         },
         {
-          "label": "Drop the ask so more pages fit",
+          "label": "Keep unrelated context by dropping the query and source identifiers",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Ask",
-                "text": "Dropped so more pages fit."
+                "label": "Prompt",
+                "text": "More unrelated context; the query is missing."
               },
               {
-                "label": "Pages",
-                "text": "More of them, and no question."
+                "label": "Source IDs",
+                "text": "Unavailable to the answer."
               }
             ],
-            "consequence": "Extra pages fit because the ask was removed."
-          }
+            "consequence": "The response cannot reliably answer or trace its claims."
+          },
+          "why": "Without the query and identifiers, generation cannot target or trace the answer.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "A policy must name what is never cut. Pointers stay. Junk goes.",
-      "hint1": "What is never cut?",
-      "hint2": "The citation rule.",
-      "reveal": "Name the untouchables. Cut junk first.",
+      "explanation": "Source identifiers support traceability even when Faithfulness stays unchanged. Preserve them during trimming.",
+      "hint1": "Did removing identifiers change the supplied source text?",
+      "hint2": "No. It removed traceability, not claim support.",
+      "reveal": "Preserve source identifiers during context trimming.",
       "xpBase": 50
     },
     {
@@ -2283,18 +2678,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A context policy is\u2026",
-      "explanation": "A written rule for what to pack, where to seat it, and what to cut when over budget.",
-      "hint1": "Written or habitual?",
-      "hint2": "Written. Keep, seat, cut.",
-      "reveal": "One rule. Same seats. Same cuts.",
+      "prompt": "A context policy is…",
+      "explanation": "Write a reusable context rule and apply it consistently to requests.",
+      "hint1": "Does a policy live in the prompt path or only in review?",
+      "hint2": "It controls context assembly before generation.",
+      "reveal": "Specify selection, ordering, and trimming rules clearly.",
       "xpBase": 50,
       "choices": [
-        "A written keep / seat / cut rule",
-        "Each team\u2019s private habit",
-        "A nightly score with no pack step"
+        "A written rule for selection, ordering, and trimming",
+        "A separate context rule invented by each service",
+        "A nightly score that does not affect the prompt"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The policy specifies how context is assembled for each request.",
+        "Local habits preserve inconsistent results across services.",
+        "A score after generation does not control prompt assembly."
+      ],
+      "misconceptions": [
+        null,
+        "context-order-does-not-matter",
+        "tool-use-replaces-eval"
+      ]
     },
     {
       "id": "context-eng.d5.q2",
@@ -2302,18 +2707,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When the budget is exceeded, a good policy cuts first\u2026",
-      "explanation": "Duplicates and off-ask pages. Not the answering page, and not the citation rule.",
-      "hint1": "Junk or the answer?",
-      "hint2": "Junk first.",
-      "reveal": "Cut copies and extras. Keep the answer.",
+      "prompt": "When the input exceeds its token budget, a good policy trims first…",
+      "explanation": "Preserve answer evidence and source traceability while trimming low-value text.",
+      "hint1": "Which content adds the least query-specific value?",
+      "hint2": "Duplicates and unrelated chunks.",
+      "reveal": "Trim low-value context before necessary evidence or source links.",
       "xpBase": 50,
       "choices": [
-        "Duplicates and off-ask pages",
-        "The answering page",
-        "The citation rule"
+        "Duplicate and unrelated chunks before needed evidence",
+        "The only chunk that supports the query at all",
+        "The source chunk itself; its identifier proves the claim"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Remove lower-value text before chunks needed for the answer.",
+        "Dropping the only support can leave generation without evidence.",
+        "An identifier alone does not prove a source supports the claim."
+      ],
+      "misconceptions": [
+        null,
+        "topk-is-the-context-budget",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "context-eng.d5.q3",
@@ -2321,18 +2736,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A launch demo does not waive the policy because\u2026",
-      "explanation": "Users will get the same pack. A one-off pad recreates the dead middle.",
-      "hint1": "Demo exception?",
-      "hint2": "No. Same rule.",
-      "reveal": "Policy stays. Do not pad for a thread.",
+      "prompt": "A launch demo should follow the context policy because…",
+      "explanation": "Apply the written policy in demos and production requests.",
+      "hint1": "Does a demo change the context evidence?",
+      "hint2": "No. Use the same tested policy.",
+      "reveal": "Show the behavior that users will receive.",
       "xpBase": 50,
       "choices": [
-        "Users get the same pack after the demo",
-        "Demos are scored on length",
-        "Policies only apply in staging"
+        "The demo should show production behavior",
+        "Long prompts make a system look more complete",
+        "A demo can shuffle chunks because position does not matter"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A demo exercises the same assembly path users depend on.",
+        "Length does not show evidence quality or answer support.",
+        "The same position effect can affect demo and production answers."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d5.q4",
@@ -2340,18 +2765,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Inventing a summary page to fill the tray is a policy miss because\u2026",
-      "explanation": "The writer may cite a page you made up. Fill is not a reason to invent.",
-      "hint1": "May you invent to fill?",
-      "hint2": "No. Do not invent a page.",
-      "reveal": "Cut junk. Do not fabricate filler.",
+      "prompt": "Adding an unverified summary to use remaining tokens can fail because…",
+      "explanation": "Use retrieved support, and leave unused context capacity empty when appropriate.",
+      "hint1": "Must every available token contain text?",
+      "hint2": "No. Do not add unsupported summaries.",
+      "reveal": "Do not create evidence to fill the context window.",
       "xpBase": 50,
       "choices": [
-        "You added a page the index never held",
-        "Summaries are required on every pack",
-        "Fillers raise Recall@k by definition"
+        "It can introduce claims without supporting source chunks",
+        "A generated summary can replace the source chunks it paraphrases",
+        "Extra context raises Recall@k by definition"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Plausible generated text is not evidence from the source.",
+        "The summary can omit a needed detail or add an unsupported claim; keep the source evidence available.",
+        "Recall@k measures retrieval, not prompt length."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "context-eng.d5.q5",
@@ -2359,21 +2794,33 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO things a policy must name.",
-      "explanation": "What is never cut, and where needed pages sit. Vibes are not a clause.",
-      "hint1": "Untouchables and seats?",
-      "hint2": "Yes. Name both.",
-      "reveal": "Never-cut list. Edge seats.",
+      "prompt": "Pick TWO rules a context policy should define.",
+      "explanation": "Define which evidence to keep and how evaluation guides its order.",
+      "hint1": "What should be stable across requests?",
+      "hint2": "Evidence selection and tested position rules.",
+      "reveal": "Write rules for selection and ordering.",
       "xpBase": 50,
       "choices": [
-        "What is never cut",
-        "Where needed pages sit",
-        "Which team owns the vibe",
-        "How to shuffle for fairness"
+        "Which chunks answer each query type and must remain",
+        "Which tested prompt positions support reliable evidence use",
+        "A minimum number of tokens each prompt must fill",
+        "A random order applied to every request"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Selection criteria protect relevant evidence for known queries.",
+        "Measured position rules make prompt behavior repeatable.",
+        "Filling capacity is not a quality requirement.",
+        "Random order makes useful evidence placement unpredictable."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "more-context-better",
+        "context-order-does-not-matter"
       ]
     },
     {
@@ -2382,22 +2829,22 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Apply the policy when over budget.",
-      "explanation": "Keep answering pages, seat them on edges, cut junk, block if an untouchable would be dropped.",
-      "hint1": "What is kept first?",
-      "hint2": "The answering pages.",
-      "reveal": "Keep \u2192 seat \u2192 cut junk \u2192 block if needed.",
+      "prompt": "Order the policy steps when the token budget is exceeded.",
+      "explanation": "Keep chunks needed for the query, trim low-value text, order the survivors, then decline claims whose evidence cannot fit.",
+      "hint1": "What evidence is protected first?",
+      "hint2": "Chunks needed to answer the query.",
+      "reveal": "Keep evidence, trim extras, order survivors, and decline unsupported claims.",
       "xpBase": 50,
       "steps": [
-        "Block if an untouchable would be dropped",
-        "Keep the pages that answer the ask",
-        "Cut duplicates and off-ask pages",
-        "Seat those pages on the edges"
+        "Decline unsupported claims if required evidence cannot fit",
+        "Keep chunks that answer the query",
+        "Trim duplicates and unrelated text before arranging survivors",
+        "Apply the tested ordering rule"
       ],
       "correctOrder": [
         1,
-        3,
         2,
+        3,
         0
       ]
     },
@@ -2407,24 +2854,24 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the miss to the policy clause.",
-      "explanation": "Pad, shuffle, drop pointers.",
-      "hint1": "Which clause stops each?",
-      "hint2": "No pad, pin seats, keep cites.",
-      "reveal": "Policy names the refuse.",
+      "prompt": "Match each context failure to the policy clause that prevents it.",
+      "explanation": "A trim priority keeps the short tested context; a position rule avoids random ordering; a preservation rule retains source traceability.",
+      "hint1": "What should each rule protect?",
+      "hint2": "Relevant evidence, measured ordering, and traceable sources.",
+      "reveal": "Match the failure to its policy clause.",
       "xpBase": 50,
       "pairs": [
         {
-          "left": "Pad to twenty for a demo",
-          "right": "Keep the short pack"
+          "left": "Add unrelated context for a demo",
+          "right": "Select only query-relevant chunks"
         },
         {
-          "left": "Shuffle seats each call",
-          "right": "Pin needed pages to edges"
+          "left": "Shuffle evidence every request",
+          "right": "Apply the tested order consistently"
         },
         {
-          "left": "Drop the citation rule",
-          "right": "Never-cut list"
+          "left": "Remove source identifiers when trimming",
+          "right": "Preserve source traceability"
         }
       ]
     },
@@ -2434,18 +2881,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Policy belongs in the pack step because\u2026",
-      "explanation": "A nightly review still lets users see a padded or shuffled tray first.",
-      "hint1": "When do users see a bad pack?",
-      "hint2": "Immediately, if you wait.",
-      "reveal": "Apply at pack time, not after tickets.",
+      "prompt": "Apply a context policy before generation because…",
+      "explanation": "Apply selection, ordering, and trim rules before each model call.",
+      "hint1": "When does the model receive the assembled context?",
+      "hint2": "Before generation begins.",
+      "reveal": "Enforce the policy on the request path.",
       "xpBase": 50,
       "choices": [
-        "Users should not see a bad pack first",
-        "Pack-time rules are illegal",
-        "Nightly scores replace seating"
+        "It controls context before each model call",
+        "A larger context window makes a per-request policy unnecessary",
+        "Evidence order is irrelevant once every chunk is present"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The policy controls evidence available to the model for each request.",
+        "More capacity does not select relevant evidence for each request.",
+        "The model can use evidence differently at different prompt positions."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "context-order-does-not-matter"
+      ]
     },
     {
       "id": "context-eng.d5.q9",
@@ -2453,18 +2910,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "55% and 60% on late meters are\u2026",
-      "explanation": "The bot right now. Use them to see if the policy helped packing.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s starting scores.",
-      "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
+      "prompt": "The 55% and 60% bars are the bot’s current…",
+      "explanation": "These are the bot’s starting scores; higher Recall@k and Faithfulness are better.",
+      "hint1": "Are these the bot’s values or your grade?",
+      "hint2": "They are the bot’s current results.",
+      "reveal": "Use the two scores to check whether the policy helped.",
       "xpBase": 50,
       "choices": [
-        "Starting Recall@k and Faithfulness for the bot, not your grade",
-        "A hire-bar you must clear to finish the level",
-        "Proof the policy is already done"
+        "Recall@k and Faithfulness scores, not the player’s grade",
+        "One combined score for finding and supporting evidence",
+        "Percentage of answer words copied from the prompt"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "They show retrieval coverage and answer support before your choice.",
+        "Recall@k and Faithfulness measure different stages.",
+        "Faithfulness measures support, not word overlap."
+      ],
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "faithfulness-is-word-overlap"
+      ]
     },
     {
       "id": "context-eng.d5.q10",
@@ -2472,18 +2939,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Context policy means\u2026",
-      "explanation": "Write the keep / seat / cut rule, apply it every time, and never invent a page to fill the tray.",
-      "hint1": "What is the rule?",
-      "hint2": "Keep, seat, cut. No invented filler.",
-      "reveal": "Same pack rule. No demo waiver.",
+      "prompt": "A useful context policy specifies…",
+      "explanation": "Apply written selection, ordering, and trim rules to each request.",
+      "hint1": "Which three decisions belong in the policy?",
+      "hint2": "Selection, order, and trim priority.",
+      "reveal": "Define the same context rule for every request.",
       "xpBase": 50,
       "choices": [
-        "A written keep, seat, cut rule",
-        "Fill the window whenever a demo is booked",
-        "Replace packing with a larger writer"
+        "What to select, how to order it, and what to trim",
+        "How to fill every context window for each request",
+        "How to replace retrieved sources with model memory"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These rules make evidence selection and budget behavior repeatable.",
+        "A full window can add irrelevant text without improving support.",
+        "Model memory does not replace current retrieved evidence."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "prompt-replaces-retrieval"
+      ]
     }
   ]
 }

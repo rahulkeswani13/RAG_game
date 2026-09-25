@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getWorld } from '../src/content'
 import glossary from '../src/content/glossary.json'
 import { SPELLBOOK } from '../src/content/spellbook'
+import { passed } from '../src/game/engine/scoring'
 
 const KID = /kite|dragon|toy-room|lemonade|roaring|story robot|storybook|sandwich|fox lose|picture day|friendship map|toy shelf|new kid|dinosaurs sit|classmates|eats them|hides them under|pages get lonely|purple/i
 const NEXT_WORLD = /ragas|colbert|maxsim|matryoshka|\bmrl\b|lost.in.the.middle|lost middle|\bnomic\b|text-embedding-3|rankgpt|listwise|gold set|llm-as-judge|lost middle|acl filter|tenant filter/i
@@ -106,5 +107,20 @@ describe('World 7 play items stay adult and altitude-scoped', () => {
       expect(item.hint1).not.toBe(item.hint2)
       expect(item.hint2).not.toBe(item.reveal)
     }
+  })
+
+  it('accepts a standalone annual-plan refund SLA query', () => {
+    const item = world!.items.find((entry) => entry.id === 'query-rewrite.d4.q11')
+    expect(item?.kind === 'quiz' && item.format === 'querylab').toBe(true)
+    if (item?.kind !== 'quiz' || item.format !== 'querylab') return
+    expect(passed(item, 'What is the refund SLA for annual plans?')).toBe(true)
+  })
+
+  it('accepts a clear refund processing-time rewrite', () => {
+    const item = world!.items.find((entry) => entry.id === 'query-rewrite.d2.q11')
+    expect(item?.kind === 'quiz' && item.format === 'querylab').toBe(true)
+    if (item?.kind !== 'quiz' || item.format !== 'querylab') return
+    expect(passed(item, 'refund processing time')).toBe(true)
+    expect(passed(item, 'How long does a refund take to process?')).toBe(true)
   })
 })

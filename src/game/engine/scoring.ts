@@ -1,6 +1,15 @@
-import { pipelineOrder, type QuizItem } from '../../content/schema'
+import { pipelineOrder, type QuizItem, type ScatterItem, type QueryLabItem } from '../../content/schema'
 
 export type Response = number | number[] | string | Record<string | number, number | { gx: number; gy: number }>
+
+export function queryLabTermHit(item: Pick<QueryLabItem, 'goldAlternates'>, term: string, query: string): boolean {
+  const normalized = query.toLowerCase()
+  return [term, ...(item.goldAlternates?.[term] ?? [])].some((variant) => normalized.includes(variant.toLowerCase()))
+}
+
+export function queryLabCoverage(item: Pick<QueryLabItem, 'goldTerms' | 'goldAlternates'>, query: string): number {
+  return item.goldTerms.filter((term) => queryLabTermHit(item, term, query)).length
+}
 
 export function isCorrect(item: QuizItem, response: Response): boolean {
   switch (item.format) {
@@ -52,17 +61,11 @@ export function isCorrect(item: QuizItem, response: Response): boolean {
       const q = response.toLowerCase()
       if (q.trim().length < 3) return false
       if (item.antiTerms?.some((t) => q.includes(t.toLowerCase()))) return false
-      const covered = item.goldTerms.filter((t) => q.includes(t.toLowerCase())).length
+      const covered = queryLabCoverage(item, q)
       return covered >= item.minCoverage
     }
     case 'scatter': {
-      if (typeof response !== 'object' || response === null || Array.isArray(response)) return false
-      const map = response as Record<string | number, { gx: number; gy: number }>
-      return item.chips.every((c, i) => {
-        const p = map[i]
-        if (!p || typeof p.gx !== 'number' || typeof p.gy !== 'number') return false
-        return Math.abs(p.gx - c.gx) <= item.tolerance && Math.abs(p.gy - c.gy) <= item.tolerance
-      })
+      return scatterPairScore(item, response) === 1
     }
   }
 }
@@ -75,6 +78,35 @@ function asMap(response: Response): Record<string | number, unknown> | null {
 function ratio(hits: number, total: number): number {
   if (total <= 0) return 0
   return hits / total
+}
+
+/** The grid has no fixed origin or axes; score the intended concept clusters. */
+export function scatterPairScore(item: ScatterItem, response: Response): number {
+  const map = asMap(response)
+  if (!map) return 0
+  const point = (index: number): { gx: number; gy: number } | null => {
+    const value = map[index]
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+    const placed = value as { gx?: unknown; gy?: unknown }
+    return typeof placed.gx === 'number' && Number.isInteger(placed.gx) &&
+      typeof placed.gy === 'number' && Number.isInteger(placed.gy)
+      ? { gx: placed.gx, gy: placed.gy } : null
+  }
+  const nearRadius = Math.max(1, item.tolerance + 1)
+  const distance = (a: { gx: number; gy: number }, b: { gx: number; gy: number }) =>
+    Math.max(Math.abs(a.gx - b.gx), Math.abs(a.gy - b.gy))
+  let pairs = 0
+  let matches = 0
+  for (let first = 0; first < item.chips.length; first++) {
+    for (let second = first + 1; second < item.chips.length; second++) {
+      pairs++
+      const expectedNear = distance(item.chips[first]!, item.chips[second]!) <= nearRadius
+      const placedFirst = point(first)
+      const placedSecond = point(second)
+      if (placedFirst && placedSecond && (distance(placedFirst, placedSecond) <= nearRadius) === expectedNear) matches++
+    }
+  }
+  return ratio(matches, pairs)
 }
 
 /** Partial credit 0..1. Binary formats stay 0 or 1 (same as isCorrect). */
@@ -110,23 +142,14 @@ export function grade(item: QuizItem, response: Response): number {
       return ratio(hits, item.chips.length)
     }
     case 'scatter': {
-      const map = asMap(response)
-      if (!map) return 0
-      const hits = item.chips.filter((c, i) => {
-        const p = map[i]
-        if (!p || typeof p !== 'object' || Array.isArray(p)) return false
-        const point = p as { gx?: unknown; gy?: unknown }
-        if (typeof point.gx !== 'number' || typeof point.gy !== 'number') return false
-        return Math.abs(point.gx - c.gx) <= item.tolerance && Math.abs(point.gy - c.gy) <= item.tolerance
-      }).length
-      return ratio(hits, item.chips.length)
+      return scatterPairScore(item, response)
     }
     case 'querylab': {
       if (typeof response !== 'string') return 0
       const q = response.toLowerCase()
       if (q.trim().length < 3) return 0
       if (item.antiTerms?.some((t) => q.includes(t.toLowerCase()))) return 0
-      const covered = item.goldTerms.filter((t) => q.includes(t.toLowerCase())).length
+      const covered = queryLabCoverage(item, q)
       return ratio(covered, item.goldTerms.length)
     }
   }

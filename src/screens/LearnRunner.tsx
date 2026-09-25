@@ -165,6 +165,7 @@ import { getGlossary } from '../design/GlossaryTip'
 import ParamLab from '../design/widgets/ParamLab'
 import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
+import { ReportLink } from '../design/ReportLink'
 import { HintLadder } from '../design/widgets/HintLadder'
 import { isOn } from '../config/features'
 import { choiceOrder } from '../game/engine/shuffle'
@@ -909,6 +910,16 @@ export default function LearnRunner() {
                   <p className="mt-1.5 text-center font-code text-[11px] text-mid">{explainPanel.caption}</p>
                 )}
               </div>
+              {explainPanel.sources?.length ? (
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-code text-xs text-mid">
+                  {explainPanel.sources.map((source) => (
+                    <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-hi">
+                      {source.title}
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+              <ReportLink id={`${world.world.id}.d${depth}.panel${step.panel + 1}`} worldId={world.world.id} depth={depth} />
             </div>
           </div>
         )}

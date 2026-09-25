@@ -2,256 +2,430 @@
   {
     "tag": "rag",
     "term": "RAG",
-    "shortDef": "Retrieval-Augmented Generation — look up real docs before answering.",
-    "longDef": "Retrieval-Augmented Generation grounds an LLM by fetching relevant passages first, then generating a cited answer from that context. Turns a closed-book test into an open-book one.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 1 },
-    "related": ["retrieval", "generation", "citation"]
+    "shortDef": "Retrieval-augmented generation (RAG) retrieves relevant text before a language model writes an answer.",
+    "longDef": "Retrieval-augmented generation combines search over an external knowledge source with answer generation by a language model. Retrieved context can support citations and reduce unsupported claims.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 1
+    },
+    "related": [
+      "retrieval",
+      "generation",
+      "citation"
+    ]
   },
   {
     "tag": "retrieval",
     "term": "Retrieval",
-    "shortDef": "Finding the few passages that matter for a question.",
-    "longDef": "Retrieval searches the indexed chunks for the highest-ranked candidates for a query. Good retrieval puts the gold passage in top-k; without it, generation has nothing to be faithful to.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 1 },
-    "related": ["top-k", "vector", "bm25"]
+    "shortDef": "Search that finds documents or chunks relevant to a user's query.",
+    "longDef": "A retriever ranks candidate documents or chunks for a query. In RAG, strong retrieval brings needed evidence into the context; generation cannot use evidence that retrieval misses.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 1
+    },
+    "related": [
+      "top-k",
+      "vector",
+      "bm25"
+    ]
   },
   {
     "tag": "generation",
     "term": "Generation",
-    "shortDef": "Writing the answer from retrieved context.",
-    "longDef": "Generation is the LLM step that drafts the answer using only the retrieved passages (ideally) plus the question, with citations and a fallback when context is missing.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 1 },
-    "related": ["citation", "faithfulness"]
+    "shortDef": "The language model step that produces a response from the query and retrieved context.",
+    "longDef": "Generation produces a response from the query and retrieved context. Grounded generation uses evidence for its claims and abstains when the context does not support an answer.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 1
+    },
+    "related": [
+      "citation",
+      "faithfulness"
+    ]
   },
   {
     "tag": "citation",
     "term": "Citation",
-    "shortDef": "Pointer to the source passage that supports a claim.",
-    "longDef": "Citations let readers verify each claim against its source. They are the trust layer of RAG — without them, grounded answers look like guesses.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 2 },
-    "related": ["faithfulness"]
+    "shortDef": "A reference that links an answer claim to its supporting source.",
+    "longDef": "A citation identifies the source document or chunk behind a claim. It lets a reader verify the claim and spot a mismatch between the answer and its evidence.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 2
+    },
+    "related": [
+      "faithfulness"
+    ]
   },
   {
     "tag": "hallucination",
     "term": "Hallucination",
-    "shortDef": "Confident answer that invents facts not in context.",
-    "longDef": "Hallucination is when the generator fills gaps with plausible fiction from weights instead of saying I don't know. Faithfulness metrics catch it.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 1 },
-    "related": ["faithfulness"]
+    "shortDef": "An unsupported claim stated as if it were a fact.",
+    "longDef": "A language model may generate plausible details absent from its context. RAG reduces this risk only when retrieval returns useful evidence and the response stays grounded in it.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 1
+    },
+    "related": [
+      "faithfulness"
+    ]
   },
   {
     "tag": "chunk",
     "term": "Chunk",
-    "shortDef": "A stand-alone slice of a document used for retrieval.",
-    "longDef": "A chunk is a stored unit for retrieval. A paragraph or short section that still makes sense alone, later with heading path so it stands cold. Sets the ceiling for recall.",
-    "firstIntroduced": { "worldId": "chunking", "depth": 1 },
-    "related": ["ingestion", "context-window"]
+    "shortDef": "A segment of a document stored and retrieved as one unit.",
+    "longDef": "Chunking divides a source document into smaller retrievable units. Boundaries should preserve enough surrounding information for each chunk to make sense when retrieved.",
+    "firstIntroduced": {
+      "worldId": "chunking",
+      "depth": 1
+    },
+    "related": [
+      "ingestion",
+      "context-window"
+    ]
   },
   {
     "tag": "ingestion",
     "term": "Ingestion",
-    "shortDef": "Parsing, cleaning, chunking, embedding, and indexing.",
-    "longDef": "Ingestion is the offline pipeline that turns raw files into searchable vectors. Quality here determines retrieval — you can’t retrieve what you never indexed.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 2 },
-    "related": ["chunk", "embedding"]
+    "shortDef": "Preparing source content for search by parsing, cleaning, chunking, embedding, and indexing.",
+    "longDef": "Ingestion converts source data into searchable records. It may parse and clean files, split documents into chunks, create embeddings, and update indexes; missing steps leave content unavailable to retrieval.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 2
+    },
+    "related": [
+      "chunk",
+      "embedding"
+    ]
   },
   {
     "tag": "context-window",
     "term": "Context window",
-    "shortDef": "How much text the model can see at once.",
-    "longDef": "Context window is the token budget for question + retrieved passages + answer. Top-k must fit inside it; bigger k isn’t free.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 3 },
-    "related": ["top-k"]
+    "shortDef": "The token capacity a language model can process in one request.",
+    "longDef": "A request can include the query, system instructions, retrieved context, and generated tokens. The context window limits their combined size; text beyond the limit cannot inform the answer.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 3
+    },
+    "related": [
+      "top-k"
+    ]
   },
   {
     "tag": "top-k",
     "term": "Top-k",
-    "shortDef": "The k best-ranked passages you keep for the prompt.",
-    "longDef": "Top-k is the cut-off after ranking. Recall rises with k, then noise and cost dominate. 3-7 is the production sweet spot.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 2 },
-    "related": ["retrieval", "rerank"]
+    "shortDef": "The k highest-ranked candidates retained from a retrieval result list.",
+    "longDef": "After retrieval ranks candidates, top-k selects the first k results. Increasing k can improve recall, but it may add irrelevant context, latency, and cost.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 2
+    },
+    "related": [
+      "retrieval",
+      "rerank"
+    ]
   },
   {
     "tag": "embedding",
     "term": "Embedding",
-    "shortDef": "A meaning point for a piece of text. Nearby points are alike.",
-    "longDef": "An embedding places text by meaning, not by shared words. The same idea in different words should sit near the question.",
-    "firstIntroduced": { "worldId": "embeddings", "depth": 1 },
-    "related": ["vector", "cosine"]
+    "shortDef": "A numeric vector that represents text for semantic comparison.",
+    "longDef": "An embedding model converts text into a vector. Texts with related meanings may have nearby vectors, but similarity does not guarantee that they answer the same query.",
+    "firstIntroduced": {
+      "worldId": "embeddings",
+      "depth": 1
+    },
+    "related": [
+      "vector",
+      "cosine"
+    ]
   },
   {
     "tag": "vector",
     "term": "Vector",
-    "shortDef": "A list of numbers that locates one piece of text.",
-    "longDef": "A vector is the embedding as coordinates. Nearby vectors mean nearby meaning. Compare vectors only if one embedder produced them all.",
-    "firstIntroduced": { "worldId": "embeddings", "depth": 3 },
-    "related": ["embedding", "cosine"]
+    "shortDef": "An ordered list of numbers representing an embedding.",
+    "longDef": "An embedding vector places text in a mathematical space. Search systems compare vectors to rank text; vectors from incompatible models cannot be compared reliably.",
+    "firstIntroduced": {
+      "worldId": "embeddings",
+      "depth": 3
+    },
+    "related": [
+      "embedding",
+      "cosine"
+    ]
   },
   {
     "tag": "cosine",
     "term": "Cosine similarity",
-    "shortDef": "Angle between vectors — closer angle = closer meaning.",
-    "longDef": "Cosine judges closeness by direction, not length. After normalizing vectors, cosine and dot-product rank alike for retrieval.",
-    "firstIntroduced": { "worldId": "embeddings", "depth": 3 },
-    "related": ["embedding", "vector"]
+    "shortDef": "A similarity measure based on the angle between two vectors.",
+    "longDef": "Cosine similarity compares the directions of two vectors. It is commonly used to rank embeddings; when vectors are normalized, cosine similarity and dot product produce equivalent rankings.",
+    "firstIntroduced": {
+      "worldId": "embeddings",
+      "depth": 3
+    },
+    "related": [
+      "embedding",
+      "vector"
+    ]
   },
   {
     "tag": "vector-search",
     "term": "Vector search",
-    "shortDef": "Nearest-neighbor search over embeddings.",
-    "longDef": "Find the stored pages whose meaning points sit closest to the question. Keep the nearest k. A full scan is exact; an index skips most pages.",
-    "firstIntroduced": { "worldId": "vector-search", "depth": 1 },
-    "related": ["embedding"]
+    "shortDef": "Search that ranks documents by similarity between their embeddings.",
+    "longDef": "Vector search embeds a query and compares it with stored document or chunk embeddings. Exact search scores every candidate; approximate indexes reduce work but may miss results.",
+    "firstIntroduced": {
+      "worldId": "vector-search",
+      "depth": 1
+    },
+    "related": [
+      "embedding"
+    ]
   },
   {
     "tag": "hnsw",
     "term": "HNSW",
-    "shortDef": "Hierarchical graph index that hops between nearby points.",
-    "longDef": "HNSW turns stored points into a layered neighbor graph. Search hops toward the query. Extra RAM for links. Widen the hop search to buy recall.",
-    "firstIntroduced": { "worldId": "vector-search", "depth": 5 },
-    "related": ["ann", "vector-search"]
+    "shortDef": "Hierarchical Navigable Small World (HNSW) is a graph index for approximate nearest-neighbor search.",
+    "longDef": "HNSW stores connections among nearby vectors at multiple graph layers. Search traverses those connections instead of scanning all vectors. Memory and search breadth affect speed and recall.",
+    "firstIntroduced": {
+      "worldId": "vector-search",
+      "depth": 5
+    },
+    "related": [
+      "ann",
+      "vector-search"
+    ]
   },
   {
     "tag": "ann",
     "term": "ANN",
-    "shortDef": "Approximate nearest neighbors — fast, not exact.",
-    "longDef": "ANN trades a little recall for much less wait. Exact search is the ground truth. Widen how far the index looks until your questions clear, then pin it.",
-    "firstIntroduced": { "worldId": "vector-search", "depth": 3 },
-    "related": ["vector-search"]
+    "shortDef": "Approximate nearest-neighbor (ANN) search uses an index to find close vectors faster, with possible misses.",
+    "longDef": "An ANN index avoids scoring every stored vector, reducing retrieval time at the risk of missing true nearest neighbors. Compare its recall with exact search on labeled queries.",
+    "firstIntroduced": {
+      "worldId": "vector-search",
+      "depth": 3
+    },
+    "related": [
+      "vector-search"
+    ]
   },
   {
     "tag": "bm25",
     "term": "BM25",
-    "shortDef": "Keyword scorer that loves exact codes and rare terms.",
-    "longDef": "BM25 ranks by term frequency and rarity. Vectors blur rare codes like E-4471; BM25 nails them. Together they cover each other’s blind spots.",
-    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 3 },
-    "related": ["hybrid", "rrf"]
+    "shortDef": "A keyword-ranking function that scores documents using query-term frequency and rarity.",
+    "longDef": "BM25 weighs term frequency, inverse document frequency, and document length. It often ranks exact identifiers well, but it can miss paraphrases that share few words with a query.",
+    "firstIntroduced": {
+      "worldId": "hybrid-rrf",
+      "depth": 3
+    },
+    "related": [
+      "hybrid",
+      "rrf"
+    ]
   },
   {
     "tag": "hybrid",
     "term": "Hybrid search",
-    "shortDef": "Keyword lookup and meaning lookup, merged into one ranking.",
-    "longDef": "Hybrid runs both lookups and merges the lists. Often covers more than either alone, but a bad fuse or bad weights can still hide the page.",
-    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 1 }
+    "shortDef": "Search that combines keyword and vector retrieval to cover exact terms and paraphrases.",
+    "longDef": "Hybrid search merges candidates or rankings from lexical search, such as BM25, and semantic vector search. It can improve coverage, but the merge method and filters still need evaluation.",
+    "firstIntroduced": {
+      "worldId": "hybrid-rrf",
+      "depth": 1
+    }
   },
   {
     "tag": "rrf",
     "term": "RRF",
-    "shortDef": "Reciprocal Rank Fusion — merges two ranked lists by place, not score.",
-    "longDef": "RRF fuses rankings by reciprocal rank, not raw scores. Lets keyword and meaning votes count without comparing incomparable scores.",
-    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 2 },
-    "related": ["hybrid"]
+    "shortDef": "Reciprocal Rank Fusion (RRF) combines ranked lists using each result's position.",
+    "longDef": "RRF adds a reciprocal-rank contribution from each list, using a constant k in the denominator. It combines rankings without comparing the rankers' raw score scales.",
+    "firstIntroduced": {
+      "worldId": "hybrid-rrf",
+      "depth": 2
+    },
+    "related": [
+      "hybrid"
+    ]
   },
   {
     "tag": "rerank",
     "term": "Rerank",
-    "shortDef": "A second pass that re-orders a shortlist for this question.",
-    "longDef": "Rerank re-scores pages the first grab already found. It cannot recover a miss outside that list. Keep the careful pass on the shortlist, not the whole library.",
-    "firstIntroduced": { "worldId": "reranking", "depth": 1 },
-    "related": ["cross-encoder"]
+    "shortDef": "Re-score a retrieval shortlist for a query and reorder its candidates.",
+    "longDef": "Reranking applies a second ranking model or function to candidates returned by initial retrieval. It can improve order within that shortlist, but cannot recover relevant documents that retrieval missed.",
+    "firstIntroduced": {
+      "worldId": "reranking",
+      "depth": 1
+    },
+    "related": [
+      "cross-encoder"
+    ]
   },
   {
     "tag": "cross-encoder",
     "term": "Cross-encoder",
-    "shortDef": "Reads question and page together and emits one score.",
-    "longDef": "A cross-encoder scores each shortlisted pair jointly. Accurate per pair, costly per pair, and not precomputable. Use it as the second pass, not the first grab.",
-    "firstIntroduced": { "worldId": "reranking", "depth": 2 },
-    "related": ["rerank"]
+    "shortDef": "A model that scores a query and candidate document together.",
+    "longDef": "A cross-encoder processes a query and candidate in the same input and estimates their relevance. It often costs more per candidate than vector search, so systems apply it to a shortlist.",
+    "firstIntroduced": {
+      "worldId": "reranking",
+      "depth": 2
+    },
+    "related": [
+      "rerank"
+    ]
   },
   {
     "tag": "faithfulness",
     "term": "Faithfulness",
-    "shortDef": "Are claims supported by retrieved context?",
-    "longDef": "Faithfulness is the fraction of answer claims supported by the pages that arrived. High faith on the wrong pile is not a correct product answer.",
-    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
-    "related": ["hallucination", "context-recall"]
+    "shortDef": "The share of answer claims supported by context supplied to generation.",
+    "longDef": "Faithfulness checks whether each generated claim follows from the text the model received. It does not show whether retrieval found the right evidence, whether a retrieved chunk reached the prompt, or whether the answer is complete.",
+    "firstIntroduced": {
+      "worldId": "eval-metrics",
+      "depth": 3
+    },
+    "related": [
+      "hallucination",
+      "context-recall"
+    ]
   },
   {
     "tag": "ragas",
     "term": "RAGAS",
-    "shortDef": "A published suite that scores claim support on retrieved pages.",
-    "longDef": "RAGAS faithfulness splits an answer into claims and checks each against the retrieved pages. It is one named way to run a judge. The idea is claim-level support, not the brand.",
-    "firstIntroduced": { "worldId": "faithfulness", "depth": 4 },
-    "related": ["faithfulness"]
+    "shortDef": "An open-source toolkit for evaluating retrieval-augmented generation systems.",
+    "longDef": "RAGAS includes measures such as faithfulness and context precision or recall. These measures estimate answer quality from reference data or an LLM judge; inspect individual cases too.",
+    "firstIntroduced": {
+      "worldId": "faithfulness",
+      "depth": 4
+    },
+    "related": [
+      "faithfulness"
+    ]
   },
   {
     "tag": "context-recall",
     "term": "Context recall",
-    "shortDef": "Did retrieval surface everything needed?",
-    "longDef": "Context recall is what fraction of ground-truth claims can be attributed to retrieved context. Low recall means you left evidence on the table.",
-    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
-    "related": ["faithfulness"]
+    "shortDef": "A measure of how much needed evidence appears in retrieved context.",
+    "longDef": "Context recall estimates whether retrieved context contains the evidence needed for a reference answer. A low score can reflect missing relevant documents or chunks.",
+    "firstIntroduced": {
+      "worldId": "eval-metrics",
+      "depth": 3
+    },
+    "related": [
+      "faithfulness"
+    ]
   },
   {
     "tag": "context-precision",
     "term": "Context precision",
-    "shortDef": "Are relevant chunks ranked on top?",
-    "longDef": "Context precision asks how much of the returned pile was actually needed. Gold buried at #8 is almost as bad as missing.",
-    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
-    "related": ["rerank"]
+    "shortDef": "A measure of how much retrieved context is relevant, accounting for rank.",
+    "longDef": "Context precision rewards retrieved context that is relevant to the reference answer, especially when relevant chunks appear earlier in the ranking. Irrelevant results lower the score.",
+    "firstIntroduced": {
+      "worldId": "eval-metrics",
+      "depth": 3
+    },
+    "related": [
+      "rerank"
+    ]
   },
   {
     "tag": "hyde",
     "term": "HyDE",
-    "shortDef": "Write a fake passage, embed it, retrieve real neighbors.",
-    "longDef": "HyDE writes a hypothetical document, embeds that probe, and retrieves real pages nearby. The probe may invent details. Cite retrieved pages, never the probe. Skip it on exact ids.",
-    "firstIntroduced": { "worldId": "query-rewrite", "depth": 2 },
-    "related": ["query-rewrite"]
+    "shortDef": "Hypothetical Document Embeddings (HyDE) uses generated text to find semantically related documents.",
+    "longDef": "An LLM drafts a hypothetical document for the query; an embedding model encodes it, then vector search retrieves real candidates nearby. The draft guides search and is not answer evidence.",
+    "firstIntroduced": {
+      "worldId": "query-rewrite",
+      "depth": 2
+    },
+    "related": [
+      "query-rewrite"
+    ]
   },
   {
     "tag": "query-rewrite",
     "term": "Query rewriting",
-    "shortDef": "Restate the ask so lookup can match the right pages.",
-    "longDef": "Query rewriting turns a messy or incomplete ask into a standalone search string. Keep identifiers. Do not invent filters the user never said. This is a search string, not the answer.",
-    "firstIntroduced": { "worldId": "query-rewrite", "depth": 1 },
-    "related": ["hyde"]
+    "shortDef": "Transforming a query into a clearer search query while preserving intent and identifiers.",
+    "longDef": "Query rewriting can add context or resolve references before retrieval. It should preserve exact identifiers, constraints, and the user's intent; rewritten text is still a search query, not an answer.",
+    "firstIntroduced": {
+      "worldId": "query-rewrite",
+      "depth": 1
+    },
+    "related": [
+      "hyde"
+    ]
   },
   {
     "tag": "agentic-rag",
     "term": "Agentic RAG",
-    "shortDef": "Look up, write, check, and look again when a gap remains.",
-    "longDef": "Agentic RAG turns one-shot lookup into a loop: look, write, check, and look again only if a gap remains. Extra looks without a check add junk.",
-    "firstIntroduced": { "worldId": "agentic-rag", "depth": 1 },
-    "related": ["query-rewrite"]
+    "shortDef": "A RAG system that plans and checks retrieval steps, repeating them when evidence is missing.",
+    "longDef": "An LLM can decide when to retrieve, inspect results, and make another search or tool call. Each step should address an evidence gap, and the system needs limits and a stopping rule.",
+    "firstIntroduced": {
+      "worldId": "agentic-rag",
+      "depth": 1
+    },
+    "related": [
+      "query-rewrite"
+    ]
   },
   {
     "tag": "context-eng",
     "term": "Context engineering",
-    "shortDef": "Packing the few pages this ask needs, in a usable order.",
-    "longDef": "Context engineering chooses, seats, and trims retrieved pages so the writer sees the few that answer this ask. A bigger dump is not a safer pack.",
-    "firstIntroduced": { "worldId": "context-eng", "depth": 1 },
-    "related": ["citation", "context-window"]
+    "shortDef": "Selecting and ordering information supplied to a language model for a task.",
+    "longDef": "For RAG, context engineering selects retrieved chunks, removes duplication, and arranges evidence for generation. It must fit the context window and preserve source references.",
+    "firstIntroduced": {
+      "worldId": "context-eng",
+      "depth": 1
+    },
+    "related": [
+      "citation",
+      "context-window"
+    ]
   },
   {
     "tag": "lost-middle",
     "term": "Lost in the middle",
-    "shortDef": "A present page in the middle of a long pack often goes unused.",
-    "longDef": "Writers use the start and end of a long pack more reliably than the center. Move needed pages to an edge. Do not pad a short pack that already works.",
-    "firstIntroduced": { "worldId": "context-eng", "depth": 2 },
-    "related": ["context-eng"]
+    "shortDef": "A long-context model may use evidence less reliably when it appears in the middle.",
+    "longDef": "Research has shown lower performance when relevant information appears in the middle of a long input than near its beginning or end. Evaluate prompt layout with the target model.",
+    "firstIntroduced": {
+      "worldId": "context-eng",
+      "depth": 2
+    },
+    "related": [
+      "context-eng"
+    ]
   },
   {
     "tag": "production",
     "term": "Production RAG",
-    "shortDef": "Ship only when the two jobs hold for live users.",
-    "longDef": "Replay the two jobs on labeled asks, then canary a slice with a rollback ready. A launch thread or a fluent demo is not a ship gate.",
-    "firstIntroduced": { "worldId": "production", "depth": 1 },
-    "related": ["faithfulness", "context-recall"]
+    "shortDef": "Operating RAG for live traffic with measured quality, latency, cost, freshness, and access controls.",
+    "longDef": "Evaluate retrieval coverage and claim support on representative queries, then release gradually with monitoring and rollback. Production systems also manage stale indexes, access filters, latency, and cost budgets.",
+    "firstIntroduced": {
+      "worldId": "production",
+      "depth": 1
+    },
+    "related": [
+      "faithfulness",
+      "context-recall"
+    ]
   },
   {
     "tag": "fine-tuning",
     "term": "Fine-tuning",
-    "shortDef": "Shaping style/behavior in weights, not facts.",
-    "longDef": "Fine-tuning adapts format and tone. Fresh or private facts belong in the index — indexes update in minutes, weights in weeks.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 5 },
-    "related": ["rag"]
+    "shortDef": "Further training a model on examples to adapt its behavior or output format.",
+    "longDef": "Fine-tuning updates model parameters using training examples. It can shape response behavior or format; for frequently changing facts, update the searchable knowledge source and index instead.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 5
+    },
+    "related": [
+      "rag"
+    ]
   },
   {
     "tag": "index",
     "term": "Index",
-    "shortDef": "Prebuilt map so queries don’t scan every doc.",
-    "longDef": "An index precomputes where content lives so a query does not walk every page. Exact scan is the slow baseline. How the map skips pages is a later lesson.",
-    "firstIntroduced": { "worldId": "rag-basics", "depth": 3 },
-    "related": ["vector-search"]
+    "shortDef": "A data structure that organizes content so a search system can find candidates efficiently.",
+    "longDef": "An index stores information that helps a retrieval method avoid scanning every record. Keyword and vector indexes use different structures and need refreshes when source documents change.",
+    "firstIntroduced": {
+      "worldId": "rag-basics",
+      "depth": 3
+    },
+    "related": [
+      "vector-search"
+    ]
   }
 ]

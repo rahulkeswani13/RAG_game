@@ -39,7 +39,7 @@ describe('World 2 play items stay adult and altitude-scoped', () => {
   const world = getWorld('chunking')
   it('loads the chunking world', () => {
     expect(world?.world.id).toBe('chunking')
-    expect(world?.world.blurb).toMatch(/piece that still makes sense/i)
+    expect(world?.world.blurb).toMatch(/chunk that still makes sense/i)
   })
 
   it('has no kid register or unverifiable benchmark slogans', () => {

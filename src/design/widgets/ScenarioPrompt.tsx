@@ -14,6 +14,8 @@ import { choiceOrder } from '../../game/engine/shuffle'
 import { dayKey } from '../../game/progression/streaks'
 import { LinkifiedText } from '../GlossaryTip'
 import { ScenarioEvidence } from './ScenarioEvidence'
+import { reportAnswer } from '../../content/report'
+import { ReportLink } from '../ReportLink'
 
 function Meters({
   recallAtK,
@@ -101,6 +103,9 @@ export function ScenarioPrompt({
     }
   })()
   const startNote = meterStartNote(item.worldId, item.depth)
+  const evaluatesWithoutChangingBot = item.options.every((option) =>
+    Object.values(option.metrics).every((delta) => delta === 0),
+  )
 
   return (
     <>
@@ -110,6 +115,11 @@ export function ScenarioPrompt({
       {!locked && <p className="mt-2 font-code text-xs leading-relaxed text-mid">{scenarioCoach(item.worldId, item.depth)}</p>}
       {!locked && value === null && startNote && (
         <p className="mt-1 font-code text-[11px] leading-relaxed text-mid">{startNote}</p>
+      )}
+      {evaluatesWithoutChangingBot && (
+        <p className="mt-1 font-code text-[11px] leading-relaxed text-mid">
+          These choices have no measured change to the bot. The meters show its current results, not the quality of this decision.
+        </p>
       )}
       <Meters
         {...meters}
@@ -161,6 +171,7 @@ export function ScenarioPrompt({
           </div>
         </div>
       )}
+      <ReportLink id={item.id} worldId={item.worldId} depth={item.depth} answer={reportAnswer(item, value)} />
     </>
   )
 }

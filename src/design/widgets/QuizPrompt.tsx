@@ -4,6 +4,8 @@ import { dayKey } from '../../game/progression/streaks'
 import type { QuizItem } from '../../content/schema'
 import { isHeldKey } from '../../game/engine/play-input'
 import type { Response } from '../../game/engine/scoring'
+import { reportAnswer } from '../../content/report'
+import { ReportLink } from '../ReportLink'
 import {
   BucketsEditor,
   ClozeEditor,
@@ -133,6 +135,7 @@ export function QuizPrompt({
           Start over
         </button>
       )}
+      <ReportLink id={item.id} worldId={item.worldId} depth={item.depth} answer={reportAnswer(item, value)} />
     </>
   )
 }

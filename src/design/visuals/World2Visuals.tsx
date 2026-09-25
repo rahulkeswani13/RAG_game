@@ -107,16 +107,16 @@ export function OverlapBorderVisual() {
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
           <p className="font-code text-[10px] font-bold tracking-widest text-hi">Chunk A</p>
-          <p className="mt-1 font-ui text-sm leading-snug text-hi">Refunds are 30 days.</p>
-          <p className="mt-2 rounded-sm bg-generation/20 px-2 py-1 font-code text-[10px] text-hi">Opened software is excluded.</p>
+          <p className="mt-1 rounded-sm bg-generation/20 px-2 py-1 font-code text-[10px] text-hi">Warranty lasts 90 days, except opened electronics.</p>
+          <p className="mt-2 font-ui text-sm leading-snug text-hi">The complete rule fits in the shared span.</p>
         </div>
         <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
           <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Chunk B</p>
-          <p className="mt-2 rounded-sm bg-generation/20 px-2 py-1 font-code text-[10px] text-hi">Opened software is excluded.</p>
-          <p className="mt-1 font-ui text-sm leading-snug text-hi">Mail the item to the warehouse.</p>
+          <p className="mt-1 rounded-sm bg-generation/20 px-2 py-1 font-code text-[10px] text-hi">Warranty lasts 90 days, except opened electronics.</p>
+          <p className="mt-2 font-ui text-sm leading-snug text-hi">File a warranty claim online.</p>
         </div>
       </div>
-      <p className="mt-2 font-code text-[10px] text-mid">The border sentence lives in both neighbors.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Either chunk can state the rule because the full fact is shared.</p>
     </div>
   )
 }
@@ -126,13 +126,13 @@ export function OverlapWasteVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">About 10%</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Fifty tokens on a 500-token target. Border facts stay findable.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">A little extra storage. Lower miss rate.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">50 shared of 500; 450-token stride, about 1.11× indexed text.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Measure whether boundary answers improve.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">100% overlap</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Every chunk is a second copy of the last one. Wait and cost rise. Precision falls.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Do not store the file twice.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">80% overlap</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">400 shared of 500; 100-token stride, about 5× indexed text.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Returned near-duplicates can add input, wait, and cost.</p>
       </div>
     </div>
   )

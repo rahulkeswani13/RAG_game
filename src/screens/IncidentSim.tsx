@@ -20,6 +20,7 @@ import { Raggy } from '../design/visuals/Raggy'
 import { sfx } from '../design/audio'
 import { burst } from '../design/confetti'
 import { Button } from '../design/primitives'
+import { ReportLink } from '../design/ReportLink'
 
 function gradeClass(grade: IncidentGrade): string {
   if (grade === 'A' || grade === 'S') return 'text-evalmint'
@@ -95,6 +96,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
   const recordIncident = useProgress((s) => s.recordIncident)
   const [state, setState] = useState(() => startIncident(graph))
   const [hintTier, setHintTier] = useState<HintTier>(0)
+  const [reportHistory, setReportHistory] = useState<{ nodeId: string; answer: string }[]>([])
   const posted = useRef(false)
 
   const node = graph.nodes[state.nodeId]
@@ -103,6 +105,8 @@ function Play({ graph }: { graph: IncidentGraph }) {
 
   const choose = (idx: number) => {
     if (over) return
+    const picked = node?.choices?.[idx]
+    if (picked) setReportHistory((history) => [...history, { nodeId: state.nodeId, answer: picked.label }])
     if (sound) {
       try { sfx.tick() } catch { /* audio may fail */ }
     }
@@ -164,6 +168,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
                 onTier={setHintTier}
               />
             )}
+            <ReportLink id={`${graph.id}.${state.nodeId}`} worldId="incidents" depth="n/a" />
           </section>
 
           {state.log.length > 0 && (
@@ -171,7 +176,10 @@ function Play({ graph }: { graph: IncidentGraph }) {
               <summary className="cursor-pointer select-none font-code text-[11px] uppercase tracking-widest text-mid">incident log</summary>
               <ul className="mt-2 grid gap-1.5">
                 {state.log.map((line, i) => (
-                  <li key={i} className="font-code text-xs leading-relaxed text-mid"><span className="text-hi">{String(i + 1).padStart(2, '0')}</span> · {line}</li>
+                  <li key={i} className="font-code text-xs leading-relaxed text-mid">
+                    <span className="text-hi">{String(i + 1).padStart(2, '0')}</span> · {line}
+                    {reportHistory[i] && <ReportLink id={`${graph.id}.${reportHistory[i].nodeId}`} worldId="incidents" depth="n/a" answer={reportHistory[i].answer} />}
+                  </li>
                 ))}
               </ul>
             </details>
@@ -201,12 +209,16 @@ function Play({ graph }: { graph: IncidentGraph }) {
             grade <b className={verdict ? gradeClass(verdict.grade) : ''}>{verdict?.grade}</b>
           </p>
           <p className="mx-auto mt-3 max-w-md font-code text-xs leading-relaxed text-mid">{verdict?.takeaway}</p>
+          <ReportLink id={`${graph.id}.${state.nodeId}`} worldId="incidents" depth="n/a" />
 
           <details className="mx-auto mt-4 max-w-md rounded-sm border border-dashed border-line bg-base p-3 text-left" open>
             <summary className="cursor-pointer select-none font-code text-[11px] uppercase tracking-widest text-mid">full incident timeline</summary>
             <ul className="mt-2 grid gap-1.5">
               {state.log.map((line, i) => (
-                <li key={i} className="font-code text-xs leading-relaxed text-mid"><span className="text-hi">{String(i + 1).padStart(2, '0')}</span> · {line}</li>
+                <li key={i} className="font-code text-xs leading-relaxed text-mid">
+                  <span className="text-hi">{String(i + 1).padStart(2, '0')}</span> · {line}
+                  {reportHistory[i] && <ReportLink id={`${graph.id}.${reportHistory[i].nodeId}`} worldId="incidents" depth="n/a" answer={reportHistory[i].answer} />}
+                </li>
               ))}
             </ul>
           </details>
@@ -217,6 +229,7 @@ function Play({ graph }: { graph: IncidentGraph }) {
                 posted.current = false
                 setHintTier(0)
                 setState(startIncident(graph))
+                setReportHistory([])
               }}
               className="flex-1"
             >

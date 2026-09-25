@@ -5,29 +5,29 @@ const BASE: Metrics = { recallAtK: 0.55, faithfulness: 0.6, latencyMs: 900, cost
 
 const staleIndex: IncidentGraph = {
   id: 'stale-index',
-  title: 'Saturday pricing page',
-  blurb: 'The index still serves a retired page. Diagnose freshness, re-ingest, verify.',
+  title: 'Saturday pricing document',
+  blurb: 'The index still serves a retired document. Diagnose freshness, re-ingest, verify.',
   classLabel: 'Stale index',
   hint1: 'Ask whether the index still matches the live docs.',
   hint2: 'A Friday redesign plus old prices usually means ingest never ran.',
-  reveal: 'Diff answers against current pages, re-ingest the stale subtree, then eval.',
+  reveal: 'Diff answers against current documents, re-ingest the stale subtree, then eval.',
   startId: 'page',
   startMetrics: BASE,
   nodes: {
     page: {
       text: '09:12 Saturday. PagerDuty: support-bot quotes old prices. On-call doc says the bot is plain RAG over the docs site. First move?',
       choices: [
-        { label: 'Read three sample answers and diff them against current docs', delta: {}, note: 'Three failing transcripts quote a 2025 pricing page that no longer exists.', next: 'found-stale' },
+        { label: 'Read three sample answers and diff them against current docs', delta: {}, note: 'Three failing transcripts quote a 2025 pricing document that no longer exists.', next: 'found-stale' },
         { label: 'Restart everything, it is probably transient', delta: {}, note: 'Full restart. Nothing changes. You burned 20 minutes and the queue grew.', next: 'found-stale' },
         { label: 'Blame the model and roll back last week’s prompt change', delta: { faithfulness: -0.05 }, note: 'Prompt rollback shipped blind. Complaints continue — the prompt was never the problem.', next: 'found-stale' },
       ],
     },
     'found-stale': {
-      text: 'Confirmed: the index still serves the retired 2025 pricing page, and the new one was never ingested. Docs shipped a redesign Friday at 6pm. What now?',
+      text: 'Confirmed: the index still serves the retired 2025 pricing document, and the replacement was never ingested. Docs shipped a redesign Friday at 6pm. What now?',
       choices: [
-        { label: 'Re-ingest just the /pricing subtree right away', delta: { recallAtK: 0.2 }, note: 'Targeted re-crawl of /pricing finishes in minutes. New pages are in the index.', next: 'partial-fix' },
+        { label: 'Re-ingest just the /pricing subtree right away', delta: { recallAtK: 0.2 }, note: 'Targeted re-crawl of /pricing finishes in minutes. Updated documents are in the index.', next: 'partial-fix' },
         { label: 'Kick off a full re-crawl of the whole docs site', delta: { recallAtK: 0.15, latencyMs: 400 }, note: 'Full crawl queued — 40 minutes ETA. Index churn spikes latency meanwhile.', next: 'full-recrawl' },
-        { label: 'Delete the stale URLs from the index manually', delta: { recallAtK: -0.05 }, note: 'Stale pages gone — but the new content is missing too, so answers get worse.', next: 'worse' },
+        { label: 'Delete the stale URLs from the index manually', delta: { recallAtK: -0.05 }, note: 'Stale documents are gone — but the new content is missing too, so answers get worse.', next: 'worse' },
       ],
     },
     'partial-fix': {
@@ -110,8 +110,8 @@ const badChunk: IncidentGraph = {
       text: 'Confirmed split: header in chunk A, exception in chunk B, overlap 0. What do you ship?',
       choices: [
         { label: 'Rechunk ~400 tokens with ~80 overlap and re-index', delta: { recallAtK: 0.12, faithfulness: 0.18 }, note: 'Table rows now co-occur. Golden refund questions start passing.', next: 'eval' },
-        { label: 'Hand-merge those two chunks in the index and move on', delta: { faithfulness: 0.1 }, note: 'This table is fixed. The next policy page splits the same way tomorrow.', next: 'fragile' },
-        { label: 'Jump to 2k chunks so the whole page fits, still no overlap', delta: { recallAtK: -0.08, latencyMs: 400 }, note: 'The table fits, but retrieval now returns giant blobs and ranking gets mushy.', next: 'too-big' },
+        { label: 'Hand-merge those two chunks in the index and move on', delta: { faithfulness: 0.1 }, note: 'This table is fixed. The next policy document splits the same way tomorrow.', next: 'fragile' },
+        { label: 'Jump to 2k chunks so the whole document fits, still no overlap', delta: { recallAtK: -0.08, latencyMs: 400 }, note: 'The table fits, but retrieval now returns giant blobs and ranking gets mushy.', next: 'too-big' },
       ],
     },
     'k-bandaid': {
@@ -195,7 +195,7 @@ const embeddingMismatch: IncidentGraph = {
       text: 'New collection is live. How do you stop this class of bug?',
       choices: [
         { label: 'Store model id + dim on the collection and fail queries on mismatch', delta: { faithfulness: 0.08 }, note: 'Startup now refuses to search the wrong space. You close with a detector.', next: 'win' },
-        { label: 'Write a wiki page titled “remember to re-embed”', note: 'The next intern upgrades the client library and pages you again.', next: 'split-brain' },
+        { label: 'Write a wiki document titled “remember to re-embed”', note: 'The next intern upgrades the client library and triggers another alert.', next: 'split-brain' },
       ],
     },
     'split-brain': {
@@ -503,14 +503,14 @@ const costSlo: IncidentGraph = {
       text: 'Hardware did not rewrite the pipeline.',
       choices: [
         { label: 'Stop scaling. Cache + smaller k + tighter rerank', delta: { latencyMs: -4000, costUsdPer1k: -14 }, note: 'The SLO yields to a smaller graph, not a larger box.', next: 'eval' },
-        { label: 'Keep buying nodes until p95 lucks under 1.5s', note: 'Finance pages you before the SLO does.', next: 'no-rag' },
+        { label: 'Keep buying nodes until p95 lucks under 1.5s', note: 'Finance escalates the spend before the SLO does.', next: 'no-rag' },
       ],
     },
     'no-rerank': {
       text: 'You bought latency with faithfulness. Still close?',
       choices: [
         { label: 'Restore a small rerank over a smaller retrieve, add cache', delta: { faithfulness: 0.16, latencyMs: 400 }, note: 'You keep the SLO and the ranking.', next: 'eval' },
-        { label: 'Ship no-rerank because the SLO page is green', note: 'The SLO page is not the product.', next: 'lose' },
+        { label: 'Ship no-rerank because the SLO dashboard is green', note: 'The SLO dashboard is not the product.', next: 'lose' },
       ],
     },
     eval: {
@@ -525,7 +525,7 @@ const costSlo: IncidentGraph = {
       verdict: { title: 'SLO without RAG', grade: 'C', takeaway: 'Do not delete retrieve to hit a latency SLO. Budget the stages; cache and shrink k.' },
     },
     mid: {
-      text: 'Average looks fine. The miss path still pages you.',
+      text: 'Average looks fine. The miss path still triggers on-call alerts.',
       verdict: { title: 'Cached the demo', grade: 'B', takeaway: 'Quote p95 on cache hit and miss. A cache that only warms the demo is not an SLO fix.' },
     },
     lose: {

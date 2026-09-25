@@ -101,11 +101,11 @@ describe('meterCopy', () => {
     expect(meterStartNote('chunking', 3)).toMatch(/starting/i)
   })
 
-  it('embeddings L1–2: two plain page dials only', () => {
+  it('embeddings L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('embeddings', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
       expect(scenarioCoach('embeddings', depth)).toMatch(/55%/)
       expect(scenarioCoach('embeddings', depth)).toMatch(/higher is better/i)
@@ -117,7 +117,7 @@ describe('meterCopy', () => {
     const meters = meterCopy('embeddings', 3)
     expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
     expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
-    expect(scenarioCoach('embeddings', 3)).toMatch(/needed page/i)
+    expect(scenarioCoach('embeddings', 3)).toMatch(/needed document/i)
     expect(meterStartNote('embeddings', 3)).toMatch(/starting/i)
   })
 
@@ -132,11 +132,11 @@ describe('meterCopy', () => {
     }
   })
 
-  it('vector-search L1–2: two plain page dials only', () => {
+  it('vector-search L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('vector-search', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
       expect(scenarioCoach('vector-search', depth)).toMatch(/55%/)
       expect(scenarioCoach('vector-search', depth)).toMatch(/higher is better/i)
@@ -148,7 +148,7 @@ describe('meterCopy', () => {
     const meters = meterCopy('vector-search', 3)
     expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
     expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
-    expect(scenarioCoach('vector-search', 3)).toMatch(/needed page/i)
+    expect(scenarioCoach('vector-search', 3)).toMatch(/needed document/i)
     expect(meterStartNote('vector-search', 3)).toMatch(/starting/i)
   })
 
@@ -163,11 +163,11 @@ describe('meterCopy', () => {
     }
   })
 
-  it('hybrid-rrf L1–2: two plain page dials only', () => {
+  it('hybrid-rrf L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('hybrid-rrf', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
       expect(scenarioCoach('hybrid-rrf', depth)).toMatch(/55%/)
       expect(scenarioCoach('hybrid-rrf', depth)).toMatch(/higher is better/i)
@@ -179,7 +179,7 @@ describe('meterCopy', () => {
     const meters = meterCopy('hybrid-rrf', 3)
     expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
     expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
-    expect(scenarioCoach('hybrid-rrf', 3)).toMatch(/needed page/i)
+    expect(scenarioCoach('hybrid-rrf', 3)).toMatch(/needed document/i)
     expect(meterStartNote('hybrid-rrf', 3)).toMatch(/starting/i)
   })
 
@@ -194,11 +194,11 @@ describe('meterCopy', () => {
     }
   })
 
-  it('reranking L1–2: two plain page dials only', () => {
+  it('reranking L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('reranking', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
       expect(scenarioCoach('reranking', depth)).toMatch(/55%/)
       expect(scenarioCoach('reranking', depth)).toMatch(/higher is better/i)
@@ -210,19 +210,19 @@ describe('meterCopy', () => {
     const meters = meterCopy('reranking', 3)
     expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
     expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
-    expect(scenarioCoach('reranking', 3)).toMatch(/needed page/i)
+    expect(scenarioCoach('reranking', 3)).toMatch(/needed document/i)
     expect(meterStartNote('reranking', 3)).toMatch(/starting/i)
   })
 
-  it('query-rewrite L1–2: two plain page dials only', () => {
+  it('query-rewrite L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('query-rewrite', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(meters.some((m) => /recall/i.test(m.label))).toBe(false)
       expect(scenarioCoach('query-rewrite', depth)).toMatch(/55%/)
       expect(scenarioCoach('query-rewrite', depth)).toMatch(/higher is better/i)
-      expect(meterStartNote('query-rewrite', depth)).toMatch(/restated ask|page/i)
+      expect(meterStartNote('query-rewrite', depth)).toMatch(/restated ask|document/i)
     }
   })
 
@@ -230,17 +230,17 @@ describe('meterCopy', () => {
     const meters = meterCopy('query-rewrite', 3)
     expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
     expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
-    expect(scenarioCoach('query-rewrite', 3)).toMatch(/needed page/i)
+    expect(scenarioCoach('query-rewrite', 3)).toMatch(/needed document/i)
     expect(meterStartNote('query-rewrite', 3)).toMatch(/starting/i)
   })
 
-  it('eval-metrics L1–2: two plain page dials only', () => {
+  it('eval-metrics L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('eval-metrics', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(scenarioCoach('eval-metrics', depth)).toMatch(/55%/)
-      expect(meterStartNote('eval-metrics', depth)).toMatch(/official ask|page/i)
+      expect(meterStartNote('eval-metrics', depth)).toMatch(/labeled query|document/i)
     }
   })
 
@@ -248,7 +248,7 @@ describe('meterCopy', () => {
     const meters = meterCopy('eval-metrics', 3)
     expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
     expect(meters.map((m) => m.label)).toEqual(['Recall@k', 'Faithfulness'])
-    expect(meterStartNote('eval-metrics', 3)).toMatch(/gold page/i)
+    expect(meterStartNote('eval-metrics', 3)).toMatch(/gold document/i)
   })
 
   it('eval-metrics L4–5: Speed / Cost after live-signal teaching', () => {
@@ -293,11 +293,11 @@ describe('meterCopy', () => {
     }
   })
 
-  it('faithfulness L1–2: two plain page dials only', () => {
+  it('faithfulness L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('faithfulness', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(scenarioCoach('faithfulness', depth)).toMatch(/55%/)
       expect(meterStartNote('faithfulness', depth)).toMatch(/starting/i)
     }
@@ -321,11 +321,11 @@ describe('meterCopy', () => {
     }
   })
 
-  it('context-eng L1–2: two plain page dials only', () => {
+  it('context-eng L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('context-eng', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(scenarioCoach('context-eng', depth)).toMatch(/55%/)
       expect(meterStartNote('context-eng', depth)).toMatch(/starting/i)
     }
@@ -349,11 +349,11 @@ describe('meterCopy', () => {
     }
   })
 
-  it('agentic-rag L1–2: two plain page dials only', () => {
+  it('agentic-rag L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('agentic-rag', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(scenarioCoach('agentic-rag', depth)).toMatch(/55%/)
       expect(meterStartNote('agentic-rag', depth)).toMatch(/starting/i)
     }
@@ -377,11 +377,11 @@ describe('meterCopy', () => {
     }
   })
 
-  it('production L1–2: two plain page dials only', () => {
+  it('production L1–2: two plain document dials only', () => {
     for (const depth of [1, 2] as const) {
       const meters = meterCopy('production', depth)
       expect(meters.map((m) => m.key)).toEqual(['recall', 'faithfulness'])
-      expect(meters.map((m) => m.label)).toEqual(['Found the right pages', 'Stuck to the pages'])
+      expect(meters.map((m) => m.label)).toEqual(['Found the right documents', 'Stuck to the documents'])
       expect(scenarioCoach('production', depth)).toMatch(/55%/)
       expect(meterStartNote('production', depth)).toMatch(/starting/i)
     }

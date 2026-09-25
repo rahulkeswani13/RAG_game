@@ -101,4 +101,17 @@ describe('World 8 play items stay adult and altitude-scoped', () => {
       expect(item.hint2).not.toBe(item.reveal)
     }
   })
+
+  it('evaluation-only choices do not pretend to change the bot metrics', () => {
+    expect(world).toBeDefined()
+    for (const item of world!.items) {
+      if (item.kind !== 'scenario' || item.id === 'eval-metrics.d1.s1') continue
+      for (const option of item.options) {
+        if (item.id === 'eval-metrics.d3.s2' && option.label.startsWith('Raise k')) continue
+        expect(option.metrics, `${item.id}: ${option.label}`).toEqual({
+          recallAtK: 0, faithfulness: 0, latencyMs: 0, costUsdPer1k: 0,
+        })
+      }
+    }
+  })
 })

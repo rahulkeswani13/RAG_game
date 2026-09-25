@@ -3,168 +3,58 @@ export interface Misconception {
   readonly description: string
 }
 
-/** Controlled tags for wrong options. Each description states the false belief. */
+/** Controlled misconception families for wrong answers. */
 export const MISCONCEPTIONS = [
-  {
-    id: 'more-context-better',
-    description: 'Stuffing more retrieved chunks into the prompt always makes the answer better.',
-  },
-  {
-    id: 'rerank-adds-recall',
-    description: 'A reranker can recover a relevant passage that the first-stage search never returned.',
-  },
-  {
-    id: 'topk-fixes-faithfulness',
-    description: 'Raising top-k stops the generator from stating claims that are not in the context.',
-  },
-  {
-    id: 'bigger-llm-fixes-retrieval',
-    description: 'A larger language model fixes answers when the retriever returned the wrong pages.',
-  },
-  {
-    id: 'dense-matches-exact-codes',
-    description: 'Embedding similarity reliably finds exact error codes, SKUs, and identifiers.',
-  },
-  {
-    id: 'retrain-for-fresh-facts',
-    description: 'New or corrected facts require retraining the generator instead of updating the index.',
-  },
-  {
-    id: 'cite-hyde-probe',
-    description: 'Citing a hypothetical probe passage shows that the answer is grounded in the corpus.',
-  },
-  {
-    id: 'overlap-always-helps',
-    description: 'Adding overlap between chunks always improves retrieval quality.',
-  },
-  {
-    id: 'cosine-equals-relevance',
-    description: 'A higher cosine score means the passage is a better answer to the question.',
-  },
-  {
-    id: 'judge-without-position-check',
-    description: 'An LLM-as-judge score is trustworthy without checking where the supporting passage sat in the prompt.',
-  },
-  {
-    id: 'acl-after-generation',
-    description: 'Dropping unauthorized spans after the model has already generated is enough to enforce access control.',
-  },
-  {
-    id: 'cache-ignores-acl',
-    description: 'A shared response cache can key only on the query and ignore the caller permissions.',
-  },
-  {
-    id: 'chunk-size-universal',
-    description: 'One chunk size is right for every document in the corpus.',
-  },
-  {
-    id: 'mixed-embedding-spaces',
-    description: 'Vectors from two different embedding models can be compared directly in one index.',
-  },
-  {
-    id: 'keyword-search-obsolete',
-    description: 'Keyword search is obsolete once dense vectors are in place.',
-  },
-  {
-    id: 'hybrid-means-score-average',
-    description: 'Hybrid retrieval is the arithmetic mean of the dense score and the keyword score.',
-  },
-  {
-    id: 'rrf-score-is-probability',
-    description: 'A reciprocal rank fusion score is a calibrated probability you can threshold.',
-  },
-  {
-    id: 'filter-after-ann-is-safe',
-    description: 'Applying a metadata or access filter after approximate nearest-neighbor search cannot starve the result list.',
-  },
-  {
-    id: 'skip-vector-normalization',
-    description: 'Leaving vectors unnormalized does not change nearest-neighbor order under cosine search.',
-  },
-  {
-    id: 'temperature-grounds-answers',
-    description: 'Lowering generation temperature forces the model to stick to the retrieved pages.',
-  },
-  {
-    id: 'prompt-replaces-retrieval',
-    description: 'A stricter system prompt can replace retrieving the source documents.',
-  },
-  {
-    id: 'summaries-keep-every-fact',
-    description: 'Indexing document summaries never drops the detail a later question needs.',
-  },
-  {
-    id: 'duplicates-always-help-recall',
-    description: 'Keeping near-duplicate chunks always raises recall.',
-  },
-  {
-    id: 'eval-queries-match-docs',
-    description: 'A golden set written in the same wording as the indexed documents proves production quality.',
-  },
-  {
-    id: 'latency-is-only-the-llm',
-    description: 'End-to-end latency is just the time the language model spends generating.',
-  },
-  {
-    id: 'context-order-does-not-matter',
-    description: 'The order of passages inside the prompt does not change what the model answers.',
-  },
-  {
-    id: 'citation-proves-support',
-    description: 'A bracketed citation means that claim actually appears in the cited passage.',
-  },
-  {
-    id: 'query-rewrite-skips-recall',
-    description: 'Rewriting the query into several variants removes the need to measure recall.',
-  },
-  {
-    id: 'parent-expansion-is-free',
-    description: 'Replacing a hit chunk with its parent document never adds irrelevant text.',
-  },
-  {
-    id: 'quantization-keeps-neighbors',
-    description: 'Quantizing an embedding index never changes which neighbors come back.',
-  },
-  {
-    id: 'topk-is-the-context-budget',
-    description: 'Every chunk you retrieve should be pasted into the prompt.',
-  },
-  {
-    id: 'stopword-stripping-always-helps',
-    description: 'Stripping stopwords always improves embedding retrieval.',
-  },
-  {
-    id: 'stale-index-is-harmless',
-    description: 'A stale index is harmless as long as the generator model is up to date.',
-  },
-  {
-    id: 'tool-use-replaces-eval',
-    description: 'Letting the model call a search tool means you no longer need a retrieval evaluation.',
-  },
-  {
-    id: 'mmr-replaces-relevance',
-    description: 'Maximal marginal relevance is a substitute for scoring whether a passage answers the question.',
-  },
-  {
-    id: 'retrieved-text-is-trusted',
-    description: 'Untrusted text inside retrieved chunks cannot change the answer when the user prompt itself is clean.',
-  },
-  {
-    id: 'faithfulness-is-word-overlap',
-    description: 'Faithfulness is the same measurement as lexical overlap between the answer and the context.',
-  },
-  {
-    id: 'graph-replaces-chunk-retrieval',
-    description: 'Building a knowledge graph makes chunk retrieval unnecessary.',
-  },
-  {
-    id: 'cosine-cutoff-transfers',
-    description: 'A fixed cosine cutoff stays valid across embedding models and corpora.',
-  },
-  {
-    id: 'high-logprob-means-grounded',
-    description: 'A high token probability means the answer came from the retrieved documents.',
-  },
+  { id: 'more-context-better', description: 'More, duplicated, expanded, or summarized context always improves the answer without losing needed detail.' },
+  { id: 'rerank-adds-recall', description: 'A reranker can recover relevant documents absent from the first-stage candidate set.' },
+  { id: 'topk-fixes-faithfulness', description: 'Increasing retrieval volume or repeating search is enough to fix unsupported generated claims.' },
+  { id: 'bigger-llm-fixes-retrieval', description: 'A larger generator repairs missing or incorrect retrieved evidence.' },
+  { id: 'dense-matches-exact-codes', description: 'Dense retrieval makes lexical search unnecessary even for exact identifiers.' },
+  { id: 'retrain-for-fresh-facts', description: 'Changing facts can be handled without refreshing the indexed source evidence.' },
+  { id: 'cite-hyde-probe', description: 'A generated hypothetical document is real source evidence that can be cited.' },
+  { id: 'overlap-always-helps', description: 'More chunk overlap improves retrieval regardless of duplication and cost.' },
+  { id: 'cosine-equals-relevance', description: 'A vector similarity number directly proves relevance or transfers unchanged across settings.' },
+  { id: 'judge-without-position-check', description: 'A judge verdict is reliable without checking source position, evidence, and reviewed examples.' },
+  { id: 'retrieved-source-is-true', description: 'A retrieved source is necessarily true and current in the real world.' },
+  { id: 'plausibility-is-support', description: 'Fluency, probability, or a conservative setting proves a claim is supported by source text.' },
+  { id: 'feedback-is-ground-truth', description: 'Behavior, ratings, or generated labels are verified evaluation truth without source review.' },
+  { id: 'starting-meters-are-player-grade', description: 'The scenario starting metrics grade the player instead of describing the current bot.' },
+  { id: 'starting-meters-are-post-choice-gains', description: 'The bot’s starting metrics describe gains from a choice the player has not made.' },
+  { id: 'acl-after-generation', description: 'Access safety can be enforced after generation or by trusting retrieved text.' },
+  { id: 'cache-ignores-acl', description: 'A cached result may ignore the caller, query, or source version that changes the answer.' },
+  { id: 'offline-replay-replaces-canary', description: 'Offline tests or a rollback plan make a measured live canary unnecessary.' },
+  { id: 'cost-cap-waives-gates', description: 'A spend cap permits skipping required quality, access, or release checks.' },
+  { id: 'incident-response-improvised', description: 'Ownership and rollback steps can be improvised during a production incident.' },
+  { id: 'chunk-size-universal', description: 'One chunk size or character-count proxy works across documents and tokenizers.' },
+  { id: 'chunk-boundary-loses-context', description: 'Splitting away headings, exceptions, or table headers does not change chunk meaning.' },
+  { id: 'mixed-embedding-spaces', description: 'Vectors from incompatible models or altered dimensions preserve comparable geometry.' },
+  { id: 'normalization-preserves-dot', description: 'Normalizing a vector leaves its raw dot-product scores unchanged.' },
+  { id: 'embedding-needs-shared-words', description: 'Semantic retrieval needs exact word overlap between the query and document.' },
+  { id: 'embedding-is-lossless-text', description: 'An embedding preserves exact source text or its dimension count equals token count.' },
+  { id: 'dimension-is-input-length', description: 'The number of output vector dimensions determines how much source text the model accepts.' },
+  { id: 'dimension-pruning-preserves-neighbors', description: 'Dropping coordinates preserves nearest neighbors when applied consistently or followed by normalization.' },
+  { id: 'public-benchmark-transfers', description: 'A model size, dimension count, or public ranking guarantees quality on this corpus.' },
+  { id: 'hybrid-means-score-average', description: 'Fusion scores and ranks can be combined or interpreted without their method-specific rules.' },
+  { id: 'hybrid-parallel-is-free', description: 'Extra retrieval, rewriting, or reranking work adds no response time or serving cost, or those costs only arise during training.' },
+  { id: 'hybrid-equal-weights-generalize', description: 'One fixed dense-keyword weight mix works for every query type without evaluation.' },
+  { id: 'filter-after-ann-is-safe', description: 'Filtering after approximate search cannot starve the allowed result set.' },
+  { id: 'ann-is-exact', description: 'Approximate indexes and compression preserve exact neighbors and interchangeable search behavior.' },
+  { id: 'exact-scan-scales', description: 'Exact scan or indexed search is always the right choice regardless of measured corpus scale.' },
+  { id: 'prompt-replaces-retrieval', description: 'A stricter prompt can replace retrieving current source documents.' },
+  { id: 'eval-queries-match-docs', description: 'An easy, document-worded test set represents hard production queries.' },
+  { id: 'context-order-does-not-matter', description: 'Passage position inside a long prompt cannot change answer quality.' },
+  { id: 'citation-proves-support', description: 'A citation marker proves the attached claim is stated by that source passage.' },
+  { id: 'topk-is-the-context-budget', description: 'Retrieval count, score cutoff, and final prompt assembly are the same control.' },
+  { id: 'tool-use-replaces-eval', description: 'Tool use, hop count, or a good final answer proves the agent path was sound.' },
+  { id: 'plan-is-action', description: 'Writing a retrieval plan counts as executing the planned tool calls.' },
+  { id: 'single-hop-suffices-for-dependent-query', description: 'One retrieval or a graph alone resolves a question whose later evidence depends on earlier results.' },
+  { id: 'faithfulness-is-word-overlap', description: 'Source support can be judged from lexical overlap alone.' },
+  { id: 'cross-encoder-pair-scores-reusable', description: 'Query-document pair scores can be reused across queries or encoded separately as if jointly read.' },
+  { id: 'rewrite-drops-identifiers', description: 'A fluent rewrite may drop identifiers, invent constraints, or guess intent without harming retrieval.' },
+  { id: 'multi-query-volume-guarantees-recall', description: 'More query variants or automatic diversification guarantees relevant evidence without measurement.' },
+  { id: 'retrieval-sees-unsent-context', description: 'Retrieval can resolve conversation references from context it was never given.' },
+  { id: 'retrieval-ignores-rewrite', description: 'Retrieval silently uses the raw user turn even when the application submits a rewritten query.' },
+  { id: 'recall-faithfulness-confused', description: 'Finding relevant evidence and supporting generated claims are the same evaluation result.' },
 ] as const satisfies readonly Misconception[]
 
 export const MISCONCEPTION_IDS: readonly string[] = MISCONCEPTIONS.map((entry) => entry.id)

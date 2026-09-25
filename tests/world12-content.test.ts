@@ -4,7 +4,7 @@ import glossary from '../src/content/glossary.json'
 import { SPELLBOOK } from '../src/content/spellbook'
 import { getLesson } from '../src/content/lessons'
 
-const KID = /kite|dragon|toy-room|lemonade|roaring|story robot|sandwich|homework|class robot|parrot|penguin|stamp|bird|kitchen book/i
+const KID = /kite|dragon|toy-room|lemonade|roaring|story robot|sandwich|homework|class robot|parrot|penguin|\bstamp\b|\bbird\b|kitchen book/i
 const NEXT_WORLD = /hyde|ragas|lost in the middle|tool loop|multi-hop|plan then act/i
 const FAKE_BENCH = /69%|54%|feb 2026|idea-shaped|512t|5-15|ndcg@10 lift/i
 const FACT_CHECK = /fact-check|fact checking|internet confirmation|confirm on the internet|google it|look it up online/i
@@ -70,12 +70,11 @@ describe('World 12 play items stay adult and altitude-scoped', () => {
     expect(d2).not.toMatch(/acl filter|cost budget|ops playbook|Recall@k/i)
   })
 
-  it('L3 names ACL, Recall@k, and Faithfulness; never names cost budgets', () => {
+  it('L3 names ACL and Recall@k; never names cost budgets', () => {
     expect(world).toBeDefined()
     const d3 = world!.items.filter((i) => i.depth === 3).map(blobOf).join(' ')
     expect(d3).toMatch(/ACL/i)
     expect(d3).toMatch(/Recall@k/)
-    expect(d3).toMatch(/Faithfulness/)
     expect(d3).not.toMatch(/cost budget|ops playbook/i)
   })
 
@@ -87,30 +86,30 @@ describe('World 12 play items stay adult and altitude-scoped', () => {
     expect(d5).toMatch(/playbook/i)
   })
 
-  it('L1 s1 best option moves the two page bars 55→77 and 60→80', () => {
+  it('L1 release trial does not claim an unmeasured bot improvement', () => {
     const s1 = world!.items.find((i) => i.id === 'production.d1.s1')
     expect(s1?.kind).toBe('scenario')
     if (s1?.kind !== 'scenario') return
     const best = s1.options.find((o) => o.best)
-    expect(best?.metrics.recallAtK).toBe(0.22)
-    expect(best?.metrics.faithfulness).toBe(0.20)
+    expect(best?.metrics.recallAtK).toBe(0)
+    expect(best?.metrics.faithfulness).toBe(0)
   })
 
-  it('keeps the spend-vs-quality buckets clone', () => {
+  it('keeps a freshness-target buckets question', () => {
     const item = world!.items.find((i) => i.id === 'production.d2.q11')
     expect(item?.kind).toBe('quiz')
     if (item?.kind === 'quiz' && item.format === 'buckets') {
-      expect(item.buckets.map((b) => b.label)).toEqual(['Spend', 'Answer quality'])
+      expect(item.buckets.map((b) => b.label)).toEqual(['Meets target', 'Misses target'])
       expect(item.chips).toHaveLength(4)
     }
   })
 
-  it('keeps the leftover latency numeric', () => {
+  it('keeps an access-filter numeric question', () => {
     const item = world!.items.find((i) => i.id === 'production.d3.q11')
     expect(item?.kind).toBe('quiz')
     if (item?.kind === 'quiz' && item.format === 'numeric') {
-      expect(item.answer).toBe(300)
-      expect(item.unit).toBe('ms')
+      expect(item.answer).toBe(3)
+      expect(item.unit).toBe('docs')
       expect(item.tolerance).toBe(0)
     }
   })
@@ -137,7 +136,9 @@ describe('World 12 play items stay adult and altitude-scoped', () => {
     const l1 = getLesson('production', 1)!
     expect(l1.panels.map((p) => `${p.title} ${p.body}`).join(' ')).not.toMatch(/freshness sla|acl filter|Recall@k/i)
     const l3 = getLesson('production', 3)!
-    expect(l3.panels.map((p) => `${p.title} ${p.body}`).join(' ')).toMatch(/ACL filter/i)
+    const l3Copy = l3.panels.map((p) => `${p.title} ${p.body}`).join(' ')
+    expect(l3Copy).toMatch(/ACL filter/i)
+    expect(l3Copy).toMatch(/Faithfulness/i)
   })
 
   it('every item has three distinct hint rungs', () => {

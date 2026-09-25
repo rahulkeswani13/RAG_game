@@ -5,9 +5,14 @@ import { choiceOrder } from '../../src/game/engine/shuffle'
 
 export const FIXED_TEST_DAY_KEY = '2026-09-15'
 
-type ChoiceOption = { label: string; best?: boolean }
+type ChoiceOption = {
+  label: string
+  best?: boolean
+  evidence?: { lines: { label: string; text: string }[]; consequence: string }
+}
 type ContentItem = {
   id: string
+  prompt: string
   kind: 'quiz' | 'scenario'
   format?: string
   choices?: string[]
@@ -16,6 +21,9 @@ type ContentItem = {
   options?: ChoiceOption[]
   claims?: string[]
   badIndex?: number
+  steps?: string[]
+  buckets?: { label: string }[]
+  chips?: { label: string; to: number }[]
 }
 type WorldFile = { items: ContentItem[] }
 
@@ -65,6 +73,24 @@ export function correctAnswerText(itemId: string): string {
   return text
 }
 
+export function itemPrompt(itemId: string): string {
+  return getItem(itemId).prompt
+}
+
+export function stageOrder(itemId: string): string[] {
+  const item = getItem(itemId)
+  if (item.format !== 'stages' || !item.steps) throw new Error(`Item ${itemId} has no authored stage order`)
+  return item.steps
+}
+
+export function scenarioOption(itemId: string, best: boolean): ChoiceOption {
+  const item = getItem(itemId)
+  if (item.kind !== 'scenario' || !item.options) throw new Error(`Item ${itemId} is not a scenario`)
+  const option = item.options.find((entry) => (entry.best === true) === best)
+  if (!option) throw new Error(`Item ${itemId} has no ${best ? 'best' : 'wrong'} option`)
+  return option
+}
+
 /** Return the digit key for a correct option after the item's daily shuffle. */
 export function correctDisplayedKey(itemId: string): string {
   const item = getItem(itemId)
@@ -76,4 +102,22 @@ export function correctDisplayedKey(itemId: string): string {
   const displayedIndex = choiceOrder(itemId, choices.length, FIXED_TEST_DAY_KEY).indexOf(originalIndex)
   if (displayedIndex < 0) throw new Error(`Correct answer for ${itemId} is not in its displayed order`)
   return String(displayedIndex + 1)
+}
+
+export function bucketAssignments(itemId: string): [string, string][] {
+  const item = getItem(itemId)
+  if (item.format !== 'buckets' || !item.buckets || !item.chips) {
+    throw new Error(`Item ${itemId} has no bucket assignments`)
+  }
+  return item.chips.map((chip) => {
+    const bucket = item.buckets?.[chip.to]?.label
+    if (!bucket) throw new Error(`Invalid bucket for ${itemId}`)
+    return [chip.label, bucket]
+  })
+}
+
+export function numericAnswer(itemId: string): number {
+  const item = getItem(itemId) as ContentItem & { answer?: number }
+  if (item.format !== 'numeric' || item.answer == null) throw new Error(`Item ${itemId} is not numeric`)
+  return item.answer
 }

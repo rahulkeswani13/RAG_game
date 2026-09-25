@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { SPELLBOOK } from '../content/spellbook'
+import { SPELLBOOK, spellbookTitle } from '../content/spellbook'
 import { useProgress } from '../game/state/progress'
 
 export default function Spellbook() {
@@ -77,7 +77,7 @@ export default function Spellbook() {
               className={`rounded-sm border p-3 ${open ? 'border-line bg-raised' : 'border-line bg-base'}`}
             >
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-code text-sm font-bold tracking-wide text-hi">{open ? c.glossaryTerm : '???'}</h2>
+                <h2 className="font-code text-sm font-bold tracking-wide text-hi">{open ? spellbookTitle(c) : '???'}</h2>
                 <span
                   className={`rounded-sm border px-1.5 py-0.5 font-code text-[10px] font-bold tracking-widest ${
                     open ? 'border-medal bg-medal/15 text-medal' : 'border-line bg-line text-mid'

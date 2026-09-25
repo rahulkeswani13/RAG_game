@@ -1,0 +1,21 @@
+{
+  "worldId": "faithfulness",
+  "depth": 4,
+  "answers": [
+    { "id": "faithfulness.d4.s1", "response": 1, "flags": [] },
+    { "id": "faithfulness.d4.s2", "response": 1, "flags": [] },
+    { "id": "faithfulness.d4.s3", "response": 3, "flags": [] },
+    { "id": "faithfulness.d4.q1", "response": 1, "flags": [] },
+    { "id": "faithfulness.d4.q2", "response": 2, "flags": [] },
+    { "id": "faithfulness.d4.q3", "response": 1, "flags": [] },
+    { "id": "faithfulness.d4.q4", "response": 1, "flags": [] },
+    { "id": "faithfulness.d4.q5", "response": [1, 3], "flags": [] },
+    { "id": "faithfulness.d4.q6", "response": [2, 4, 3, 1], "flags": [] },
+    { "id": "faithfulness.d4.q7", "response": [1, 3, 2], "flags": [] },
+    { "id": "faithfulness.d4.q8", "response": 2, "flags": [] },
+    { "id": "faithfulness.d4.q9", "response": 2, "flags": [] },
+    { "id": "faithfulness.d4.q10", "response": 3, "flags": [] },
+    { "id": "faithfulness.d4.q11", "response": 1, "flags": [] },
+    { "id": "faithfulness.d4.q12", "response": "A", "flags": [] }
+  ]
+}

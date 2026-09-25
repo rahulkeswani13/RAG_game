@@ -1,0 +1,19 @@
+{
+  "worldId": "reranking",
+  "depth": 1,
+  "answers": [
+    {"id": "reranking.d1.s1", "response": 3, "flags": []},
+    {"id": "reranking.d1.s2", "response": 1, "flags": []},
+    {"id": "reranking.d1.s3", "response": 3, "flags": []},
+    {"id": "reranking.d1.q1", "response": 1, "flags": ["absurd"], "note": "Option 3 says retrieval can be skipped entirely, which is an implausible distractor."},
+    {"id": "reranking.d1.q2", "response": 2, "flags": []},
+    {"id": "reranking.d1.q3", "response": 2, "flags": []},
+    {"id": "reranking.d1.q4", "response": 3, "flags": []},
+    {"id": "reranking.d1.q5", "response": [1, 3], "flags": []},
+    {"id": "reranking.d1.q6", "response": [1, 4, 3, 2], "flags": []},
+    {"id": "reranking.d1.q7", "response": [2, 1, 3], "flags": []},
+    {"id": "reranking.d1.q8", "response": 1, "flags": []},
+    {"id": "reranking.d1.q9", "response": 3, "flags": []},
+    {"id": "reranking.d1.q10", "response": 3, "flags": []}
+  ]
+}

@@ -3,7 +3,7 @@
     "id": "chunking",
     "order": 2,
     "title": "Chunking",
-    "blurb": "Split documents so lookup can fetch a piece that still makes sense.",
+    "blurb": "Split documents so lookup can fetch a chunk that still makes sense.",
     "hue": "generation",
     "objective": "Cut stand-alone chunks. Size, overlap, and headings are later altitudes of the same job."
   },
@@ -13,38 +13,40 @@
       "worldId": "chunking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The assistant dumped the whole policy manual into one answer.",
-      "situation": "A customer asks about refunds. Lookup hands the model all ninety pages. The refund line is in there, but the write mixes travel policy with returns and invents a restocking fee.",
+      "prompt": "Retrieval returns a whole policy, and the answer mixes in an unrelated travel rule.",
+      "situation": "The source says refunds are available for 30 days on unopened items. A whole policy chunk also contains travel rules, and the answer includes a travel condition in its refund reply.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Question",
-        "inputText": "What is the restocking fee?"
+        "inputLabel": "Source before the change",
+        "inputText": "The refund rule and travel rules share one chunk."
       },
       "options": [
         {
-          "label": "Send the whole manual again and tell the model to read faster",
+          "label": "Send the full policy again so the generator has more context",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.15,
-            "latencyMs": -100,
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
             "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "All ninety pages. Travel policy sits with returns."
+                "label": "Returned chunk",
+                "text": "Refunds: 30 days for unopened items. Travel: fares need manager approval. Other policy text follows."
               }
             ],
-            "consequence": "The refund line is in the pile. The reply invents a restocking fee."
-          }
+            "consequence": "The returned text still mixes unrelated policies."
+          },
+          "why": "Sending the full policy repeats travel rules instead of isolating the refund window.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Split the policy so lookup can fetch one stand-alone piece",
+          "label": "Split by policy section so retrieval returns the refund rule",
           "metrics": {
             "recallAtK": 0.25,
-            "faithfulness": 0.3,
+            "faithfulness": 0.08,
             "latencyMs": -300,
             "costUsdPer1k": -0.4
           },
@@ -52,15 +54,16 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "Returns: no restocking fee."
+                "label": "Refund chunk",
+                "text": "Refunds: 30 days for unopened items."
               }
             ],
-            "consequence": "Lookup can fetch one piece that still answers on its own."
-          }
+            "consequence": "The focused chunk makes the refund rule easier to retrieve; generated claims still need a support check."
+          },
+          "why": "Section cuts let the refund window rank without unrelated travel policies."
         },
         {
-          "label": "Delete random pages until the file feels lighter",
+          "label": "Use one sentence per chunk across every policy document",
           "metrics": {
             "recallAtK": -0.25,
             "faithfulness": -0.1,
@@ -71,32 +74,41 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "A torn page. The word fee, and no rule."
+                "label": "Chunk A",
+                "text": "Refunds are available for 30 days."
+              },
+              {
+                "label": "Chunk B",
+                "text": "Only unopened items qualify."
               }
             ],
-            "consequence": "A random cut leaves a fragment that cannot answer."
-          }
+            "consequence": "A result containing only Chunk A omits the eligibility condition."
+          },
+          "why": "One-sentence cuts could separate the refund window from its eligibility condition.",
+          "misconception": "chunk-size-universal"
         }
       ],
-      "explanation": "Split the file so lookup can fetch one piece that still makes sense alone.",
-      "xpBase": 10
+      "explanation": "Focused chunks help retrieval select the refund rule; generation must still check its claims.",
+      "xpBase": 10,
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.s2",
       "worldId": "chunking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Every answer stuffs the full employee handbook into the prompt.",
-      "situation": "Ask about parental leave and the writer receives all ninety pages. The fourteen-day line is in there. So is every other policy. Answers mix leave with travel.",
+      "prompt": "A leave answer includes travel rules from the full handbook.",
+      "situation": "The handbook says employees may take fourteen days of parental leave. A handbook-wide chunk also contains unrelated travel policies, and the answer mixes the two.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Question",
-        "inputText": "How long is parental leave?"
+        "inputLabel": "Source before the change",
+        "inputText": "The leave rule and unrelated travel policy arrive in one handbook-wide chunk."
       },
       "options": [
         {
-          "label": "Add more handbooks to the same prompt for coverage",
+          "label": "Add handbook material so the answer has full coverage",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": -0.1,
@@ -107,15 +119,17 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "This handbook, plus more whole books."
+                "label": "Returned chunk",
+                "text": "Parental leave: fourteen days. Travel: receipts are due within thirty days. Other handbook sections follow."
               }
             ],
-            "consequence": "More full books arrive. The leave line stays buried."
-          }
+            "consequence": "The result still places travel policy beside the leave rule."
+          },
+          "why": "The full handbook still puts travel rules beside the leave eligibility rule.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Ask employees to search the PDF themselves",
+          "label": "Prompt the generator to infer which policy section applies",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": 0,
@@ -126,15 +140,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "Nothing sent. The employee gets the PDF."
+                "label": "Prompt instruction",
+                "text": "Answer only about parental leave using the retrieved text."
+              },
+              {
+                "label": "Returned chunk",
+                "text": "Parental leave: fourteen days. Travel: receipts are due within thirty days."
               }
             ],
-            "consequence": "The writer never receives the leave section."
-          }
+            "consequence": "The broader chunk still supplies unrelated travel details."
+          },
+          "why": "A prompt cannot identify a rule that retrieval did not isolate.",
+          "misconception": "prompt-replaces-retrieval"
         },
         {
-          "label": "Index stand-alone sections so only the leave pages arrive",
+          "label": "Create section chunks so retrieval can return the leave rule",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.25,
@@ -145,32 +165,40 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "Parental leave: 14 days."
+                "label": "Leave chunk",
+                "text": "Parental leave: employees may take fourteen days."
+              },
+              {
+                "label": "Travel chunk",
+                "text": "Travel receipts are due within thirty days."
               }
             ],
-            "consequence": "Only the leave section arrives, and it still stands alone."
-          }
+            "consequence": "Retrieval can return the leave rule without the travel section."
+          },
+          "why": "A focused leave section keeps the fourteen-day rule separate from travel policies."
         }
       ],
-      "explanation": "A few relevant pieces beat the whole handbook in the prompt.",
-      "xpBase": 10
+      "explanation": "Retrieving a focused section keeps unrelated handbook rules out.",
+      "xpBase": 10,
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.s3",
       "worldId": "chunking",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "You tore out single words. Nothing retrieved can answer.",
-      "situation": "Someone split the refund page into single words. Lookup returns “days” and “except.” The writer cannot tell the window or the exception.",
+      "prompt": "One-word chunks contain “days” and “except,” but no complete refund rule.",
+      "situation": "The source rule reads “Refunds are allowed for 14 days, except opened items.” One-word chunks return “days” and “except,” but neither states the rule.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Refund page",
-        "inputText": "Refunds are allowed for 14 days, except opened items."
+        "inputLabel": "Stored chunks",
+        "inputText": "“14” and “except” arrive separately; neither chunk states the refund window or what the exception covers."
       },
       "options": [
         {
-          "label": "Split each word in half for even more pieces",
+          "label": "Keep reducing every policy into smaller chunks",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": -0.15,
@@ -181,15 +209,17 @@
           "evidence": {
             "lines": [
               {
-                "label": "Pieces",
-                "text": "“days” in one piece. “except” in another."
+                "label": "Stored fragments",
+                "text": "“Refunds” | “14” | “days” | “except” | “opened” | “items”"
               }
             ],
-            "consequence": "Each stored piece is a lone word. The window is gone."
-          }
+            "consequence": "None of the returned fragments states a complete refund rule."
+          },
+          "why": "Smaller cuts would split the refund period and exception into even shorter fragments.",
+          "misconception": "chunk-boundary-loses-context"
         },
         {
-          "label": "Keep related sentences together so each piece still makes sense",
+          "label": "Keep the refund rule and exception together in one chunk",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.2,
@@ -200,15 +230,16 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
+                "label": "Refund chunk",
                 "text": "Refunds are allowed for 14 days, except opened items."
               }
             ],
-            "consequence": "The window and the exception stay in one piece."
-          }
+            "consequence": "The chunk states the window and its qualification together."
+          },
+          "why": "Keeping the period and exception together gives retrieval a usable statement."
         },
         {
-          "label": "Glue every word back into one mega file",
+          "label": "Keep the whole manual in one chunk for every query",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.1,
@@ -219,16 +250,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "Every policy glued back into one file."
+                "label": "Whole-manual chunk",
+                "text": "Refunds are allowed for 14 days, except opened items. Travel claims require receipts. Dress rules follow."
               }
             ],
-            "consequence": "The thought is complete, and so is every other policy."
-          }
+            "consequence": "The rule is present, but unrelated manual sections remain in the result."
+          },
+          "why": "A full manual hides the short refund rule among unrelated sections.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "A stored piece has to carry a complete thought, not a lone word.",
-      "xpBase": 10
+      "explanation": "A useful chunk keeps enough text to state a complete thought.",
+      "xpBase": 10,
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.q1",
@@ -236,15 +272,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why split a long policy before lookup?",
+      "prompt": "Why split a long policy into chunks before retrieval?",
       "choices": [
-        "Fetch the relevant section",
-        "Long files look tidier in a folder",
-        "Models cannot read long files at all"
+        "Keep the entire policy in one chunk so retrieval includes every section",
+        "Let retrieval return the section that answers the query",
+        "Use one sentence per chunk across every document type"
       ],
-      "answerIndex": 0,
-      "explanation": "Split files so lookup can fetch the piece it needs, not the whole manual.",
-      "xpBase": 10
+      "answerIndex": 1,
+      "explanation": "Focused chunks let retrieval return the relevant section without unrelated policies.",
+      "xpBase": 10,
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "chunk-size-universal"
+      ],
+      "rationales": [
+        "A whole-policy result also includes travel rules unrelated to the refund query.",
+        "Section-level chunks let retrieval return the answer without unrelated policy material.",
+        "Sentence cuts can detach the refund limit from the condition that qualifies it."
+      ],
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.q2",
@@ -252,15 +301,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What happens when lookup receives the whole ninety-page file?",
+      "prompt": "What risk comes from storing a whole handbook as one chunk?",
       "choices": [
-        "Nothing changes at all",
-        "Relevant lines get buried",
-        "The file becomes easier to search"
+        "Keep the whole handbook together so each query receives full context",
+        "Ask generation to infer the right policy from the query alone",
+        "Unrelated policies compete with the requested rule"
       ],
-      "answerIndex": 1,
-      "explanation": "A whole-file dump buries the line lookup needs.",
-      "xpBase": 10
+      "answerIndex": 2,
+      "explanation": "A full handbook chunk surrounds the requested rule with unrelated context.",
+      "xpBase": 10,
+      "misconceptions": [
+        "more-context-better",
+        "prompt-replaces-retrieval",
+        null
+      ],
+      "rationales": [
+        "A handbook-wide chunk keeps unrelated travel and leave policies in the same result.",
+        "A prompt does not separate travel details from the refund rule in one chunk.",
+        "Neighboring policies compete with the requested rule inside one retrieved chunk."
+      ],
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.q3",
@@ -268,15 +330,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why store a stand-alone piece instead of the whole handbook?",
+      "prompt": "What does chunking let retrieval do at answer time?",
       "choices": [
-        "Folders look tidier that way",
-        "Models refuse any file over one page",
-        "Fetch only the answering section"
+        "Select a focused section instead of the entire source",
+        "Ask the generator to state likely policy terms from general knowledge",
+        "Send every chunk so no source detail can be missed"
       ],
-      "answerIndex": 2,
-      "explanation": "Split so lookup can return one usable piece, not the whole pile.",
-      "xpBase": 10
+      "answerIndex": 0,
+      "explanation": "Retrieval can select a useful section instead of the whole document.",
+      "xpBase": 10,
+      "misconceptions": [
+        null,
+        "prompt-replaces-retrieval",
+        "more-context-better"
+      ],
+      "rationales": [
+        "Focused chunks let retrieval return the relevant section without the entire source.",
+        "Likely terms cannot establish what this source actually says.",
+        "Sending every chunk restores the same noise chunking was meant to reduce."
+      ],
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.q4",
@@ -284,16 +359,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What goes wrong when one stored piece is the whole file?",
+      "prompt": "A reply mixes refund and travel policies. Which change addresses the chunking cause?",
       "choices": [
-        "The file becomes too heavy to print",
-        "The store refuses the document",
-        "The useful line gets buried",
-        "The piece turns invisible"
+        "Apply one fixed chunk length to every document type",
+        "Split by coherent sections so retrieval can isolate each rule",
+        "Include more of the handbook because context improves every answer"
       ],
-      "answerIndex": 2,
-      "explanation": "A whole-file piece buries the line lookup needs.",
-      "xpBase": 10
+      "answerIndex": 1,
+      "explanation": "Section-based chunks keep unrelated policies from sharing one result.",
+      "xpBase": 10,
+      "misconceptions": [
+        "chunk-size-universal",
+        null,
+        "more-context-better"
+      ],
+      "rationales": [
+        "One length can split a short condition or retain too much from a long section.",
+        "Coherent section cuts keep refund and travel rules in separate results.",
+        "More handbook text adds competing policies instead of correcting the split."
+      ],
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.q5",
@@ -301,15 +388,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "In this lab, what is a chunk?",
+      "prompt": "Which description defines a chunk in this course?",
       "choices": [
-        "A compression codec",
-        "A stored piece of text that still makes sense on its own",
-        "A type of embedding model"
+        "A fragment that needs neighboring text to finish its rule",
+        "A full source document included with every query",
+        "A stored text segment that makes sense on its own"
       ],
-      "answerIndex": 1,
-      "explanation": "A chunk is a stored piece cut so it still carries its meaning alone.",
-      "xpBase": 10
+      "answerIndex": 2,
+      "explanation": "A chunk is a stored text segment that remains understandable by itself.",
+      "xpBase": 10,
+      "misconceptions": [
+        "chunk-boundary-loses-context",
+        "more-context-better",
+        null
+      ],
+      "rationales": [
+        "A fragment that needs unseen neighbors may not state a usable rule by itself.",
+        "A whole document is usually broader than the focused segment retrieval needs.",
+        "A chunk is a stored segment with enough context to understand its point."
+      ],
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.q6",
@@ -317,15 +417,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "You split the handbook into single words. Now what happens?",
+      "prompt": "Why are one-word chunks difficult to use for policy questions?",
       "choices": [
-        "Each word works as a complete answer",
-        "Lookup becomes twice as fast and just as accurate",
-        "No piece carries enough meaning to help the write"
+        "Fragments lose the context that identifies rules and exceptions",
+        "Assume retrieval reunites adjacent one-word fragments automatically",
+        "Assume the model can restore omitted policy relationships from training"
       ],
-      "answerIndex": 2,
-      "explanation": "Too-small pieces lose who, what, and why.",
-      "xpBase": 10
+      "answerIndex": 0,
+      "explanation": "Single words rarely retain the context needed to apply a policy.",
+      "xpBase": 10,
+      "misconceptions": [
+        null,
+        "chunk-boundary-loses-context",
+        "prompt-replaces-retrieval"
+      ],
+      "rationales": [
+        "Policy words without a subject or condition cannot establish how the rule applies.",
+        "Adjacent one-word fragments are separate retrieval units and may not arrive together.",
+        "Pretraining cannot replace the missing policy relationship from the source."
+      ],
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.q7",
@@ -333,15 +446,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Answers mix policies because the whole file arrived. First fix?",
+      "prompt": "Answers mix sections from one giant chunk. What is a sound first fix?",
       "choices": [
-        "Split it into sections",
-        "Tell the model to sound more careful",
-        "Buy a faster host"
+        "Add a longer prompt telling generation to ignore unrelated handbook sections",
+        "Split at coherent sections so retrieval can select one policy",
+        "Use one-sentence chunks for every document and query"
       ],
-      "answerIndex": 0,
-      "explanation": "Fix the dump first. A usable piece beats a careful voice.",
-      "xpBase": 10
+      "answerIndex": 1,
+      "explanation": "Splitting on coherent sections makes each retrieved chunk more focused.",
+      "xpBase": 10,
+      "misconceptions": [
+        "prompt-replaces-retrieval",
+        null,
+        "chunk-size-universal"
+      ],
+      "rationales": [
+        "Instructions do not remove unrelated text from the retrieved chunk.",
+        "Section cuts make one policy retrievable without its handbook neighbors.",
+        "A one-sentence rule can omit the condition stated in the next sentence."
+      ],
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.q8",
@@ -349,19 +475,34 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO reasons to store stand-alone pieces.",
+      "prompt": "Choose TWO properties that make chunks useful for retrieval.",
       "choices": [
-        "Lookup can fetch just the piece that answers",
-        "Each piece still makes sense on its own",
-        "The folder looks tidier on disk",
-        "The model never has to read anything"
+        "Retrieval can return a section without the entire source",
+        "One global chunk size fits every document type",
+        "Each chunk preserves enough text for a complete policy point",
+        "Ask generation to fill relationships missing from retrieved text"
       ],
       "answerIndices": [
         0,
-        1
+        2
       ],
-      "explanation": "Split so lookup can fetch a piece that still carries its meaning.",
-      "xpBase": 10
+      "explanation": "Useful chunks are focused enough to retrieve and complete enough to understand.",
+      "xpBase": 10,
+      "misconceptions": [
+        null,
+        "chunk-size-universal",
+        null,
+        "prompt-replaces-retrieval"
+      ],
+      "rationales": [
+        "Focused retrieval avoids returning an entire source for every question.",
+        "Document structure and query needs do not share one ideal chunk size.",
+        "A chunk needs the related context required to state a complete policy point.",
+        "An instruction cannot supply a policy relationship absent from source text."
+      ],
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d1.q9",
@@ -369,21 +510,24 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the helper’s steps in order once the file is too big to dump.",
+      "prompt": "Order source preparation and answer generation, from the original file to the reply.",
       "steps": [
-        "Write from that piece",
-        "Split the file into stand-alone pieces",
+        "Split the source into stand-alone chunks",
         "Hear the question",
-        "Look up the piece that matches"
+        "Look up a matching chunk",
+        "Write from the returned chunk"
       ],
       "correctOrder": [
-        2,
+        0,
         1,
-        3,
-        0
+        2,
+        3
       ],
-      "explanation": "Question, split, look up the matching piece, then write from it.",
-      "xpBase": 10
+      "explanation": "Source preparation precedes retrieval, and generation follows retrieved evidence.",
+      "xpBase": 10,
+      "hint1": "Separate source preparation from the query-time steps.",
+      "hint2": "Retrieve the matching chunk before writing.",
+      "reveal": "Split sources first, then retrieve evidence before writing."
     },
     {
       "id": "chunking.d1.q10",
@@ -391,39 +535,42 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each stored piece to what happens next.",
+      "prompt": "Match each stored chunk to what happens next.",
       "pairs": [
         {
-          "left": "One piece holds the whole file",
+          "left": "One chunk holds the whole file",
           "right": "The helpful line hides inside"
         },
         {
-          "left": "Pieces are single words",
-          "right": "No piece can answer the question"
+          "left": "chunks are single words",
+          "right": "No chunk can answer the question"
         },
         {
           "left": "A stand-alone section",
           "right": "Lookup can fetch a usable answer"
         }
       ],
-      "explanation": "Whole-file dumps hide the line. Word shards cannot answer.",
-      "xpBase": 10
+      "explanation": "Focused chunks help retrieval return enough text without the entire source.",
+      "xpBase": 10,
+      "hint1": "Compare a full-source chunk with a focused section chunk.",
+      "hint2": "A useful chunk needs enough context to stand alone.",
+      "reveal": "Split documents into chunks retrieval can return on their own."
     },
     {
       "id": "chunking.d2.s1",
       "worldId": "chunking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "A stored piece ends at “The refund window is…”",
-      "situation": "The cut landed mid-sentence. Lookup returns the start of the rule with no number. The writer invents a 30-day window.",
+      "prompt": "The chunk ends mid-sentence before the refund window is stated.",
+      "situation": "The source says “The refund window is 30 days for unopened items.” A cut leaves “The refund window is” in the returned chunk and the number in its neighbor.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Policy paragraph",
-        "inputText": "The refund window is 14 days."
+        "inputLabel": "Stored fragments",
+        "inputText": "Chunk A: “The refund window is” | Chunk B: “30 days for unopened items.”"
       },
       "options": [
         {
-          "label": "Split the leftover words even smaller",
+          "label": "Keep the fragment and prompt generation to infer the number",
           "metrics": {
             "recallAtK": -0.15,
             "faithfulness": -0.1,
@@ -434,15 +581,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
+                "label": "Returned chunk",
                 "text": "The refund window is"
+              },
+              {
+                "label": "Instruction added",
+                "text": "Infer the missing number from context."
               }
             ],
-            "consequence": "The number is still missing. The reply invents 30 days."
-          }
+            "consequence": "The fragment still has no source value for the answer to cite."
+          },
+          "why": "The missing number is absent from this fragment, so a prompt cannot recover evidence.",
+          "misconception": "prompt-replaces-retrieval"
         },
         {
-          "label": "Tell the writer to guess common refund windows",
+          "label": "Rely on the neighboring fragment to accompany the returned chunk",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.2,
@@ -453,19 +606,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
+                "label": "Returned chunk",
                 "text": "The refund window is"
               },
               {
-                "label": "Reply",
-                "text": "30 days."
+                "label": "Neighbor not returned",
+                "text": "30 days for unopened items."
               }
             ],
-            "consequence": "The writer fills a window the piece never finished."
-          }
+            "consequence": "The current answer context still has no number to support."
+          },
+          "why": "The adjoining number helps only if retrieval places it in the same model input.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Cut at the paragraph end so the number stays with the rule",
+          "label": "Move the cut so the number stays with the refund rule",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.25,
@@ -476,32 +631,36 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "The refund window is 14 days."
+                "label": "Re-cut chunk",
+                "text": "The refund window is 30 days for unopened items."
               }
             ],
-            "consequence": "The cut lands at the paragraph end, so the number stays."
-          }
+            "consequence": "The returned chunk now includes the deadline and eligibility condition."
+          },
+          "why": "Moving the cut keeps the deadline with the rule that uses it."
         }
       ],
-      "explanation": "A mid-sentence cut leaves the number behind, so the writer invents it.",
-      "xpBase": 18
+      "explanation": "A mid-sentence cut removes the number needed to answer accurately.",
+      "xpBase": 18,
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.s2",
       "worldId": "chunking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The exception sits in the next piece. Answers quote the rule only.",
-      "situation": "The warranty says 90 days, except opened software. Those two sentences were split. Lookup returns the 90-day line. The writer omits the exception.",
+      "prompt": "Retrieval returns the warranty rule but not its exception.",
+      "situation": "The source says “Coverage lasts 90 days” and “Opened software is excluded.” The cut separates these statements, and retrieval returns only the duration.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Warranty",
-        "inputText": "The warranty is 90 days, except opened software."
+        "inputLabel": "Returned evidence",
+        "inputText": "Returned: “Coverage lasts 90 days.” Separate chunk: “Opened software is excluded.”"
       },
       "options": [
         {
-          "label": "Keep the rule and the exception in the same piece",
+          "label": "Keep the warranty rule and its exception in one complete chunk",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.25,
@@ -512,15 +671,16 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "90 days, except opened software."
+                "label": "Warranty chunk",
+                "text": "Coverage lasts 90 days, except opened software is excluded."
               }
             ],
-            "consequence": "The rule and the exception are stored together."
-          }
+            "consequence": "The returned chunk preserves the duration and its exception."
+          },
+          "why": "Keeping the complete warranty statement preserves how the exception qualifies its duration."
         },
         {
-          "label": "Raise top-k and hope both chunks arrive together",
+          "label": "Leave the rule and exception split, relying on both arriving together",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": -0.15,
@@ -531,15 +691,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "The rule and exception remain split across separate pieces."
+                "label": "Returned chunk",
+                "text": "Coverage lasts 90 days."
+              },
+              {
+                "label": "Separate chunk",
+                "text": "Opened software is excluded."
               }
             ],
-            "consequence": "A larger result set may surface both pieces, but it does not keep the rule and exception together."
-          }
+            "consequence": "An answer receiving only the first fragment can omit the exception."
+          },
+          "why": "Separate results are not guaranteed to appear together or fit the answer input.",
+          "misconception": "topk-is-the-context-budget"
         },
         {
-          "label": "Tell the writer to guess common exceptions",
+          "label": "Ask generation to infer the exception from the policy style",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.2,
@@ -550,36 +716,41 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "The warranty is 90 days."
+                "label": "Returned chunk",
+                "text": "Coverage lasts 90 days."
               },
               {
-                "label": "Reply",
-                "text": "Except if the box was crushed."
+                "label": "Prompt added",
+                "text": "Infer common warranty exceptions from policy style."
               }
             ],
-            "consequence": "The writer invents an exception the piece does not have."
-          }
+            "consequence": "The prompt adds no source evidence for the opened-software limit."
+          },
+          "why": "Policy style cannot establish an exception that retrieval left out.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "If two sentences only make sense together, store them together.",
-      "xpBase": 18
+      "explanation": "A rule and its exception need to remain together when they qualify each other.",
+      "xpBase": 18,
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.s3",
       "worldId": "chunking",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "A stored piece reads \u201cas noted above\u201d and nothing else.",
-      "situation": "You open one chunk with no neighbors. It says \u201cas noted above, opened items are excluded.\u201d You cannot tell which policy or what the rule was.",
+      "prompt": "The chunk says “as noted above” without including the referenced rule.",
+      "situation": "The source says refunds last 14 days, then excludes opened items. A cut leaves “as noted above, opened items are excluded” without naming the policy or restating its rule.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Stored piece",
-        "inputText": "As noted above, opened items are excluded."
+        "inputLabel": "Returned evidence",
+        "inputText": "“As noted above, opened items are excluded.” The 14-day refund rule is in another chunk."
       },
       "options": [
         {
-          "label": "Ship it. The writer will remember the page above",
+          "label": "Keep the reference and rely on a neighboring chunk",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": -0.15,
@@ -590,15 +761,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
+                "label": "Returned chunk",
                 "text": "As noted above, opened items are excluded."
+              },
+              {
+                "label": "Neighbor absent",
+                "text": "Refunds last 14 days."
               }
             ],
-            "consequence": "The writer must remember a page that was not stored."
-          }
+            "consequence": "The reference still points outside the retrieved chunk."
+          },
+          "why": "A nearby chunk is not guaranteed to enter the retrieved shortlist.",
+          "misconception": "chunk-boundary-loses-context"
         },
         {
-          "label": "Recut so the piece states the rule without needing neighbors",
+          "label": "Rewrite or recut the chunk so the rule is complete alone",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.2,
@@ -609,15 +786,16 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "Opened items are excluded from the 14-day refund."
+                "label": "Re-cut chunk",
+                "text": "Refunds last 14 days; opened items are excluded."
               }
             ],
-            "consequence": "The piece states the rule without the page above."
-          }
+            "consequence": "The exception now reads with the rule it qualifies."
+          },
+          "why": "Rewriting the cut to include the referenced condition makes the chunk stand alone."
         },
         {
-          "label": "Add the entire handbook after every short piece",
+          "label": "Append the next paragraph but leave the dangling reference unchanged",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.1,
@@ -628,16 +806,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Piece",
-                "text": "That line, followed by the entire handbook."
+                "label": "Expanded chunk",
+                "text": "As noted above, opened items are excluded. Claims require a receipt."
               }
             ],
-            "consequence": "The line is readable only because the whole book came with it."
-          }
+            "consequence": "The receipt requirement does not identify the referenced refund rule."
+          },
+          "why": "The next paragraph does not supply the refund window that “above” refers to.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "If you cannot read a chunk cold, do not store it that way.",
-      "xpBase": 18
+      "explanation": "A chunk should resolve its references without relying on missing neighbors.",
+      "xpBase": 18,
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q1",
@@ -645,15 +828,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A piece ends mid-sentence. What usually happens?",
+      "prompt": "A chunk ends before the refund number. What is the main risk?",
       "choices": [
-        "The writer fills the gap",
-        "Nothing changes",
-        "The piece becomes more precise"
+        "Store the fragment as it is and rely on the next chunk being retrieved",
+        "The answer may supply a number absent from its context",
+        "Increase the model input allowance but leave the number unretrieved"
       ],
-      "answerIndex": 0,
-      "explanation": "Half a sentence leaves who, what, or the number missing.",
-      "xpBase": 18
+      "answerIndex": 1,
+      "explanation": "Without the number, generation may produce an unsupported value.",
+      "xpBase": 18,
+      "misconceptions": [
+        "chunk-boundary-loses-context",
+        null,
+        "prompt-replaces-retrieval"
+      ],
+      "rationales": [
+        "Adjacent chunks are not guaranteed to reach the answer together.",
+        "Without the number, the answer can invent an unsupported deadline.",
+        "More input capacity does not add a source value missing from the chunk."
+      ],
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q2",
@@ -661,15 +857,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Where should you cut everyday prose?",
+      "prompt": "Which cut is a stronger default for ordinary prose?",
       "choices": [
-        "At paragraph ends and headings",
-        "Through the longest word",
-        "At a fixed character count even mid-clause"
+        "Cut at paragraph or heading boundaries, then inspect the chunks",
+        "Use one fixed character count even through complete clauses",
+        "Put exactly one paragraph in every chunk regardless of length"
       ],
       "answerIndex": 0,
-      "explanation": "Natural breaks keep each chunk a complete thought.",
-      "xpBase": 18
+      "explanation": "Natural boundaries usually keep related sentences together for review.",
+      "xpBase": 18,
+      "misconceptions": [
+        null,
+        "chunk-boundary-loses-context",
+        "chunk-size-universal"
+      ],
+      "rationales": [
+        "Natural boundaries often keep clauses together, but the resulting chunks still need review.",
+        "Character targets can cut through clauses and do not equal token limits.",
+        "Paragraph lengths vary, so one paragraph is not a reliable size for every chunk."
+      ],
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q3",
@@ -677,15 +886,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What is the cold-read test?",
+      "prompt": "How does a cold-read check test chunk quality?",
       "choices": [
-        "Read a chunk with no neighbors and see if it still makes sense",
-        "Count commas in each chunk",
-        "Ship first and read tickets later"
+        "Read the full source so neighboring context fills any gaps",
+        "Ask generation to infer unclear references from prior knowledge",
+        "Read one chunk alone and check whether its rule stays clear"
       ],
-      "answerIndex": 0,
-      "explanation": "If the chunk confuses you cold, it will confuse the model.",
-      "xpBase": 18
+      "answerIndex": 2,
+      "explanation": "Reading a chunk alone exposes references that rely on missing text.",
+      "xpBase": 18,
+      "misconceptions": [
+        "more-context-better",
+        "prompt-replaces-retrieval",
+        null
+      ],
+      "rationales": [
+        "Reading the source can hide a chunk’s dependence on text that may not be retrieved.",
+        "Prior model knowledge cannot verify what the source reference actually means.",
+        "A cold read exposes missing subjects, antecedents, and qualifications."
+      ],
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q4",
@@ -693,15 +915,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A rule and its exception were split across two chunks. Likely result?",
+      "prompt": "A chunk contains a rule but not its exception. What can happen?",
       "choices": [
-        "The answer may miss the exception",
-        "Answers become shorter and more accurate",
-        "Lookup starts ignoring both chunks"
+        "Treat the rule as complete even when its exception is separate",
+        "The answer may omit a qualification that changes the rule",
+        "Request more chunks and assume the exception will arrive with the rule"
       ],
-      "answerIndex": 0,
-      "explanation": "Related sentences that only work together should stay together.",
-      "xpBase": 18
+      "answerIndex": 1,
+      "explanation": "A missing exception can change how the retrieved rule applies.",
+      "xpBase": 18,
+      "misconceptions": [
+        "chunk-boundary-loses-context",
+        null,
+        "topk-is-the-context-budget"
+      ],
+      "rationales": [
+        "A separated exception can change the warranty even when the base rule is present.",
+        "The answer may state the duration while omitting the opened-software limit.",
+        "More results may omit the exception or exceed the answer input budget."
+      ],
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q5",
@@ -709,15 +944,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which cut is a real mistake, not a style choice?",
+      "prompt": "Which check catches a dangling reference inside a chunk?",
       "choices": [
-        "Cutting mid-sentence splits the number",
-        "Cutting after a heading and its paragraph",
-        "Keeping a short section together"
+        "Assume the referenced section will arrive with this chunk",
+        "Read the chunk alone and verify its references resolve locally",
+        "Prompt generation to infer what the missing reference means"
       ],
-      "answerIndex": 0,
-      "explanation": "A mid-sentence cut is a broken claim, not a cleaner index.",
-      "xpBase": 18
+      "answerIndex": 1,
+      "explanation": "A cold read reveals references that depend on unavailable neighbors.",
+      "xpBase": 18,
+      "misconceptions": [
+        "chunk-boundary-loses-context",
+        null,
+        "prompt-replaces-retrieval"
+      ],
+      "rationales": [
+        "A reference outside the chunk may not be included in retrieval.",
+        "Reading alone reveals whether the reference resolves without neighboring text.",
+        "Prompt instructions cannot replace the source section a dangling reference needs."
+      ],
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q6",
@@ -725,15 +973,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A chunk says \u201cexcept as noted above.\u201d What should you do?",
+      "prompt": "A rule and its exception only make sense together. How should they be cut?",
       "choices": [
-        "Keep the rule and exception together",
-        "Leave it. Writers remember the previous page",
-        "Keep the cut and retrieve a wider neighborhood"
+        "Keep the rule and exception in the same readable chunk",
+        "Leave the statements in separate chunks and rely on generation to connect them",
+        "Ask generation to infer the exception from policy wording"
       ],
       "answerIndex": 0,
-      "explanation": "Pointers to missing neighbors fail the cold-read test.",
-      "xpBase": 18
+      "explanation": "Keeping connected statements together preserves the full rule.",
+      "xpBase": 18,
+      "misconceptions": [
+        null,
+        "chunk-boundary-loses-context",
+        "prompt-replaces-retrieval"
+      ],
+      "rationales": [
+        "Keeping related statements together preserves the complete rule in one retrieval unit.",
+        "Separate fragments may not both arrive; keep the relation in one chunk.",
+        "Policy style cannot establish the exception when the source detail is absent."
+      ],
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q7",
@@ -741,15 +1002,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why cut on headings when they exist?",
+      "prompt": "Where should a prose split usually fall?",
       "choices": [
-        "It labels the section",
-        "Headings are decorative only",
-        "Headings force a mid-sentence cut"
+        "At a sentence or paragraph boundary that keeps one complete thought",
+        "Inside each sentence to make chunks similar in character length",
+        "Between a rule and the exception needed to apply it"
       ],
       "answerIndex": 0,
-      "explanation": "A heading is a natural break and a label for the piece.",
-      "xpBase": 18
+      "explanation": "Sentence and paragraph boundaries often preserve a complete thought.",
+      "xpBase": 18,
+      "misconceptions": [
+        null,
+        "chunk-size-universal",
+        "chunk-boundary-loses-context"
+      ],
+      "rationales": [
+        "Natural boundaries help each returned chunk preserve a complete thought.",
+        "A fixed character target can split a rule from its condition.",
+        "Separating a rule from its exception can change how it applies."
+      ],
+      "hint1": "Check whether the rule stays complete after the cut.",
+      "hint2": "Keep a condition with the statement it changes.",
+      "reveal": "Choose cuts that preserve complete thoughts and usable chunks."
     },
     {
       "id": "chunking.d2.q8",
@@ -757,19 +1031,34 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO signs a cut ignored meaning.",
+      "prompt": "Choose TWO signs that a cut separated related meaning.",
       "choices": [
-        "The piece stops mid-clause",
-        "The exception sits in the next piece",
-        "The piece is one short complete paragraph",
-        "The heading stays with its section"
+        "A clause ends before the number that completes its rule",
+        "One sentence per chunk is treated as a universal policy",
+        "An exception arrives in a different chunk from its rule",
+        "A full handbook is kept together to preserve every detail"
       ],
       "answerIndices": [
         0,
-        1
+        2
       ],
-      "explanation": "Broken clauses and split exceptions are cut mistakes.",
-      "xpBase": 18
+      "explanation": "Incomplete clauses and separated exceptions show a boundary problem.",
+      "xpBase": 18,
+      "misconceptions": [
+        null,
+        "chunk-size-universal",
+        null,
+        "more-context-better"
+      ],
+      "rationales": [
+        "A clause missing its completing number cannot state the rule accurately.",
+        "A universal one-sentence cut can detach a condition from its statement.",
+        "An exception in another chunk may be absent from the answer context.",
+        "A handbook-wide chunk buries the useful clause among unrelated sections."
+      ],
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q9",
@@ -779,9 +1068,9 @@
       "format": "ordering",
       "prompt": "Order the loop for clean cuts.",
       "steps": [
-        "Recut any piece that fails",
+        "Recut any chunk that fails",
         "Find paragraph and heading breaks",
-        "Read each piece with no neighbors",
+        "Read each chunk with no neighbors",
         "Read the source"
       ],
       "correctOrder": [
@@ -790,8 +1079,11 @@
         2,
         0
       ],
-      "explanation": "Read, mark breaks, cold-read, then recut failures.",
-      "xpBase": 18
+      "explanation": "Natural boundaries preserve complete statements and reduce missing references.",
+      "xpBase": 18,
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q10",
@@ -803,7 +1095,7 @@
       "pairs": [
         {
           "left": "Mid-sentence tear",
-          "right": "The writer invents the missing number"
+          "right": "The generator invents the missing number"
         },
         {
           "left": "Rule split from exception",
@@ -814,8 +1106,11 @@
           "right": "The claim stays whole"
         }
       ],
-      "explanation": "Where you cut decides whether the claim survives.",
-      "xpBase": 18
+      "explanation": "Natural boundaries preserve complete statements and reduce missing references.",
+      "xpBase": 18,
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d2.q11",
@@ -838,23 +1133,26 @@
       "tags": [
         "chunk"
       ],
-      "xpBase": 18
+      "xpBase": 18,
+      "hint1": "Check whether a cut leaves a sentence or reference incomplete.",
+      "hint2": "Read the chunk alone and verify that its rule stays clear.",
+      "reveal": "Keep complete rules and their qualifiers together in one chunk."
     },
     {
       "id": "chunking.d3.s1",
       "worldId": "chunking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The whole forty-page handbook is still one chunk.",
-      "situation": "Ask when expense reports are due. Lookup returns all forty pages. The due date is in there, drowned in travel and dress code. Answers ramble.",
+      "prompt": "A large handbook remains stored as one chunk.",
+      "situation": "Expense reports are due by the fifth business day after quarter-end; if that day is a holiday, the deadline moves one day. The handbook-wide chunk also contains travel and dress policies.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Question",
-        "inputText": "When are expense reports due?"
+        "inputLabel": "Retrieved source",
+        "inputText": "The expense deadline shares a handbook chunk with unrelated travel and dress policies."
       },
       "options": [
         {
-          "label": "Split the handbook into section-sized chunks",
+          "label": "Split the handbook into chunks around coherent policy sections",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.15,
@@ -865,15 +1163,16 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "Expenses: reports are due Friday."
+                "label": "Expense chunk",
+                "text": "Reports are due by the fifth business day after quarter-end; holidays extend the deadline one day."
               }
             ],
-            "consequence": "A section-sized chunk surfaces the due date."
-          }
+            "consequence": "A focused result preserves the deadline and its holiday condition."
+          },
+          "why": "Section cuts isolate the expense due date from travel and dress rules."
         },
         {
-          "label": "Add more manuals into the same giant chunk",
+          "label": "Add other manuals so the large chunk has more context",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": -0.1,
@@ -884,15 +1183,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "Forty pages, plus another manual."
+                "label": "Returned chunk",
+                "text": "Expense reports are due by the fifth business day. Travel and dress policies follow."
+              },
+              {
+                "label": "Added text",
+                "text": "Another manual adds more travel policy."
               }
             ],
-            "consequence": "The due date stays drowned in travel and dress code."
-          }
+            "consequence": "The due date remains surrounded by unrelated material."
+          },
+          "why": "Adding other manuals makes the oversized result less focused.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Tell staff to search the PDF themselves",
+          "label": "Use one sentence per chunk for every document type",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": 0,
@@ -903,32 +1208,41 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "No chunk. Staff get the PDF."
+                "label": "Chunk A",
+                "text": "Reports are due by the fifth business day after quarter-end."
+              },
+              {
+                "label": "Chunk B",
+                "text": "If that day is a holiday, the deadline moves one day."
               }
             ],
-            "consequence": "The writer never receives the expense section."
-          }
+            "consequence": "Retrieval of Chunk A alone can omit the exception."
+          },
+          "why": "A universal sentence cut can detach dates from the expense rule they qualify.",
+          "misconception": "chunk-size-universal"
         }
       ],
-      "explanation": "Oversized chunks drown the point. Section-sized pieces surface the line.",
-      "xpBase": 26
+      "explanation": "Section-sized chunks surface useful details without unrelated handbook material.",
+      "xpBase": 26,
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.s2",
       "worldId": "chunking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Each refund line is its own chunk. The window lost its exception.",
-      "situation": "Lookup returns \u201cRefunds are allowed.\u201d The 14-day window and the opened-item exception live in other one-line chunks. The writer cannot finish the rule.",
+      "prompt": "Separate refund-line chunks leave the answer without its exception.",
+      "situation": "The refund policy has three lines: “Refunds are allowed”; “for 14 days”; and “except opened items.” A one-line splitter stores them separately and retrieval returns only the first. The same handbook also has travel and dress sections.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Refund rule",
-        "inputText": "Refunds are allowed for 14 days, except opened items."
+        "inputLabel": "Returned evidence",
+        "inputText": "Returned: “Refunds are allowed.” Separate chunks hold “for 14 days” and “except opened items.”"
       },
       "options": [
         {
-          "label": "Split each line in half again",
+          "label": "Split each policy line into even smaller fragments",
           "metrics": {
             "recallAtK": -0.15,
             "faithfulness": -0.15,
@@ -939,15 +1253,17 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunks",
-                "text": "“Refunds are allowed.” The window is in another chunk."
+                "label": "Stored fragments",
+                "text": "“Refunds” | “14 days” | “opened items excluded”"
               }
             ],
-            "consequence": "The writer cannot finish the rule from the line it got."
-          }
+            "consequence": "Smaller fragments still fail to state the full refund rule."
+          },
+          "why": "Smaller line fragments would separate the refund period from the exception further.",
+          "misconception": "chunk-boundary-loses-context"
         },
         {
-          "label": "Group related lines so the rule still has its exception",
+          "label": "Group the refund window and exception into a short section chunk",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.25,
@@ -958,15 +1274,16 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "14 days, except opened items."
+                "label": "Refund chunk",
+                "text": "Refunds are allowed for 14 days, except opened items."
               }
             ],
-            "consequence": "The window and the exception travel in the same chunk."
-          }
+            "consequence": "The short chunk retains the window and exception together."
+          },
+          "why": "The short section keeps the fourteen-day window and opened-item exception together."
         },
         {
-          "label": "Delete lines that look obvious",
+          "label": "Keep the full policy in each chunk to preserve every detail",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": -0.05,
@@ -977,32 +1294,37 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "Refunds are allowed."
+                "label": "Repeated chunk",
+                "text": "Refunds are allowed for 14 days, except opened items. Travel and dress sections also appear."
               }
             ],
-            "consequence": "The lines that looked obvious were the window and the exception."
-          }
+            "consequence": "Repeated handbook material still adds unrelated context to the answer."
+          },
+          "why": "Repeating the full policy for every chunk buries the rule in unrelated material.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "Too-small chunks lose the plot. Related lines have to travel together.",
-      "xpBase": 26
+      "explanation": "Related lines need enough shared context to form one usable rule.",
+      "xpBase": 26,
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.s3",
       "worldId": "chunking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The prompt budget is tight. Huge chunks waste it. Tiny ones arrive empty.",
-      "situation": "The assistant can only read a little text per answer. Forty-page chunks blow the budget on filler. One-liners arrive without enough story to use.",
+      "prompt": "Large chunks fill the input budget, while one-line chunks lack context.",
+      "situation": "The policy has two sentences: “Reports are due by the fifth business day after quarter-end.” “A holiday moves the deadline to the next business day.” One-sentence chunks split them; only the first returns. Large chunks include unrelated travel rules.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Budget",
-        "inputText": "The assistant can read only a short section per answer."
+        "inputLabel": "Chunking failure",
+        "inputText": "One-sentence split returns the deadline sentence but omits the separate holiday condition."
       },
       "options": [
         {
-          "label": "Go huge so you fetch fewer times",
+          "label": "Keep huge chunks so retrieval makes fewer requests",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.1,
@@ -1013,15 +1335,17 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "Forty pages. The budget goes to filler."
+                "label": "Returned chunk",
+                "text": "Expense deadline and holiday rule appear beside travel, dress, and other handbook sections."
               }
             ],
-            "consequence": "One huge fetch spends the budget before the point is used."
-          }
+            "consequence": "The answer context remains noisy despite the broad chunk."
+          },
+          "why": "Huge chunks spend the input budget on material unrelated to the queried rule.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Match chunks to a short section and drop leftover filler",
+          "label": "Use a coherent short section and exclude unrelated material",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.2,
@@ -1032,15 +1356,16 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "Expenses: due Friday. Filler left out."
+                "label": "Expense chunk",
+                "text": "Reports are due by the fifth business day after quarter-end; on a holiday, the next business day."
               }
             ],
-            "consequence": "The budget pays for a section the writer can use."
-          }
+            "consequence": "A coherent section retains the needed facts without unrelated policy text."
+          },
+          "why": "A coherent section retains the facts needed to apply the rule without filler."
         },
         {
-          "label": "Randomize sizes so both failures cancel out",
+          "label": "Use one sentence per chunk across every source type",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": -0.05,
@@ -1051,16 +1376,25 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunks",
-                "text": "Some forty-page chunks, some one-liners."
+                "label": "Chunk A",
+                "text": "Reports are due by the fifth business day after quarter-end."
+              },
+              {
+                "label": "Chunk B",
+                "text": "A holiday moves the deadline to the next business day."
               }
             ],
-            "consequence": "Both failures stay. They do not cancel."
-          }
+            "consequence": "A result containing only Chunk A omits the deadline condition."
+          },
+          "why": "One sentence per chunk can detach a condition needed to interpret the rule.",
+          "misconception": "chunk-size-universal"
         }
       ],
-      "explanation": "Right-size beats either extreme. Spend the budget on a usable section.",
-      "xpBase": 26
+      "explanation": "A useful size balances enough context against unrelated text.",
+      "xpBase": 26,
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.q1",
@@ -1068,15 +1402,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What is the core tradeoff when picking a chunk size?",
+      "prompt": "What tradeoff does chunk size create?",
       "choices": [
-        "Balance context with focus",
-        "Size only changes the app theme",
-        "There is no tradeoff; always pick huge"
+        "Use one target size for every corpus to avoid tuning",
+        "Balance enough context to answer against unrelated text",
+        "Keep each whole document so retrieval cannot miss any detail"
       ],
-      "answerIndex": 0,
-      "explanation": "Every size choice trades drowning against losing context.",
-      "xpBase": 26
+      "answerIndex": 1,
+      "explanation": "Chunk size balances useful context against unrelated material.",
+      "xpBase": 26,
+      "misconceptions": [
+        "chunk-size-universal",
+        null,
+        "more-context-better"
+      ],
+      "rationales": [
+        "One size cannot balance context and focus across different source structures.",
+        "Chunking trades enough context for interpretation against unrelated material.",
+        "Keeping each source intact returns irrelevant sections with the requested detail."
+      ],
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.q2",
@@ -1084,15 +1431,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An oversized chunk usually hurts answers because\u2026",
+      "prompt": "A large chunk mixes several policies. Which change addresses that failure?",
       "choices": [
-        "Relevant details get buried",
-        "Longer text is illegal to send",
-        "Models skip anything over one page"
+        "Raise top-k so more of the same broad context arrives",
+        "Increase the prompt budget so the whole section stays visible",
+        "Split at coherent sections so the needed rule is easier to isolate"
       ],
-      "answerIndex": 0,
-      "explanation": "The needed line hides in unrelated text, so answers ramble.",
-      "xpBase": 26
+      "answerIndex": 2,
+      "explanation": "Section cuts separate the relevant rule from unrelated policies.",
+      "xpBase": 26,
+      "misconceptions": [
+        "more-context-better",
+        "more-context-better",
+        null
+      ],
+      "rationales": [
+        "Raising top-k returns more of the same broad chunks, not a focused section.",
+        "A larger prompt can still be filled with unrelated policies from one chunk.",
+        "Coherent cuts let retrieval isolate the rule without the rest of the handbook."
+      ],
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.q3",
@@ -1100,15 +1460,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A single-sentence chunk often fails because\u2026",
+      "prompt": "Why can a one-sentence chunk fail?",
       "choices": [
-        "It lacks needed context",
-        "Sentences are too pretty to retrieve",
-        "Short text always costs more"
+        "It can omit conditions needed to apply the sentence correctly",
+        "The sentence can stand alone; nearby conditions do not change its meaning",
+        "One sentence is the ideal chunk size for every document"
       ],
       "answerIndex": 0,
-      "explanation": "A fact without its surroundings is hard to trust or apply.",
-      "xpBase": 26
+      "explanation": "A sentence may need nearby context to express a complete rule.",
+      "xpBase": 26,
+      "misconceptions": [
+        null,
+        "chunk-boundary-loses-context",
+        "chunk-size-universal"
+      ],
+      "rationales": [
+        "A sentence can omit the condition or subject that changes its meaning.",
+        "Nearby conditions may limit the sentence, so they cannot be assumed irrelevant.",
+        "One sentence per chunk can fail on lists, exceptions, and multi-sentence rules."
+      ],
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.q4",
@@ -1116,15 +1489,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which size usually works for everyday prose?",
+      "prompt": "What is a defensible starting unit for ordinary prose?",
       "choices": [
-        "A paragraph or short section",
-        "A single character",
-        "An entire chapter, even when it spans unrelated topics"
+        "One fixed token count for every document, chosen by convention",
+        "The full source document to preserve all possible background",
+        "A paragraph or short section that carries a complete thought"
       ],
-      "answerIndex": 0,
-      "explanation": "A short section carries a complete thought without a whole chapter.",
-      "xpBase": 26
+      "answerIndex": 2,
+      "explanation": "A short coherent section often carries enough context without a whole chapter.",
+      "xpBase": 26,
+      "misconceptions": [
+        "chunk-size-universal",
+        "more-context-better",
+        null
+      ],
+      "rationales": [
+        "A token count chosen by convention may split useful structure in a given corpus.",
+        "A full source carries unrelated sections into each answer context.",
+        "A paragraph or short section often preserves one complete idea for retrieval."
+      ],
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.q5",
@@ -1132,15 +1518,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Stuffing five huge chunks into every answer mainly\u2026",
+      "prompt": "Why can a broad chunk make an answer ramble?",
       "choices": [
-        "Hides the needed line in filler",
-        "Raises user trust automatically",
-        "Makes every fact easier to find"
+        "One broad size suits every source, so no split is needed",
+        "Off-topic sections compete with the detail the query needs",
+        "Retrieve more passages and assume they ground every generated claim"
       ],
-      "answerIndex": 0,
-      "explanation": "More text is not more signal. The useful line drowns.",
-      "xpBase": 26
+      "answerIndex": 1,
+      "explanation": "Unrelated text can distract from the clause that answers the query.",
+      "xpBase": 26,
+      "misconceptions": [
+        "chunk-size-universal",
+        null,
+        "topk-fixes-faithfulness"
+      ],
+      "rationales": [
+        "A universal large size can mix unrelated sections in the same retrieved result.",
+        "Off-topic sections compete for attention with the due date the query needs.",
+        "More retrieved text does not ensure every answer claim has support."
+      ],
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.q6",
@@ -1148,15 +1547,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Quick check after you pick a size?",
+      "prompt": "Which evidence should drive a chunk-size change?",
       "choices": [
-        "Read retrieved chunks against real questions and adjust",
-        "Count commas per chunk",
-        "Ship and hope"
+        "Representative queries show that retrieved chunks are missing or noisy",
+        "A vendor guide recommends one size for every document class",
+        "The prompt can accept more tokens, so the chunks need no review"
       ],
       "answerIndex": 0,
-      "explanation": "Tune from what lookup actually returns, not from taste.",
-      "xpBase": 26
+      "explanation": "Inspect actual query results before changing a chunking default.",
+      "xpBase": 26,
+      "misconceptions": [
+        null,
+        "chunk-size-universal",
+        "more-context-better"
+      ],
+      "rationales": [
+        "Representative results reveal whether current chunks are too broad or too fragmented.",
+        "A vendor default cannot account for this corpus’s document structure.",
+        "A larger prompt budget does not remove noise from poorly sized chunks."
+      ],
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.q7",
@@ -1164,15 +1576,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The bot quotes a clause and misses the exception in the same section. Size cause?",
+      "prompt": "An answer misses a nearby exception. What size issue should you inspect?",
       "choices": [
-        "The section was split so small the exception landed elsewhere",
-        "Users asked on a weekend",
-        "The section was sent as one oversized chunk"
+        "Keep each whole source in one chunk to preserve every condition",
+        "Ask generation to reconstruct the exception from policy conventions",
+        "Check whether chunks are too small or split the related lines"
       ],
-      "answerIndex": 0,
-      "explanation": "Tiny slices drop neighboring sentences that complete the rule.",
-      "xpBase": 26
+      "answerIndex": 2,
+      "explanation": "Small or poorly placed chunks can separate a rule from its exception.",
+      "xpBase": 26,
+      "misconceptions": [
+        "more-context-better",
+        "prompt-replaces-retrieval",
+        null
+      ],
+      "rationales": [
+        "A whole source retains conditions but also returns unrelated material for each query.",
+        "Policy conventions cannot establish an exception absent from the returned text.",
+        "Inspecting retrieved boundaries can show whether size or cut placement split the exception."
+      ],
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.q8",
@@ -1180,19 +1605,34 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO signs your chunks are too big.",
+      "prompt": "Choose TWO signs that chunks are too large.",
       "choices": [
-        "Answers ramble on off-topic text",
-        "The key fact arrives buried in filler",
-        "Retrieval returns only one-line shards",
-        "Answers feel abrupt with missing background"
+        "Answers ramble through unrelated policy text",
+        "A rule arrives without its exception in a separate chunk",
+        "The needed fact is buried among several unrelated sections",
+        "Every document uses one sentence per chunk"
       ],
       "answerIndices": [
         0,
-        1
+        2
       ],
-      "explanation": "Too-big chunks ship noise with the signal. That noise shows up in answers.",
-      "xpBase": 26
+      "explanation": "Ramble and buried details point to chunks that carry too much unrelated text.",
+      "xpBase": 26,
+      "misconceptions": [
+        null,
+        "chunk-boundary-loses-context",
+        null,
+        "chunk-size-universal"
+      ],
+      "rationales": [
+        "Rambly answers suggest broad chunks include material outside the query topic.",
+        "A separated exception indicates a boundary problem, not oversized chunks.",
+        "A buried fact is evidence that the chunk may contain too many sections.",
+        "One-sentence cuts can be too small rather than evidence chunks are oversized."
+      ],
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d3.q9",
@@ -1200,21 +1640,24 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order this loop for tuning chunk size.",
+      "prompt": "Order one controlled chunk-size evaluation, from test setup to the next decision.",
       "steps": [
-        "Adjust the size based on what you saw",
-        "Try a candidate size",
-        "Ask real questions and read the retrieved chunks",
-        "Repeat until answers hold up"
+        "Choose one candidate chunk size",
+        "Run the same representative questions and inspect retrieved chunks",
+        "Compare missed evidence, extra text, and answer support",
+        "Change size only if results show a problem; then repeat"
       ],
       "correctOrder": [
+        0,
         1,
         2,
-        0,
         3
       ],
-      "explanation": "Try, inspect, adjust, repeat. Tuning beats guessing.",
-      "xpBase": 26
+      "explanation": "Inspect representative results before adjusting a candidate chunk size.",
+      "xpBase": 26,
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Use the same questions to compare each candidate size."
     },
     {
       "id": "chunking.d3.q10",
@@ -1237,24 +1680,27 @@
           "right": "Size matches the thought"
         }
       ],
-      "explanation": "Diagnose size from how answers fail.",
-      "xpBase": 26
+      "explanation": "Inspect answer quality to see whether chunks are too large or too small.",
+      "xpBase": 26,
+      "hint1": "Compare irrelevant text in large chunks with missing context in small ones.",
+      "hint2": "Use a section that answers a query without unrelated material.",
+      "reveal": "Choose a size that balances focus with enough context."
     },
     {
       "id": "chunking.d4.s1",
       "worldId": "chunking",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The exception sits on the other side of a clean paragraph cut.",
-      "situation": "You already cut at paragraph ends. The warranty rule ends one paragraph. The exception starts the next. Lookup returns the rule. Answers omit the exception.",
+      "prompt": "A paragraph cut separates a warranty rule from its exception.",
+      "situation": "The source says “Warranty lasts 90 days” and “Opened electronics are excluded” in adjacent paragraphs. Retrieval currently returns only the first paragraph.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Warranty",
-        "inputText": "Paragraph 1 ends the 90-day rule. Paragraph 2 starts the exception."
+        "inputLabel": "Source boundary",
+        "inputText": "The warranty rule and its exception fall on opposite sides of a clean cut."
       },
       "options": [
         {
-          "label": "Let neighboring chunks share the border sentences",
+          "label": "Share a small amount of boundary text between neighboring chunks",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.2,
@@ -1266,18 +1712,19 @@
             "lines": [
               {
                 "label": "Chunk A",
-                "text": "90 days. Except opened software."
+                "text": "Warranty coverage lasts 90 days, except opened electronics are excluded."
               },
               {
                 "label": "Chunk B",
-                "text": "Except opened software. How to claim."
+                "text": "Warranty coverage lasts 90 days, except opened electronics are excluded. File a claim online."
               }
             ],
-            "consequence": "The border sentences sit in both neighbors."
-          }
+            "consequence": "Either adjacent chunk contains the duration and exception when returned alone."
+          },
+          "why": "A small shared boundary repeats the exception where the warranty rule may be retrieved."
         },
         {
-          "label": "Merge the whole manual back into one chunk",
+          "label": "Merge the full manual into one chunk so no boundary remains",
           "metrics": {
             "recallAtK": -0.08,
             "faithfulness": -0.1,
@@ -1288,15 +1735,17 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "The whole manual, exception included."
+                "label": "Manual chunk",
+                "text": "Warranty lasts 90 days. Opened electronics are excluded. Travel and dress rules follow."
               }
             ],
-            "consequence": "The exception is findable because nothing was split."
-          }
+            "consequence": "The exception is present, but the result still contains unrelated manual text."
+          },
+          "why": "One manual-sized chunk would still surround the warranty with unrelated rules.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Keep the cut and retrieve more neighboring chunks",
+          "label": "Request more results and rely on the neighboring chunk",
           "metrics": {
             "recallAtK": -0.15,
             "faithfulness": -0.2,
@@ -1307,18 +1756,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "The clean cut remains; more neighboring chunks are fetched."
+                "label": "Returned chunk",
+                "text": "Warranty lasts 90 days."
+              },
+              {
+                "label": "Neighbor not returned",
+                "text": "Opened electronics are excluded."
               }
             ],
-            "consequence": "Retrieving neighbors costs more and still does not preserve the border sentence in both chunks."
-          }
+            "consequence": "The answer can still receive the rule without its qualification."
+          },
+          "why": "A nearby result may still be absent or fail to fit with the rule.",
+          "misconception": "topk-is-the-context-budget"
         }
       ],
-      "explanation": "Overlap keeps border facts findable in both neighbors.",
-      "hint1": "The cut is already at a paragraph. The miss is the sentence on the border.",
-      "hint2": "A little shared text at the cut keeps the exception with the rule.",
-      "reveal": "Overlap copies the border sentences into both neighboring chunks.",
+      "explanation": "A little overlap preserves facts that cross a chunk boundary.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Use modest overlap to preserve boundary text, then measure.",
       "xpBase": 36
     },
     {
@@ -1326,19 +1781,19 @@
       "worldId": "chunking",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Overlap was set equal to the full chunk size.",
-      "situation": "Each 500-token chunk starts by repeating the previous 500 tokens. The index doubled. Answers got slower and more repetitive. Border misses were already rare.",
+      "prompt": "Choose the next controlled overlap trial for this source.",
+      "situation": "Each 500-token chunk overlaps its neighbor by 400 tokens, so the stride is 100 and stored text is about five times the source. Boundary misses remain. A labeled set of those misses is available to compare overlap settings before rollout.",
       "evidence": {
         "kind": "tradeoff",
-        "inputLabel": "Chunk size",
-        "inputText": "Each chunk is 500 tokens."
+        "inputLabel": "Current configuration",
+        "inputText": "Chunk size: 500 tokens. Overlap: 400 tokens. Stride: 100 tokens, about 5× stored text."
       },
       "options": [
         {
-          "label": "Drop overlap to about 10% of the chunk size",
+          "label": "Trial 50-token overlap and compare boundary misses before rollout",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.1,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": -180,
             "costUsdPer1k": -0.7
           },
@@ -1346,17 +1801,22 @@
           "evidence": {
             "lines": [
               {
-                "label": "Shared border",
-                "text": "About 50 tokens, a tenth of the chunk."
+                "label": "Before",
+                "text": "500-token chunks; 400 overlap; 100-token stride; about 5× stored text."
+              },
+              {
+                "label": "After",
+                "text": "500-token chunks; 50 overlap; 450-token stride; about 1.11× stored text."
               }
             ],
-            "consequence": "The border is guarded. The index does not store a second full copy."
-          }
+            "consequence": "Stored duplication drops in the trial; the labeled boundary set checks whether coverage holds."
+          },
+          "why": "A smaller overlap reduces duplicate text only if measured boundary coverage remains acceptable."
         },
         {
-          "label": "Raise overlap above 100% for safety",
+          "label": "Keep 80% overlap without checking duplicate retrieval",
           "metrics": {
-            "recallAtK": 0.02,
+            "recallAtK": 0,
             "faithfulness": 0,
             "latencyMs": 300,
             "costUsdPer1k": 1.2
@@ -1365,15 +1825,17 @@
           "evidence": {
             "lines": [
               {
-                "label": "Shared border",
-                "text": "The previous 500 tokens, repeated in full."
+                "label": "Current setup",
+                "text": "500-token chunks; 400 overlap; 100-token stride; about 5× stored text."
               }
             ],
-            "consequence": "The index doubles and answers repeat themselves."
-          }
+            "consequence": "Stored chunks keep near-duplicate text, and returned neighbors can repeat prompt input."
+          },
+          "why": "A 400-token shared span creates near-duplicate chunks and raises stored text volume.",
+          "misconception": "overlap-always-helps"
         },
         {
-          "label": "Remove all overlap and also shred mid-sentence",
+          "label": "Remove overlap even where a cut separates a rule and exception",
           "metrics": {
             "recallAtK": -0.15,
             "faithfulness": -0.2,
@@ -1384,18 +1846,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Shared border",
-                "text": "None. The cut also lands mid-sentence."
+                "label": "Chunk A",
+                "text": "Warranty lasts 90 days."
+              },
+              {
+                "label": "Chunk B",
+                "text": "Opened electronics are excluded."
               }
             ],
-            "consequence": "You drop the border guard and split the rule in half."
-          }
+            "consequence": "With no shared text, either returned chunk may omit the other half of the rule."
+          },
+          "why": "Removing overlap makes this warranty rule and its exception easier to split.",
+          "misconception": "chunk-boundary-loses-context"
         }
       ],
-      "explanation": "About 10% overlap guards the cut. A second full copy is waste.",
-      "hint1": "The failure is cost and repetition, not a missing border fact.",
-      "hint2": "Overlap should be a sliver of the chunk, not another full copy.",
-      "reveal": "About 10% of the target size is a common start. 100% stores the file twice.",
+      "explanation": "Trial a smaller overlap on labeled boundary cases before trading away coverage for lower duplication.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Compare a smaller overlap on boundary misses before rollout.",
       "xpBase": 36
     },
     {
@@ -1403,16 +1871,16 @@
       "worldId": "chunking",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The team set size in characters. The model still truncated mid-clause.",
-      "situation": "You targeted 2,000 characters. The embedder counts tokens. Some chunks silently overflow the model limit and lose the last sentence.",
+      "prompt": "A 2,000-character chunk exceeds this model route’s remaining input allowance. What should the team change?",
+      "situation": "The deployed support model has a 4,096-token context. Instructions and the query use 2,304 tokens; 768 are reserved for the answer, leaving 1,024 for retrieved text. Its tokenizer counts a dense 2,000-character Markdown block as 1,280 tokens, truncating its final exception.",
       "evidence": {
         "kind": "tradeoff",
-        "inputLabel": "Target",
-        "inputText": "You targeted 2,000 characters. The model counts tokens."
+        "inputLabel": "Model and input budget",
+        "inputText": "4,096 total; 2,304 instructions/query; 768 answer reserve; 1,024 retrieved-text allowance. The 2,000-character block measures 1,280 tokens."
       },
       "options": [
         {
-          "label": "Set the target in tokens, the unit the model actually counts",
+          "label": "Cap chunks at 900 model tokens and split on section boundaries",
           "metrics": {
             "recallAtK": 0.18,
             "faithfulness": 0.15,
@@ -1423,15 +1891,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Target",
-                "text": "A token count that fits the model limit."
+                "label": "Chunker config",
+                "text": "900-token cap; cut on section boundaries; 124 tokens remain in the 1,024-token evidence allowance."
+              },
+              {
+                "label": "Returned chunk",
+                "text": "Refunds last 30 days, except opened software."
               }
             ],
-            "consequence": "The last sentence stays, because the unit matches what the model counts."
-          }
+            "consequence": "The complete exception fits within the reserved input budget."
+          },
+          "why": "A tokenizer-based cap fits the 1,024-token evidence allowance with room for metadata."
         },
         {
-          "label": "Keep characters and double the number until it feels safe",
+          "label": "Reuse the 2,000-character limit without tokenizer checks",
           "metrics": {
             "recallAtK": -0.05,
             "faithfulness": -0.1,
@@ -1442,15 +1915,17 @@
           "evidence": {
             "lines": [
               {
-                "label": "Target",
-                "text": "4,000 characters. Still not tokens."
+                "label": "Chunker config",
+                "text": "2,000-character cap; tokenizer count remains 1,280 tokens against a 1,024-token allowance."
               }
             ],
-            "consequence": "A bigger character target can still overflow the token limit."
-          }
+            "consequence": "The oversized block can still lose its final clause."
+          },
+          "why": "The same character count can produce different token counts across text and tokenizers.",
+          "misconception": "chunk-size-universal"
         },
         {
-          "label": "Ignore limits. Models never truncate",
+          "label": "Give retrieved chunks the full context and ignore the answer reserve",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": -0.15,
@@ -1461,18 +1936,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Target",
-                "text": "No limit. The last sentence is cut off."
+                "label": "Input allocation",
+                "text": "Retrieved text may consume all 4,096 tokens; answer reserve: 0 tokens."
               }
             ],
-            "consequence": "The model still stops mid-clause when the token limit hits."
-          }
+            "consequence": "The request leaves no reserved context for a generated answer."
+          },
+          "why": "Using the full input window for evidence leaves no reserved space for the reply.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "Targets are in tokens because embedders and writers consume tokens.",
-      "hint1": "Character counts drift from what the model can see.",
-      "hint2": "Limits and bills are denominated in tokens.",
-      "reveal": "Measure chunk size in tokens, not characters.",
+      "explanation": "Chunk targets should use the same token unit as model limits.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Use modest overlap to preserve boundary text, then measure.",
       "xpBase": 36
     },
     {
@@ -1481,18 +1958,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why keep a little overlap between neighboring chunks?",
+      "prompt": "Why share a little text between neighboring chunks?",
       "choices": [
-        "Facts at a cut survive in both chunks",
-        "Overlap doubles the corpus for free",
-        "Models require repeated text to stay focused"
+        "A shared border can keep a fact at the cut with either chunk",
+        "Repeat full chunks to retain more surrounding text",
+        "Remove all cuts so each query receives the full source document"
       ],
       "answerIndex": 0,
-      "explanation": "Border sentences survive intact on at least one side of the cut.",
-      "hint1": "Think about a sentence that sits on the cut.",
-      "hint2": "The same border text in both neighbors is the point.",
-      "reveal": "Overlap exists so a fact on the boundary is not lost.",
-      "xpBase": 36
+      "explanation": "A modest shared border can preserve facts that cross a cut.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Use modest overlap to preserve boundary text, then measure.",
+      "xpBase": 36,
+      "misconceptions": [
+        null,
+        "overlap-always-helps",
+        "more-context-better"
+      ],
+      "rationales": [
+        "A modest shared border can preserve a sentence that spans a cut.",
+        "Repeating full chunks duplicates text and can add storage and prompt cost.",
+        "Keeping one source-wide chunk can return substantial unrelated text."
+      ]
     },
     {
       "id": "chunking.d4.q2",
@@ -1500,18 +1987,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A common starting overlap is about\u2026",
+      "prompt": "What is a common starting point for overlap?",
       "choices": [
-        "10% of the chunk size",
-        "100% of the chunk size",
-        "Zero, always, for every corpus"
+        "About ten percent of the chunk size",
+        "The full chunk length, so no boundary text is lost",
+        "One fixed 50-token overlap for every chunk size"
       ],
       "answerIndex": 0,
-      "explanation": "Fifty tokens on a 500-token target is a typical start, then you measure.",
-      "hint1": "A sliver, not a second copy.",
-      "hint2": "Think 50 on 500, not 500 on 500.",
-      "reveal": "About 10% of the target size.",
-      "xpBase": 36
+      "explanation": "About ten percent is a starting point that should be measured.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Use modest overlap to preserve boundary text, then measure.",
+      "xpBase": 36,
+      "misconceptions": [
+        null,
+        "overlap-always-helps",
+        "chunk-size-universal"
+      ],
+      "rationales": [
+        "Ten percent is a starting point to evaluate, not a universal optimum.",
+        "Full-size overlap duplicates nearly every token across adjacent chunks.",
+        "A fixed token count can be too small for large chunks or excessive for small ones."
+      ]
     },
     {
       "id": "chunking.d4.q3",
@@ -1519,18 +2016,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Chunk targets are usually measured in tokens because\u2026",
+      "prompt": "How should a character-based chunk be checked against a model input budget?",
       "choices": [
-        "Models count tokens, not characters",
-        "Tokens are always shorter than characters",
-        "Characters are deprecated"
+        "Treat one character count as a fixed token count",
+        "Count with the deployed model tokenizer and reserve other input",
+        "Skip token counting when the chunk ends at a sentence boundary"
       ],
-      "answerIndex": 0,
-      "explanation": "Model limits and pricing are in tokens, so the target is too.",
-      "hint1": "The model does not count pages or raw characters.",
-      "hint2": "Limits and bills use the same unit as the target.",
-      "reveal": "Measure in tokens because that is what the model reads.",
-      "xpBase": 36
+      "answerIndex": 1,
+      "explanation": "Measure character-based cuts with the model tokenizer and reserve input.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Count chunks with the deployed tokenizer and leave room for request fields.",
+      "xpBase": 36,
+      "misconceptions": [
+        "chunk-size-universal",
+        null,
+        "chunk-size-universal"
+      ],
+      "rationales": [
+        "Character-to-token counts vary with text and the tokenizer.",
+        "The tokenizer measures the same unit enforced by that input limit.",
+        "A complete sentence can still exceed the remaining input allowance."
+      ]
     },
     {
       "id": "chunking.d4.q4",
@@ -1538,18 +2045,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Overlap equal to the full chunk size mainly\u2026",
+      "prompt": "For a 500-token chunk with 400 tokens of overlap, what follows?",
       "choices": [
-        "Repeats content; raises cost",
-        "Guarantees perfect answers",
-        "Removes the need to cut at all"
+        "Each new chunk adds about 400 fresh tokens to storage",
+        "Each chunk advances 100 tokens; stored text approaches five times source length",
+        "Each repeated 400-token span adds no storage or input work"
       ],
-      "answerIndex": 0,
-      "explanation": "A second full copy is waste. A little shared border is enough.",
-      "hint1": "Think storage and the bill, not a missing fact.",
-      "hint2": "100% overlap is a duplicate index.",
-      "reveal": "Huge overlap raises wait and cost without helping much.",
-      "xpBase": 36
+      "answerIndex": 1,
+      "explanation": "An 80% overlap gives each 500-token chunk a 100-token stride.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "A 400-token shared span yields roughly fivefold stored text volume.",
+      "xpBase": 36,
+      "misconceptions": [
+        "overlap-always-helps",
+        null,
+        "overlap-always-helps"
+      ],
+      "rationales": [
+        "A 400-token overlap leaves only 100 new tokens per chunk.",
+        "A 100-token stride requires about five token copies per source token.",
+        "Stored copies use storage, and returned near-duplicates can add input tokens."
+      ]
     },
     {
       "id": "chunking.d4.q5",
@@ -1557,18 +2074,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Zero overlap is most dangerous when\u2026",
+      "prompt": "When is zero overlap most likely to split a useful fact?",
       "choices": [
-        "A claim and its caveat sit on opposite sides of a cut",
-        "Every section is a self-contained table with its own header",
-        "You never retrieve more than one chunk"
+        "A rule ends at the cut and its caveat starts in the next chunk",
+        "A prompt can infer any caveat missing from the retrieved chunk",
+        "Raise top-k and place every retrieved chunk in the prompt"
       ],
       "answerIndex": 0,
-      "explanation": "Border-spanning claims need a little shared text unless sections are already self-contained.",
-      "hint1": "Picture the exception starting the next paragraph.",
-      "hint2": "Self-contained sections need less overlap. Split claims need more.",
-      "reveal": "Zero overlap drops facts that sit on the cut.",
-      "xpBase": 36
+      "explanation": "A boundary can separate a rule from the caveat that limits it.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Use modest overlap to preserve boundary text, then measure.",
+      "xpBase": 36,
+      "misconceptions": [
+        null,
+        "prompt-replaces-retrieval",
+        "topk-is-the-context-budget"
+      ],
+      "rationales": [
+        "A zero-overlap cut can place the rule and its caveat in different results.",
+        "A prompt cannot supply a caveat missing from retrieved source text.",
+        "More results do not guarantee neighboring chunks arrive within the context budget."
+      ]
     },
     {
       "id": "chunking.d4.q6",
@@ -1576,18 +2103,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Huge overlap mainly shows up as\u2026",
+      "prompt": "What tends to increase when overlap becomes excessive?",
       "choices": [
-        "Higher wait and cost",
-        "Automatically higher faithfulness",
-        "Smaller indexes"
+        "Repeated input raises wait time and processing cost",
+        "Increase overlap after a miss without checking whether coverage changes",
+        "Near-duplicate chunks raise recall enough to justify their cost"
       ],
       "answerIndex": 0,
-      "explanation": "Repeated tokens are not free. Speed and cost move the wrong way.",
-      "hint1": "The extra copies have to be stored and read.",
-      "hint2": "Lower wait and cost are better here.",
-      "reveal": "Huge overlap raises wait and cost.",
-      "xpBase": 36
+      "explanation": "Excess overlap repeats tokens and increases processing costs.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Use modest overlap to preserve boundary text, then measure.",
+      "xpBase": 36,
+      "misconceptions": [
+        null,
+        "overlap-always-helps",
+        "more-context-better"
+      ],
+      "rationales": [
+        "Repeated tokens add retrieval and generation work, increasing wait and cost.",
+        "Repeated text can increase storage and input without adding relevant evidence.",
+        "Near-duplicate chunks increase storage and do not guarantee new relevant coverage."
+      ]
     },
     {
       "id": "chunking.d4.q7",
@@ -1595,18 +2132,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "You already cut at paragraphs and still lose border facts. Next lever?",
+      "prompt": "Clean paragraph cuts still lose facts that cross boundaries. What next?",
       "choices": [
-        "Add a little overlap on the cut",
-        "Switch to single-word chunks",
-        "Stop measuring and raise size to the whole file"
+        "Replace every section with the full source document",
+        "Add modest overlap so the border sentence appears in both chunks",
+        "Raise top-k and include every retrieved neighbor in the prompt"
       ],
-      "answerIndex": 0,
-      "explanation": "Clean cuts and overlap are different jobs. Overlap covers the boundary.",
-      "hint1": "The paragraphs are already intact.",
-      "hint2": "The miss is the sentence that sits on the joint.",
-      "reveal": "Overlap is the lever for border facts.",
-      "xpBase": 36
+      "answerIndex": 1,
+      "explanation": "A little overlap covers a boundary that clean cuts cannot avoid.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Use modest overlap to preserve boundary text, then measure.",
+      "xpBase": 36,
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "topk-is-the-context-budget"
+      ],
+      "rationales": [
+        "A full source chunk restores the unrelated material the section cut removed.",
+        "Modest overlap carries a boundary sentence into an adjacent chunk.",
+        "Including every result can crowd out useful evidence without repairing a bad cut."
+      ]
     },
     {
       "id": "chunking.d4.q8",
@@ -1614,22 +2161,34 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO true statements about overlap.",
+      "prompt": "Choose TWO accurate statements about overlap.",
       "choices": [
-        "About 10% of chunk size is a common start",
-        "Overlap equal to chunk size is waste",
-        "Overlap removes the need for headings",
-        "Overlap should always be zero"
+        "Assume shared text makes missing section names unnecessary",
+        "About ten percent is one starting point to measure",
+        "Use zero overlap where a cut splits a rule and exception",
+        "At 80% overlap, 500-token chunks advance 100 tokens and store about five times the source text"
       ],
       "answerIndices": [
-        0,
-        1
+        1,
+        3
       ],
-      "explanation": "A modest sliver guards the cut. A full extra copy does not.",
-      "hint1": "Two facts: a typical start, and what not to do.",
-      "hint2": "10% start. 100% waste.",
-      "reveal": "Pick the 10% start and the 100% waste warning.",
-      "xpBase": 36
+      "explanation": "Measure overlap against boundary misses, storage, and duplicate context.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "A 100-token stride on 500-token chunks stores roughly five times the source text.",
+      "xpBase": 36,
+      "misconceptions": [
+        "chunk-boundary-loses-context",
+        null,
+        "chunk-boundary-loses-context",
+        null
+      ],
+      "rationales": [
+        "Overlap does not reliably supply a section name missing from the chunk.",
+        "Ten percent is a tunable starting point, not a quality guarantee.",
+        "With no shared span, either returned chunk may omit half of the rule.",
+        "A 100-token stride on 500-token windows stores roughly five times the source text."
+      ]
     },
     {
       "id": "chunking.d4.q9",
@@ -1637,23 +2196,23 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the overlap setup.",
+      "prompt": "Order one overlap experiment, from selecting a chunk size to measuring its results.",
       "steps": [
-        "Measure wait, cost, and missed border facts",
-        "Pick a chunk size in tokens",
-        "Set overlap near 10% of that size",
-        "Cut at paragraph and heading breaks first"
+        "Select a chunk-size target for the test",
+        "Cut first at paragraph and heading breaks",
+        "Set overlap near 10% as one measured trial",
+        "Run boundary questions; record misses, duplicates, wait, and storage"
       ],
       "correctOrder": [
+        0,
         1,
-        3,
         2,
-        0
+        3
       ],
-      "explanation": "Size and clean cuts first, then a little overlap, then measure.",
-      "hint1": "You cannot set a percent before you have a size.",
-      "hint2": "Clean cuts come before the shared border.",
-      "reveal": "Size, clean cuts, ~10% overlap, then measure.",
+      "explanation": "Choose cuts and overlap first, then measure boundary results and cost.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Measure overlap cost and boundary coverage before changing a setting.",
       "xpBase": 36
     },
     {
@@ -1662,25 +2221,25 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each overlap choice to the result.",
+      "prompt": "Match each overlap setting to its approximate effect on a long document.",
       "pairs": [
         {
-          "left": "About 10% overlap",
-          "right": "Border sentences stay findable"
+          "left": "10% overlap on 500-token chunks",
+          "right": "50 overlap; 450-token stride; about 1.11× indexed text"
         },
         {
-          "left": "100% overlap",
-          "right": "Index doubles; wait and cost rise"
+          "left": "80% overlap on 500-token chunks",
+          "right": "400 overlap; 100-token stride; about 5× indexed text"
         },
         {
-          "left": "Zero overlap on a split claim",
-          "right": "The exception is missing"
+          "left": "Zero overlap when a rule straddles the cut",
+          "right": "Either returned chunk can lack part of the rule"
         }
       ],
-      "explanation": "Overlap is a small safety margin, not a second corpus.",
-      "hint1": "Each left side is a different overlap setting.",
-      "hint2": "10% helps the border. 100% wastes. Zero drops split claims.",
-      "reveal": "Pair each setting with the failure or fix it causes.",
+      "explanation": "Stride determines duplicated text, while zero overlap cannot bridge a split rule.",
+      "hint1": "Look for a useful fact that crosses a chunk boundary.",
+      "hint2": "A shared border can keep a rule with its exception.",
+      "reveal": "Measure overlap cost and boundary coverage before changing a setting.",
       "xpBase": 36
     },
     {
@@ -1688,16 +2247,16 @@
       "worldId": "chunking",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "\u201cIt covers 14 days.\u201d Lookup cannot tell which policy.",
-      "situation": "Chunks read \u201cIt covers 14 days, unpaid.\u201d Headings were stripped. Cross-policy questions fetch the wrong fragment because \u201cit\u201d has no name.",
+      "prompt": "Retrieved chunks say “It covers 14 days” without naming the policy.",
+      "situation": "The source has the path “Leave → Parental leave” and says parental leave covers 14 unpaid days. Chunking strips the path, leaving “It covers 14 days, unpaid,” with no policy name.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Chunk",
-        "inputText": "It covers 14 days, unpaid."
+        "inputLabel": "Stored chunk",
+        "inputText": "Text: “It covers 14 days, unpaid.” Source title and heading path were stripped during chunking."
       },
       "options": [
         {
-          "label": "Raise how many chunks you stuff into the prompt and hope",
+          "label": "Retrieve neighboring chunks and hope one restores the missing policy name",
           "metrics": {
             "recallAtK": 0.05,
             "faithfulness": -0.1,
@@ -1708,15 +2267,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Chunk",
-                "text": "It covers 14 days, unpaid. Still no heading."
+                "label": "Returned chunk",
+                "text": "It covers 14 days, unpaid."
+              },
+              {
+                "label": "Neighbor result",
+                "text": "Employee handbook: general leave procedures; no parental-leave title."
               }
             ],
-            "consequence": "More chunks do not name which policy “it” is."
-          }
+            "consequence": "The neighboring text still does not identify the specific policy section."
+          },
+          "why": "A neighboring result may lack the section name or may not fit beside this chunk.",
+          "misconception": "topk-is-the-context-budget"
         },
         {
-          "label": "Cut on headings and store the heading path with each chunk",
+          "label": "Store the document title and heading path with each chunk",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.25,
@@ -1727,19 +2292,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Path",
-                "text": "Leave / Unpaid leave"
+                "label": "Metadata",
+                "text": "employee-handbook.pdf · Leave → Parental leave"
               },
               {
                 "label": "Chunk",
-                "text": "Unpaid leave covers 14 days."
+                "text": "Parental leave covers 14 unpaid days."
               }
             ],
-            "consequence": "The heading path gives “it” a policy name."
-          }
+            "consequence": "The returned chunk names the policy and section it describes."
+          },
+          "why": "Title and heading metadata identify the leave rule after retrieval separates it."
         },
         {
-          "label": "Rename source files and leave the chunks unchanged",
+          "label": "Keep only the source filename and omit the section path",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": 0,
@@ -1750,22 +2316,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "File",
-                "text": "leave-policy.pdf"
+                "label": "Metadata",
+                "text": "Source file: employee-handbook.pdf. Section path: omitted."
               },
               {
                 "label": "Chunk",
                 "text": "It covers 14 days, unpaid."
               }
             ],
-            "consequence": "The file name changed. The chunk still says “it”."
-          }
+            "consequence": "The filename does not tell the reader which handbook section applies."
+          },
+          "why": "The filename identifies the handbook but not the section that supplies this rule.",
+          "misconception": "chunk-boundary-loses-context"
         }
       ],
-      "explanation": "The heading path names the section so \u201cit\u201d still has a policy.",
-      "hint1": "The missing word is the section title, not more chunks.",
-      "hint2": "Store Authentication / Errors \u2014 or Leave / Parental leave \u2014 with the text.",
-      "reveal": "Split on headings and keep the heading path on the chunk.",
+      "explanation": "A heading path keeps the section name with its retrieved chunk.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
       "xpBase": 50
     },
     {
@@ -1773,16 +2341,16 @@
       "worldId": "chunking",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "A generic splitter turned the refund table into cell salad.",
-      "situation": "Rows are products. Columns are quarters. The splitter sliced across cells, so fragments read \u201cQ3 Q4 4.1 \u2014\u201d with no row or column meaning.",
+      "prompt": "The splitter separates refund-table cells from their headers.",
+      "situation": "The table row is “Widget A | Q3 revenue | $4.1M.” Cell-level cuts return “Q3” and “4.1” without the product or column labels.",
       "evidence": {
         "kind": "chunk-split",
-        "inputLabel": "Table",
-        "inputText": "Rows are products. Columns are Q3 and Q4."
+        "inputLabel": "Split table evidence",
+        "inputText": "Values “Q3” and “4.1” are separated from product names and revenue headers."
       },
       "options": [
         {
-          "label": "Keep each row whole and store it with its column headers",
+          "label": "Keep each complete row together with its column headers",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.2,
@@ -1793,15 +2361,16 @@
           "evidence": {
             "lines": [
               {
-                "label": "Row",
-                "text": "Product A · Q3 4.1 · Q4 4.4"
+                "label": "Table row",
+                "text": "Widget A | Q3 revenue | $4.1M"
               }
             ],
-            "consequence": "The row stays whole, with its column headers."
-          }
+            "consequence": "The retrieved row keeps the product, quarter, and measure interpretable."
+          },
+          "why": "Keeping row values with column headers preserves the product and quarter labels."
         },
         {
-          "label": "Turn tables into images so the splitter skips them",
+          "label": "Store each value apart from its row and column labels",
           "metrics": {
             "recallAtK": -0.2,
             "faithfulness": 0,
@@ -1812,15 +2381,25 @@
           "evidence": {
             "lines": [
               {
-                "label": "Row",
-                "text": "A picture of the table. No text stored."
+                "label": "Cell chunk 1",
+                "text": "Q3"
+              },
+              {
+                "label": "Cell chunk 2",
+                "text": "$4.1M"
+              },
+              {
+                "label": "Labels elsewhere",
+                "text": "Widget A | Revenue"
               }
             ],
-            "consequence": "The splitter skips the image, so the numbers cannot be looked up."
-          }
+            "consequence": "A returned value lacks the labels needed to interpret it safely."
+          },
+          "why": "A value retrieved alone does not identify its product or quarter.",
+          "misconception": "chunk-boundary-loses-context"
         },
         {
-          "label": "Split tables cell by cell for maximum precision",
+          "label": "Request neighboring cells while leaving each value detached from its headers",
           "metrics": {
             "recallAtK": -0.15,
             "faithfulness": -0.25,
@@ -1831,18 +2410,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Fragments",
-                "text": "“Q3” “Q4” “4.1”, and no product."
+                "label": "Returned cells",
+                "text": "Q3 | $4.1M"
+              },
+              {
+                "label": "Header chunk not returned",
+                "text": "Widget A | Revenue"
               }
             ],
-            "consequence": "The cells have no row or column meaning."
-          }
+            "consequence": "The answer may still pair a value with the wrong heading."
+          },
+          "why": "More candidates do not guarantee the right labels arrive and fit beside a value.",
+          "misconception": "topk-is-the-context-budget"
         }
       ],
-      "explanation": "A table\u2019s meaning lives in the row plus its headers. Do not shred cells.",
-      "hint1": "A lone cell is not a fact.",
-      "hint2": "Keep the row attached to the column names.",
-      "reveal": "Serialize rows with their headers. Do not cut through cells.",
+      "explanation": "Keep each table row with the headers needed to interpret its values.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
       "xpBase": 50
     },
     {
@@ -1850,76 +2435,97 @@
       "worldId": "chunking",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Three engineers argue 256 vs 512 vs 1024. Nobody has measured.",
-      "situation": "The corpus is mixed prose. Decisions rotate on taste. Support still sees wrong answers. You need a defensible start, then data.",
+      "prompt": "No local results compare the proposed chunk sizes. What is a defensible next step?",
+      "situation": "The corpus contains mixed prose, and support reports incomplete answers. No representative question set or outcome measurements exist. Production currently uses 256-token chunks with zero overlap.",
       "evidence": {
         "kind": "tradeoff",
-        "inputLabel": "Start",
-        "inputText": "Mixed prose. Nobody has scored a chunk size yet."
+        "inputLabel": "Current evidence",
+        "inputText": "Production: 256-token chunks, zero overlap. Representative-question results: none."
       },
       "options": [
         {
-          "label": "Adopt whatever the newest post recommends this week",
+          "label": "Copy one blog’s chunk size across this corpus and skip evaluation",
           "metrics": {
-            "recallAtK": 0.03,
+            "recallAtK": 0,
             "faithfulness": 0,
-            "latencyMs": 20,
+            "latencyMs": 0,
             "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Start",
-                "text": "Whatever this week’s post prefers."
+                "label": "Production",
+                "text": "256-token chunks; zero overlap."
+              },
+              {
+                "label": "Proposed setting",
+                "text": "A blog’s default is copied; no local comparison is run."
               }
             ],
-            "consequence": "The start follows a post, not your questions."
-          }
+            "consequence": "Answer quality and serving cost remain unknown without local measurements."
+          },
+          "why": "A size that worked elsewhere does not show how this mixed corpus will answer local questions.",
+          "misconception": "chunk-size-universal"
         },
         {
-          "label": "Pick 1024 forever because bigger feels safer",
+          "label": "Choose 1,024 tokens because more context seems safer",
           "metrics": {
-            "recallAtK": -0.06,
-            "faithfulness": 0.02,
-            "latencyMs": 120,
-            "costUsdPer1k": 0.4
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Start",
-                "text": "1024 tokens, because bigger feels safer."
+                "label": "Production",
+                "text": "256-token chunks; zero overlap."
+              },
+              {
+                "label": "Proposed setting",
+                "text": "1,024-token chunks selected by preference; no local result exists."
               }
             ],
-            "consequence": "A larger chunk is not a measured win."
-          }
+            "consequence": "The larger setting has no measured evidence of a quality change."
+          },
+          "why": "A larger size may add unrelated text, and no local results support the choice.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Start near 512 tokens with a little overlap, then score your own questions",
+          "label": "Use 512 tokens as a baseline and compare before changing production",
           "metrics": {
-            "recallAtK": 0.2,
-            "faithfulness": 0.2,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.15
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Start",
-                "text": "About 512 tokens, with a little overlap."
+                "label": "Production",
+                "text": "256-token chunks; zero overlap; unchanged until results are reviewed."
+              },
+              {
+                "label": "Experiment rows",
+                "text": "Compare 256, 512, and 1,024 tokens at about 10% overlap; results pending."
+              },
+              {
+                "label": "Measures",
+                "text": "Use 60 representative questions; record Recall@k, Faithfulness, latency, and storage."
               }
             ],
-            "consequence": "You can defend the start, then score your own questions."
-          }
+            "consequence": "The team has a comparison plan; production meters stay unchanged until results exist."
+          },
+          "why": "A controlled comparison can guide a later change without claiming unmeasured gains."
         }
       ],
-      "explanation": "512 with a little overlap is a start, not a trophy. Measure on your questions.",
-      "hint1": "You need a default and a way to change it.",
-      "hint2": "Bigger is not safer. Blog rank is not your eval set.",
-      "reveal": "Start near 512 with a little overlap, then measure recall and faithfulness.",
+      "explanation": "Use a defensible starting size, then measure representative questions.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
       "xpBase": 50
     },
     {
@@ -1928,18 +2534,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What should travel with each chunk into the index?",
+      "prompt": "What metadata should travel with a chunk from a structured document?",
       "choices": [
-        "Title and heading path",
-        "Nothing. Chunks never need labels",
-        "The author\u2019s desk location"
+        "Keep the source filename and drop its section path",
+        "Store the document title and heading path with the chunk",
+        "Request neighboring chunks to supply the parent section name"
       ],
-      "answerIndex": 0,
-      "explanation": "Heading path restores the name the chunk text alone may drop.",
-      "hint1": "\u201cIt covers 14 days\u201d needs a policy name.",
-      "hint2": "Store the section title with the text.",
-      "reveal": "Keep the heading path on the chunk.",
-      "xpBase": 50
+      "answerIndex": 1,
+      "explanation": "The heading path identifies a section after retrieval separates it from its source.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
+      "xpBase": 50,
+      "misconceptions": [
+        "chunk-boundary-loses-context",
+        null,
+        "topk-is-the-context-budget"
+      ],
+      "rationales": [
+        "A filename identifies the document but not the section in this chunk.",
+        "Title and heading path preserve context when retrieval returns the chunk alone.",
+        "A neighbor may be absent or fail to fit beside this chunk."
+      ]
     },
     {
       "id": "chunking.d5.q2",
@@ -1947,18 +2563,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why should most tables stay unsplit across cells?",
+      "prompt": "How should a table row be preserved in a chunk?",
       "choices": [
-        "Row and column relations carry the facts; cuts sever them",
-        "Tables are always short",
-        "Splitters cannot preserve a table’s row and column relationships"
+        "Keep the full row together with its column headers",
+        "Store each table value apart from its row and column labels",
+        "Request neighboring cells while leaving their labels in another chunk"
       ],
       "answerIndex": 0,
-      "explanation": "A table\u2019s meaning lives in its structure, not in any lone cell.",
-      "hint1": "A cell without a header is not a number you can use.",
-      "hint2": "Keep the row attached to the column names.",
-      "reveal": "Do not slice tables across cells.",
-      "xpBase": 50
+      "explanation": "A table value needs its row and column labels to remain meaningful.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
+      "xpBase": 50,
+      "misconceptions": [
+        null,
+        "chunk-boundary-loses-context",
+        "topk-is-the-context-budget"
+      ],
+      "rationales": [
+        "Headers identify what the row’s values mean after retrieval separates it from the table.",
+        "A standalone value loses the product and quarter that define it.",
+        "Neighboring cells may not arrive with the value or fit in context."
+      ]
     },
     {
       "id": "chunking.d5.q3",
@@ -1966,18 +2592,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "For mixed prose with no obvious structure, a defensible start is\u2026",
+      "prompt": "For mixed prose without obvious structure, what is a defensible start?",
       "choices": [
-        "About 512 tokens with a little overlap, paragraph then sentence cuts",
-        "50-token shards with zero overlap",
-        "One chunk per entire book"
+        "Use exactly 50 tokens for every document to maximize focus",
+        "Keep each full handbook intact so no detail is separated",
+        "Start near 512 tokens with modest overlap and measure"
       ],
-      "answerIndex": 0,
-      "explanation": "512 plus a little overlap is a starting default. Then you measure.",
-      "hint1": "Not a trophy number. A start.",
-      "hint2": "Prefer paragraph, then sentence, before a hard cut.",
-      "reveal": "Start near 512 tokens with a little overlap.",
-      "xpBase": 50
+      "answerIndex": 2,
+      "explanation": "A default is a starting point that should be measured on real queries.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
+      "xpBase": 50,
+      "misconceptions": [
+        "chunk-size-universal",
+        "more-context-better",
+        null
+      ],
+      "rationales": [
+        "Fifty tokens can fragment ordinary prose and is not a universal target.",
+        "A whole handbook is too broad for focused retrieval and may exceed limits.",
+        "About 512 tokens with modest overlap is only a starting point to measure."
+      ]
     },
     {
       "id": "chunking.d5.q4",
@@ -1985,18 +2621,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Prefer paragraph then sentence cuts before a hard character cut because\u2026",
+      "prompt": "Why try paragraph and sentence cuts before hard character cuts?",
       "choices": [
-        "You keep meaning first and only break words if the piece is still too big",
-        "Character cuts always preserve tables",
-        "Sentence cuts are illegal"
+        "Make hard character cuts even when they divide a complete thought",
+        "Meaningful boundaries come first; hard cuts handle remaining overflow",
+        "Keep an over-limit paragraph intact and rely on model truncation"
       ],
-      "answerIndex": 0,
-      "explanation": "Strong boundaries first. Weaker ones only when a piece still overflows.",
-      "hint1": "This is the recursive idea in plain English.",
-      "hint2": "Paragraph, then sentence, then a last-resort hard cut.",
-      "reveal": "Keep meaning first; hard cuts are the fallback.",
-      "xpBase": 50
+      "answerIndex": 1,
+      "explanation": "Natural boundaries preserve complete thoughts, with hard cuts as a fallback.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
+      "xpBase": 50,
+      "misconceptions": [
+        "chunk-boundary-loses-context",
+        null,
+        "more-context-better"
+      ],
+      "rationales": [
+        "A hard cut can separate a condition from the sentence it qualifies.",
+        "Natural cuts preserve meaning first; hard limits handle overflow afterward.",
+        "The input limit can truncate the paragraph before its final clause."
+      ]
     },
     {
       "id": "chunking.d5.q5",
@@ -2004,18 +2650,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Meaning-only splits often fail when they\u2026",
+      "prompt": "When can splitting by topic shifts still produce weak chunks?",
       "choices": [
-        "Produce shards too small to answer from",
-        "Always beat a 512-token start on every corpus",
-        "Remove the need to measure"
+        "When it creates fragments too small to answer a query",
+        "When it keeps a whole source in each chunk for safety",
+        "When it uses one chunk size for every document class"
       ],
       "answerIndex": 0,
-      "explanation": "Cuts that chase topic shifts can splinter into scraps the writer cannot use.",
-      "hint1": "Tiny meaning shards lose the plot, same as one-line chunks.",
-      "hint2": "A start that keeps a complete thought usually beats splinters.",
-      "reveal": "Meaning-only cuts often go too small.",
-      "xpBase": 50
+      "explanation": "Topic shifts can create fragments that lack enough context to answer.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
+      "xpBase": 50,
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "chunk-size-universal"
+      ],
+      "rationales": [
+        "Topic shifts can create fragments too small to express a useful answer.",
+        "A whole source keeps unrelated sections in every retrieved chunk.",
+        "One size can over-split tables and under-split long prose."
+      ]
     },
     {
       "id": "chunking.d5.q6",
@@ -2023,18 +2679,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When should you leave the 512-and-a-little-overlap start?",
+      "prompt": "When should you move away from the 512-token starting point?",
       "choices": [
-        "When your queries show a better setting",
-        "The first time a blog post disagrees",
-        "Never. The start is a law"
+        "When a post recommends another universal default",
+        "A moderate chunk size is right for every corpus",
+        "When representative queries show that another setting works better"
       ],
-      "answerIndex": 0,
-      "explanation": "Defaults are starts. Change them when your scores move.",
-      "hint1": "Taste and posts are not your eval set.",
-      "hint2": "Measure recall and faithfulness on real questions.",
-      "reveal": "Change the default only after your own questions score it.",
-      "xpBase": 50
+      "answerIndex": 2,
+      "explanation": "Change a starting default when your own measurements support it.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
+      "xpBase": 50,
+      "misconceptions": [
+        "chunk-size-universal",
+        "chunk-size-universal",
+        null
+      ],
+      "rationales": [
+        "Anecdotal defaults do not show how this corpus answers representative questions.",
+        "A moderate size can still fail on tables, lists, or long policy clauses.",
+        "Local query results provide evidence for changing a starting default."
+      ]
     },
     {
       "id": "chunking.d5.q7",
@@ -2042,18 +2708,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Fixed-size cuts remain defensible when\u2026",
+      "prompt": "When are fixed-size cuts still a defensible choice?",
       "choices": [
-        "Content is uniform short notes and structure barely exists",
-        "Tables dominate the corpus",
-        "Every page has clean H2 sections"
+        "Apply fixed cuts even when they separate table values from labels",
+        "When content is uniform short notes with little structure",
+        "When one size should serve manuals, tables, and code"
       ],
-      "answerIndex": 0,
-      "explanation": "Cheap even cuts are fine when there is little structure to preserve.",
-      "hint1": "Logs and short notes are different from manuals.",
-      "hint2": "Headings and tables need structure-aware cuts.",
-      "reveal": "Use fixed size when the text is already uniform.",
-      "xpBase": 50
+      "answerIndex": 1,
+      "explanation": "Fixed-size cuts can work when the source has little structure to preserve.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
+      "xpBase": 50,
+      "misconceptions": [
+        "chunk-boundary-loses-context",
+        null,
+        "chunk-size-universal"
+      ],
+      "rationales": [
+        "A table value needs its row and column labels to remain interpretable.",
+        "Uniform short notes have few structural boundaries for fixed cuts to damage.",
+        "Manuals, tables, and code have different structures and token patterns."
+      ]
     },
     {
       "id": "chunking.d5.q8",
@@ -2061,22 +2737,34 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO moves that respect document structure.",
+      "prompt": "Choose TWO moves that preserve document structure.",
       "choices": [
-        "Cut on headings and keep the heading path",
-        "Keep table rows attached to their headers",
-        "Slice every table cell into its own chunk",
-        "Strip all titles so chunks stay short"
+        "Cut on headings and keep the heading path with each chunk",
+        "Split each table cell so retrieval can rank values separately",
+        "Keep table rows together with their column headers",
+        "Store chunks without their title or heading path"
       ],
       "answerIndices": [
         0,
-        1
+        2
       ],
-      "explanation": "Headings and table rows are structure. Keep them.",
-      "hint1": "Two structure-preserving moves, not the shredders.",
-      "hint2": "Heading path and intact rows.",
-      "reveal": "Pick heading path and table rows with headers.",
-      "xpBase": 50
+      "explanation": "Heading paths and intact rows keep structural context available after retrieval.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
+      "xpBase": 50,
+      "misconceptions": [
+        null,
+        "chunk-boundary-loses-context",
+        null,
+        "chunk-boundary-loses-context"
+      ],
+      "rationales": [
+        "Headings preserve hierarchy; intact rows retain the labels that explain values.",
+        "Splitting cells can discard the row and column labels needed for interpretation.",
+        "Keeping a heading path with each chunk identifies its section after retrieval.",
+        "A chunk without its heading may not identify the section it describes."
+      ]
     },
     {
       "id": "chunking.d5.q9",
@@ -2084,23 +2772,23 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a structure-aware default.",
+      "prompt": "Order a starting chunk plan before rollout, then its evaluation.",
       "steps": [
-        "Measure on your own questions",
-        "Cut on headings and paragraphs first",
-        "Attach heading path and keep tables intact",
-        "Start near 512 tokens with a little overlap"
+        "Pick about 512 tokens as a prose baseline, not a rule",
+        "Cut at headings and paragraphs within that target",
+        "After choosing boundaries, attach heading paths and table headers to each chunk",
+        "Measure representative questions and revise from results"
       ],
       "correctOrder": [
-        3,
+        0,
         1,
         2,
-        0
+        3
       ],
-      "explanation": "Pick a start, respect structure, then measure before you change it.",
-      "hint1": "A numeric start comes before the cut rules.",
-      "hint2": "Structure rides along as you cut.",
-      "reveal": "Start size, structure cuts, metadata, then measure.",
+      "explanation": "Choose a starting size, cut at structural boundaries, attach context to each chunk, then measure retrieval.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Choose boundaries, attach structural context, and evaluate the chunks.",
       "xpBase": 50
     },
     {
@@ -2113,7 +2801,7 @@
       "pairs": [
         {
           "left": "Heading path on the chunk",
-          "right": "\u201cIt covers 14 days\u201d has no policy name"
+          "right": "“It covers 14 days” has no policy name"
         },
         {
           "left": "Keep table rows with headers",
@@ -2124,10 +2812,10 @@
           "right": "Size chosen by taste"
         }
       ],
-      "explanation": "Structure and a measured default beat folklore and shredded layout.",
-      "hint1": "Each left side is one L5 move.",
-      "hint2": "Titles, tables, then measurement.",
-      "reveal": "Pair each move with the failure it stops.",
+      "explanation": "Metadata and table structure preserve context needed to interpret chunks.",
+      "hint1": "Check whether each chunk names its section and table fields.",
+      "hint2": "Preserve headings, row labels, and measured starting points.",
+      "reveal": "Keep document structure with each chunk and measure the default.",
       "xpBase": 50
     }
   ]
