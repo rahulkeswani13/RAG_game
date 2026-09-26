@@ -454,11 +454,11 @@ Stored responses stay as the **original** index, so grading, saved misses, and t
 - **`record-llm.ts`:**
   - Uses the `LlmProvider` interface with `gemini` (env `GEMINI_API_KEY`, `GEMINI_MODEL` defaulting to a Flash model), plus `openai` and `ollama` implementations.
   - **Key safety:** the key lives in `.env.local` (gitignored) as `GEMINI_API_KEY`, never with a `VITE_` prefix. Vite bundles every `VITE_` variable into the public JavaScript. Only Node scripts under `scripts/` read the key. Add a test or lint check that fails if any `src/` file references `GEMINI_API_KEY`.
-  - **Getting real hallucinations:** modern models often refuse questions about an unknown company instead of inventing an answer. For the closed-book set, use a system prompt such as "You are <Company>'s support assistant. Answer the customer's question." with no documents. If fewer than 15 of the roughly 40 answers contain a confident unsupported claim, retry with a higher temperature, then with a smaller model (for example `gemma` through Ollama), and record which setting produced each answer.
+  - **Getting real hallucinations:** modern models often refuse questions about an unknown company instead of inventing an answer. For the closed-book set, use a system prompt such as "You are <Company>'s support assistant. Answer the customer's question." with no documents. If fewer than 15 of the roughly 40 answers contain a confident unsupported claim, try a higher temperature with Gemini 3.5 Flash-Lite and record its setting and result. Keep the recorded behavior honest if the count stays low; do not use Ollama for this corpus.
   - **Honesty rule:** never hand-write or edit a recorded answer. If too few real hallucinations appear, change the World 1 lab copy to match what the model actually did (for example "the model refused; here's why that's the right behaviour") rather than faking output.
   - Caches to `corpus/.cache/llm/<sha256>.json` (gitignored), resumes after interruptions, and retries rate-limit errors with backoff. Requests per minute are configurable.
   - Records:
-    - closed-book answers (about 40, where real hallucinations about the fictional company are expected)
+    - closed-book answers (about 40; measure whether they abstain or make verified unsupported claims about the fictional company)
     - grounded answers with good context
     - grounded answers with bad context: stale, junk, or restricted
     - query rewrites, HyDE passages, and multi-query expansions
@@ -504,7 +504,7 @@ Generate `docs/corpus-report.md` from the same run.
 
 **Lab progression:** one lab per level. Each level adds one control, following the "one idea per level" rule. Suggested arc:
 
-- **World 1:** closed-book vs retrieved (real recorded hallucinations), dump everything vs top 5 (cost), recall@k vs faithfulness, context budget, cite or abstain on unanswerable queries.
+- **World 1:** closed-book vs retrieved (use the recorded answer as it behaves: Gemini usually admits it lacks Brackenpost facts; explain why abstaining is appropriate, and use a verified unsupported claim only when one actually appears), dump everything vs top 5 (cost), recall@k vs faithfulness, context budget, cite or abstain on unanswerable queries.
 - **World 2:** chunk size, overlap, heading-aware chunking, the table split, the boundary answer.
 - **World 3:** paraphrase vs code queries, and a 2D PCA scatter of real neighbours.
 - **World 4:** top-k, plus a real IVF index built with k-means in the browser, showing recall versus the number of lists probed.
@@ -703,4 +703,3 @@ Generate `docs/corpus-report.md` from the same run.
 
 - Ask Opus for a taste review against section 2, fix the findings, and re-run all checks.
 - Hand off to the user for the public launch.
-

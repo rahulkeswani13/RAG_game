@@ -31,7 +31,8 @@ test('review drill plays a due miss and clears the due badge', async ({ page }) 
   }, [quizId, FIXED_TEST_DAY_KEY])
 
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /1 due/ })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Review, 1 due' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Review 1 due' })).toBeVisible()
 
   await page.goto('/review')
   await expect(page.getByText(/review · box 1/i)).toBeVisible()
@@ -44,7 +45,7 @@ test('review drill plays a due miss and clears the due badge', async ({ page }) 
   await expect(page.getByText(/recalled/)).toBeVisible()
 
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /1 due/ })).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Review, 1 due' })).toHaveCount(0)
 })
 
 test('review drill plays a due scenario miss', async ({ page }) => {

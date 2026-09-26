@@ -57,6 +57,7 @@ export type RerankTable = ReadonlyMap<string, DocScores> | Readonly<Record<strin
 
 export interface PipelineData {
   documents: readonly RetrievalDocument[]
+  queries?: readonly PipelineQuery[] | ReadonlyMap<string, PipelineQuery>
   rerankScores?: RerankTable
 }
 

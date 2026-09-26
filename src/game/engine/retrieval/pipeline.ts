@@ -15,6 +15,10 @@ import type {
 
 const KEYWORD_BM25 = { k1: 1.2, b: 0.75 } as const
 
+function isQueryMap(value: PipelineData['queries']): value is ReadonlyMap<string, PipelineQuery> {
+  return value !== undefined && 'get' in value
+}
+
 function denseHits(docs: readonly RetrievalDocument[], vector: DenseVectorInput | undefined): RankedHit[] {
   if (!vector) return []
   const ready: { id: string; vector: DenseVectorInput }[] = []
@@ -38,10 +42,17 @@ function rankVisible(
  * ACL filters the corpus before ranking, so a restricted document never enters
  * the candidate list for a public role and does not affect keyword statistics.
  * Hybrid score is weighted RRF: (1 - alpha) on the keyword rank and alpha on the dense rank.
- * Rerank looks up precomputed scores for query.id and only reorders the topK slice.
+ * Rerank blends normalized precomputed cross-encoder and retrieval scores for query.id
+ * and only reorders the topK slice.
  * A missing score leaves that slice as retrieved and sets reranked to false.
  */
-export function runPipeline(config: PipelineConfig, query: PipelineQuery, data: PipelineData): PipelineResult {
+export function runPipeline(config: PipelineConfig, queryOrId: PipelineQuery | string, data: PipelineData): PipelineResult {
+  const query = typeof queryOrId === 'string'
+    ? isQueryMap(data.queries)
+      ? data.queries.get(queryOrId)
+      : data.queries?.find((entry) => entry.id === queryOrId)
+    : queryOrId
+  if (!query) throw new Error(`Unknown query ${queryOrId}`)
   const visible = filterByAcl(data.documents, config.role)
   const ranked = rankVisible(config, query, visible)
   const topK = Number.isFinite(config.topK) ? Math.max(0, Math.floor(config.topK)) : 0

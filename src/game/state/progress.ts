@@ -6,6 +6,7 @@ import {
   GRADUATED_BOX,
   type NodeProgress,
   type ProgressShape,
+  type ThemePreference,
 } from '../progression/migrations'
 import { advanceStreak, dayKey } from '../progression/streaks'
 import { generateQuests, evaluateQuests, emptyDayCounters, mergeDayCounters, type DayCounters } from '../progression/quests'
@@ -53,6 +54,7 @@ interface Actions {
   }) => void
   noteSpellbookMiss: (conceptId: string) => string | null
   setSkin: (skinId: string) => void
+  setTheme: (theme: ThemePreference) => void
   toggleSound: () => void
   reset: () => void
 }
@@ -337,6 +339,9 @@ export function createProgressStore(storage: StateStorage) {
 
         setSkin: (skinId) =>
           set((s) => ({ skins: { ...s.skins, active: skinId } })),
+
+        setTheme: (theme) =>
+          set((s) => ({ settings: { ...s.settings, theme } })),
 
         toggleSound: () =>
           set((s) => ({ settings: { ...s.settings, sound: !s.settings.sound } })),

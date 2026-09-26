@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "chunker": "chunkText-whitespace-v1",
+  "embeddingModel": "Xenova/all-MiniLM-L6-v2",
+  "rerankerModel": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "files": {
+    "documents": "documents.json",
+    "chunks": "chunks.json",
+    "queries": "queries.json",
+    "vectors": "vectors.i8.bin",
+    "vectorIndex": "vectors.index.json",
+    "rerank": "rerank.json",
+    "rerankScores": "rerank.f32.bin",
+    "recordedVariants": "recorded-variants.json"
+  },
+  "configs": [
+    "tokens-128-o0",
+    "tokens-128-o20",
+    "tokens-256-o0",
+    "tokens-256-o20",
+    "tokens-512-o0",
+    "tokens-512-o20",
+    "tokens-1024-o0",
+    "tokens-1024-o20",
+    "heading-aware"
+  ],
+  "sourceSha256": {
+    "documents": "fa3bd5de8cfdb0915703974a8517aaad968fdfd3a15cc95eb5dd08b99f431548",
+    "queries": "dce688d5848ba56b3d5b35b33f6de9dc8908e643a5bd08f9ea1841bcea0539a4",
+    "recordedAnswers": "702fe8925de0fc0c1377e122cf37f08f2b990a427314878fe2ea9d7f2968889d"
+  },
+  "byteSizes": {
+    "embeddings": 925211,
+    "shipped": 2252749
+  }
+}

@@ -1,0 +1,1776 @@
+{
+  "model": "Xenova/all-MiniLM-L6-v2",
+  "generatedAt": "2026-09-26T00:21:35.495Z",
+  "points": [
+    {
+      "id": "panel:rag-basics:level-1:1",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "RAG joins lookup and generation",
+      "xyz": [
+        0.20593783438714383,
+        0.48171919490598597,
+        -0.851784142624798
+      ]
+    },
+    {
+      "id": "panel:rag-basics:level-1:2",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "Retrieve before generation",
+      "xyz": [
+        -0.20002265169896472,
+        0.6752065409991368,
+        -0.709990891349527
+      ]
+    },
+    {
+      "id": "panel:rag-basics:level-2:1",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "Select relevant sources",
+      "xyz": [
+        0.24153487707348423,
+        0.5226666174594509,
+        -0.8176065741850375
+      ]
+    },
+    {
+      "id": "panel:rag-basics:level-2:2",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "More source text can add noise",
+      "xyz": [
+        -0.12464768135368803,
+        0.7845230057570306,
+        0.6074426795765206
+      ]
+    },
+    {
+      "id": "panel:rag-basics:level-3:1",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "Two independent failures",
+      "xyz": [
+        -0.5855979617572094,
+        0.06493051903364135,
+        -0.8079969398975617
+      ]
+    },
+    {
+      "id": "panel:rag-basics:level-3:2",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "Measure retrieval and support separately",
+      "xyz": [
+        -0.39481683700174736,
+        -0.4449908361640224,
+        -0.8038052133135115
+      ]
+    },
+    {
+      "id": "panel:rag-basics:level-4:1",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "Trim the evidence and cite claims",
+      "xyz": [
+        -0.4641413098835726,
+        0.8857487349134525,
+        0.004692873190222716
+      ]
+    },
+    {
+      "id": "panel:rag-basics:level-4:2",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "Track wait and cost",
+      "xyz": [
+        -0.2660911526151892,
+        -0.48896486119209476,
+        0.830727911544638
+      ]
+    },
+    {
+      "id": "panel:rag-basics:level-5:1",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "Cite supported claims or stop",
+      "xyz": [
+        -0.6816933745945903,
+        0.6307719011989763,
+        -0.3707033203137903
+      ]
+    },
+    {
+      "id": "panel:rag-basics:level-5:2",
+      "worldId": "rag-basics",
+      "kind": "panel",
+      "label": "Choose index, model tuning, or long context",
+      "xyz": [
+        0.76206768852701,
+        0.6262217014453382,
+        -0.16461840341227182
+      ]
+    },
+    {
+      "id": "panel:chunking:level-1:1",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "Split sources for retrieval",
+      "xyz": [
+        0.21292065676187033,
+        0.872320294347803,
+        0.4401387258502213
+      ]
+    },
+    {
+      "id": "panel:chunking:level-1:2",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "A chunk must stand alone",
+      "xyz": [
+        0.08441638473354215,
+        0.6994544778571646,
+        0.7096740853335987
+      ]
+    },
+    {
+      "id": "panel:chunking:level-2:1",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "Cut on complete thoughts",
+      "xyz": [
+        -0.10281515871722038,
+        0.33158833053701714,
+        0.9378050022204117
+      ]
+    },
+    {
+      "id": "panel:chunking:level-2:2",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "Check each chunk in isolation",
+      "xyz": [
+        -0.4155291058050581,
+        0.3194237909492909,
+        0.8516478168846746
+      ]
+    },
+    {
+      "id": "panel:chunking:level-3:1",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "Chunk size trades focus for context",
+      "xyz": [
+        0.16820611509328862,
+        0.5218675515551241,
+        0.8362780407729735
+      ]
+    },
+    {
+      "id": "panel:chunking:level-3:2",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "Tune size on known questions",
+      "xyz": [
+        -0.5740398005736763,
+        -0.623471040133195,
+        0.5308127442635171
+      ]
+    },
+    {
+      "id": "panel:chunking:level-4:1",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "Overlap can retain a boundary fact",
+      "xyz": [
+        -0.24969073209113254,
+        0.047802658871524406,
+        0.9671449964263924
+      ]
+    },
+    {
+      "id": "panel:chunking:level-4:2",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "Measure overlap in tokens",
+      "xyz": [
+        0.07921929042125476,
+        -0.01717442113411314,
+        0.9967092571476703
+      ]
+    },
+    {
+      "id": "panel:chunking:level-5:1",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "Keep headings and table labels",
+      "xyz": [
+        0.20482299532637466,
+        0.7763930565461968,
+        0.5960380544330923
+      ]
+    },
+    {
+      "id": "panel:chunking:level-5:2",
+      "worldId": "chunking",
+      "kind": "panel",
+      "label": "Start with a measured baseline",
+      "xyz": [
+        -0.08390427924738757,
+        0.044952522391629196,
+        0.9954593626334559
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-1:1",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Meaning can match different wording",
+      "xyz": [
+        0.5115759673235261,
+        0.8582143691386387,
+        0.04193001622903241
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-1:2",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Paraphrases can share meaning",
+      "xyz": [
+        0.5512399308232689,
+        0.8073465850082813,
+        -0.21053747965961747
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-2:1",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Use one embedding model",
+      "xyz": [
+        0.7756835294126521,
+        0.3325316049576111,
+        0.5364119628627296
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-2:2",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Rebuild after a model change",
+      "xyz": [
+        0.228967081411287,
+        -0.36013256162471774,
+        0.9043664156123976
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-3:1",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Separate vector direction and magnitude",
+      "xyz": [
+        0.8657092356649019,
+        0.3036813539252331,
+        0.39790093561416573
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-3:2",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Cosine compares vector directions",
+      "xyz": [
+        0.9342203958579886,
+        0.010763917775867288,
+        0.35653385538691484
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-4:1",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Dimensions add storage and compute",
+      "xyz": [
+        0.8998008485441795,
+        0.15297811257360028,
+        0.408602655439968
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-4:2",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Choose dimensions with evidence",
+      "xyz": [
+        0.24959112403916395,
+        -0.8153423481479651,
+        0.5224185353884655
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-5:1",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Keep query and index versions aligned",
+      "xyz": [
+        0.7060113204293138,
+        0.06779460408613604,
+        0.7049481591453806
+      ]
+    },
+    {
+      "id": "panel:embeddings:level-5:2",
+      "worldId": "embeddings",
+      "kind": "panel",
+      "label": "Evaluate candidates on your workload",
+      "xyz": [
+        0.3171782154204231,
+        -0.9231623785472118,
+        0.2171847197612434
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-1:1",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "Find nearby chunks",
+      "xyz": [
+        0.7957411571264013,
+        0.5679620083891974,
+        0.2102740304498999
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-1:2",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "Name the nearest neighbors",
+      "xyz": [
+        0.9479884707255917,
+        0.004514109268610068,
+        0.3182726538502251
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-2:1",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "A full scan checks every vector",
+      "xyz": [
+        0.9224369342032726,
+        -0.38402597755671475,
+        -0.04042463332272858
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-2:2",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "Organize the candidate search",
+      "xyz": [
+        0.9230867721421472,
+        -0.2112593314835836,
+        -0.3213725345409922
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-3:1",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "Shortcuts can miss neighbors",
+      "xyz": [
+        0.8466533778389206,
+        -0.49916634479009525,
+        0.18442076353502593
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-3:2",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "Measure approximate search",
+      "xyz": [
+        0.6674874603444808,
+        -0.7169236608944726,
+        -0.20119879406334104
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-4:1",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "Filter by document metadata",
+      "xyz": [
+        0.8756168695380583,
+        0.3926784061853869,
+        0.2812450303491166
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-4:2",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "Filtering after top k can starve results",
+      "xyz": [
+        0.4184424116408377,
+        -0.8236249372737292,
+        0.38281576618661556
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-5:1",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "Name two index families",
+      "xyz": [
+        0.9865639936348549,
+        -0.10572073702093424,
+        -0.1245576662714769
+      ]
+    },
+    {
+      "id": "panel:vector-search:level-5:2",
+      "worldId": "vector-search",
+      "kind": "panel",
+      "label": "Choose from measured constraints",
+      "xyz": [
+        0.6805300930649495,
+        -0.7317481680115917,
+        -0.037728120078935785
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-1:1",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Two searches find different evidence",
+      "xyz": [
+        0.7845437988619487,
+        0.2436641955990101,
+        -0.5701918865174684
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-1:2",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Combine the two result lists",
+      "xyz": [
+        0.9314241331431309,
+        -0.22995003581579312,
+        -0.2820852091600735
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-2:1",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Raw scores have different scales",
+      "xyz": [
+        0.9345891977501303,
+        -0.20283848425609743,
+        0.2922320666071007
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-2:2",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Use reciprocal rank fusion",
+      "xyz": [
+        0.640571743489468,
+        -0.7326061674117816,
+        0.23012180451466127
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-3:1",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Weight lists for your queries",
+      "xyz": [
+        0.9365347329705226,
+        -0.3504287037895445,
+        0.010120153171350262
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-3:2",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Name the keyword ranker",
+      "xyz": [
+        0.701971196024846,
+        -0.2358275583601308,
+        -0.6720281263975088
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-4:1",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Diagnose a faulty fusion",
+      "xyz": [
+        0.36230838658479686,
+        -0.8258077104554449,
+        0.43217387515056666
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-4:2",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Measure the extra search work",
+      "xyz": [
+        0.738457143546392,
+        -0.47733125639968416,
+        -0.4762729457036188
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-5:1",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Compare retrieval methods on your data",
+      "xyz": [
+        0.7420670025797217,
+        -0.670231993357573,
+        -0.011208869803937382
+      ]
+    },
+    {
+      "id": "panel:hybrid-rrf:level-5:2",
+      "worldId": "hybrid-rrf",
+      "kind": "panel",
+      "label": "Tune for observed failures",
+      "xyz": [
+        0.06722256908004036,
+        -0.9634088217796093,
+        0.25946978306443363
+      ]
+    },
+    {
+      "id": "panel:reranking:level-1:1",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Reorder the retrieved shortlist",
+      "xyz": [
+        0.6875216003997068,
+        -0.72212425503593,
+        0.07648927553996737
+      ]
+    },
+    {
+      "id": "panel:reranking:level-1:2",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Reranking cannot recover an absent chunk",
+      "xyz": [
+        0.27238160583679893,
+        -0.9506076170334082,
+        0.14884024737896623
+      ]
+    },
+    {
+      "id": "panel:reranking:level-2:1",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Separate vectors can miss a distinction",
+      "xyz": [
+        0.989838253441682,
+        -0.14140371443292898,
+        -0.015007383785692613
+      ]
+    },
+    {
+      "id": "panel:reranking:level-2:2",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Bi-encoder and cross-encoder",
+      "xyz": [
+        0.9551285139329364,
+        0.18674452433101074,
+        -0.2299043377247262
+      ]
+    },
+    {
+      "id": "panel:reranking:level-3:1",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Every candidate needs a score",
+      "xyz": [
+        0.7160793725049852,
+        -0.6897146874953202,
+        0.10734981195185886
+      ]
+    },
+    {
+      "id": "panel:reranking:level-3:2",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Keep retrieval and generation checks separate",
+      "xyz": [
+        -0.8982822130862436,
+        -0.3584227586332838,
+        -0.2542089529237459
+      ]
+    },
+    {
+      "id": "panel:reranking:level-4:1",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Use the second pass where it helps",
+      "xyz": [
+        0.253342939800541,
+        -0.8546769016383658,
+        0.4531498081860596
+      ]
+    },
+    {
+      "id": "panel:reranking:level-4:2",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Set a measured time and cost budget",
+      "xyz": [
+        0.34607957055263144,
+        -0.9350830921527188,
+        0.07647575835659189
+      ]
+    },
+    {
+      "id": "panel:reranking:level-5:1",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Build a scoring cascade",
+      "xyz": [
+        0.3811457895216881,
+        -0.8662664394134675,
+        0.32297111802110445
+      ]
+    },
+    {
+      "id": "panel:reranking:level-5:2",
+      "worldId": "reranking",
+      "kind": "panel",
+      "label": "Tune the cascade from failures",
+      "xyz": [
+        0.22578232200090326,
+        -0.9080688522266296,
+        0.3527510491659695
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-1:1",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "Restate the query for retrieval",
+      "xyz": [
+        0.13229133580162614,
+        -0.0027908041818697276,
+        -0.9912069480607165
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-1:2",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "A rewrite retrieves; it does not answer",
+      "xyz": [
+        -0.14131983943742527,
+        0.3999339531977018,
+        -0.9055835334528997
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-2:1",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "Search with a hypothetical document",
+      "xyz": [
+        0.39620579943901957,
+        0.8730078652988548,
+        -0.2843909837129581
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-2:2",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "Keep generated probes out of citations",
+      "xyz": [
+        -0.5074609284878724,
+        0.7212097016508183,
+        -0.4715293970718732
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-3:1",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "Try multiple query views",
+      "xyz": [
+        0.779634396512518,
+        -0.5622650571007541,
+        -0.27573214056044976
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-3:2",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "Measure coverage and support",
+      "xyz": [
+        -0.3991779310285188,
+        -0.9125078582017605,
+        -0.08936659386944756
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-4:1",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "Resolve a follow-up from supplied history",
+      "xyz": [
+        -0.5594794900762899,
+        0.12657521567429192,
+        -0.8191223443179786
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-4:2",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "Budget the extra work",
+      "xyz": [
+        -0.09135558588379335,
+        -0.9894979173872024,
+        -0.1120179825484187
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-5:1",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "Evaluate retrieval, not prose style",
+      "xyz": [
+        0.4347382378518425,
+        -0.840532253457405,
+        -0.323277273323213
+      ]
+    },
+    {
+      "id": "panel:query-rewrite:level-5:2",
+      "worldId": "query-rewrite",
+      "kind": "panel",
+      "label": "Keep identifiers and check a held-out set",
+      "xyz": [
+        -0.5349769498051812,
+        -0.8226607585962398,
+        -0.1924290504134031
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-1:1",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "Check retrieval and answer support",
+      "xyz": [
+        -0.8196245421851746,
+        -0.1587038368061252,
+        -0.5504804283812077
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-1:2",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "A single score hides the failure",
+      "xyz": [
+        -0.17413319606656824,
+        -0.8926849373850585,
+        -0.41568164813168806
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-2:1",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "Label questions and expected evidence",
+      "xyz": [
+        -0.9623295980218965,
+        0.1757677879360042,
+        0.20743054137493544
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-2:2",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "Keep a reviewed gold set",
+      "xyz": [
+        -0.8801838072210658,
+        -0.45762261003520244,
+        -0.12592859996997793
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-3:1",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "Replay the labeled questions",
+      "xyz": [
+        -0.6749600911954593,
+        -0.7127465524202894,
+        -0.19084346283383347
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-3:2",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "Report the two scores separately",
+      "xyz": [
+        -0.6364148983421195,
+        -0.7589598068812375,
+        -0.13768111238287012
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-4:1",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "Watch unfamiliar live requests",
+      "xyz": [
+        -0.665538870898384,
+        -0.5643880621498004,
+        -0.4883893187059861
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-4:2",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "Track time and cost in production",
+      "xyz": [
+        -0.40633736698552625,
+        -0.8749146291477405,
+        0.2634660051971437
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-5:1",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "Set separate release gates",
+      "xyz": [
+        -0.6760402723091863,
+        -0.6893198780495144,
+        0.2603990321447524
+      ]
+    },
+    {
+      "id": "panel:eval-metrics:level-5:2",
+      "worldId": "eval-metrics",
+      "kind": "panel",
+      "label": "Canary and keep a rollback",
+      "xyz": [
+        -0.49154115760738276,
+        -0.8281899256765896,
+        -0.2692373253948995
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-1:1",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "Check every factual claim",
+      "xyz": [
+        -0.9703663171225106,
+        0.17358364804360255,
+        -0.1681009450478195
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-1:2",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "Support and relevance are different",
+      "xyz": [
+        -0.8302296694138934,
+        0.225066703679325,
+        -0.5099643859328027
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-2:1",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "A citation must support its claim",
+      "xyz": [
+        -0.6070977247752395,
+        0.699253855458857,
+        -0.377460459119431
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-2:2",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "Match each claim to evidence",
+      "xyz": [
+        -0.9800653924370046,
+        0.1920203619332187,
+        -0.0509902652506924
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-3:1",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "Two forms of unsupported output",
+      "xyz": [
+        -0.9064782205130313,
+        0.42221689562427617,
+        0.005488969386613883
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-3:2",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "Separate retrieval from claim support",
+      "xyz": [
+        -0.9304591878449365,
+        0.15034583834098617,
+        -0.33412846129668045
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-4:1",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "Use a judge with the source text",
+      "xyz": [
+        -0.9137718888391483,
+        0.3953881418408353,
+        -0.09321562347045988
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-4:2",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "Budget and check the judge",
+      "xyz": [
+        -0.6402421463632175,
+        -0.06485246259986797,
+        -0.7654306971339423
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-5:1",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "Stop when evidence is missing",
+      "xyz": [
+        -0.8742455042408674,
+        0.32658662957793105,
+        -0.35921577317200093
+      ]
+    },
+    {
+      "id": "panel:faithfulness:level-5:2",
+      "worldId": "faithfulness",
+      "kind": "panel",
+      "label": "Layer checks at answer time",
+      "xyz": [
+        -0.9605588486493569,
+        -0.165563169338352,
+        -0.22341784897376082
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-1:1",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Select context for the answer",
+      "xyz": [
+        -0.1822290038034759,
+        0.8883193941987969,
+        0.42152253090798736
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-1:2",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Choose what enters the prompt",
+      "xyz": [
+        -0.8979929656577916,
+        0.2832259446296528,
+        0.33673683777954133
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-2:1",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Position can change what gets used",
+      "xyz": [
+        -0.306168575480132,
+        0.10096469795448183,
+        0.9466081201613618
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-2:2",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Name lost in the middle",
+      "xyz": [
+        -0.28169523841288574,
+        -0.4836116134755514,
+        0.8287144260642993
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-3:1",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Fit evidence in the token budget",
+      "xyz": [
+        -0.5053326620676036,
+        0.4705503384955197,
+        0.7233403622012398
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-3:2",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Measure the two failure points",
+      "xyz": [
+        -0.9576879355718414,
+        -0.13833968706684036,
+        0.2523805639156732
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-4:1",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Order evidence deliberately",
+      "xyz": [
+        -0.29710028954193335,
+        -0.026630495448383827,
+        0.9544748475817858
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-4:2",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Measure time and token cost",
+      "xyz": [
+        -0.32401972246188315,
+        -0.2135251323741247,
+        0.921638886603824
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-5:1",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Write a context assembly policy",
+      "xyz": [
+        -0.5767486489012055,
+        0.3044226870863602,
+        0.7580816734216399
+      ]
+    },
+    {
+      "id": "panel:context-eng:level-5:2",
+      "worldId": "context-eng",
+      "kind": "panel",
+      "label": "Protect evidence during trimming",
+      "xyz": [
+        -0.6876540546602034,
+        0.27962898042978596,
+        0.6700295026438615
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-1:1",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Retrieve, check, and retrieve again",
+      "xyz": [
+        -0.7869232251085286,
+        -0.04377090209647614,
+        -0.6154965035761393
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-1:2",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Each retrieval call has a purpose",
+      "xyz": [
+        -0.5930425268098164,
+        -0.035927392735927564,
+        -0.8043691837994708
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-2:1",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Specify the next search action",
+      "xyz": [
+        -0.3997057359147958,
+        -0.4745011988064468,
+        -0.7842728715237168
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-2:2",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Plan, then act on the plan",
+      "xyz": [
+        -0.9176295265628388,
+        -0.07349854116837762,
+        -0.3905816386188431
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-3:1",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Some queries need dependent searches",
+      "xyz": [
+        0.3779926377515792,
+        -0.16975559667107584,
+        -0.9101124123999467
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-3:2",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Check both hops and the answer",
+      "xyz": [
+        -0.83716077291611,
+        -0.13851472913314591,
+        -0.5291271209300016
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-4:1",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Define when the loop stops",
+      "xyz": [
+        -0.9492508524918865,
+        -0.29826152518080634,
+        -0.09981423565928012
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-4:2",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Count the cost of each call",
+      "xyz": [
+        -0.45703342512126044,
+        -0.8647668981721789,
+        0.20808330098207714
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-5:1",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Evaluate the path as well as the answer",
+      "xyz": [
+        -0.7208916361663928,
+        -0.49668370021042213,
+        -0.48334309848245943
+      ]
+    },
+    {
+      "id": "panel:agentic-rag:level-5:2",
+      "worldId": "agentic-rag",
+      "kind": "panel",
+      "label": "Compare traces on the same task",
+      "xyz": [
+        -0.674775437941289,
+        -0.6790319895691908,
+        -0.2891256915129618
+      ]
+    },
+    {
+      "id": "panel:production:level-1:1",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Release with evidence and a rollback",
+      "xyz": [
+        -0.8399213247415002,
+        -0.45176776680116043,
+        -0.30072920231326955
+      ]
+    },
+    {
+      "id": "panel:production:level-1:2",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Name the canary release",
+      "xyz": [
+        -0.5979522234892652,
+        -0.7169288376164404,
+        -0.35842179093657706
+      ]
+    },
+    {
+      "id": "panel:production:level-2:1",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Supported answers can be stale",
+      "xyz": [
+        -0.5545770958298485,
+        -0.5753336263894628,
+        -0.6011950291930906
+      ]
+    },
+    {
+      "id": "panel:production:level-2:2",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Set a freshness target",
+      "xyz": [
+        -0.6070833658667585,
+        -0.7791524954283382,
+        -0.15611270209589242
+      ]
+    },
+    {
+      "id": "panel:production:level-3:1",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Apply access rules during retrieval",
+      "xyz": [
+        -0.6535306452562718,
+        0.5749494210823178,
+        -0.49227112337413054
+      ]
+    },
+    {
+      "id": "panel:production:level-3:2",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Measure search inside the allowed set",
+      "xyz": [
+        -0.6836143458447941,
+        -0.7107553346042612,
+        0.16582605490929042
+      ]
+    },
+    {
+      "id": "panel:production:level-4:1",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Control cost without dropping safeguards",
+      "xyz": [
+        -0.8189467891262854,
+        -0.37745010913407856,
+        0.43227025307603506
+      ]
+    },
+    {
+      "id": "panel:production:level-4:2",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Cache only a valid match",
+      "xyz": [
+        -0.15798172904111318,
+        -0.6994414668524525,
+        -0.697010335458858
+      ]
+    },
+    {
+      "id": "panel:production:level-5:1",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Prepare the incident playbook",
+      "xyz": [
+        -0.9310480735897555,
+        -0.36485982190336397,
+        0.005176391160933158
+      ]
+    },
+    {
+      "id": "panel:production:level-5:2",
+      "worldId": "production",
+      "kind": "panel",
+      "label": "Keep critical checks during an incident",
+      "xyz": [
+        -0.8668462725732118,
+        -0.4444459503609912,
+        0.22593215117296755
+      ]
+    },
+    {
+      "id": "glossary:rag",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "RAG",
+      "xyz": [
+        0.03633279448510739,
+        0.6206715907245222,
+        -0.7832283859209868
+      ]
+    },
+    {
+      "id": "glossary:retrieval",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "Retrieval",
+      "xyz": [
+        0.4853003063777442,
+        0.4173179397436676,
+        -0.7683289333337435
+      ]
+    },
+    {
+      "id": "glossary:generation",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "Generation",
+      "xyz": [
+        -0.4416184914186118,
+        0.8317979502302808,
+        -0.3362815457765302
+      ]
+    },
+    {
+      "id": "glossary:citation",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "Citation",
+      "xyz": [
+        -0.29618392300307933,
+        0.868647055234306,
+        -0.3971490616724088
+      ]
+    },
+    {
+      "id": "glossary:hallucination",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "Hallucination",
+      "xyz": [
+        -0.5384453099251606,
+        0.7586076999752854,
+        -0.3668664685656147
+      ]
+    },
+    {
+      "id": "glossary:chunk",
+      "worldId": "chunking",
+      "kind": "glossary",
+      "label": "Chunk",
+      "xyz": [
+        0.0691236655260958,
+        0.6534285699311342,
+        0.7538255918062143
+      ]
+    },
+    {
+      "id": "glossary:ingestion",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "Ingestion",
+      "xyz": [
+        0.3808802538406597,
+        0.921343368161736,
+        -0.07782435466267805
+      ]
+    },
+    {
+      "id": "glossary:context-window",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "Context window",
+      "xyz": [
+        -0.21473651901127103,
+        0.7505829919256602,
+        0.6249107133301893
+      ]
+    },
+    {
+      "id": "glossary:top-k",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "Top-k",
+      "xyz": [
+        0.7409240789790168,
+        -0.6548125333414827,
+        -0.14917122835186897
+      ]
+    },
+    {
+      "id": "glossary:embedding",
+      "worldId": "embeddings",
+      "kind": "glossary",
+      "label": "Embedding",
+      "xyz": [
+        0.7172741797928317,
+        0.6967909672346763,
+        -0.00031461513757980423
+      ]
+    },
+    {
+      "id": "glossary:vector",
+      "worldId": "embeddings",
+      "kind": "glossary",
+      "label": "Vector",
+      "xyz": [
+        0.9318971616436376,
+        0.36249519381735223,
+        0.01284190717347586
+      ]
+    },
+    {
+      "id": "glossary:cosine",
+      "worldId": "embeddings",
+      "kind": "glossary",
+      "label": "Cosine similarity",
+      "xyz": [
+        0.9546220990916153,
+        0.2693628507202981,
+        0.12704449054466077
+      ]
+    },
+    {
+      "id": "glossary:vector-search",
+      "worldId": "vector-search",
+      "kind": "glossary",
+      "label": "Vector search",
+      "xyz": [
+        0.9278386822348834,
+        0.23004301689854337,
+        -0.2935908549748296
+      ]
+    },
+    {
+      "id": "glossary:hnsw",
+      "worldId": "vector-search",
+      "kind": "glossary",
+      "label": "HNSW",
+      "xyz": [
+        0.9759795166249644,
+        -0.13533073208313084,
+        -0.17073246932655933
+      ]
+    },
+    {
+      "id": "glossary:ann",
+      "worldId": "vector-search",
+      "kind": "glossary",
+      "label": "ANN",
+      "xyz": [
+        0.9343034629468706,
+        -0.3100206663146222,
+        -0.17596654677330953
+      ]
+    },
+    {
+      "id": "glossary:bm25",
+      "worldId": "hybrid-rrf",
+      "kind": "glossary",
+      "label": "BM25",
+      "xyz": [
+        0.7929403461050422,
+        0.3342124183517318,
+        -0.509458209216716
+      ]
+    },
+    {
+      "id": "glossary:hybrid",
+      "worldId": "hybrid-rrf",
+      "kind": "glossary",
+      "label": "Hybrid search",
+      "xyz": [
+        0.8152084930766782,
+        0.24767171494015827,
+        -0.5235397161956795
+      ]
+    },
+    {
+      "id": "glossary:rrf",
+      "worldId": "hybrid-rrf",
+      "kind": "glossary",
+      "label": "RRF",
+      "xyz": [
+        0.8459379752741716,
+        -0.5322098233430277,
+        0.03378825130453534
+      ]
+    },
+    {
+      "id": "glossary:rerank",
+      "worldId": "reranking",
+      "kind": "glossary",
+      "label": "Rerank",
+      "xyz": [
+        0.7563207007627698,
+        -0.5331393847831761,
+        -0.379132422763774
+      ]
+    },
+    {
+      "id": "glossary:cross-encoder",
+      "worldId": "reranking",
+      "kind": "glossary",
+      "label": "Cross-encoder",
+      "xyz": [
+        0.9535326287835781,
+        0.0883926581776616,
+        -0.2880317062848566
+      ]
+    },
+    {
+      "id": "glossary:faithfulness",
+      "worldId": "eval-metrics",
+      "kind": "glossary",
+      "label": "Faithfulness",
+      "xyz": [
+        -0.8463583357054378,
+        0.4705913640293647,
+        -0.24944204874660447
+      ]
+    },
+    {
+      "id": "glossary:ragas",
+      "worldId": "faithfulness",
+      "kind": "glossary",
+      "label": "RAGAS",
+      "xyz": [
+        -0.27739485618010107,
+        0.14075042315253858,
+        -0.9503901368107742
+      ]
+    },
+    {
+      "id": "glossary:context-recall",
+      "worldId": "eval-metrics",
+      "kind": "glossary",
+      "label": "Context recall",
+      "xyz": [
+        -0.6136142175275792,
+        0.7670576938062594,
+        0.18735017059143438
+      ]
+    },
+    {
+      "id": "glossary:context-precision",
+      "worldId": "eval-metrics",
+      "kind": "glossary",
+      "label": "Context precision",
+      "xyz": [
+        -0.2516970419670346,
+        0.7620483479503618,
+        0.5965994589765979
+      ]
+    },
+    {
+      "id": "glossary:hyde",
+      "worldId": "query-rewrite",
+      "kind": "glossary",
+      "label": "HyDE",
+      "xyz": [
+        0.4314091254200552,
+        0.8413969006261682,
+        -0.32548029452023824
+      ]
+    },
+    {
+      "id": "glossary:query-rewrite",
+      "worldId": "query-rewrite",
+      "kind": "glossary",
+      "label": "Query rewriting",
+      "xyz": [
+        0.6001677733960407,
+        0.44671043265009064,
+        -0.6635121951693184
+      ]
+    },
+    {
+      "id": "glossary:agentic-rag",
+      "worldId": "agentic-rag",
+      "kind": "glossary",
+      "label": "Agentic RAG",
+      "xyz": [
+        -0.7134808401258925,
+        0.15380676661852283,
+        -0.6835850856445054
+      ]
+    },
+    {
+      "id": "glossary:context-eng",
+      "worldId": "context-eng",
+      "kind": "glossary",
+      "label": "Context engineering",
+      "xyz": [
+        -0.1762690066850108,
+        0.9626299766322457,
+        0.20560341770330962
+      ]
+    },
+    {
+      "id": "glossary:lost-middle",
+      "worldId": "context-eng",
+      "kind": "glossary",
+      "label": "Lost in the middle",
+      "xyz": [
+        -0.5223306818585042,
+        0.299231240957178,
+        0.7985182046919514
+      ]
+    },
+    {
+      "id": "glossary:production",
+      "worldId": "production",
+      "kind": "glossary",
+      "label": "Production RAG",
+      "xyz": [
+        -0.5326850798167325,
+        -0.48615281601208876,
+        -0.6927496266503198
+      ]
+    },
+    {
+      "id": "glossary:fine-tuning",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "Fine-tuning",
+      "xyz": [
+        0.03494243395821951,
+        -0.7090721004741736,
+        0.7042696803343297
+      ]
+    },
+    {
+      "id": "glossary:index",
+      "worldId": "rag-basics",
+      "kind": "glossary",
+      "label": "Index",
+      "xyz": [
+        0.9168615533085044,
+        0.2492861929825044,
+        -0.3118032810170644
+      ]
+    }
+  ],
+  "worldCentroids": [
+    {
+      "worldId": "rag-basics",
+      "xyz": [
+        -0.04364866160621213,
+        0.8435216314239655,
+        -0.5353186449768385
+      ]
+    },
+    {
+      "worldId": "chunking",
+      "xyz": [
+        -0.06482796583924609,
+        0.3871493602285692,
+        0.9197351291104168
+      ]
+    },
+    {
+      "worldId": "embeddings",
+      "xyz": [
+        0.8916359951820723,
+        0.18189301771012933,
+        0.41460846856278555
+      ]
+    },
+    {
+      "worldId": "vector-search",
+      "xyz": [
+        0.9702057047296501,
+        -0.2422805215604533,
+        0.0010195010730027917
+      ]
+    },
+    {
+      "worldId": "hybrid-rrf",
+      "xyz": [
+        0.8906561790656201,
+        -0.42119755695580885,
+        -0.17124306907635184
+      ]
+    },
+    {
+      "worldId": "reranking",
+      "xyz": [
+        0.6442179194283907,
+        -0.7636619466568617,
+        0.04247003079358588
+      ]
+    },
+    {
+      "worldId": "query-rewrite",
+      "xyz": [
+        0.09781274735252903,
+        -0.13051094603249586,
+        -0.9866101354745213
+      ]
+    },
+    {
+      "worldId": "eval-metrics",
+      "xyz": [
+        -0.9022292692425736,
+        -0.41910608313874814,
+        -0.10164859466863511
+      ]
+    },
+    {
+      "worldId": "faithfulness",
+      "xyz": [
+        -0.8894607031198435,
+        0.24958343241830888,
+        -0.38284170079531454
+      ]
+    },
+    {
+      "worldId": "context-eng",
+      "xyz": [
+        -0.5680814078792198,
+        0.27104462887465874,
+        0.7770574773980121
+      ]
+    },
+    {
+      "worldId": "agentic-rag",
+      "xyz": [
+        -0.7313786834287483,
+        -0.34211595621425916,
+        -0.5899507555123851
+      ]
+    },
+    {
+      "worldId": "production",
+      "xyz": [
+        -0.7909237128934458,
+        -0.5493239196913345,
+        -0.269597684778253
+      ]
+    }
+  ]
+}

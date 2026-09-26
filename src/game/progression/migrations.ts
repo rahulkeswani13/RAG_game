@@ -65,10 +65,12 @@ export interface Streak {
 
 export interface Settings {
   sound: boolean
-  theme: 'dark' | 'light'
+  theme: ThemePreference
 }
 
-export const PROGRESS_VERSION = 8
+export type ThemePreference = 'system' | 'light' | 'dark'
+
+export const PROGRESS_VERSION = 9
 
 const DEFAULTS: Omit<ProgressShape, 'version'> = {
   xp: 0,
@@ -78,7 +80,7 @@ const DEFAULTS: Omit<ProgressShape, 'version'> = {
   medals: [],
   skins: { unlocked: ['cluster-default'], active: 'cluster-default' },
   quests: { dayKey: null, completed: [], counters: emptyDayCounters() },
-  settings: { sound: true, theme: 'dark' },
+  settings: { sound: true, theme: 'system' },
   stats: { bestCombo: 0, lessons: 0, perfectLessons: 0, answers: 0 },
   lessonsSeen: {},
   misses: [],
@@ -230,7 +232,10 @@ export function migrateProgress(raw: unknown, _fromVersion: number): ProgressSha
     },
     settings: {
       sound: bool(settingsRaw.sound, true),
-      theme: settingsRaw.theme === 'light' ? 'light' : 'dark',
+      theme:
+        settingsRaw.theme === 'light' || settingsRaw.theme === 'dark' || settingsRaw.theme === 'system'
+          ? settingsRaw.theme
+          : 'system',
     },
     stats: (() => {
       const s = (typeof r.stats === 'object' && r.stats !== null ? r.stats : {}) as Record<string, unknown>

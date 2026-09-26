@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createProgressStore } from '../src/game/state/progress'
+import { PROGRESS_VERSION } from '../src/game/progression/migrations'
 
 function makeStore() {
   const mem = new Map<string, string>()
@@ -131,7 +132,7 @@ describe('progress store learn extensions', () => {
     }
     const use = createProgressStore(storage as never)
     const s = use.getState()
-    expect(s.version).toBe(8)
+    expect(s.version).toBe(PROGRESS_VERSION)
     expect(s.spellbookUnlocked).toEqual([])
     expect(s.conceptMisses).toEqual({})
     expect(s.misses[0]?.box).toBe(1)

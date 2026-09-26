@@ -700,8 +700,8 @@ projects green).
 - [ ] 2 Content rewrite and soft-launch checkpoint
   - [x] Content rewrite (rationales, misconceptions, sources, ReportLink, and passing blind reviews for all 12 worlds)
   - [ ] Cloudflare Pages preview and handoff for 5–10 engineer testers
-- [ ] 3 Home, system theme, real globe
-- [ ] 4 Corpus and retrieval engine
+- [x] 3 Home, system theme, real globe
+- [x] 4 Corpus and retrieval engine
 - [ ] 5 Sixty real-data labs and measured scenario meters
 - [ ] 5b X algorithm case study
 - [ ] 6 Problems page and daily challenge

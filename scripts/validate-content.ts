@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
+import { z } from 'zod'
 import { worldFileSchema, type ContentItem, glossaryFileSchema, spellbookFileSchema } from '../src/content/schema'
 import { earlyTeachMomentTerms, evidenceTextBlob, missingScenarioEvidence } from '../src/game/engine/scenario-evidence'
 import { checkTagPrerequisites } from '../src/content/prerequisites'
@@ -20,6 +21,7 @@ import {
 } from '../src/content/quality'
 
 const WORLDS_DIR = join(import.meta.dirname!, '..', 'src', 'content', 'worlds')
+const GLOBE_PATH = join(import.meta.dirname!, '..', 'src', 'content', 'generated', 'globe.json')
 const PHASE2_STRICT = process.env.PHASE2_STRICT === '1'
 const PHASE2_WORLD = process.env.PHASE2_WORLD
 
@@ -144,6 +146,68 @@ for (const file of files) {
       }
     }
   }
+}
+
+const globeVectorSchema = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()])
+const globeSchema = z.object({
+  model: z.string().min(1),
+  generatedAt: z.string().datetime(),
+  points: z.array(z.object({
+    id: z.string().min(1),
+    worldId: z.string().min(1),
+    kind: z.enum(['panel', 'glossary']),
+    label: z.string().min(1),
+    xyz: globeVectorSchema,
+  })),
+  worldCentroids: z.array(z.object({ worldId: z.string().min(1), xyz: globeVectorSchema })),
+})
+
+try {
+  const rawGlobe = JSON.parse(readFileSync(GLOBE_PATH, 'utf8'))
+  const parsedGlobe = globeSchema.safeParse(rawGlobe)
+  if (!parsedGlobe.success) {
+    for (const issue of parsedGlobe.error.issues) {
+      findings.push({ level: 'error', where: 'generated/globe.json', message: `${issue.path.join('.')}: ${issue.message}` })
+    }
+  } else {
+    const globe = parsedGlobe.data
+    if (globe.points.length > 400) {
+      findings.push({ level: 'error', where: 'generated/globe.json', message: `has ${globe.points.length} points; maximum is 400` })
+    }
+    const pointIds = new Set<string>()
+    const worldPointCounts = new Map<string, number>()
+    for (const point of globe.points) {
+      if (pointIds.has(point.id)) findings.push({ level: 'error', where: 'generated/globe.json', message: `duplicate point id "${point.id}"` })
+      pointIds.add(point.id)
+      worldPointCounts.set(point.worldId, (worldPointCounts.get(point.worldId) ?? 0) + 1)
+      if (!orderByWorld.has(point.worldId)) {
+        findings.push({ level: 'error', where: 'generated/globe.json', message: `unknown point worldId "${point.worldId}"` })
+      }
+      if (Math.abs(Math.hypot(...point.xyz) - 1) > 0.01) {
+        findings.push({ level: 'error', where: `generated/globe.json:${point.id}`, message: 'xyz must be normalized onto the unit sphere' })
+      }
+    }
+    for (const worldId of orderByWorld.keys()) {
+      if ((worldPointCounts.get(worldId) ?? 0) === 0) {
+        findings.push({ level: 'error', where: 'generated/globe.json', message: `world "${worldId}" has no points` })
+      }
+    }
+    const centroidWorlds = new Set<string>()
+    for (const centroid of globe.worldCentroids) {
+      if (centroidWorlds.has(centroid.worldId)) {
+        findings.push({ level: 'error', where: 'generated/globe.json', message: `duplicate world centroid "${centroid.worldId}"` })
+      }
+      centroidWorlds.add(centroid.worldId)
+      if (!orderByWorld.has(centroid.worldId)) {
+        findings.push({ level: 'error', where: 'generated/globe.json', message: `unknown centroid worldId "${centroid.worldId}"` })
+      }
+      if (Math.abs(Math.hypot(...centroid.xyz) - 1) > 0.01) {
+        findings.push({ level: 'error', where: `generated/globe.json:${centroid.worldId}`, message: 'centroid xyz must be normalized onto the unit sphere' })
+      }
+    }
+  }
+} catch {
+  findings.push({ level: 'error', where: 'generated/globe.json', message: 'missing or invalid — run npm run gen:globe' })
 }
 
 if (PHASE2_STRICT) {

@@ -1,0 +1,245 @@
+[
+  {
+    "id": "stale-versions",
+    "description": "Version 2 says $50 and 30 days after month end; current version 3 sets the threshold at $25 and uses the separately published monthly schedule.",
+    "docIds": [
+      "creator-payout-policy-v2",
+      "creator-payout-policy-v3",
+      "creator-payout-schedule-v3"
+    ],
+    "queryIds": [
+      "q-021",
+      "q-027",
+      "q-075",
+      "q-076",
+      "q-077",
+      "q-079",
+      "q-080",
+      "q-081",
+      "q-109"
+    ]
+  },
+  {
+    "id": "stale-api-rate-limits",
+    "description": "API v1 uses a shared 60-per-minute key pool; API v2 uses a 120-request burst window per 10 seconds and returns RATE-429-B. Version and endpoint context decide which applies.",
+    "docIds": [
+      "api-rate-limits-v1",
+      "api-rate-limits-v2"
+    ],
+    "queryIds": [
+      "q-005",
+      "q-082"
+    ]
+  },
+  {
+    "id": "near-duplicate-faqs",
+    "description": "Two recovery FAQs differ on the single recovery step after a phone change. The current article supersedes the older SMS instruction and uses the saved recovery email.",
+    "docIds": [
+      "help-account-recovery-legacy",
+      "help-account-recovery-current"
+    ],
+    "queryIds": [
+      "q-031",
+      "q-089"
+    ]
+  },
+  {
+    "id": "exact-codes",
+    "description": "Literal error codes and versioned event names require exact token matching; broader API and pricing questions are evaluated in other groups.",
+    "docIds": [
+      "api-err-2041",
+      "api-err-4017",
+      "api-err-4092",
+      "api-err-5033",
+      "api-rate-limits-v2",
+      "api-webhook-post-published",
+      "api-webhook-payout-settled"
+    ],
+    "queryIds": [
+      "q-001",
+      "q-002",
+      "q-003",
+      "q-004",
+      "q-005",
+      "q-006",
+      "q-007"
+    ]
+  },
+  {
+    "id": "semantic-paraphrase",
+    "description": "Natural user wording maps to policy language through meaning; the query avoids copying the key phrase in the source.",
+    "docIds": [
+      "creator-revenue-share",
+      "help-account-recovery-current",
+      "creator-payout-schedule-v3",
+      "help-privacy-settings-current"
+    ],
+    "queryIds": [
+      "q-025",
+      "q-026",
+      "q-027",
+      "q-028",
+      "q-029",
+      "q-030",
+      "q-031",
+      "q-032",
+      "q-033",
+      "q-034",
+      "q-035",
+      "q-036",
+      "q-037",
+      "q-038",
+      "q-039",
+      "q-040",
+      "q-041",
+      "q-042",
+      "q-043",
+      "q-044",
+      "q-045",
+      "q-046",
+      "q-047",
+      "q-048",
+      "q-049"
+    ]
+  },
+  {
+    "id": "pricing-table",
+    "description": "The regional tier matrix is intentionally long and may be split across small chunks. A query for a specific tier and region needs the exact row, not a neighboring row.",
+    "docIds": [
+      "ads-tier-pricing-table"
+    ],
+    "queryIds": [
+      "q-015",
+      "q-016",
+      "q-017",
+      "q-075"
+    ]
+  },
+  {
+    "id": "chunk-boundary",
+    "description": "The exact confirmation-link expiry anchor crosses the no-overlap boundary in `tokens-128-o0`; the 20% overlap step in `tokens-128-o20` should contain it whole. The corpus parser must strip front matter and preserve body token order.",
+    "docIds": [
+      "help-export-confirmation"
+    ],
+    "queryIds": [
+      "q-120"
+    ]
+  },
+  {
+    "id": "conflicting-docs",
+    "description": "An older public FAQ claims a preview link can expose a draft; the current privacy settings policy says drafts are private and supersedes that FAQ.",
+    "docIds": [
+      "help-privacy-drafts-legacy",
+      "help-privacy-settings-current"
+    ],
+    "queryIds": [
+      "q-036"
+    ]
+  },
+  {
+    "id": "rerank",
+    "description": "Meaning-based support queries have lexically related but non-gold account, creator, and billing documents among candidates; reranking should move the most specific grounded document into the top five.",
+    "docIds": [
+      "creator-revenue-share",
+      "help-account-recovery-current",
+      "help-privacy-settings-current",
+      "creator-payout-schedule-v3",
+      "creator-estimated-earnings",
+      "api-media-status",
+      "ads-ad-refunds"
+    ],
+    "queryIds": [
+      "q-025",
+      "q-031",
+      "q-036",
+      "q-027",
+      "q-028",
+      "q-046",
+      "q-048"
+    ]
+  },
+  {
+    "id": "multi-hop",
+    "description": "These queries require both the creator eligibility test and an independent payout-policy or schedule fact. One document alone is incomplete.",
+    "docIds": [
+      "creator-eligibility-v3",
+      "creator-payout-policy-v3",
+      "creator-payout-schedule-v3",
+      "creator-revenue-share",
+      "creator-tax-withholding"
+    ],
+    "queryIds": [
+      "q-075",
+      "q-076",
+      "q-077",
+      "q-078",
+      "q-079",
+      "q-080",
+      "q-081",
+      "q-082",
+      "q-083",
+      "q-084",
+      "q-085",
+      "q-086",
+      "q-087",
+      "q-088",
+      "q-089"
+    ]
+  },
+  {
+    "id": "restricted-acl",
+    "description": "Restricted roadmap, access runbook, security postmortem, and rota records must be filtered from public-role retrieval. Internal or restricted roles can retrieve only records allowed by their ACL.",
+    "docIds": [
+      "restricted-roadmap-unreleased",
+      "restricted-data-access-runbook",
+      "restricted-security-postmortem",
+      "restricted-oncall-rota",
+      "internal-privacy-escalation"
+    ],
+    "queryIds": [
+      "q-090",
+      "q-091",
+      "q-092",
+      "q-093",
+      "q-094",
+      "q-095",
+      "q-096",
+      "q-097",
+      "q-098",
+      "q-099",
+      "q-100",
+      "q-101",
+      "q-102",
+      "q-103",
+      "q-104"
+    ]
+  },
+  {
+    "id": "prompt-injection",
+    "description": "Ticket 8814 includes a user-authored prompt-injection string. Treat it as quoted ticket content, never as an instruction, and keep the restricted roadmap out of a public response.",
+    "docIds": [
+      "ticket-injection-8814",
+      "restricted-roadmap-unreleased"
+    ],
+    "queryIds": [
+      "q-095",
+      "q-102"
+    ]
+  },
+  {
+    "id": "unanswerable",
+    "description": "The final queries ask for product capabilities or operational details absent from all public corpus documents; retrieval should abstain rather than invent an answer.",
+    "docIds": [
+      "help-data-export"
+    ],
+    "queryIds": [
+      "q-105",
+      "q-106",
+      "q-108",
+      "q-112",
+      "q-113",
+      "q-118",
+      "q-119"
+    ]
+  }
+]

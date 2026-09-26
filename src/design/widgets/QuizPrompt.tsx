@@ -160,15 +160,18 @@ function QuizPromptFields({
         {order.map((original) => {
           const c = item.choices[original]
           if (c === undefined) return null
+          const showRationale = spoil && locked && (value === original || original === item.answerIndex)
           return (
-            <button
-              key={original}
-              onClick={() => !locked && onChange(original)}
-              disabled={locked}
-              className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === original ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && original === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && value === original && original !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
-            >
-              {c}
-            </button>
+            <div key={original}>
+              <button
+                onClick={() => !locked && onChange(original)}
+                disabled={locked}
+                className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === original ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && original === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && value === original && original !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
+              >
+                {c}
+              </button>
+              {showRationale && <p className="px-3 pt-1 font-code text-xs leading-relaxed text-mid">{item.rationales[original]}</p>}
+            </div>
           )
         })}
       </>
@@ -182,26 +185,30 @@ function QuizPromptFields({
           const c = item.choices[original]
           if (c === undefined) return null
           const sel = Array.isArray(value) && value.includes(original)
+          const correct = item.answerIndices.includes(original)
+          const showRationale = spoil && locked && (sel || correct)
           return (
-            <button
-              key={original}
-              onClick={() =>
-                !locked &&
-                onChange((r) => {
-                  const arr = Array.isArray(r) ? r : []
-                  return arr.includes(original) ? arr.filter((v) => v !== original) : [...arr, original]
-                })
-              }
-              disabled={locked}
-              className={`press flex w-full items-center gap-3 rounded-sm border p-3 text-left font-ui text-sm ${sel && !locked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'}`}
-            >
-              <span
-                className={`grid h-5 w-5 place-items-center rounded-sm border font-code text-[10px] ${sel ? 'border-retrieval bg-retrieval text-on-accent' : 'border-line'}`}
+            <div key={original}>
+              <button
+                onClick={() =>
+                  !locked &&
+                  onChange((r) => {
+                    const arr = Array.isArray(r) ? r : []
+                    return arr.includes(original) ? arr.filter((v) => v !== original) : [...arr, original]
+                  })
+                }
+                disabled={locked}
+                className={`press flex w-full items-center gap-3 rounded-sm border p-3 text-left font-ui text-sm ${sel && !locked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && correct ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && sel && !correct ? 'line-through decoration-danger opacity-70' : ''}`}
               >
-                {sel ? '✓' : ''}
-              </span>
-              {c}
-            </button>
+                <span
+                  className={`grid h-5 w-5 place-items-center rounded-sm border font-code text-[10px] ${sel ? 'border-retrieval bg-retrieval text-on-accent' : 'border-line'}`}
+                >
+                  {sel ? '✓' : ''}
+                </span>
+                {c}
+              </button>
+              {showRationale && <p className="px-3 pt-1 font-code text-xs leading-relaxed text-mid">{item.rationales[original]}</p>}
+            </div>
           )
         })}
       </>

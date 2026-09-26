@@ -1,202 +1,168 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { globeProbeDirection, type NodeProgress, type Vec3 } from '../../game/engine/avatar'
 
-/**
- * VectorGlobe — the 12 RAG lab clusters living on a rotating embedding sphere.
- *
- * Real 3D: Fibonacci-lattice cluster placement, Y-axis rotation, orthographic
- * projection, depth-sorted rendering. Draggable to spin (inertia included),
- * auto-rotation pauses under prefers-reduced-motion. Pure SVG — no WebGL, no
- * dependencies, ~2kb of math.
- */
+type Vec3 = [number, number, number]
 
-export interface GlobeNode {
+const WORLD_LABEL_TARGET_RADIUS = 26
+const WORLD_LABEL_ORBIT_RADIUS = 156
+
+export interface GlobePoint {
   id: string
+  worldId: string
+  kind: 'panel' | 'glossary'
   label: string
-  colorVar: string
-  /** mastery weight 0..1 — scales dot size */
-  w?: number
+  xyz: Vec3
 }
 
-const GOLDEN = Math.PI * (3 - Math.sqrt(5))
-
-/** Deterministic Fibonacci-sphere point for index i of n. */
-function spherePoint(i: number, n: number): [number, number, number] {
-  const y = 1 - ((i + 0.5) / n) * 2
-  const r = Math.sqrt(Math.max(0, 1 - y * y))
-  const θ = GOLDEN * i
-  return [Math.cos(θ) * r, y, Math.sin(θ) * r]
+export interface GlobeWorldCentroid {
+  worldId: string
+  xyz: Vec3
 }
 
-function project(p: [number, number, number], angle: number): { x: number; y: number; depth: number } {
-  const cos = Math.cos(angle)
-  const sin = Math.sin(angle)
-  const x = p[0] * cos - p[2] * sin
-  const z = p[0] * sin + p[2] * cos
-  return { x, y: -p[1], depth: z }
+interface GlobeRenderPoint extends GlobePoint {
+  color: string
 }
 
-// seeded PRNG so document stars don't reshuffle between renders
-function mulberry(seed: number) {
-  return () => {
-    seed |= 0
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
+/** A draggable projection of the course's lesson and glossary embeddings. */
 export function VectorGlobe({
+  points,
+  worldCentroids,
   labels,
   colors,
   weights,
   ids,
-  nodes,
   size = 380,
 }: {
-  /** 12 display labels in world order */
+  /** Embedded lesson panels and glossary entries projected to the unit sphere. */
+  points: GlobePoint[]
+  /** One embedded-space centre per world, in world order. */
+  worldCentroids: GlobeWorldCentroid[]
+  /** 12 display labels in world order. */
   labels: string[]
-  /** parallel array of CSS color vars, e.g. 'var(--rq-retrieval)' */
+  /** Parallel array of CSS colors, e.g. `var(--rq-retrieval)`. */
   colors?: string[]
-  /** parallel array of mastery weights 0..1 */
+  /** Parallel array of mastery weights 0..1. */
   weights?: number[]
-  /** parallel array of world ids in the same order — required for the probe */
+  /** Parallel array of world ids in the same order. */
   ids?: string[]
-  /** raw progress records keyed by `<worldId>-core` — renders the probe avatar when given */
-  nodes?: Record<string, NodeProgress>
+  /** Maximum rendered width in CSS pixels. */
   size?: number
 }) {
-  const n = Math.max(1, labels.length)
   const [angle, setAngle] = useState(0.6)
+  const [focusedWorldId, setFocusedWorldId] = useState<string | null>(null)
   const [grabbing, setGrabbing] = useState(false)
+  const [reduced, setReduced] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
+  )
   const dragRef = useRef<{ lastX: number; vel: number } | null>(null)
   const rafRef = useRef<number>(0)
 
-  const reduced = useMemo(
-    () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false),
-    [],
-  )
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!media) return
+    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches)
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
 
-  // auto-rotation + inertia
+  // rAF updates the sphere's real 3D data projection during ambient rotation and drag/inertia; it does not animate UI entry or exit.
   useEffect(() => {
     let vel = 0.0035
     const tick = () => {
-      const dragging = dragRef.current !== null
-      if (!dragging) {
-        // blend auto-spin back toward base speed, apply flick inertia
+      if (dragRef.current === null) {
         const target = reduced ? 0 : 0.0035
         vel += (target - vel) * 0.02
-        setAngle((a) => a + vel)
+        setAngle((value) => value + vel)
       }
       rafRef.current = requestAnimationFrame(tick)
     }
-    if (!reduced || dragRef.current) rafRef.current = requestAnimationFrame(tick)
+    if (!reduced) rafRef.current = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafRef.current)
   }, [reduced])
 
   const R = 150
   const C = 190
-
-  const clusters = useMemo(
+  const worldIndex = useMemo(() => new Map((ids ?? []).map((id, index) => [id, index])), [ids])
+  const renderPoints = useMemo<GlobeRenderPoint[]>(
     () =>
-      Array.from({ length: n }, (_, i) => {
-        const [x, y, z] = spherePoint(i, n)
-        return { x, y, z, label: labels[i] ?? '', colorVar: colors?.[i] ?? 'var(--rq-retrieval)', w: weights?.[i] ?? 0 }
+      points.map((point) => {
+        const index = worldIndex.get(point.worldId) ?? 0
+        return { ...point, color: colors?.[index] ?? 'var(--rq-retrieval)' }
       }),
-    [labels, colors, weights, n],
+    [points, colors, worldIndex],
   )
 
-  // document stars — the "embedded chunks" dust inside the sphere
-  const stars = useMemo(() => {
-    const rnd = mulberry(20260822)
-    return Array.from({ length: 90 }, () => {
-      const u = rnd() * 2 - 1
-      const t = rnd() * Math.PI * 2
-      const r = 0.25 + rnd() * 0.72
-      const s = Math.sqrt(1 - u * u)
-      return [s * Math.cos(t) * r, u * r, s * Math.sin(t) * r] as [number, number, number]
-    })
-  }, [])
-
-  // probe avatar — your position on the sphere: mastery-weighted centroid of
-  // cluster directions, normalized to the unit surface (engine math)
-  const probe = useMemo<Vec3 | null>(() => {
-    if (!nodes || !ids || ids.length === 0) return null
-    const positions: Record<string, Vec3> = {}
-    for (let i = 0; i < n; i++) {
-      if (ids[i]) {
-        const [x, y, z] = spherePoint(i, n)
-        positions[ids[i]] = [x, y, z]
-      }
-    }
-    return globeProbeDirection(nodes, positions)
-  }, [nodes, ids, n])
-
-  // wireframe latitude rings
   const ringPaths = useMemo(() => {
     const paths: string[] = []
-    const seg = 48
-    for (const latDeg of [-52, -24, 24, 52]) {
-      const φ = (latDeg * Math.PI) / 180
-      let d = ''
-      for (let i = 0; i <= seg; i++) {
-        const θ = (i / seg) * Math.PI * 2
-        const p: [number, number, number] = [Math.cos(φ) * Math.cos(θ), Math.sin(φ), Math.cos(φ) * Math.sin(θ)]
-        const pr = project(p, angle)
-        const px = C + pr.x * R
-        const py = C + pr.y * R
-        d += (i === 0 ? 'M' : 'L') + `${px.toFixed(1)} ${py.toFixed(1)} `
+    const segments = 48
+    for (const latitude of [-52, -24, 24, 52]) {
+      const phi = (latitude * Math.PI) / 180
+      let path = ''
+      for (let index = 0; index <= segments; index++) {
+        const theta = (index / segments) * Math.PI * 2
+        const p: Vec3 = [Math.cos(phi) * Math.cos(theta), Math.sin(phi), Math.cos(phi) * Math.sin(theta)]
+        const projected = project(p, angle)
+        path += `${index === 0 ? 'M' : 'L'}${C + projected.x * R} ${C + projected.y * R} `
       }
-      paths.push(d.trim())
+      paths.push(path.trim())
     }
     return paths
   }, [angle])
 
-  const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    dragRef.current = { lastX: e.clientX, vel: 0 }
+  const onPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
+    if ((event.target as Element).closest('a')) return
+    dragRef.current = { lastX: event.clientX, vel: 0 }
     setGrabbing(true)
-    ;(e.target as Element).setPointerCapture?.(e.pointerId)
+    event.currentTarget.setPointerCapture(event.pointerId)
   }
-  const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    const d = dragRef.current
-    if (!d) return
-    const dx = e.clientX - d.lastX
-    d.lastX = e.clientX
-    if (dx !== 0) {
-      const delta = dx * 0.006
-      setAngle((a) => a + delta)
-      d.vel = delta
+
+  const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+    const drag = dragRef.current
+    if (!drag) return
+    const deltaX = event.clientX - drag.lastX
+    drag.lastX = event.clientX
+    if (deltaX !== 0) {
+      drag.vel = deltaX * 0.006
+      setAngle((value) => value + drag.vel)
     }
   }
+
   const onPointerUp = () => {
-    const d = dragRef.current
+    const drag = dragRef.current
     dragRef.current = null
     setGrabbing(false)
-    if (d && Math.abs(d.vel) > 0.002) {
-      // hand momentum back to the rAF loop
-      const vel = d.vel
+    if (!reduced && drag && Math.abs(drag.vel) > 0.002) {
       let frames = 0
       const decay = () => {
-        setAngle((a) => a + vel * Math.pow(0.94, frames))
+        setAngle((value) => value + drag.vel * Math.pow(0.94, frames))
         if (++frames < 60) requestAnimationFrame(decay)
       }
       requestAnimationFrame(decay)
     }
   }
 
-  const rendered = clusters
-    .map((c, i) => ({ c, i, pr: project([c.x, c.y, c.z], angle) }))
-    .sort((a, b) => a.pr.depth - b.pr.depth)
+  const renderedPoints = renderPoints
+    .map((point) => ({ point, projected: project(point.xyz, angle) }))
+    .sort((left, right) => left.projected.depth - right.projected.depth)
+  const renderedWorlds = worldCentroids
+    .map((centroid, index) => {
+      const labelAngle = -Math.PI / 2 + (index / Math.max(worldCentroids.length, 1)) * Math.PI * 2
+      return {
+        centroid,
+        index,
+        projected: project(centroid.xyz, angle),
+        labelX: C + Math.cos(labelAngle) * WORLD_LABEL_ORBIT_RADIUS,
+        labelY: C + Math.sin(labelAngle) * WORLD_LABEL_ORBIT_RADIUS,
+      }
+    })
 
   return (
     <svg
       viewBox="0 0 380 380"
-      width={size}
-      height={size}
-      role="img"
-      aria-label={`Embedding sphere with ${n} lab clusters. Drag to spin.`}
-      style={{ touchAction: 'none', cursor: grabbing ? 'grabbing' : 'grab', maxWidth: '100%' }}
+      width="100%"
+      height="auto"
+      role="group"
+      aria-label={`Globe of ${points.length} lesson and glossary embeddings. Drag to spin. World labels link to their pages.`}
+      style={{ width: '100%', height: 'auto', maxWidth: size, touchAction: 'none', cursor: grabbing ? 'grabbing' : 'grab' }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -205,7 +171,7 @@ export function VectorGlobe({
       <defs>
         <radialGradient id="globe-shade" cx="38%" cy="32%" r="80%">
           <stop offset="0%" stopColor="var(--rq-raised)" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="var(--rq-base)" stopOpacity="0.55" />
         </radialGradient>
         <radialGradient id="globe-halo" cx="50%" cy="50%" r="50%">
           <stop offset="70%" stopColor="var(--rq-retrieval)" stopOpacity="0" />
@@ -213,93 +179,146 @@ export function VectorGlobe({
         </radialGradient>
       </defs>
 
-      {/* halo + body */}
       <circle cx={C} cy={C} r={R + 16} fill="url(#globe-halo)" />
       <circle cx={C} cy={C} r={R} fill="url(#globe-shade)" stroke="var(--rq-line)" />
 
-      {/* document-star dust */}
-      {stars.map((s, i) => {
-        const pr = project(s, angle)
-        const front = pr.depth >= 0
-        const op = front ? 0.14 + pr.depth * 0.22 : 0.04
-        return <circle key={`st${i}`} cx={C + pr.x * R} cy={C + pr.y * R} r={front ? 1.1 : 0.8} fill="var(--rq-text-hi)" opacity={op} />
-      })}
-
-      {/* wireframe */}
       <g fill="none" stroke="var(--rq-text-hi)" strokeWidth={0.5}>
-        {ringPaths.map((d, i) => (
-          <path key={`rg${i}`} d={d} opacity={0.07} />
-        ))}
-        {/* equator */}
+        {ringPaths.map((path, index) => <path key={`ring-${index}`} d={path} opacity={0.07} />)}
         <ellipse cx={C} cy={C} rx={R} ry={R * 0.18} opacity={0.08} />
       </g>
 
-      {/* pipeline edge: connects consecutive labs across the sphere */}
-      <g fill="none" stroke="var(--rq-retrieval)" strokeWidth={1}>
-        {rendered.slice(0, -1).map(({ pr }, idx) => {
-          const nxt = rendered[idx + 1]
-          if (!nxt) return null
-          const midDepth = (pr.depth + nxt.pr.depth) / 2
+      <g aria-hidden="true">
+        {renderedPoints.map(({ point, projected }) => {
+          const front = projected.depth >= 0
+          const radius = point.kind === 'panel' ? 1.8 : 2.4
           return (
-            <line
-              key={`e${idx}`}
-              x1={C + pr.x * R}
-              y1={C + pr.y * R}
-              x2={C + nxt.pr.x * R}
-              y2={C + nxt.pr.y * R}
-              opacity={midDepth >= 0 ? 0.34 : 0.07}
-              strokeDasharray="2 3"
+            <circle
+              key={point.id}
+              cx={C + projected.x * R}
+              cy={C + projected.y * R}
+              r={front ? radius : radius * 0.75}
+              fill={point.color}
+              opacity={front ? 0.88 : 0.28}
             />
           )
         })}
       </g>
 
-      {/* clusters, depth-sorted */}
-      {rendered.map(({ c, pr, i }) => {
-        const front = pr.depth >= 0
-        const scale = front ? 0.75 + pr.depth * 0.45 : 0.55
-        const r = (4.2 + c.w * 4.5) * scale
-        const op = front ? 0.95 : 0.28
+      <g aria-hidden="true" fill="none" strokeWidth={0.8}>
+        {renderedWorlds.map(({ centroid, index, projected, labelX, labelY }) => (
+          <line
+            key={`leader-${centroid.worldId}`}
+            x1={C + projected.x * R}
+            y1={C + projected.y * R}
+            x2={labelX}
+            y2={labelY}
+            stroke={colors?.[index] ?? 'var(--rq-retrieval)'}
+            strokeDasharray="2 3"
+            opacity={projected.depth >= 0 ? 0.52 : 0.24}
+          />
+        ))}
+      </g>
+
+      <g aria-hidden="true">
+        {renderedWorlds.map(({ centroid, index, projected }) => {
+          const color = colors?.[index] ?? 'var(--rq-retrieval)'
+          return (
+            <circle
+              key={`centroid-${centroid.worldId}`}
+              cx={C + projected.x * R}
+              cy={C + projected.y * R}
+              r={2.7}
+              fill={color}
+              opacity={projected.depth >= 0 ? 0.92 : 0.38}
+            />
+          )
+        })}
+      </g>
+
+      {renderedWorlds.map(({ centroid, index, labelX, labelY }) => {
+        const label = labels[index] ?? centroid.worldId
+        const color = colors?.[index] ?? 'var(--rq-retrieval)'
+        const weight = Math.max(0, Math.min(1, weights?.[index] ?? 0))
+        const lines = globeLabelLines(label)
+        const radius = 4.2 + weight * 2.2
+        const isFocused = focusedWorldId === centroid.worldId
         return (
-          <g key={`c${i}`} transform={`translate(${C + pr.x * R} ${C + pr.y * R})`} opacity={op}>
-            {front && c.w > 0 && <circle r={r + 7} fill={`var(${c.colorVar})`} opacity={0.18 + c.w * 0.14} />}
-            <circle r={r} fill={`var(${c.colorVar})`} stroke="var(--rq-on-accent)" strokeWidth={front ? 1 : 0.5} />
-            {front && (
+          <a
+            key={centroid.worldId}
+            href={`/world/${centroid.worldId}`}
+            tabIndex={0}
+            aria-label={`Open world: ${label}`}
+            onFocus={() => setFocusedWorldId(centroid.worldId)}
+            onBlur={() => setFocusedWorldId((current) => current === centroid.worldId ? null : current)}
+          >
+            <g transform={`translate(${labelX} ${labelY})`}>
+              <circle r={WORLD_LABEL_TARGET_RADIUS} fill="transparent" pointerEvents="all" />
+              {weight > 0 && <circle r={radius + 3} fill={color} opacity={0.15 + weight * 0.13} />}
+              <circle r={radius} fill={color} stroke="var(--rq-on-accent)" strokeWidth={1} />
               <text
-                y={-r - 6}
                 textAnchor="middle"
-                fontSize={8}
+                fontSize={7}
                 fontFamily="var(--font-code)"
                 fontWeight={700}
                 fill="var(--rq-text-hi)"
-                opacity={0.85}
+                stroke="var(--rq-base)"
+                strokeWidth={2.5}
+                paintOrder="stroke"
               >
-                {String(i + 1).padStart(2, '0')} {c.label}
+                {lines.map((line, lineIndex) => (
+                  <tspan key={lineIndex} x={0} y={labelLineY(lineIndex, lines.length)}>
+                    {line}
+                  </tspan>
+                ))}
               </text>
-            )}
-          </g>
+              {isFocused && (
+                <text
+                  x={0}
+                  y={WORLD_LABEL_TARGET_RADIUS + 3}
+                  textAnchor="middle"
+                  fontSize={6}
+                  fontFamily="var(--font-code)"
+                  fill="var(--rq-text-hi)"
+                  stroke="var(--rq-base)"
+                  strokeWidth={2.5}
+                  paintOrder="stroke"
+                >
+                  {String(index + 1).padStart(2, '0')} · {label}
+                </text>
+              )}
+              {isFocused && <circle r={WORLD_LABEL_TARGET_RADIUS - 1} fill="none" stroke="var(--rq-text-hi)" strokeWidth={1.5} />}
+            </g>
+          </a>
         )
       })}
-
-      {/* you — the signal probe, drifting across the mastered clusters */}
-      {probe &&
-        (() => {
-          const pr = project(probe, angle)
-          const front = pr.depth >= 0
-          return (
-            <g data-testid="globe-probe" transform={`translate(${(C + pr.x * R).toFixed(1)} ${(C + pr.y * R).toFixed(1)})`} opacity={front ? 1 : 0.32}>
-              <circle r={9} fill="none" stroke="var(--rq-retrieval)" strokeWidth={0.8} opacity={front ? 0.55 : 0.25}>
-                {!reduced && <animate attributeName="r" values="5;13;5" dur="2.8s" repeatCount="indefinite" />}
-              </circle>
-              <circle r={4.6} fill="var(--rq-retrieval)" stroke="var(--rq-on-accent)" strokeWidth={1.3} />
-              <circle r={1.6} fill="#ffffff" opacity={0.95} />
-            </g>
-          )
-        })()}
-
-      <text x={C} y={372} textAnchor="middle" fontSize={8.5} letterSpacing={2} fontFamily="var(--font-code)" fill="var(--rq-text-mid)">
-        EMBEDDING SPHERE · DRAG TO SPIN
-      </text>
     </svg>
   )
+}
+
+function project(point: Vec3, angle: number): { x: number; y: number; depth: number } {
+  const cosine = Math.cos(angle)
+  const sine = Math.sin(angle)
+  const x = point[0] * cosine - point[2] * sine
+  const z = point[0] * sine + point[2] * cosine
+  return { x, y: -point[1], depth: z }
+}
+
+function globeLabelLines(label: string): string[] {
+  const words = label.split(/\s+/)
+  const chunks = words.flatMap((word) =>
+    word.length > 16 && word.includes('-')
+      ? word.split('-').flatMap((part, index, all) => index < all.length - 1 ? [`${part}-`] : [part])
+      : [word],
+  )
+  const lines: string[] = []
+  for (const word of chunks) {
+    const previous = lines.at(-1)
+    if (previous && `${previous} ${word}`.length <= 16) lines[lines.length - 1] = `${previous} ${word}`
+    else lines.push(word)
+  }
+  return lines
+}
+
+function labelLineY(index: number, lineCount: number): number {
+  return (index - (lineCount - 1) / 2) * 8
 }

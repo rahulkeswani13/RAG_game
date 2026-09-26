@@ -26,6 +26,14 @@ const codeQuery: PipelineQuery = {
 }
 
 describe('runPipeline', () => {
+  it('resolves a query id from the supplied data', () => {
+    const result = runPipeline(config({ topK: 1 }), 'q-err-2041', {
+      documents: FIXTURE_DOCUMENTS,
+      queries: [codeQuery],
+    })
+    expect(result.hits[0]?.id).toBe('runbook-err')
+  })
+
   it('uses a five-document fixture', () => {
     expect(FIXTURE_DOCUMENTS).toHaveLength(5)
   })
@@ -78,15 +86,15 @@ describe('runPipeline', () => {
   })
 
   it('reorders candidates when every rerank score is present', () => {
-    const result = runPipeline(config({ topK: 3, rerank: true }), codeQuery, {
+    const result = runPipeline(config({ retriever: 'hybrid', topK: 3, rerank: true }), codeQuery, {
       documents: FIXTURE_DOCUMENTS,
       rerankScores: {
         'q-err-2041': { 'runbook-err': 0.1, 'faq-error': 0.9, pricing: 0.4 },
       },
     })
     expect(result.reranked).toBe(true)
-    expect(result.hits.map((hit) => hit.id)).toEqual(['faq-error', 'pricing', 'runbook-err'])
-    expect(result.hits[0]?.score).toBe(0.9)
+    expect(result.hits.map((hit) => hit.id)).toEqual(['runbook-err', 'faq-error', 'pricing'])
+    expect(result.hits[0]?.score).toBe(1)
   })
 
   it('lets alpha 0 follow keyword order and alpha 1 follow dense order', () => {

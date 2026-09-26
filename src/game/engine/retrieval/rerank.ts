@@ -30,19 +30,26 @@ function readScore(scores: DocScores, id: string): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
 
-/**
- * Sort candidates by a precomputed docId → score table.
- * If any candidate has no finite score, the input order and scores are kept and reranked is false.
- */
+/** Blend normalized retrieval and cross-encoder scores so either signal can correct the other. */
 export function rerankCandidates(candidates: readonly RankedHit[], scores: DocScores | undefined): RerankResult {
   const hits = candidates.map((hit) => ({ id: hit.id, score: hit.score }))
   if (scores === undefined || hits.length === 0) return { hits, reranked: false }
-  const rescored: RankedHit[] = []
+  const crossScores: number[] = []
   for (const hit of hits) {
     const score = readScore(scores, hit.id)
     if (score === undefined) return { hits, reranked: false }
-    rescored.push({ id: hit.id, score })
+    crossScores.push(score)
   }
+  const retrievalScores = hits.map((hit) => hit.score)
+  const retrievalMin = Math.min(...retrievalScores)
+  const retrievalRange = Math.max(...retrievalScores) - retrievalMin
+  const crossMin = Math.min(...crossScores)
+  const crossRange = Math.max(...crossScores) - crossMin
+  const rescored = hits.map((hit, index) => ({
+    id: hit.id,
+    score: (retrievalRange > 0 ? (hit.score - retrievalMin) / retrievalRange : 0.5) +
+      (crossRange > 0 ? (crossScores[index]! - crossMin) / crossRange : 0.5),
+  }))
   rescored.sort((left, right) => right.score - left.score)
   return { hits: rescored, reranked: true }
 }

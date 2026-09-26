@@ -18,7 +18,7 @@ describe('rerankCandidates', () => {
     expect(absent.hits).toEqual(input)
   })
 
-  it('sorts by precomputed score when every candidate has one', () => {
+  it('blends the retrieval and precomputed scores when every candidate has one', () => {
     const scores = new Map<string, number>([
       ['runbook-err', 0.1],
       ['faq-error', 0.9],
@@ -26,14 +26,29 @@ describe('rerankCandidates', () => {
     const result = rerankCandidates(input, scores)
     expect(result.reranked).toBe(true)
     expect(result.hits).toEqual([
-      { id: 'faq-error', score: 0.9 },
-      { id: 'runbook-err', score: 0.1 },
+      { id: 'runbook-err', score: 1 },
+      { id: 'faq-error', score: 1 },
     ])
     expect(input[0]?.score).toBe(1.4)
   })
 
+  it('keeps useful retrieval evidence when cross-encoder scores disagree', () => {
+    const result = rerankCandidates([
+      { id: 'retrieval-first', score: 1 },
+      { id: 'balanced', score: 0.5 },
+      { id: 'cross-first', score: 0 },
+    ], {
+      'retrieval-first': 0,
+      balanced: 0.8,
+      'cross-first': 1,
+    })
+    expect(result.reranked).toBe(true)
+    expect(result.hits.map((hit) => hit.id)).toEqual(['balanced', 'retrieval-first', 'cross-first'])
+  })
+
   it('treats a stored zero as a real score', () => {
-    const result = rerankCandidates(input, { 'runbook-err': 0, 'faq-error': 0.4 })
+    const equalRetrieval = input.map((hit) => ({ ...hit, score: 1 }))
+    const result = rerankCandidates(equalRetrieval, { 'runbook-err': 0, 'faq-error': 0.4 })
     expect(result.reranked).toBe(true)
     expect(result.hits[0]?.id).toBe('faq-error')
   })
