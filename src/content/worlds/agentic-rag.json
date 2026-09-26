@@ -1749,7 +1749,7 @@
       "depth": 4,
       "kind": "scenario",
       "prompt": "The configured cap is six searches; none found the owner source.",
-      "situation": "The bot starts at 0.9 seconds and $1.00 per 1,000 answers; lower is better. Its configured limit is six searches. Six targeted calls found no owner source or new lead for another query.",
+      "situation": "The bot has a limit of six searches. Six targeted calls found no owner source or new lead for another query. More calls would add wait and cost without new evidence.",
       "evidence": {
         "kind": "step-trace",
         "inputLabel": "Search result",
@@ -2234,20 +2234,20 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The bot starts at 0.9 seconds and $1.00 per 1,000 answers. These show…",
-      "explanation": "These are the bot’s starting wait and cost; lower values are better.",
-      "hint1": "Are these values a player grade or bot baseline?",
-      "hint2": "They describe the bot before you change its retrieval path.",
-      "reveal": "The values show the bot’s starting wait and bill, not your grade.",
+      "prompt": "A model-based estimate shows wait and cost for a bot configuration. What do those values describe?",
+      "explanation": "They estimate the bot’s response time and serving cost. Lower is better when answer quality holds.",
+      "hint1": "Are these values about the bot’s serving path or your lesson score?",
+      "hint2": "They are estimates for the configured bot; they are not observed timings.",
+      "reveal": "Read model-based wait and cost as estimates for the bot, not measured request results.",
       "xpBase": 36,
       "choices": [
-        "The bot’s starting response time and serving cost",
+        "Estimated bot response time and cost",
         "A required time and cost score for the player",
         "Evidence that extra searches have no serving cost"
       ],
       "answerIndex": 0,
       "rationales": [
-        "The values describe the bot now, and lower wait and cost are better.",
+        "The model estimates wait and cost for this configuration; it has not timed a live request.",
         "They are baseline values for the bot rather than a player grade.",
         "Additional calls can add both response time and serving cost."
       ],
@@ -2835,22 +2835,22 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The bot starts at 55% Recall@k and 60% Faithfulness. What do the values mean?",
-      "explanation": "They are the bot’s starting evidence coverage and answer support, not your grade.",
-      "hint1": "Do these values describe the bot or the player?",
-      "hint2": "They show the bot before a retrieval change.",
-      "reveal": "The starting values describe the bot’s coverage and support, not your grade.",
+      "prompt": "A check reports evidence found and answer claims supported for a bot configuration. What do these results describe?",
+      "explanation": "They describe the bot’s retrieval coverage and answer support on labeled evidence, not your grade.",
+      "hint1": "Do these results describe the bot’s evidence or your lesson score?",
+      "hint2": "They check source finding and claim support separately.",
+      "reveal": "Compare the bot’s retrieval coverage and answer support separately.",
       "xpBase": 50,
       "choices": [
         "A player threshold that must be reached to clear the level",
         "Proof that any retrieved source supports each final claim",
-        "The bot’s current evidence coverage and answer support"
+        "The bot’s evidence coverage and answer support"
       ],
       "answerIndex": 2,
       "rationales": [
         "The values describe the bot’s current run rather than player progress.",
         "Retrieved evidence still needs to support each generated claim.",
-        "They are starting measurements for retrieval coverage and answer support."
+        "These checks describe the bot’s result on labeled evidence, not player progress."
       ],
       "misconceptions": [
         "feedback-is-ground-truth",

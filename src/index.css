@@ -128,8 +128,11 @@ body {
     background-color 150ms ease,
     border-color 150ms ease;
 }
-.press:active {
+.press:active:not(:focus-visible) {
   transform: scale(0.97);
+}
+.press:focus-visible {
+  transition: none;
 }
 
 .card-in {

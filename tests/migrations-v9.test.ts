@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { migrateProgress, PROGRESS_VERSION } from '../src/game/progression/migrations'
 
-describe('migrateProgress v9', () => {
+describe('migrateProgress v10', () => {
   it('bumps the schema and defaults a new profile to system theme', () => {
-    expect(PROGRESS_VERSION).toBe(9)
+    expect(PROGRESS_VERSION).toBe(10)
     expect(migrateProgress(undefined, 0).settings.theme).toBe('system')
+    expect(migrateProgress(undefined, 0).labsSolved).toEqual({})
   })
 
   it.each(['light', 'dark'] as const)('preserves an existing %s preference', (theme) => {
@@ -18,7 +19,7 @@ describe('migrateProgress v9', () => {
       8,
     )
 
-    expect(out.version).toBe(9)
+    expect(out.version).toBe(10)
     expect(out.settings).toEqual({ sound: false, theme })
     expect(out.xp).toBe(42)
     expect(out.misses).toEqual([

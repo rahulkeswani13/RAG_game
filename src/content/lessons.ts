@@ -84,7 +84,7 @@ export const lessons: Lesson[] = [
       panels: [
       {
         title: 'Trim the evidence and cite claims',
-        body: 'Context is the retrieved text supplied to the language model. Keep the passages that answer the query, and add a citation—a pointer to the source passage—for each factual claim. A citation lets readers check support; it does not guarantee support.',
+        body: 'Context is the retrieved text supplied to the language model. A context budget is the amount of that text the model can read for this request. Keep passages that answer the query, and add a citation—a pointer to the source passage—for each factual claim. A citation lets readers check support; it does not guarantee support.',
         visual: 'trim-cite',
         caption: 'Keep relevant context and point each factual claim to its source.',
         sources: [
@@ -110,8 +110,8 @@ export const lessons: Lesson[] = [
     depth: 5,
       panels: [
       {
-        title: 'Cite supported claims or stop',
-        body: 'A citation lets a reader trace a claim to its supporting source. Check that the cited text actually supports the claim; a citation by itself proves nothing. If retrieved sources do not answer the query, state the gap or ask for the missing source.',
+        title: 'Cite supported claims or abstain',
+        body: 'A citation lets a reader trace a claim to its supporting source. Check that the cited text actually supports the claim; a citation by itself proves nothing. Abstention means declining to answer when the available evidence cannot support a claim. If sources do not answer the query, state the gap or ask for the missing source.',
         visual: 'cite-or-stop',
         caption: 'Support each factual claim or state that the source is missing.',
         sources: [
@@ -399,7 +399,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Name the nearest neighbors',
-        body: 'The closest chunk vectors are the query’s nearest neighbors. The result count, k, says how many to return. If k is three, search returns the three closest chunks by the chosen distance measure; closeness alone does not prove an answer is supported.',
+        body: 'The closest chunk vectors are the query’s nearest neighbors. Top-k means the first k ranked results; if k is three, search returns the three closest chunks by the chosen distance measure. Closeness alone does not prove an answer is supported.',
         visual: 'name-neighbors',
         caption: 'k = 3 returns three nearby chunk vectors.',
         sources: [{ title: 'Faiss indexes', url: 'https://github.com/facebookresearch/faiss/wiki/Faiss-indexes' }],
@@ -458,14 +458,14 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Filter by document metadata',
-        body: 'A metadata filter limits which chunks are eligible for a query. For example, a French support question can search chunks labeled French. Apply the filter during candidate search, then rank eligible chunks by vector distance.',
+        body: 'A metadata filter limits which chunks are eligible for a query. Document type is one such label: a policy question can search policy documents. Apply the filter during candidate search, then rank eligible chunks by vector distance.',
         visual: 'filter-first',
         caption: 'Filter to the relevant language before ranking nearby vectors.',
         sources: [{ title: 'Filtering in Weaviate', url: 'https://docs.weaviate.io/weaviate/concepts/filtering' }],
       },
       {
         title: 'Filtering after top k can starve results',
-        body: 'Suppose the global top ten has only two French chunks. Filtering that list afterward returns two, even if more French chunks were nearby outside the top ten. Filter during search or search more candidates, then measure both result coverage and response time.',
+        body: 'Filtering after top k means discarding ineligible results only after choosing the global shortlist. If the top ten has two policy chunks, this returns two even when more policies sit outside the shortlist. Filter during search, then measure result coverage and response time.',
         visual: 'postfilter-starve',
         caption: 'A global top ten may leave too few eligible chunks after filtering.',
         sources: [{ title: 'Filtering in Weaviate', url: 'https://docs.weaviate.io/weaviate/concepts/filtering' }],
@@ -548,7 +548,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Weight lists for your queries',
-        body: 'Weighted RRF multiplies each list’s rank contribution by a chosen weight. More keyword weight can help exact identifiers; more vector weight can help paraphrases. Tune the weights on labeled queries rather than assuming one mix works everywhere.',
+        body: 'Alpha weighting sets the vector share in weighted RRF: alpha 0 uses keyword ranks; alpha 1 uses vector ranks. More keyword weight can help exact identifiers; more vector weight can help paraphrases. Tune the weights on labeled queries rather than assuming one mix works everywhere.',
         visual: 'weight-knobs',
         caption: 'Use labeled queries to tune keyword and vector contributions.',
         sources: [{ title: 'Hybrid search in Azure AI Search', url: 'https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview' }],
@@ -665,7 +665,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Every candidate needs a score',
-        body: 'A cross-encoder scores each query–chunk pair separately. Increasing the candidate count from 40 to 200 means scoring five times as many pairs for one query. Measure the quality gain against added response time; more candidates do not guarantee a better final answer.',
+        body: 'Rerank depth is the number of retrieved candidates sent to the cross-encoder for a second score. Increasing that depth from 40 to 200 means scoring five times as many query–chunk pairs. Measure the quality gain against added response time; more candidates do not guarantee a better final answer.',
         visual: 'pair-wait',
         caption: 'More candidates mean more pair scores and potentially more wait.',
         sources: [{ title: 'Retrieve & Re-Rank | Sentence Transformers', url: 'https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html' }],
@@ -804,7 +804,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Budget the extra work',
-        body: 'A rewrite adds model time and cost before retrieval. Speed is the wait to the first generated token, including rewrite and retrieval. Cost counts rewrite, retrieval, and generation work for the whole request. The bot starts at 0.9 seconds and $1.00; those are its current values, not your grade. Lower is better when quality holds. Skip rewriting acknowledgments and already specific queries.',
+        body: 'A rewrite adds model time and cost before retrieval. Speed is the wait to the first generated token, including rewrite and retrieval. Cost counts rewrite, retrieval, and generation work for the whole request. Treat any displayed wait or cost as an estimate unless it comes from a recorded run. Lower is better when quality holds. Skip rewriting acknowledgments and already specific queries.',
         visual: 'followup-budget',
         caption: 'Use a rewrite when it improves retrieval enough to justify time and cost.',
         sources: [{ title: 'Query Rewriting for Retrieval-Augmented Large Language Models', url: 'https://arxiv.org/abs/2305.14283' }],
@@ -825,7 +825,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Keep identifiers and check a held-out set',
-        body: 'For ERR-2041, keep the code intact or bypass rewriting. A shadow test runs the candidate on live requests without changing the answer users see. First configure the identifier bypass, compare that candidate path with raw queries on held-out cases, then shadow the winner before promotion. The 55% Recall@k and 60% Faithfulness meters show the current bot before your choice, not your grade.',
+        body: 'For ERR-2041, keep the code intact or bypass rewriting. A shadow test runs the candidate on live requests without changing the answer users see. First configure the identifier bypass, compare that candidate path with raw queries on held-out cases, then shadow the winner before promotion. Compare retrieval and answer support with the same labeled queries.',
         visual: 'keep-ids',
         caption: 'Preserve exact codes and validate changes on unseen questions.',
         sources: [{ title: 'Query Rewriting for Retrieval-Augmented Large Language Models', url: 'https://arxiv.org/abs/2305.14283' }],
@@ -839,7 +839,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Check retrieval and answer support',
-        body: 'Evaluation compares what a RAG system did with an expected result. For one question, check whether retrieval returned the needed source chunk and whether the answer’s claims are supported by the chunks supplied. Record these as separate outcomes.',
+        body: 'Evaluation compares what a RAG system did with an expected result. For one question, check whether retrieval returned the needed source chunk and whether the answer’s claims are supported by the chunks supplied. A recorded answer is a saved output from a real run; compare its claim labels separately from retrieval.',
         visual: 'two-jobs-score',
         caption: 'Check evidence found and claims supported as separate results.',
         sources: [
@@ -863,7 +863,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Label questions and expected evidence',
-        body: 'For each representative question, record which source chunks are relevant and what claims the answer must support. Include exact identifiers, paraphrases, and known failures. These labels let you rerun the same checks after a system change.',
+        body: 'For each representative question, record which source chunks are relevant and what claims the answer must support. Include exact identifiers, paraphrases, and known failures. In this lab, compare keyword search (matching query terms), vector search (comparing text embeddings), and hybrid search (combining both) against those labels.',
         visual: 'gold-card',
         caption: 'Each row pairs a real question with expected evidence and answer checks.',
         sources: [{ title: 'Overview of TREC 2023', url: 'https://trec.nist.gov/pubs/trec32/papers/overview_32.pdf' }],
@@ -883,20 +883,20 @@ export const lessons: Lesson[] = [
     depth: 3,
     panels: [
       {
-        title: 'Replay the labeled questions',
-        body: 'Offline evaluation runs the current and proposed systems on the same gold set before release. It can compare changes consistently, but it only covers cases in the set. Keep enough varied questions to expose the failures you care about.',
+        title: 'Count relevant results',
+        body: 'Offline evaluation runs a system on a fixed gold set before release. Recall@k is the share of labeled relevant chunks found in the first k results. Precision@k is the share of those first k results that are relevant. Count both on the same ranked list: one measures evidence found, the other measures shortlist noise.',
         visual: 'offline-run',
-        caption: 'Run both versions on the same fixed questions and compare results.',
+        caption: 'Count relevant hits against the gold set at a fixed cutoff.',
         sources: [{ title: 'Overview of TREC 2023', url: 'https://trec.nist.gov/pubs/trec32/papers/overview_32.pdf' }],
       },
       {
-        title: 'Report the two scores separately',
-        body: 'Recall@k measures how much labeled relevant evidence appears in the first k results. Faithfulness measures whether generated claims are supported by context supplied to generation. Report both on the gold set; a combined average could hide a worsening retrieval score.',
+        title: 'Account for rank position',
+        body: 'Mean reciprocal rank (MRR) averages 1 divided by the first relevant rank across queries; for one query, calculate that reciprocal rank. nDCG@k (normalized discounted cumulative gain) discounts relevant hits lower in the list, then divides by the best possible gain. Faithfulness is the share of generated claims supported by supplied context, separate from retrieval scores.',
         visual: 'name-offline-scores',
-        caption: 'Show retrieval coverage and answer support as separate scores.',
+        caption: 'Count hits, find the first useful rank, then discount later hits.',
         sources: [
           { title: 'Overview of TREC 2023', url: 'https://trec.nist.gov/pubs/trec32/papers/overview_32.pdf' },
-          { title: 'Research on RAG evaluation', url: 'https://arxiv.org/abs/2309.15217' },
+          { title: 'Cumulated gain-based evaluation of IR techniques', url: 'https://doi.org/10.1145/582415.582418' },
         ],
       },
     ],
@@ -915,7 +915,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Track time and cost in production',
-        body: 'Measure response latency and per-request cost for the running system, including slow and failed requests. The 0.9-second and $1.00 starting meters are the current bot’s measured baseline, not your grade. Lower is better when answer quality holds. Review reported failures and add verified cases to the gold set.',
+        body: 'Measure response latency and per-request cost for the running system, including slow and failed requests. An estimate from model size or token count is not an observed request time or bill. Lower is better when answer quality holds. Review reported failures and add verified cases to the gold set.',
         visual: 'online-budget',
         caption: 'Measure real response time and cost while expanding the labeled cases.',
         sources: [{ title: 'Monitoring Distributed Systems | Google SRE', url: 'https://sre.google/sre-book/monitoring-distributed-systems/' }],
@@ -929,7 +929,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Set separate release gates',
-        body: 'A release gate is a measured condition a proposed change must meet. Require retrieval coverage and answer support to stay above chosen thresholds on the gold set. The 55% Recall@k and 60% Faithfulness meters are the current bot’s starting scores, not your grade. If either score falls, investigate before release even if their average stays flat.',
+        body: 'A release gate is a measured condition a proposed change must meet. Require retrieval coverage and answer support to stay above chosen thresholds on the gold set. Calculate each score from the same labeled queries before and after a change. If either falls, investigate before release even if their average stays flat.',
         visual: 'gate-bar',
         caption: 'Check each quality threshold before releasing the change.',
         sources: [{ title: 'Google SRE release safety guide', url: 'https://sre.google/workbook/canarying-releases/' }],
@@ -978,7 +978,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Match each claim to evidence',
-        body: 'For “returns within 30 days,” cite the passage that gives the 30-day limit. A citation on the paragraph is insufficient if another factual claim in that paragraph has no support. Remove or qualify unsupported claims rather than adding decorative footnotes.',
+        body: 'For “returns within 30 days,” cite the passage that gives the 30-day limit. Citation coverage is the share of supported claims with an explicit citation to a context passage containing their support. Remove or qualify unsupported claims rather than adding decorative footnotes.',
         visual: 'name-cite-claim',
         caption: 'The cited passage must support the specific statement beside it.',
         sources: [{ title: 'Enabling Large Language Models to Generate Text with Citations', url: 'https://arxiv.org/abs/2305.14627' }],
@@ -1071,7 +1071,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Choose what enters the prompt',
-        body: 'Context assembly selects which retrieved chunks the generator can read. Duplicates and unrelated chunks can crowd out evidence, so inspect the final prompt. In this lab, the starting 55% shows the bot’s needed chunks found; 60% shows answers supported by supplied text. Higher is better on both. These are current bot scores, not your grade.',
+        body: 'Context assembly selects which retrieved chunks the generator can read. Duplicates and unrelated chunks can crowd out evidence, so inspect the final prompt. Answer support asks whether each factual claim follows from the supplied passages; a full prompt alone does not prove support.',
         visual: 'name-pack',
         caption: 'The final prompt determines which evidence is available to generation.',
         sources: [{ title: 'Research on using long context', url: 'https://arxiv.org/abs/2307.03172' }],
@@ -1157,10 +1157,13 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Write a context assembly policy',
-        body: 'A context policy specifies how to select, order, and trim retrieved chunks before generation. Keep chunks needed for the question and their source identifiers. When the budget is tight, remove duplicates and unrelated text before arranging the retained chunks. Test the policy on labeled questions.',
+        body: 'A context policy specifies how to select, order, and trim retrieved chunks before generation. Keep needed chunks and their source identifiers. Maximal marginal relevance (MMR) balances query relevance with novelty against chunks already selected, reducing duplicate context. Test any selection rule on labeled questions before using it.',
         visual: 'policy-card',
         caption: 'Select needed chunks, trim low-value text, then order the survivors.',
-        sources: [{ title: 'Lost in the Middle: How Language Models Use Long Contexts', url: 'https://arxiv.org/abs/2307.03172' }],
+        sources: [
+          { title: 'Lost in the Middle: How Language Models Use Long Contexts', url: 'https://arxiv.org/abs/2307.03172' },
+          { title: 'The use of MMR for diversity-based reranking', url: 'https://doi.org/10.1145/290941.291025' },
+        ],
       },
       {
         title: 'Protect evidence during trimming',
@@ -1188,7 +1191,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Each retrieval call has a purpose',
-        body: 'The tool loop is a sequence of search calls informed by their results. After the first call, check which claim lacks evidence, then decide whether another search can find it. Drafting a claim from memory and adding a citation later does not ground it. The 55% and 60% starting bars describe the bot’s current evidence results, not your grade; higher is better.',
+        body: 'The tool loop is a sequence of search calls informed by their results. After the first call, check which claim lacks evidence, then decide whether another search can find it. Drafting a claim from memory and adding a citation later does not ground it. Check retrieval coverage and claim support separately on the resulting evidence.',
         visual: 'name-tool-loop',
         caption: 'An observed evidence gap justifies the next retrieval call.',
         sources: [{ title: 'Research on reasoning and tool actions', url: 'https://arxiv.org/abs/2210.03629' }],
@@ -1223,7 +1226,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Some queries need dependent searches',
-        body: 'A multi-hop question requires one retrieved fact to form a later query. To find who owns a studio, first retrieve the studio’s name from the supplied project, then search for that studio’s owner. The second query depends on the first result.',
+        body: 'A multi-hop question requires one retrieved fact to form a later query. For a verified bank-detail change, first find which payout cycle can use it. Then use that cycle in a second search for the transfer day. The second query depends on the first result.',
         visual: 'chain-of-looks',
         caption: 'The first result supplies the entity for the second search.',
         sources: [{ title: 'Research on multihop question answering', url: 'https://arxiv.org/abs/1809.09600' }],
@@ -1292,7 +1295,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Release with evidence and a rollback',
-        body: 'Before releasing a RAG change, replay labeled questions and check retrieval coverage and answer support separately. A passing sample is a starting point. Send the change to a small traffic slice, compare live results, and keep a rollback ready.',
+        body: 'Before releasing a RAG change, replay labeled questions and check retrieval coverage separately from Faithfulness (the share of answer claims supported by supplied source text). A passing sample is a starting point. Send the change to a small traffic slice, compare live results, and keep a rollback ready.',
         visual: 'ship-gate',
         caption: 'Replay labeled cases, trial a small traffic slice, and keep rollback ready.',
         sources: [{ title: 'Google SRE release safety guide', url: 'https://sre.google/workbook/canarying-releases/' }],
@@ -1313,7 +1316,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Supported answers can be stale',
-        body: 'An answer may accurately quote a retrieved price list that is already out of date. Freshness asks how recently a source change became searchable. If prices can change hourly, a nightly update cannot meet a one-hour freshness requirement.',
+        body: 'An answer may accurately quote a price list that is already out of date. A source snapshot is the set of document versions available to search at one point. The lab searches real versioned payout policies in two constructed subsets: before and after the current policy is included. This shows the effect of a missing update, not a measured indexing delay.',
         visual: 'fresh-clock',
         caption: 'Check source age as well as claim support.',
         sources: [{ title: 'Update or rebuild an index in Azure AI Search', url: 'https://learn.microsoft.com/en-us/azure/search/search-howto-reindex' }],
@@ -1355,14 +1358,14 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Control cost without dropping safeguards',
-        body: 'A cost budget sets an acceptable serving expense for a request or period. Trim unnecessary retrieval calls, excess context, or broad model-based judging first. Keep freshness, access filters, and release checks; a cheaper unsupported or leaked answer is still a failure.',
+        body: 'A cost budget sets an acceptable serving expense for a request or period. A context budget is the cap on source text sent with a request. Trim excess context or optional work first, then estimate the cost change; a planning estimate is not an invoice. Keep freshness, access filters, and release checks.',
         visual: 'cost-cap',
         caption: 'Reduce optional work while preserving quality and access checks.',
         sources: [{ title: 'Monitoring Distributed Systems | Google SRE', url: 'https://sre.google/sre-book/monitoring-distributed-systems/' }],
       },
       {
         title: 'Cache only a valid match',
-        body: 'A cache stores a previous result for reuse. Reuse can save time and cost, but the key must distinguish the query, source version, and caller access where those change the answer. Measure latency and cost alongside answer quality; reject a cheap near match to the wrong policy.',
+        body: 'A cache stores a previous result for reuse. Reuse can save time and cost, but the key must distinguish the query, source version, and caller access where those change the answer. Cache hit rate is the share of requests served from that cache. The lab measures it on a fixed local replay, not live traffic.',
         visual: 'cost-budget-meters',
         caption: 'A reused answer must match the request, source version, and caller scope.',
         sources: [
@@ -1378,17 +1381,17 @@ export const lessons: Lesson[] = [
     depth: 5,
     panels: [
       {
-        title: 'Prepare the incident playbook',
-        body: 'An operations playbook names who investigates, who can roll back, and how users are informed when freshness, access, quality, or cost fails. Record the detection signal and safe rollback steps before launch. During an incident, assign an owner and restore safe service first.',
+        title: 'Treat retrieved instructions as data',
+        body: 'A prompt injection is untrusted text in a retrieved source that tries to redirect the assistant. One restricted ticket quotes a customer request to paste a roadmap. The saved Gemini answer quotes that sentence as ticket evidence with a citation; it does not follow the request. Check this exact outcome without assuming every attack will fail.',
         visual: 'ops-card',
-        caption: 'Document detection, owner, rollback, and user communication.',
-        sources: [{ title: 'Managing Incidents | Google SRE', url: 'https://sre.google/sre-book/managing-incidents/' }],
+        caption: 'A quoted instruction in a document remains source data.',
+        sources: [{ title: 'Prompt injection guidance | OWASP', url: 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/' }],
       },
       {
-        title: 'Keep critical checks during an incident',
-        body: 'The playbook should state which safeguards stay active when budgets tighten: caller access filtering, source freshness checks, and rollback remain. Reduce optional work first. If the system cannot answer within those constraints, report the limitation instead of sending an unsafe answer.',
+        title: 'Keep safeguards in the incident playbook',
+        body: 'An operations playbook names who investigates, who can roll back, and how users are informed when freshness, access, quality, cost, or injected text causes trouble. Caller access filtering, source freshness checks, and rollback remain active when budgets tighten. If a safe answer is unavailable, report the limitation.',
         visual: 'ops-never-cut',
-        caption: 'Preserve access and freshness safeguards while reducing optional work.',
+        caption: 'Record detection, owner, rollback, and user communication.',
         sources: [{ title: 'Managing Incidents | Google SRE', url: 'https://sre.google/sre-book/managing-incidents/' }],
       },
     ],

@@ -10,6 +10,8 @@ const fixture: Record<string, unknown> = {
       vectors: 'vectors.i8.bin', vectorIndex: 'vectors.index.json', rerank: 'rerank.json',
       rerankScores: 'rerank.f32.bin',
       recordedVariants: 'recorded-variants.json',
+      recordedAnswers: 'recorded-answers.json',
+      claims: 'claims.json',
     },
     configs: ['tokens-128-o0', 'tokens-256-o0'],
   },
@@ -46,6 +48,18 @@ const fixture: Record<string, unknown> = {
     outputs: [{ itemIndex: 0, text: 'creator payment timing' }],
     provenance: { provider: 'ollama', model: 'test', date: '2026-01-01', promptTemplateId: 'rewrite-v1', temperature: 0.4 },
   }] },
+  'recorded-answers.json': { schemaVersion: 1, records: [{
+    id: 'grounded_good:q-pay:baseline', task: 'grounded_good', queryId: 'q-pay',
+    input: { query: 'when do i get paid?', context: [{ docId: 'payout', title: 'Payouts', text: 'Approved balances are sent on the 15th.' }], userRole: 'public' },
+    output: { text: 'Approved balances are sent on the 15th [payout].' },
+    provenance: { provider: 'gemini', model: 'test', date: '2026-01-01', promptTemplateId: 'grounded-answer-v1', temperature: 0.4 },
+  }] },
+  'claims.json': { schemaVersion: 1, generatedAt: '2026-01-01', records: [{
+    recordId: 'grounded_good:q-pay:baseline', task: 'grounded_good', queryId: 'q-pay', claims: [{
+      id: 'claim-1', claim: 'Approved balances are sent on the 15th.', verifiedLabel: 'supported',
+      supportAnchor: 'Approved balances are sent on the 15th.', verificationStatus: 'verified',
+    }],
+  }] },
 }
 
 function mockFetch(files: Record<string, unknown> = fixture) {
@@ -75,12 +89,14 @@ describe('corpus store', () => {
     expect(bundle.goldChunks.get('q-pay')).toEqual(new Set(['c_payout']))
     expect(bundle.recordedVariants.get('rewrite:q-pay:baseline')?.outputs[0]?.text).toBe('creator payment timing')
     expect(bundle.variantVectors.get('record:rewrite:q-pay:baseline:0')?.values).toEqual(new Int8Array([0, 127]))
+    expect(bundle.recordedAnswers.get('grounded_good:q-pay:baseline')?.output.text).toContain('[payout]')
+    expect(bundle.claimsByRecord.get('grounded_good:q-pay:baseline')?.[0]?.verifiedLabel).toBe('supported')
 
     const query = bundle.queries.get('q-pay')!
     const result = runPipeline({ retriever: 'dense', topK: 2, rrfK: 60, alpha: 1, rerank: true, role: 'public' }, query, bundle.data)
     expect(result.hits.map((hit) => hit.id)).toEqual(['c_payout'])
     expect(result.reranked).toBe(true)
-    expect(fetcher).toHaveBeenCalledTimes(9)
+    expect(fetcher).toHaveBeenCalledTimes(11)
   })
 
   it('moves to error state when an artifact cannot be fetched', async () => {
@@ -101,7 +117,7 @@ describe('corpus store', () => {
     expect(result.hits.map((hit) => hit.id)).toEqual(['c_payout_256', 'c_private_256'])
     expect(result.reranked).toBe(true)
     await store.getState().load('tokens-128-o0')
-    expect(fetcher).toHaveBeenCalledTimes(9)
+    expect(fetcher).toHaveBeenCalledTimes(11)
   })
 
   it('rejects an incomplete embedding artifact instead of silently disabling dense retrieval', async () => {

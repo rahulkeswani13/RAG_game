@@ -1,10 +1,12 @@
-import { readdir, stat, writeFile } from 'node:fs/promises'
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { resolve, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DATA_CONFIGS } from './shared.ts'
 import { runChunkBuild } from './chunk.ts'
 import { EMBEDDING_MODEL, MAX_EMBEDDING_BYTES, runEmbeddingBuild } from './embed.ts'
 import { RERANK_MODEL, runRerankBuild } from './rerank.ts'
+import { parseRuntimeLabArtifacts } from './lab-artifacts.ts'
 
 const OUTPUT_DIR = resolve('public/data')
 const MAX_SHIPPED_BYTES = 3_000_000
@@ -23,9 +25,11 @@ interface DataManifest {
     rerank: 'rerank.json'
     rerankScores: 'rerank.f32.bin'
     recordedVariants: 'recorded-variants.json'
+    recordedAnswers: 'recorded-answers.json'
+    claims: 'claims.json'
   }
   configs: string[]
-  sourceSha256: { documents: string; queries: string; recordedAnswers?: string }
+  sourceSha256: { documents: string; queries: string; recordedAnswers?: string; claims?: string }
   byteSizes: { embeddings: number; shipped: number }
 }
 
@@ -65,6 +69,17 @@ export async function runDataBuild(options: { outputDir?: string } = {}): Promis
   const embeddingResult = await runEmbeddingBuild({ inputDir: outputDir, outputDir })
   await runRerankBuild({ inputDir: outputDir, outputDir })
 
+  const recordedAnswersBytes = await readFile(resolve('corpus/recorded-answers.json'))
+  const claimsBytes = await readFile(resolve('corpus/claims.json'))
+  const labArtifacts = parseRuntimeLabArtifacts(
+    JSON.parse(recordedAnswersBytes.toString('utf8')) as unknown,
+    JSON.parse(claimsBytes.toString('utf8')) as unknown,
+  )
+  await Promise.all([
+    writeFile(resolve(outputDir, 'recorded-answers.json'), `${JSON.stringify(labArtifacts.answers, null, 2)}\n`, 'utf8'),
+    writeFile(resolve(outputDir, 'claims.json'), `${JSON.stringify(labArtifacts.claims, null, 2)}\n`, 'utf8'),
+  ])
+
   const embeddingBytes = await fileBytes(resolve(outputDir, 'vectors.i8.bin'))
     + await fileBytes(resolve(outputDir, 'vectors.index.json'))
   if (embeddingBytes > MAX_EMBEDDING_BYTES || embeddingBytes !== embeddingResult.embeddingBytes) {
@@ -84,11 +99,14 @@ export async function runDataBuild(options: { outputDir?: string } = {}): Promis
       rerank: 'rerank.json',
       rerankScores: 'rerank.f32.bin',
       recordedVariants: 'recorded-variants.json',
+      recordedAnswers: 'recorded-answers.json',
+      claims: 'claims.json',
     },
     configs: DATA_CONFIGS.map(({ id }) => id),
     sourceSha256: {
       ...chunkResult.sourceSha256,
       ...(embeddingResult.recordsSha256 ? { recordedAnswers: embeddingResult.recordsSha256 } : {}),
+      claims: createHash('sha256').update(claimsBytes).digest('hex'),
     },
     byteSizes: { embeddings: embeddingBytes, shipped: 0 },
   }

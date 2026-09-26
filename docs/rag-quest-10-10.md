@@ -18,8 +18,8 @@ todos:
     content: "Phase 4: fictional social media platform corpus with traps and 120 queries; data:build scripts (chunk, embed, rerank, record-llm with Gemini, annotate-claims); pure retrieval engine; corpus truth tests; Live mode worker behind a switch"
     status: pending
   - id: p5-labs
-    content: "Phase 5: lab schema plus 60 labs with a reachability check; RealParamLab (old ParamLab behind simParamLab); new level flow; measured or direction-only scenario meters; labsSolved in v9"
-    status: pending
+    content: "Phase 5: lab schema plus 60 labs with a reachability check; RealParamLab (old ParamLab behind simParamLab); new level flow; measured, estimated, or direction-only scenario meters; labsSolved in v10"
+    status: completed
   - id: p5b-x-case-study
     content: "Phase 5b: In-the-wild callouts (Worlds 3, 4, 5, 6, 8, 10, 12) pinned to an xai-org/x-algorithm commit SHA; /case-study/x-feed page with synthetic mini-feed lab and pure feed engine; architecture only, no politics"
     status: pending
@@ -73,12 +73,12 @@ isProject: false
 - **Vocabulary:** the real term at first mention with a plain gloss, then the real term only. The invented stand-ins are removed.
 - **Content:** a full rubric rewrite of every quiz and scenario. Options are shuffled at render time. Every wrong option carries a named misconception and a "why it's wrong" line.
 - **Level flow:** teach panels, then the real-data lab, then 1 scenario, then 2 quiz questions, then the recap.
-- **Scenario meters:** show measured values where the scenario is tied to the corpus. Otherwise show direction only (up, down, or flat) with the existing "Illustrative example" label.
+- **Scenario meters:** show measured values for exact corpus runs, clearly labelled estimates for model-based wait or cost, and direction only (up, down, or flat) where no supported number exists. Keep the existing "Illustrative example" label for unmeasured examples.
 - **Retention:** a Problems page (about 50 at launch, including the 8 incidents rebuilt on real traces), plus a seeded daily challenge.
 - **Sharing:** pasteable daily result text, config deep links, and static preview images per lab and problem.
 - **Feedback:** a "Report a problem" link on every item that opens a prefilled GitHub issue, plus cookieless Cloudflare Web Analytics behind a switch.
 - **Sources:** teach panels get a `sources` field, required at level 3 and above.
-- **Saved progress:** item ids stay stable. A new saved-progress version (v9) only adds fields. There are no resets.
+- **Saved progress:** item ids stay stable. Saved-progress migrations (v9 for theme, v10 for real labs) only add fields. There are no resets.
 - **Launch:** soft launch to 5–10 engineers after Phases 0–2. Public launch after Phase 9.
 
 ## 2. Scorecard: what 10/10 means (verifiable)
@@ -452,7 +452,7 @@ Stored responses stay as the **original** index, so grading, saved misses, and t
 - **`embed.ts`:** embeds all chunks, queries, and recorded rewrites and HyDE passages. Quantises to int8 with a per-vector scale and writes `public/data/*.bin` plus an index JSON. Budget: embeddings 1.5 MB or less, all shipped data 3 MB or less.
 - **`rerank.ts`:** `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder scores for each query against its top 50 candidates (the union of keyword and meaning results across configs).
 - **`record-llm.ts`:**
-  - Uses the `LlmProvider` interface with `gemini` (env `GEMINI_API_KEY`, `GEMINI_MODEL` defaulting to a Flash model), plus `openai` and `ollama` implementations.
+  - Uses the `LlmProvider` interface with Gemini (env `GEMINI_API_KEY`, `GEMINI_MODEL` defaulting to a Flash model). Phase 5 recordings and model-assisted annotations use the provided Gemini API key, capped at 15 requests per minute including retries. Do not use a local model or local-model fallback for project data or evaluation; never store the key in tracked files.
   - **Key safety:** the key lives in `.env.local` (gitignored) as `GEMINI_API_KEY`, never with a `VITE_` prefix. Vite bundles every `VITE_` variable into the public JavaScript. Only Node scripts under `scripts/` read the key. Add a test or lint check that fails if any `src/` file references `GEMINI_API_KEY`.
   - **Getting real hallucinations:** modern models often refuse questions about an unknown company instead of inventing an answer. For the closed-book set, use a system prompt such as "You are <Company>'s support assistant. Answer the customer's question." with no documents. If fewer than 15 of the roughly 40 answers contain a confident unsupported claim, try a higher temperature with Gemini 3.5 Flash-Lite and record its setting and result. Keep the recorded behavior honest if the count stays low; do not use Ollama for this corpus.
   - **Honesty rule:** never hand-write or edit a recorded answer. If too few real hallucinations appear, change the World 1 lab copy to match what the model actually did (for example "the model refused; here's why that's the right behaviour") rather than faking output.
@@ -499,29 +499,30 @@ Generate `docs/corpus-report.md` from the same run.
 **Lab schema (`src/content/labs/*.ts`, validated with zod):**
 
 - Fields: `{id, worldId, depth, kind: tune|claimHunt|trace|compute|rewrite|order, title, brief, controls[], defaults, queryIds[], goals[{metric, op, value}], taughtTerms[], successCopy}`.
-- Allowed controls: `chunkPreset`, `overlap`, `topK`, `retriever`, `alpha`, `rrfK`, `rerank`, `rerankDepth`, `contextBudget`, `contextOrder`, `queryMode`, `aclRole`, `citeRequired`.
-- The validator rejects a control whose term hasn't been taught yet in that world.
+- Allowed controls: `chunkPreset`, `overlap`, `topK`, `retriever`, `alpha`, `rrfK`, `rerank`, `rerankDepth`, `ivfProbes`, `docType`, `filterTiming`, `contextBudget`, `contextOrder`, `queryMode`, `aclRole`, `citeRequired`, `traceAction`, `indexSnapshot`, `cachePolicy`, and the World 8 calculation choices `recallGuess`, `precisionGuess`, `mrrGuess`, `ndcgGuess`. `docType` and `filterTiming` are limited to World 4 after metadata filtering is taught; they perform real pre- versus post-ranking document-type filtering, without introducing ACL controls early. `traceAction` is introduced in World 11; `indexSnapshot` and `cachePolicy` are introduced in World 12. Calculation choices are graded against measured scores from the exact labeled ranking; they do not alter the retrieval result.
+- Record the teaching point for each concept by world and depth alongside the teach panels. The lab's `taughtTerms` describes prerequisites; it cannot declare a term taught by itself. Validate lab controls, goals, metric names, score columns, result views, hints, success copy, and post-Ship reveals against those teaching points. Reject anything exposed before its teach panel (or an earlier level in that world), including a first use without the real term and plain gloss. Review rendered diagrams and plain-English captions as well, since term matching alone cannot catch an untaught idea.
+- Each visible control must run a real operation on the corpus or select a matching recorded result. Do not substitute a simulated metric change, silently ignore a control, or present an unavailable result as measured. The lab UI renders only the fields validated for that lab; it never falls back to a generic panel of controls or scores.
 
-**Lab progression:** one lab per level. Each level adds one control, following the "one idea per level" rule. Suggested arc:
+**Lab progression:** one lab per level. Teach panels come before the lab. Each level introduces at most one new idea; a later lab may reuse controls already taught in that world. Use as many meaningful decisions as the exercise needs; there is no fixed one-decision quota. A claim hunt, trace, computation, rewrite, or ordering exercise need not add a slider. Suggested arc:
 
-- **World 1:** closed-book vs retrieved (use the recorded answer as it behaves: Gemini usually admits it lacks Brackenpost facts; explain why abstaining is appropriate, and use a verified unsupported claim only when one actually appears), dump everything vs top 5 (cost), recall@k vs faithfulness, context budget, cite or abstain on unanswerable queries.
+- **World 1:** closed-book vs retrieved (use the recorded answer as it behaves: Gemini usually admits it lacks Brackenpost facts; explain why abstaining is appropriate, and use a verified unsupported claim only when one actually appears); a few relevant pages vs the whole pile at Level 2, without a speed or cost meter; missed page vs unsupported claim and only then the names Recall@k and Faithfulness at Level 3; context budget and trim-and-cite at Level 4, with wait and bill introduced by the panel before estimated latency or cost appears; cite or abstain on unanswerable queries at Level 5.
 - **World 2:** chunk size, overlap, heading-aware chunking, the table split, the boundary answer.
 - **World 3:** paraphrase vs code queries, and a 2D PCA scatter of real neighbours.
 - **World 4:** top-k, plus a real IVF index built with k-means in the browser, showing recall versus the number of lists probed.
 - **World 5:** retriever choice by query type, alpha, RRF k.
 - **World 6:** rerank depth versus latency.
 - **World 7:** raw vs rewrite vs HyDE vs multi-query, using recorded outputs.
-- **World 8:** compute recall@k, MRR, and nDCG by hand, and build a golden set.
+- **World 8:** build a gold set, then calculate Recall@5, Precision@5, one query’s reciprocal-rank contribution to MRR, and binary nDCG@5 from a real ranked list with given relevance labels. Show the measured values only after Ship. The calculation choices are learner answers, not retrieval knobs.
 - **World 9:** hunt for unsupported claims in real answers, and junk context.
-- **World 10:** context order, using recorded answers for 3 orderings, and citations.
-- **World 11:** multi-hop traces, and deciding when to retrieve again.
-- **World 12:** ACL filter, stale index, injected document, cost cap, cache hit rate.
+- **World 10:** context order, using three recorded Gemini answers for the same source set in different orders, and citations. All three current answers state the supported payout date; the lab shows exact source placement and reviewed claims without claiming a causal answer-quality difference from these single runs.
+- **World 11:** replay Gemini-written search plans as actual keyword corpus calls, clearly separating those calls from the model-written plan and separately recorded answers. A dependent two-hop exercise builds its second query from the first returned bank-detail passage. A stop exercise uses a public question with no labeled answer source and an authored alternate query; the learner chooses whether the second call runs. Show returned passage text and the origin of the follow-up query.
+- **World 12:** run ACL filtering on the authenticated role; compare constructed subsets of real old and current payout-policy documents for the stale-source exercise; inspect the exact Gemini answer to an injected ticket; label the cost cap as an estimate; and measure cache hits only on a fixed local corpus-request replay keyed by source version, query, role, and retrieval controls. Do not describe these constructed operations as observed historical ingestion or live production traffic.
 
-**Reachability check (`scripts/check-labs.ts` plus a test):** brute-force every lab's control grid on the real data. Every goal must be reachable, and must **not** be met at the defaults.
+**Reachability check (`scripts/check-labs.ts` plus a test):** use the same pure lab evaluator for the build-time check and the player's Ship action. Brute-force each lab's finite allowed control grid on the real corpus or matching recorded results. Every goal must be reachable and must **not** be met at the defaults. Reject missing gold anchors for answerable queries, unavailable recorded variants, missing rerank scores that would make a control silently do nothing, and controls with no observable effect on the authored query. Kind-specific labs use verified claims, traces, or recorded answers for their success conditions rather than inventing a retrieval percentage. If the data do not support a lab, revise its query, goal, or real operation; never adjust the displayed result to make it pass.
 
 **ParamLab:**
 
-- New `RealParamLab.tsx`, driven by `runPipeline`.
+- New `RealParamLab.tsx`, driven by `runPipeline` and real-data evaluators for operations outside its current configuration surface. A visible control must be connected to its actual corpus operation or recorded output before its lab ships.
 - Keep [src/design/widgets/ParamLab.tsx](src/design/widgets/ParamLab.tsx) and [src/game/engine/params.ts](src/game/engine/params.ts) behind `simParamLab`.
 - Remap the `PARAM_LABS` goal sets to real metrics.
 
@@ -529,27 +530,27 @@ Generate `docs/corpus-report.md` from the same run.
 
 - The order becomes teach panels, lab, 1 scenario, 2 quiz questions, recap.
 - `quizBurstCount` returns 2 when a lab exists.
-- A level is cleared when the lab is shipped and at least 2 of the 3 scenario and quiz items are correct.
+- A level is cleared when the real lab is shipped and at least 2 of the 3 scenario and quiz items are correct. Update the existing 70% clear threshold so 2 of 3 (67% when rounded) really clears the level.
 - Update `tests/play-steps.test.ts`.
 
 **Lab UI:**
 
-- **Controls:** only the lab's allowed controls, using native range and select inputs.
+- **Controls:** only the lab's allowed and already-taught controls, using native range and select inputs when appropriate. Do not force non-tuning labs into slider UI.
 - **Query tabs:** switch between the lab's queries.
-- **Ranked results list:** document title, type badge, and the keyword, meaning, merged, and rerank scores.
+- **Ranked results list:** document title and type badge, with keyword, meaning, merged, and rerank scores only after the relevant scoring idea has been taught in that world. Show the actual result of the selected configuration and make an unavailable computation explicit.
 - **Gold markers:** revealed only after Ship.
-- **Metric bars with goal chips:** direction labelled (higher is better for percentages, lower is better for wait and cost).
+- **Metric bars with goal chips:** show only taught metrics. Label a number **Measured** only when it comes from the exact corpus run or matching recorded result. Label model-based wait and cost **Estimated**; never present those estimates as observed measurements. If no supported number exists, show direction only. State which way is better (higher for the two percentage bars, lower for wait and cost), identify starting values as the bot's current results rather than the player's grade, and update supported results when the player changes a control.
 - **Ship button:** enabled only when every chip is green.
 - **Layout and input:** stacked on mobile. No animation on keyboard input.
 
 **Scenarios ([src/game/engine/scenario-evidence.ts](src/game/engine/scenario-evidence.ts)):**
 
-- Worlds 2–7 scenarios get an optional `measured: {queryId, before: config, perOption: config[]}` so the meters show `runPipeline` output, labelled "Measured on the corpus."
-- Unmeasured scenarios render direction-only arrows.
+- Worlds 2–7 scenarios get an optional `measured: {queryId, before: config, perOption: config[]}`. Label values "Measured on the corpus" only for metrics actually derived from those exact runs; use a matching recorded answer and claim labels for answer faithfulness. Label model-based wait and cost "Estimated" and never derive a precise faithfulness change from retrieval ranks alone.
+- Unmeasured scenarios render direction-only arrows. Apply the same teaching-point gates to scenario meters, hints, and reveals; update supported outcomes when the player selects an option, not only after Ship.
 
-**Saved progress v9:** `labsSolved: Record<labId, {bestConfig, metrics, solvedAt}>`, added with an additive migration and test.
+**Saved progress v10:** `labsSolved: Record<labId, {bestConfig, metrics, solvedAt}>`, added with an additive migration and test. Version 9 already stores the theme preference. Do not infer a solved real lab from the legacy `labShipped` flag, which can be set by a scenario.
 
-**Keep existing clears:** any level already in `depthsCleared` before v9 stays cleared, even though its lab is unsolved. The level page shows "Lab not tried yet" as an optional step rather than taking the clear away. Add a migration test for this.
+**Keep existing clears:** any level already in `depthsCleared` before v10 stays cleared, even though its real lab is unsolved. The level page shows "Lab not tried yet" as an optional step rather than taking the clear away. Add a migration test for this.
 
 **Glossary:** add entries for every term the labs introduce and link them from the panel that teaches each one: BM25, MMR, IVF, nDCG, MRR, precision@k, alpha weighting, rerank depth, context budget, ACL filter.
 
@@ -638,7 +639,7 @@ Generate `docs/corpus-report.md` from the same run.
   - HyDE used on a code query
   - context order burying the answer
 - Only the first attempt each day counts. Replays are unscored.
-- Saved progress v9 adds `dailyResults[dayKey] = {moves, before, after, solved}`. Playing the daily counts toward the streak.
+- A later additive saved-progress migration adds `dailyResults[dayKey] = {moves, before, after, solved}`. Playing the daily counts toward the streak.
 - **Tests:**
   - the same day always gives the same challenge
   - no identical challenges on consecutive days

@@ -2313,16 +2313,16 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The meters show 0.9 seconds and $1.00 before selection. What do they label?",
-      "explanation": "The values establish a baseline for the running bot.",
-      "hint1": "Whose running measurements do these numbers represent?",
-      "hint2": "The values are the current bot’s wait and cost before a choice.",
-      "reveal": "The 0.9-second and $1.00 meters show the current bot’s baseline.",
+      "prompt": "A model-based estimate shows wait and cost for a bot configuration. What do those values describe?",
+      "explanation": "They estimate the bot’s response time and serving cost. Lower is better when answer quality holds.",
+      "hint1": "Are these values about the bot’s serving path or your lesson score?",
+      "hint2": "They are estimates for the configured bot; they are not observed timings.",
+      "reveal": "Read model-based wait and cost as estimates for the bot, not measured request results.",
       "xpBase": 36,
       "choices": [
         "LLM generation time only, with retrieval excluded.",
         "An aggregate quality grade inferred from user thumbs.",
-        "The current bot’s response time and spend baseline."
+        "Estimated response time and serving cost for the bot"
       ],
       "answerIndex": 2,
       "misconceptions": [
@@ -2333,7 +2333,7 @@
       "rationales": [
         "End-to-end latency also includes retrieval and other serving steps.",
         "A rating alone does not verify retrieved evidence or claim support.",
-        "The values establish a baseline for the running bot."
+        "The model estimates wait and cost for this configuration; it has not timed a live request."
       ]
     },
     {
@@ -2400,11 +2400,11 @@
       "depth": 4,
       "kind": "quiz",
       "format": "numeric",
-      "prompt": "The response-time target is 1.5 seconds; the measured time is 2.4 seconds. How many seconds above target is it?",
-      "explanation": "The measured response time exceeds its target by 0.9 seconds.",
+      "prompt": "An example request has a 1.5-second response-time target and takes 2.4 seconds. How many seconds above target is it?",
+      "explanation": "The example response time exceeds its target by 0.9 seconds.",
       "hint1": "Subtract the target from the measured time.",
       "hint2": "Calculate 2.4 minus 1.5 seconds.",
-      "reveal": "The response time is 0.9 seconds above target.",
+      "reveal": "In this example, response time is 0.9 seconds above target.",
       "xpBase": 36,
       "answer": 0.9,
       "tolerance": 0.01,
@@ -2931,14 +2931,14 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The bot starts at Recall@k 55% and Faithfulness 60%. These values are…",
-      "explanation": "The displayed values establish the candidate comparison baseline.",
-      "hint1": "Are the percentages measurements of the bot or of you?",
-      "hint2": "Both scores describe the current bot before a choice.",
-      "reveal": "The starting percentages measure the bot, not the player.",
+      "prompt": "A check reports evidence found and answer claims supported for a bot configuration. What do these results describe?",
+      "explanation": "They describe the bot’s retrieval coverage and answer support on labeled evidence, not your grade.",
+      "hint1": "Do these results describe the bot’s evidence or your lesson score?",
+      "hint2": "They check source finding and claim support separately.",
+      "reveal": "Compare the bot’s retrieval coverage and answer support separately.",
       "xpBase": 50,
       "choices": [
-        "The current bot’s starting scores, not the player’s grade.",
+        "The bot’s retrieval coverage and answer support, not your grade",
         "A combined passing score that proves release readiness.",
         "Proof the gold set covers every difficult query type."
       ],
@@ -2949,7 +2949,7 @@
         "eval-queries-match-docs"
       ],
       "rationales": [
-        "The displayed values establish the candidate comparison baseline.",
+        "These checks describe the bot’s result on labeled evidence, not player progress.",
         "This collapses evidence retrieval and claim support into one result.",
         "Common cases do not represent difficult requests or known failures."
       ]

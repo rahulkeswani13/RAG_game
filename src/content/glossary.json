@@ -50,7 +50,7 @@
     "longDef": "A citation identifies the source document or chunk behind a claim. It lets a reader verify the claim and spot a mismatch between the answer and its evidence.",
     "firstIntroduced": {
       "worldId": "rag-basics",
-      "depth": 2
+      "depth": 4
     },
     "related": [
       "faithfulness"
@@ -63,7 +63,7 @@
     "longDef": "A language model may generate plausible details absent from its context. RAG reduces this risk only when retrieval returns useful evidence and the response stays grounded in it.",
     "firstIntroduced": {
       "worldId": "rag-basics",
-      "depth": 1
+      "depth": 3
     },
     "related": [
       "faithfulness"
@@ -104,7 +104,7 @@
     "longDef": "A request can include the query, system instructions, retrieved context, and generated tokens. The context window limits their combined size; text beyond the limit cannot inform the answer.",
     "firstIntroduced": {
       "worldId": "rag-basics",
-      "depth": 3
+      "depth": 5
     },
     "related": [
       "top-k"
@@ -116,8 +116,8 @@
     "shortDef": "The k highest-ranked candidates retained from a retrieval result list.",
     "longDef": "After retrieval ranks candidates, top-k selects the first k results. Increasing k can improve recall, but it may add irrelevant context, latency, and cost.",
     "firstIntroduced": {
-      "worldId": "rag-basics",
-      "depth": 2
+      "worldId": "vector-search",
+      "depth": 1
     },
     "related": [
       "retrieval",
@@ -323,6 +323,30 @@
     ]
   },
   {
+    "tag": "precision@k",
+    "term": "Precision@k",
+    "shortDef": "The share of the first k retrieved results labeled relevant to the query.",
+    "longDef": "Count relevant results in the first k ranks, then divide by k. Precision@k describes how much of that shortlist is useful; it does not show how many relevant results were missed outside it.",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
+    "related": ["context-precision", "retrieval"]
+  },
+  {
+    "tag": "mrr",
+    "term": "MRR",
+    "shortDef": "Mean reciprocal rank averages 1 divided by the first relevant result's rank across queries.",
+    "longDef": "For each query, find the first labeled relevant result and take 1 divided by its rank; use 0 when none appears. Mean reciprocal rank is the average of those values across the query set.",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
+    "related": ["retrieval", "ndcg"]
+  },
+  {
+    "tag": "ndcg",
+    "term": "nDCG",
+    "shortDef": "Normalized discounted cumulative gain rewards relevant results more when they rank higher.",
+    "longDef": "Give each relevant result a gain reduced by its rank, sum gains through k, then divide by the gain of an ideal ordering. With binary relevance, one common discount is 1/log2(rank + 1).",
+    "firstIntroduced": { "worldId": "eval-metrics", "depth": 3 },
+    "related": ["mrr", "retrieval"]
+  },
+  {
     "tag": "hyde",
     "term": "HyDE",
     "shortDef": "Hypothetical Document Embeddings (HyDE) uses generated text to find semantically related documents.",
@@ -422,10 +446,66 @@
     "longDef": "An index stores information that helps a retrieval method avoid scanning every record. Keyword and vector indexes use different structures and need refreshes when source documents change.",
     "firstIntroduced": {
       "worldId": "rag-basics",
-      "depth": 3
+      "depth": 5
     },
     "related": [
       "vector-search"
     ]
+  },
+  {
+    "tag": "context budget",
+    "term": "Context budget",
+    "shortDef": "The amount of retrieved text available for one model request after space for the query and instructions is reserved.",
+    "longDef": "A context budget limits how much retrieved evidence enters a model request. Keep passages needed for the query and preserve their source identifiers; trimming too far can remove the answer.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 4 },
+    "related": ["context-window", "citation"]
+  },
+  {
+    "tag": "abstention",
+    "term": "Abstention",
+    "shortDef": "Declining to answer a factual question when the available evidence does not support a reliable answer.",
+    "longDef": "A RAG assistant should abstain from an unsupported claim when retrieval returns no relevant source or the available passage leaves the answer uncertain. It can state the gap or ask for a source.",
+    "firstIntroduced": { "worldId": "rag-basics", "depth": 5 },
+    "related": ["citation", "faithfulness"]
+  },
+  {
+    "tag": "ivf",
+    "term": "IVF",
+    "shortDef": "Inverted file (IVF) search groups vectors into clusters and probes selected groups for nearby results.",
+    "longDef": "An IVF index partitions stored vectors into clusters. A query probes some clusters, reducing comparisons but potentially missing true nearest neighbors when too few groups are searched.",
+    "firstIntroduced": { "worldId": "vector-search", "depth": 5 },
+    "related": ["vector-search", "ann"]
+  },
+  {
+    "tag": "alpha weighting",
+    "term": "Alpha weighting",
+    "shortDef": "A weight that sets how much vector versus keyword rank contributes to a hybrid result.",
+    "longDef": "In weighted RRF, alpha sets the vector contribution while 1 minus alpha sets the keyword contribution. Tune the mix against labeled query types; no single value wins every query.",
+    "firstIntroduced": { "worldId": "hybrid-rrf", "depth": 3 },
+    "related": ["hybrid", "rrf", "bm25"]
+  },
+  {
+    "tag": "rerank depth",
+    "term": "Rerank depth",
+    "shortDef": "The number of retrieved candidates passed to a second scorer for reranking.",
+    "longDef": "A larger rerank depth gives a cross-encoder more candidates to reorder, but scoring more query–chunk pairs adds work. The depth cannot recover evidence absent from initial retrieval.",
+    "firstIntroduced": { "worldId": "reranking", "depth": 3 },
+    "related": ["rerank", "cross-encoder"]
+  },
+  {
+    "tag": "acl filter",
+    "term": "ACL filter",
+    "shortDef": "A retrieval filter that excludes documents the authenticated caller is not allowed to read.",
+    "longDef": "An access control list (ACL) names who may read a document. Apply its filter before ranking so restricted text never enters the candidate list or generation context for an unauthorized caller.",
+    "firstIntroduced": { "worldId": "production", "depth": 3 },
+    "related": ["retrieval", "production"]
+  },
+  {
+    "tag": "mmr",
+    "term": "MMR",
+    "shortDef": "Maximal marginal relevance balances query relevance and novelty when selecting results.",
+    "longDef": "At each selection step, MMR favors a chunk that matches the query while penalizing similarity to chunks already selected. It can reduce duplicate context, but may drop useful evidence if diversity is weighted too strongly.",
+    "firstIntroduced": { "worldId": "context-eng", "depth": 5 },
+    "related": ["context-eng", "rerank"]
   }
 ]

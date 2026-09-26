@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estimateCost } from '../../src/game/engine/retrieval/cost'
+import { COST_MODEL, estimateCost } from '../../src/game/engine/retrieval/cost'
 
 describe('estimateCost', () => {
   it('estimates latency and usd from prompt, completion, and retrieved tokens', () => {
@@ -18,5 +18,13 @@ describe('estimateCost', () => {
     })
     expect(estimate.latencyMs).toBe(50)
     expect(estimate.costUsd).toBe(0)
+  })
+
+  it('includes transparent estimated work for reranked query-document pairs', () => {
+    const base = estimateCost({ promptTokens: 100, completionTokens: 10, retrievedTokens: 50 })
+    const reranked = estimateCost({ promptTokens: 100, completionTokens: 10, retrievedTokens: 50, rerankPairs: 5 })
+
+    expect(reranked.latencyMs - base.latencyMs).toBe(COST_MODEL.msPerRerankPair * 5)
+    expect(reranked.costUsd - base.costUsd).toBeCloseTo((5 / 1000) * COST_MODEL.usdPerThousandRerankPairs, 12)
   })
 })

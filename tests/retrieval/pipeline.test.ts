@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { filterByAcl } from '../../src/game/engine/retrieval/acl'
 import { bm25Score } from '../../src/game/engine/retrieval/bm25'
 import { FIXTURE_DOCUMENTS } from '../../src/game/engine/retrieval/fixture'
-import { runPipeline } from '../../src/game/engine/retrieval/pipeline'
+import { runPipeline, runPipelineDetailed } from '../../src/game/engine/retrieval/pipeline'
 import type { PipelineConfig, PipelineQuery } from '../../src/game/engine/retrieval/types'
 
 const PARAMS = { k1: 1.2, b: 0.75 }
@@ -95,6 +95,44 @@ describe('runPipeline', () => {
     expect(result.reranked).toBe(true)
     expect(result.hits.map((hit) => hit.id)).toEqual(['runbook-err', 'faq-error', 'pricing'])
     expect(result.hits[0]?.score).toBe(1)
+  })
+
+  it('reranks the configured candidate depth before returning topK', () => {
+    const result = runPipeline(config({ retriever: 'hybrid', topK: 1, rerankDepth: 3, rerank: true }), codeQuery, {
+      documents: FIXTURE_DOCUMENTS,
+      rerankScores: {
+        'q-err-2041': { 'runbook-err': 0, pricing: 1, 'faq-error': 0 },
+      },
+    })
+    expect(result.reranked).toBe(true)
+    expect(result.hits).toHaveLength(1)
+    expect(result.hits[0]?.id).toBe('pricing')
+  })
+
+  it('reports an unavailable rerank depth when one candidate score is missing', () => {
+    const result = runPipeline(config({ topK: 1, rerankDepth: 3, rerank: true }), codeQuery, {
+      documents: FIXTURE_DOCUMENTS,
+      rerankScores: {
+        'q-err-2041': { 'runbook-err': 0.1, 'faq-error': 0.9 },
+      },
+    })
+    expect(result.reranked).toBe(false)
+    expect(result.rerankStatus).toBe('unavailable')
+    expect(result.hits[0]?.id).toBe('runbook-err')
+  })
+
+  it('exposes only the score components computed by the selected retrieval run', () => {
+    const result = runPipelineDetailed(config({ retriever: 'hybrid', topK: 3 }), codeQuery, {
+      documents: FIXTURE_DOCUMENTS,
+    })
+    expect(result.availableScores).toEqual(['keyword', 'meaning', 'merged'])
+    expect(result.hits[0]).toMatchObject({
+      id: 'runbook-err',
+      keywordScore: expect.any(Number),
+      meaningScore: expect.any(Number),
+      mergedScore: expect.any(Number),
+    })
+    expect(result.hits[0]).not.toHaveProperty('rerankScore')
   })
 
   it('lets alpha 0 follow keyword order and alpha 1 follow dense order', () => {

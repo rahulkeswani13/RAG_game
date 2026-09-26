@@ -56,7 +56,7 @@ describe('build-time corpus contracts', () => {
           id: 'multi-1',
           task: 'multi_query',
           queryId: 'q-1',
-          output: { text: 'creator payment timing', items: ['when do creators get paid?', 'payout cadence'] },
+          output: { text: '{"items":["when do creators get paid?","payout cadence"]}', items: ['when do creators get paid?', 'payout cadence'] },
           provenance: { ...provenance, promptTemplateId: 'multi-query-v1' },
         },
         {
@@ -94,9 +94,8 @@ describe('build-time corpus contracts', () => {
           task: 'multi_query',
           queryId: 'q-1',
           outputs: [
-            { itemIndex: 0, text: 'creator payment timing' },
-            { itemIndex: 1, text: 'when do creators get paid?' },
-            { itemIndex: 2, text: 'payout cadence' },
+            { itemIndex: 0, text: 'when do creators get paid?' },
+            { itemIndex: 1, text: 'payout cadence' },
           ],
           provenance: { ...provenance, promptTemplateId: 'multi-query-v1' },
         },

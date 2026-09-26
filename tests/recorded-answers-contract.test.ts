@@ -3,11 +3,14 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { RecordedAnswersFile } from '../scripts/data/llm/types'
 
-describe('Phase 4 model recordings', () => {
-  it('contains the full planned set with usable structured expansions and provenance', async () => {
+describe('Phase 4 and 5 model recordings', () => {
+  it('contains the full planned set and three context orders with Gemini provenance', async () => {
     const file = JSON.parse(await readFile(resolve('corpus/recorded-answers.json'), 'utf8')) as RecordedAnswersFile
     expect(file.schemaVersion).toBe(1)
-    expect(file.records).toHaveLength(144)
+    expect(file.records).toHaveLength(147)
+    expect(file.records.filter((record) => record.input.contextOrderVariant).map((record) => record.input.contextOrderVariant).sort()).toEqual([
+      'eligibility_first', 'policy_first', 'schedule_first',
+    ])
 
     for (const record of file.records) {
       expect(record.output.text.trim(), record.id).not.toBe('')

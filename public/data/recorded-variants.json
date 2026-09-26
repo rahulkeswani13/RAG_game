@@ -616,18 +616,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"What is the definition of ERR-2041?\",\"Can you explain the meaning of error ERR-2041?\",\"What does the code ERR-2041 stand for?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "What is the definition of ERR-2041?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "Can you explain the meaning of error ERR-2041?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "What does the code ERR-2041 stand for?"
         }
       ],
@@ -647,18 +643,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"how are users compensated for their posts?\", \"what is the payment process for creating posts?\", \"how do individuals earn money from posts?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "how are users compensated for their posts?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "what is the payment process for creating posts?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "how do individuals earn money from posts?"
         }
       ],
@@ -678,18 +670,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"With 520 followers, an account age of 100 days, and 12 originals posted this month, when are approved balances sent?\", \"If approved, what is the payment schedule for balances given that I have 520 followers, my account is 100 days old, and I posted 12 originals this month?\", \"When do I receive my balance payouts upon approval, assuming I have 520 followers, my account is 100 days old, and I posted 12 originals this month?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "With 520 followers, an account age of 100 days, and 12 originals posted this month, when are approved balances sent?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "If approved, what is the payment schedule for balances given that I have 520 followers, my account is 100 days old, and I posted 12 originals this month?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "When do I receive my balance payouts upon approval, assuming I have 520 followers, my account is 100 days old, and I posted 12 originals this month?"
         }
       ],
@@ -709,18 +697,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"Which feature is currently being evaluated for a future quarter?\", \"What upcoming feature is under evaluation for a future quarter?\", \"Can you tell me which feature is being evaluated for a future quarter?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "Which feature is currently being evaluated for a future quarter?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "What upcoming feature is under evaluation for a future quarter?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "Can you tell me which feature is being evaluated for a future quarter?"
         }
       ],
@@ -740,18 +724,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"Is it possible for Brackenpost to export a draft straight to a calendar invitation file?\", \"Can I export a draft directly as a calendar invitation file using Brackenpost?\", \"Does Brackenpost support exporting a draft directly as a calendar invitation file?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "Is it possible for Brackenpost to export a draft straight to a calendar invitation file?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "Can I export a draft directly as a calendar invitation file using Brackenpost?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "Does Brackenpost support exporting a draft directly as a calendar invitation file?"
         }
       ],
@@ -771,18 +751,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"How can I resolve ERR-4017?\",\"What steps do I need to take for ERR-4017?\",\"What should my course of action be regarding ERR-4017?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "How can I resolve ERR-4017?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "What steps do I need to take for ERR-4017?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "What should my course of action be regarding ERR-4017?"
         }
       ],
@@ -802,18 +778,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"what requirements must my profile meet to start earning?\", \"what does my account need to have set up before it can earn money?\", \"what are the prerequisites for my profile to begin earning?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "what requirements must my profile meet to start earning?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "what does my account need to have set up before it can earn money?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "what are the prerequisites for my profile to begin earning?"
         }
       ],
@@ -833,18 +805,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"Is having cleared $30 alongside meeting the age, follower, and post requirements sufficient to qualify for a transfer?\", \"Do I qualify for a transfer with $30 cleared since I already satisfy the follower, age, and post requirements?\", \"Will $30 cleared be enough for me to be eligible for a transfer, given that I meet the post, age, and follower requirements?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "Is having cleared $30 alongside meeting the age, follower, and post requirements sufficient to qualify for a transfer?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "Do I qualify for a transfer with $30 cleared since I already satisfy the follower, age, and post requirements?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "Will $30 cleared be enough for me to be eligible for a transfer, given that I meet the post, age, and follower requirements?"
         }
       ],
@@ -864,18 +832,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"What permissions must be granted prior to running a production user-data lookup?\", \"Which authorizations are necessary before executing a user-data lookup in production?\", \"What clearance is needed ahead of a production user-data lookup?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "What permissions must be granted prior to running a production user-data lookup?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "Which authorizations are necessary before executing a user-data lookup in production?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "What clearance is needed ahead of a production user-data lookup?"
         }
       ],
@@ -895,18 +859,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\n  \"items\": [\n    \"Is it possible to start a private direct message thread on Brackenpost?\",\n    \"Can I create a private DM conversation in Brackenpost?\",\n    \"Are users able to make a private direct message on Brackenpost?\"\n  ]\n}"
-        },
-        {
-          "itemIndex": 1,
           "text": "Is it possible to start a private direct message thread on Brackenpost?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "Can I create a private DM conversation in Brackenpost?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "Are users able to make a private direct message on Brackenpost?"
         }
       ],
@@ -926,18 +886,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"What is the cause of error ERR-4092?\",\"Could you explain why ERR-4092 happened?\",\"What does getting ERR-4092 mean?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "What is the cause of error ERR-4092?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "Could you explain why ERR-4092 happened?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "What does getting ERR-4092 mean?"
         }
       ],
@@ -957,18 +913,14 @@
       "outputs": [
         {
           "itemIndex": 0,
-          "text": "{\"items\":[\"when should i expect the money to land?\",\"at what time will the funds be deposited?\",\"how long until the money arrives in my account?\"]}"
-        },
-        {
-          "itemIndex": 1,
           "text": "when should i expect the money to land?"
         },
         {
-          "itemIndex": 2,
+          "itemIndex": 1,
           "text": "at what time will the funds be deposited?"
         },
         {
-          "itemIndex": 3,
+          "itemIndex": 2,
           "text": "how long until the money arrives in my account?"
         }
       ],

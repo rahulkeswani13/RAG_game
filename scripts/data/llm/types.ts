@@ -45,6 +45,8 @@ export interface ContextDocument {
 export interface RecordInput {
   query: string
   context?: ContextDocument[]
+  /** Stable label for an intentionally permuted context-order experiment. */
+  contextOrderVariant?: string
   badContextType?: 'stale' | 'junk' | 'restricted'
   userRole?: string
 }

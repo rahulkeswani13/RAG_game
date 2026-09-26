@@ -1,64 +1,90 @@
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
-import { findPassingParams, paramLabFor } from '../../src/game/engine/params'
+import { getLab } from '../../src/content/labs'
 
-export async function setRange(page: Page, label: string, value: number) {
-  const el = page.getByLabel(label)
-  await el.evaluate((input, v) => {
-    const node = input as HTMLInputElement
-    const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')
-    proto?.set?.call(node, String(v))
-    node.dispatchEvent(new Event('input', { bubbles: true }))
-    node.dispatchEvent(new Event('change', { bubbles: true }))
-  }, value)
-}
-
-/** Drive the ParamLab sliders to a known-passing config so Ship unlocks. */
-export async function meetParamLab(page: Page, worldId: string, depth: number) {
-  await page.getByText(/tune the pipeline/i).waitFor()
-  const lab = paramLabFor(worldId, depth)
-  if (!lab) throw new Error(`no param lab for ${worldId} d${depth}`)
-  const hit = findPassingParams(lab)
-  if (!hit) throw new Error(`no passing config for ${worldId} d${depth}`)
-  await setRange(page, 'chunk size in characters', hit.chunkSize)
-  await setRange(page, 'top k passages retrieved', hit.topK)
-  await setRange(page, 'chunk overlap percent', hit.overlap)
-  await setRange(page, 'hybrid lexical mix', hit.hybrid)
-  const rerank = page.getByLabel('toggle reranker')
-  if ((await rerank.isChecked()) !== hit.rerank) await rerank.click()
-}
-
-/** Click through sandbox/explain until the param lab or the scenario. */
-export async function skipLearnPreamble(page: Page) {
-  for (let i = 0; i < 8; i++) {
-    if (await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)) return 'paramlab'
-    if (await page.getByText(/scenario challenge/i).first().isVisible().catch(() => false)) return 'scenario'
-    const btn = page.getByRole('button', { name: /Continue|To the scenario|I've got it/ })
-    if (await btn.isEnabled().catch(() => false)) {
-      await btn.click()
-      continue
-    }
-    break
+async function chooseLabOption(page: Page, label: string, optionIndex: number): Promise<void> {
+  const control = page.getByLabel(label, { exact: true })
+  const tagName = await control.evaluate((node) => node.tagName.toLowerCase())
+  if (tagName === 'select') {
+    await control.selectOption({ index: optionIndex })
+    return
   }
-  return 'unknown'
+
+  await control.focus()
+  await control.press('Home')
+  for (let index = 0; index < optionIndex; index++) await control.press('ArrowRight')
 }
 
-/** Skip optional sandbox, Ship the lab if present, Continue through explain panels to the scenario. */
-export async function advanceLearnToScenario(page: Page, worldId: string, depth: number) {
-  const where = await skipLearnPreamble(page)
-  if (where === 'paramlab' || await page.getByText(/tune the pipeline/i).isVisible().catch(() => false)) {
-    await meetParamLab(page, worldId, depth)
-    const ship = page.getByRole('button', { name: /^Ship$/ })
-    await expect(ship).toBeEnabled({ timeout: 5000 })
+export async function enterWorld8RankingScores(page: Page): Promise<void> {
+  await page.getByLabel('Recall@5', { exact: true }).selectOption({ label: '1.00' })
+  await page.getByLabel('Precision@5', { exact: true }).selectOption({ label: '0.40' })
+  await page.getByLabel('Reciprocal rank for this query', { exact: true }).selectOption({ label: '0.50' })
+  await page.getByLabel('Binary nDCG@5', { exact: true }).selectOption({ label: '0.62' })
+}
+
+/** Ship a passing finite authored configuration through the actual lab controls. */
+export async function meetRealLab(page: Page, worldId: string, depth: number): Promise<void> {
+  const lab = getLab(worldId, depth)
+  if (!lab) throw new Error(`No authored real-data lab for ${worldId} d${depth}`)
+
+  const start = page.getByRole('button', { name: 'Start the lab', exact: true })
+  if (await start.isVisible().catch(() => false)) await start.click()
+
+  if (lab.id === 'eval-metrics.d3.lab') {
+    await enterWorld8RankingScores(page)
+    const ship = page.getByRole('button', { name: 'Ship', exact: true })
+    await expect(ship).toBeEnabled()
     await ship.click()
+    return
   }
-  for (let i = 0; i < 6; i++) {
+
+  const combinations: number[][] = []
+  const buildCombinations = (prefix: number[], position: number) => {
+    if (position === lab.controls.length) {
+      if (combinations.length < 128) combinations.push(prefix)
+      return
+    }
+    const control = lab.controls[position]
+    if (!control) return
+    for (let optionIndex = 0; optionIndex < control.options.length && combinations.length < 128; optionIndex++) {
+      buildCombinations([...prefix, optionIndex], position + 1)
+    }
+  }
+  buildCombinations([], 0)
+  if (combinations.length === 0) combinations.push([])
+
+  const ship = page.getByRole('button', { name: 'Ship', exact: true })
+  for (const combination of combinations) {
+    for (const [controlIndex, control] of lab.controls.entries()) {
+      const optionIndex = combination[controlIndex]
+      if (optionIndex !== undefined) await chooseLabOption(page, control.label, optionIndex)
+    }
+    const passes = await expect(ship).toBeEnabled({ timeout: 300 }).then(() => true).catch(() => false)
+    if (!passes) continue
+    await ship.click()
+    return
+  }
+
+  throw new Error(`No passing authored configuration found through controls for ${lab.id}`)
+}
+
+/** Continue through teach panels and ship the real lab before the scenario. */
+export async function advanceLearnToScenario(page: Page, worldId: string, depth: number): Promise<void> {
+  for (let i = 0; i < 8; i++) {
     if (await page.getByText(/scenario challenge/i).first().isVisible().catch(() => false)) return
-    const btn = page.getByRole('button', { name: /Continue →|To the scenario →/ })
-    if (await btn.isVisible().catch(() => false) && await btn.isEnabled().catch(() => false)) {
-      await btn.click()
+    const intro = page.getByText('Meet the company', { exact: true })
+    const realLab = page.getByText(/^Real-data lab ·/i)
+    if (await intro.isVisible().catch(() => false) || await realLab.isVisible().catch(() => false)) {
+      await meetRealLab(page, worldId, depth)
+      const continueButton = page.getByRole('button', { name: 'Continue →', exact: true })
+      await expect(continueButton).toBeVisible({ timeout: 5000 })
+      await continueButton.click()
       continue
     }
-    break
+
+    const next = page.getByRole('button', { name: /Continue →|To the lab →/ }).first()
+    if (!(await next.isVisible().catch(() => false))) break
+    await next.click()
   }
+  await expect(page.getByText(/scenario challenge/i).first()).toBeVisible({ timeout: 5000 })
 }

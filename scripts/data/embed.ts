@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { selectUsableVariantOutputs } from '../../src/game/data/recordedVariants.ts'
 import { env, pipeline } from '@huggingface/transformers'
 import {
   deduplicateByText,
@@ -82,6 +83,16 @@ export interface RecordedVariant {
 export interface RecordedVariantsFile {
   schemaVersion: 1
   variants: RecordedVariant[]
+}
+
+function variantOutputsFor(record: RecordedAnswer): RecordedVariantOutput[] {
+  const texts = record.task === 'multi_query'
+    ? record.output.items ?? []
+    : [record.output.text, ...(record.output.items ?? []), ...(record.output.steps ?? []).flatMap((step) => [step.query, step.answer])]
+  return selectUsableVariantOutputs({
+    task: record.task,
+    outputs: texts.map((text, itemIndex) => ({ itemIndex, text })),
+  })
 }
 
 interface TextSource extends Omit<VectorSource, 'vector'> {
@@ -180,8 +191,7 @@ export function buildRecordedVariants(records: readonly RecordedAnswer[]): Recor
   const variants: RecordedVariant[] = []
   for (const record of records) {
     if (record.task !== 'rewrite' && record.task !== 'hyde' && record.task !== 'multi_query') continue
-    const outputs = [record.output.text, ...(record.output.items ?? []), ...(record.output.steps ?? []).flatMap((step) => [step.query, step.answer])]
-      .map((text, itemIndex) => ({ itemIndex, text }))
+    const outputs = variantOutputsFor(record)
     variants.push({
       recordId: record.id,
       task: record.task,
@@ -247,8 +257,8 @@ function sourceTexts(
   for (const record of records) {
     if (record.task !== 'rewrite' && record.task !== 'hyde' && record.task !== 'multi_query') continue
     const kind = record.task
-    const outputs = [record.output.text, ...(record.output.items ?? []), ...(record.output.steps ?? []).flatMap((step) => [step.query, step.answer])]
-    for (const [itemIndex, text] of outputs.entries()) {
+    const outputs = variantOutputsFor(record)
+    for (const { itemIndex, text } of outputs) {
       sources.push({
         id: `record:${record.id}:${itemIndex}`,
         kind,

@@ -50,6 +50,24 @@ export const scenarioEvidenceSchema = z.object({
   inputText: evidenceText(180),
 })
 
+const scenarioPipelineConfigSchema = z.object({
+  retriever: z.enum(['keyword', 'dense', 'hybrid']),
+  topK: z.number().int().min(0).max(500),
+  rrfK: z.number().int().min(1).max(200),
+  alpha: z.number().min(0).max(1),
+  rerank: z.boolean(),
+  role: z.enum(['public', 'internal', 'restricted']),
+})
+
+export const scenarioMeasurementSchema = z.object({
+  queryId: z.string().min(1),
+  configId: z.string().min(1),
+  metricK: z.number().int().min(1).max(50).optional(),
+  before: scenarioPipelineConfigSchema,
+  perOption: z.array(scenarioPipelineConfigSchema).min(3).max(5),
+})
+export type ScenarioMeasurement = z.infer<typeof scenarioMeasurementSchema>
+
 const scenarioOptionSchema = z.object({
   label: z.string().min(1).max(200),
   metrics: metricsDeltaSchema,
@@ -321,12 +339,16 @@ export const itemSchema = z.union([
     kind: z.literal('scenario'),
     situation: z.string().min(20).max(280),
     evidence: scenarioEvidenceSchema.optional(),
+    measured: scenarioMeasurementSchema.optional(),
     options: z.array(scenarioOptionSchema).min(3).max(5),
     xpBase: z.number().int().min(10).max(100),
   }),
   quizUnion,
 ]).superRefine((item, ctx) => {
   if (item.kind === 'scenario') {
+    if (item.measured && item.measured.perOption.length !== item.options.length) {
+      ctx.addIssue({ code: 'custom', path: ['measured', 'perOption'], message: 'measured configs must match scenario options' })
+    }
     for (const [index, option] of item.options.entries()) {
       if (option.best && option.misconception) {
         ctx.addIssue({ code: 'custom', path: ['options', index, 'misconception'], message: 'correct option must not have a misconception' })
@@ -441,6 +463,7 @@ export interface ScenarioItem extends BaseItem {
   kind: 'scenario'
   situation: string
   evidence?: ScenarioEvidence
+  measured?: ScenarioMeasurement
   options: { label: string; metrics: MetricsDelta; best?: boolean; evidence?: OptionEvidence; why: string; misconception?: string }[]
   xpBase: number
 }

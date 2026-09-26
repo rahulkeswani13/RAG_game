@@ -7,8 +7,8 @@ export type { DenseDoc } from './dense'
 export { FIXTURE_DOCUMENTS } from './fixture'
 export { DEFAULT_RRF_K, linearAlpha, rrf, weightedRrf } from './fuse'
 export { faithfulness, mrr, ndcgAtK, precisionAtK, recallAtK } from './metrics'
-export { runPipeline } from './pipeline'
-export { lookupRerankScores, rerankCandidates } from './rerank'
+export { runPipeline, runPipelineDetailed } from './pipeline'
+export { lookupRerankScore, lookupRerankScores, rerankCandidates } from './rerank'
 export type { RerankResult } from './rerank'
 export type {
   AclRole,
@@ -17,11 +17,14 @@ export type {
   CostEstimate,
   CostInput,
   DenseVectorInput,
+  DetailedRankedHit,
   DocScores,
   PipelineConfig,
   PipelineData,
+  PipelineDetailedResult,
   PipelineQuery,
   PipelineResult,
+  PipelineScoreName,
   QuantizedVector,
   RankedHit,
   RerankTable,

@@ -49,6 +49,8 @@ interface Manifest {
     rerank: string
     rerankScores: string
     recordedVariants: string
+    recordedAnswers?: string
+    claims?: string
   }
 }
 
@@ -89,6 +91,48 @@ export interface RecordedVariant {
 
 interface RecordedVariantsFile { schemaVersion: number; variants: RecordedVariant[] }
 
+export interface RecordedAnswer {
+  id: string
+  task: string
+  queryId: string
+  input: {
+    query: string
+    context?: Array<{ docId: string; title: string; text: string; version?: string; updatedAt?: string; acl?: AclRole }>
+    userRole?: AclRole
+    [field: string]: unknown
+  }
+  output: { text: string; items?: string[]; steps?: Array<{ query: string; answer: string }> }
+  provenance: {
+    provider: string
+    model: string
+    date: string
+    promptTemplateId: string
+    temperature: number
+    attempt?: string
+  }
+}
+
+interface RecordedAnswersFile { schemaVersion: number; records: RecordedAnswer[] }
+
+export type VerifiedClaimLabel = 'supported' | 'unsupported' | 'contradicted'
+
+export interface VerifiedClaim {
+  id: string
+  claim: string
+  verifiedLabel: VerifiedClaimLabel
+  supportAnchor: string | null
+  confidentUnsupported: boolean
+}
+
+export interface RecordedClaims {
+  recordId: string
+  task: string
+  queryId: string
+  claims: Array<VerifiedClaim & { verificationStatus: string }>
+}
+
+interface ClaimsFile { schemaVersion: number; generatedAt: string; records: RecordedClaims[] }
+
 export interface CorpusBundle {
   configId: string
   data: PipelineData
@@ -98,6 +142,8 @@ export interface CorpusBundle {
   chunkRefs: ReadonlyMap<string, ChunkRef>
   recordedVariants: ReadonlyMap<string, RecordedVariant>
   variantVectors: ReadonlyMap<string, QuantizedVector>
+  recordedAnswers: ReadonlyMap<string, RecordedAnswer>
+  claimsByRecord: ReadonlyMap<string, readonly VerifiedClaim[]>
 }
 
 export interface CorpusState {
@@ -174,6 +220,8 @@ function assemble(
   rerankFile: RerankFile,
   rerankBinary: ArrayBuffer,
   variantsFile: RecordedVariantsFile,
+  answersFile: RecordedAnswersFile,
+  claimsFile: ClaimsFile,
 ): CorpusBundle {
   const documents = new Map(documentsFile.documents.map((doc) => [doc.id, doc]))
   const vectors = vectorsById(vectorIndex, binary)
@@ -229,6 +277,40 @@ function assemble(
     }
   }
 
+  const recordedAnswers = new Map<string, RecordedAnswer>()
+  for (const answer of answersFile.records) {
+    if (recordedAnswers.has(answer.id)) throw new Error(`Duplicate recorded answer ${answer.id}`)
+    if (!queries.has(answer.queryId)) throw new Error(`Recorded answer ${answer.id} has unknown query ${answer.queryId}`)
+    if (!answer.input || typeof answer.input.query !== 'string' || !answer.output || typeof answer.output.text !== 'string') {
+      throw new Error(`Recorded answer ${answer.id} is invalid`)
+    }
+    recordedAnswers.set(answer.id, answer)
+  }
+
+  const claimsByRecord = new Map<string, readonly VerifiedClaim[]>()
+  for (const record of claimsFile.records) {
+    const answer = recordedAnswers.get(record.recordId)
+    if (!answer) throw new Error(`Claims record ${record.recordId} has no recorded answer`)
+    if (answer.queryId !== record.queryId || answer.task !== record.task) {
+      throw new Error(`Claims record ${record.recordId} does not match its recorded answer`)
+    }
+    if (claimsByRecord.has(record.recordId)) throw new Error(`Duplicate claims record ${record.recordId}`)
+    const verifiedClaims = record.claims.map((claim) => {
+      if (claim.verificationStatus !== 'verified') throw new Error(`Claim ${claim.id} is not verified`)
+      if (claim.verifiedLabel !== 'supported' && claim.verifiedLabel !== 'unsupported' && claim.verifiedLabel !== 'contradicted') {
+        throw new Error(`Claim ${claim.id} has an invalid verified label`)
+      }
+      return {
+        id: claim.id,
+        claim: claim.claim,
+        verifiedLabel: claim.verifiedLabel,
+        supportAnchor: claim.supportAnchor,
+        confidentUnsupported: claim.confidentUnsupported,
+      }
+    })
+    claimsByRecord.set(record.recordId, verifiedClaims)
+  }
+
   return {
     configId,
     data: { documents: chunks, queries, rerankScores: rerankScores(rerankFile, rerankBinary, configId) },
@@ -238,6 +320,8 @@ function assemble(
     chunkRefs,
     recordedVariants,
     variantVectors,
+    recordedAnswers,
+    claimsByRecord,
   }
 }
 
@@ -268,6 +352,8 @@ export function createCorpusStore(options: { fetcher?: Fetcher; baseUrl?: string
     rerank: RerankFile
     rerankBinary: ArrayBuffer
     variants: RecordedVariantsFile
+    answers: RecordedAnswersFile
+    claims: ClaimsFile
   }> | null = null
 
   const artifacts = () => {
@@ -275,7 +361,7 @@ export function createCorpusStore(options: { fetcher?: Fetcher; baseUrl?: string
       const manifest = await readJson<Manifest>('manifest.json')
       if (manifest.schemaVersion !== 1) throw new Error('Unsupported corpus manifest version')
       const files = manifest.files
-      const [documents, chunks, queries, vectorIndex, binary, rerank, rerankBinary, variants] = await Promise.all([
+      const [documents, chunks, queries, vectorIndex, binary, rerank, rerankBinary, variants, answers, claims] = await Promise.all([
         readJson<DocumentsFile>(files.documents),
         readJson<ChunksFile>(files.chunks),
         readJson<CorpusQuery[]>(files.queries),
@@ -284,14 +370,22 @@ export function createCorpusStore(options: { fetcher?: Fetcher; baseUrl?: string
         readJson<RerankFile>(files.rerank),
         readBinary(files.rerankScores),
         readJson<RecordedVariantsFile>(files.recordedVariants),
+        files.recordedAnswers
+          ? readJson<RecordedAnswersFile>(files.recordedAnswers)
+          : Promise.resolve<RecordedAnswersFile>({ schemaVersion: 1, records: [] }),
+        files.claims
+          ? readJson<ClaimsFile>(files.claims)
+          : Promise.resolve<ClaimsFile>({ schemaVersion: 1, generatedAt: '', records: [] }),
       ])
-      for (const artifact of [documents, chunks, vectorIndex, rerank, variants]) {
+      for (const artifact of [documents, chunks, vectorIndex, rerank, variants, answers, claims]) {
         if (artifact.schemaVersion !== 1) throw new Error('Unsupported corpus artifact version')
       }
       if (!Array.isArray(queries)) throw new Error('Corpus queries are invalid')
       if (!Array.isArray(variants.variants)) throw new Error('Recorded variants are invalid')
+      if (!Array.isArray(answers.records)) throw new Error('Recorded answers are invalid')
+      if (!Array.isArray(claims.records)) throw new Error('Verified claims are invalid')
       if (rerank.scoreFile !== files.rerankScores) throw new Error('Rerank score file does not match manifest')
-      return { manifest, documents, chunks, queries, vectorIndex, binary, rerank, rerankBinary, variants }
+      return { manifest, documents, chunks, queries, vectorIndex, binary, rerank, rerankBinary, variants, answers, claims }
     })().catch((error: unknown) => {
       artifactPromise = null
       throw error
@@ -316,9 +410,9 @@ export function createCorpusStore(options: { fetcher?: Fetcher; baseUrl?: string
       if (existing) return existing
       set({ status: 'loading', configId, bundle: null, error: null })
       const loading = (async () => {
-        const { manifest, documents, chunks, queries, vectorIndex, binary, rerank, rerankBinary, variants } = await artifacts()
+        const { manifest, documents, chunks, queries, vectorIndex, binary, rerank, rerankBinary, variants, answers, claims } = await artifacts()
         if (!manifest.configs.includes(configId)) throw new Error(`Unknown corpus config ${configId}`)
-        const bundle = assemble(configId, documents, chunks, queries, vectorIndex, binary, rerank, rerankBinary, variants)
+        const bundle = assemble(configId, documents, chunks, queries, vectorIndex, binary, rerank, rerankBinary, variants, answers, claims)
         bundles.set(configId, bundle)
         return bundle
       })()

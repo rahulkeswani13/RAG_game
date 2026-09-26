@@ -37,6 +37,8 @@ export interface RetrievalDocument {
 export interface PipelineConfig {
   retriever: RetrieverId
   topK: number
+  /** Number of retrieval candidates sent to the cross-encoder. Defaults to topK. */
+  rerankDepth?: number
   rrfK: number
   alpha: number
   rerank: boolean
@@ -64,6 +66,23 @@ export interface PipelineData {
 export interface PipelineResult {
   hits: RankedHit[]
   reranked: boolean
+  rerankStatus: 'disabled' | 'applied' | 'unavailable'
+}
+
+export type PipelineScoreName = 'keyword' | 'meaning' | 'merged' | 'rerank'
+
+export interface DetailedRankedHit extends RankedHit {
+  keywordScore?: number
+  meaningScore?: number
+  mergedScore?: number
+  rerankScore?: number
+}
+
+export interface PipelineDetailedResult {
+  hits: DetailedRankedHit[]
+  reranked: boolean
+  rerankStatus: 'disabled' | 'applied' | 'unavailable'
+  availableScores: PipelineScoreName[]
 }
 
 export type ClaimLabel = 'supported' | 'unsupported' | 'contradicted'
@@ -76,6 +95,8 @@ export interface CostInput {
   promptTokens: number
   completionTokens: number
   retrievedTokens: number
+  /** Estimated query-document scoring pairs for a reranking pass. */
+  rerankPairs?: number
 }
 
 export interface CostEstimate {

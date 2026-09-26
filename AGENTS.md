@@ -106,6 +106,12 @@ worked example.
   comedy. Process of elimination is not teaching.
 
 ## Conventions
+- **No local models for project data or evaluation.** Use the provided
+  `GEMINI_API_KEY` in `.env.local` for real recorded answers and model-assisted
+  annotations. Gemini is limited to **15 requests per minute**; cap all
+  recording and annotation runs at that rate, including retries, and run
+  those scripts one at a time. Never use Ollama or another local model as a
+  fallback. Keep API keys out of tracked files and logs.
 - **NEVER run `git commit`, `git push`, or any remote/git-mutating command.
   No commits, no pushes, no branch changes unless the user explicitly asks
   in that session.** Working tree stays uncommitted; user owns all git ops.

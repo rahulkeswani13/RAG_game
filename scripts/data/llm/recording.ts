@@ -1,7 +1,7 @@
 import type { LlmProvider, RecordInput, RecordTask, RecordedAnswer, QueryRecord, CorpusDocument, ClaimsFile } from './types.ts'
 import { cachedRecord, writeCache, type CacheIdentity } from './cache.ts'
 import { toContextDocument } from './corpus.ts'
-import { generateWithRetry, createRequestGate } from './provider.ts'
+import { generateWithRetry, createRequestGate, cappedRequestsPerMinute } from './provider.ts'
 import { buildPrompt, parseStructuredOutput } from './prompts.ts'
 
 export interface RecordPlanOptions {
@@ -109,13 +109,49 @@ export function createRecordPlan(
   return plan
 }
 
+/** Create three grounded-answer records with the same evidence in distinct, explicit orders. */
+export function createContextOrderPlan(
+  queries: readonly QueryRecord[],
+  documents: readonly CorpusDocument[],
+  queryIds: readonly string[],
+): PlannedRequest[] {
+  const docsById = new Map(documents.map((document) => [document.id, document]))
+  const orders = [
+    { id: 'eligibility_first', docIds: ['creator-eligibility-v3', 'creator-payout-schedule-v3', 'creator-payout-policy-v3'] },
+    { id: 'schedule_first', docIds: ['creator-payout-schedule-v3', 'creator-eligibility-v3', 'creator-payout-policy-v3'] },
+    { id: 'policy_first', docIds: ['creator-payout-policy-v3', 'creator-eligibility-v3', 'creator-payout-schedule-v3'] },
+  ] as const
+  const queriesById = new Map(queries.map((query) => [query.id, query]))
+  const plan: PlannedRequest[] = []
+  for (const queryId of queryIds) {
+    const query = queriesById.get(queryId)
+    if (!query) throw new Error(`Unknown context-order query ${queryId}`)
+    for (const order of orders) {
+      const context = order.docIds.flatMap((docId) => {
+        const document = docsById.get(docId)
+        return document ? [toContextDocument(document)] : []
+      })
+      if (context.length !== order.docIds.length) {
+        throw new Error(`Context-order experiment ${order.id} is missing one or more source documents`)
+      }
+      plan.push({
+        task: 'grounded_good',
+        queryId,
+        variantId: `order-${order.id}`,
+        input: { query: query.text, context, userRole: query.userRole, contextOrderVariant: order.id },
+      })
+    }
+  }
+  return plan
+}
+
 export async function runRecordingPlan(
   plan: readonly PlannedRequest[],
   options: RunRecordingOptions,
 ): Promise<RecordedAnswer[]> {
   const attempt = options.attempt ?? 'baseline'
   const sleep = options.sleep
-  const requestGate = createRequestGate(options.requestsPerMinute, sleep ? { sleep } : {})
+  const requestGate = createRequestGate(cappedRequestsPerMinute(options.provider.name, options.requestsPerMinute), sleep ? { sleep } : {})
   const records: RecordedAnswer[] = []
 
   for (const [index, planned] of plan.entries()) {

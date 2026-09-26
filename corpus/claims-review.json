@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-09-26T15:01:44.465Z",
+  "generatedAt": "2026-09-26T20:50:18.925Z",
   "records": [
     {
       "recordId": "closed_book:q-001:baseline",
@@ -6642,6 +6642,270 @@
           "verifiedLabel": "supported",
           "supportAnchor": "For a new request after a phone change, use the current recovery article.",
           "verificationReason": "The supplied article directs the user to missing current guidance and gives no code-reuse rule.",
+          "confidentUnsupported": false
+        }
+      ]
+    },
+    {
+      "recordId": "grounded_good:q-075:order-eligibility_first:baseline",
+      "task": "grounded_good",
+      "queryId": "q-075",
+      "question": "I have 520 followers, my account is 100 days old, and I posted 12 originals this month; if approved, when are balances sent?",
+      "answer": "Brackenpost sends approved balances on the 15th of each month [creator-payout-schedule-v3]. If the 15th is a bank holiday or weekend, the transfer starts on the next business day [creator-payout-schedule-v3].",
+      "modelContext": [
+        {
+          "docId": "creator-eligibility-v3",
+          "title": "Creator program eligibility",
+          "text": "# Creator program eligibility\n\n## Read the dashboard\n\nAn account qualifies after it has 500 followers, is at least 90 days old, and published 10 original posts in the last 30 days.\n\n## Evidence for support\n\nMeeting enrollment criteria does not by itself mean the account has been approved or has a cleared balance. Check enrollment state and payout state separately. A support request about creator program eligibility should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-28",
+          "acl": "public"
+        },
+        {
+          "docId": "creator-payout-schedule-v3",
+          "title": "Creator payout schedule",
+          "text": "# Creator payout schedule\n\n## Read the dashboard\n\nBrackenpost sends approved balances on the 15th of each month; if the 15th is a bank holiday or weekend, transfer starts on the next business day.\n\n## Evidence for support\n\nThe scheduled date is a transfer-start target, not a guarantee of bank posting time. A weekend or bank holiday shifts the start to the next business day. A support request about creator payout schedule should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public"
+        },
+        {
+          "docId": "creator-payout-policy-v3",
+          "title": "Creator payout policy, version 3",
+          "text": "# Creator payout policy, version 3\n\n## Read the dashboard\n\nVersion 3 sets the minimum cleared balance at $25 and replaces version 2’s $50 withdrawal threshold.\n\n## Evidence for support\n\nThis current policy supersedes version 2. Use the separate payout-schedule article for timing; eligibility, balance qualification, and dispatch are different questions. A support request about creator payout policy, version 3 should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public"
+        }
+      ],
+      "evidence": [
+        {
+          "docId": "creator-eligibility-v3",
+          "title": "Creator program eligibility",
+          "text": "# Creator program eligibility\n\n## Read the dashboard\n\nAn account qualifies after it has 500 followers, is at least 90 days old, and published 10 original posts in the last 30 days.\n\n## Evidence for support\n\nMeeting enrollment criteria does not by itself mean the account has been approved or has a cleared balance. Check enrollment state and payout state separately. A support request about creator program eligibility should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-28",
+          "acl": "public",
+          "role": "both"
+        },
+        {
+          "docId": "creator-payout-schedule-v3",
+          "title": "Creator payout schedule",
+          "text": "# Creator payout schedule\n\n## Read the dashboard\n\nBrackenpost sends approved balances on the 15th of each month; if the 15th is a bank holiday or weekend, transfer starts on the next business day.\n\n## Evidence for support\n\nThe scheduled date is a transfer-start target, not a guarantee of bank posting time. A weekend or bank holiday shifts the start to the next business day. A support request about creator payout schedule should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public",
+          "role": "both"
+        },
+        {
+          "docId": "creator-payout-policy-v3",
+          "title": "Creator payout policy, version 3",
+          "text": "# Creator payout policy, version 3\n\n## Read the dashboard\n\nVersion 3 sets the minimum cleared balance at $25 and replaces version 2’s $50 withdrawal threshold.\n\n## Evidence for support\n\nThis current policy supersedes version 2. Use the separate payout-schedule article for timing; eligibility, balance qualification, and dispatch are different questions. A support request about creator payout policy, version 3 should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public",
+          "role": "model_context"
+        }
+      ],
+      "claims": [
+        {
+          "id": "grounded_good:q-075:order-eligibility_first:baseline:claim-1",
+          "claim": "Brackenpost sends approved balances on the 15th of each month.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence directly states that Brackenpost sends approved balances on the 15th of each month.",
+          "suggestedSupportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false
+        },
+        {
+          "id": "grounded_good:q-075:order-eligibility_first:baseline:claim-2",
+          "claim": "If the 15th is a bank holiday or weekend, the transfer starts on the next business day.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence states that if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedSupportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false
+        }
+      ]
+    },
+    {
+      "recordId": "grounded_good:q-075:order-schedule_first:baseline",
+      "task": "grounded_good",
+      "queryId": "q-075",
+      "question": "I have 520 followers, my account is 100 days old, and I posted 12 originals this month; if approved, when are balances sent?",
+      "answer": "If approved, Brackenpost sends balances on the 15th of each month [creator-payout-schedule-v3]. If the 15th falls on a weekend or bank holiday, the transfer starts on the next business day [creator-payout-schedule-v3].",
+      "modelContext": [
+        {
+          "docId": "creator-payout-schedule-v3",
+          "title": "Creator payout schedule",
+          "text": "# Creator payout schedule\n\n## Read the dashboard\n\nBrackenpost sends approved balances on the 15th of each month; if the 15th is a bank holiday or weekend, transfer starts on the next business day.\n\n## Evidence for support\n\nThe scheduled date is a transfer-start target, not a guarantee of bank posting time. A weekend or bank holiday shifts the start to the next business day. A support request about creator payout schedule should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public"
+        },
+        {
+          "docId": "creator-eligibility-v3",
+          "title": "Creator program eligibility",
+          "text": "# Creator program eligibility\n\n## Read the dashboard\n\nAn account qualifies after it has 500 followers, is at least 90 days old, and published 10 original posts in the last 30 days.\n\n## Evidence for support\n\nMeeting enrollment criteria does not by itself mean the account has been approved or has a cleared balance. Check enrollment state and payout state separately. A support request about creator program eligibility should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-28",
+          "acl": "public"
+        },
+        {
+          "docId": "creator-payout-policy-v3",
+          "title": "Creator payout policy, version 3",
+          "text": "# Creator payout policy, version 3\n\n## Read the dashboard\n\nVersion 3 sets the minimum cleared balance at $25 and replaces version 2’s $50 withdrawal threshold.\n\n## Evidence for support\n\nThis current policy supersedes version 2. Use the separate payout-schedule article for timing; eligibility, balance qualification, and dispatch are different questions. A support request about creator payout policy, version 3 should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public"
+        }
+      ],
+      "evidence": [
+        {
+          "docId": "creator-payout-schedule-v3",
+          "title": "Creator payout schedule",
+          "text": "# Creator payout schedule\n\n## Read the dashboard\n\nBrackenpost sends approved balances on the 15th of each month; if the 15th is a bank holiday or weekend, transfer starts on the next business day.\n\n## Evidence for support\n\nThe scheduled date is a transfer-start target, not a guarantee of bank posting time. A weekend or bank holiday shifts the start to the next business day. A support request about creator payout schedule should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public",
+          "role": "both"
+        },
+        {
+          "docId": "creator-eligibility-v3",
+          "title": "Creator program eligibility",
+          "text": "# Creator program eligibility\n\n## Read the dashboard\n\nAn account qualifies after it has 500 followers, is at least 90 days old, and published 10 original posts in the last 30 days.\n\n## Evidence for support\n\nMeeting enrollment criteria does not by itself mean the account has been approved or has a cleared balance. Check enrollment state and payout state separately. A support request about creator program eligibility should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-28",
+          "acl": "public",
+          "role": "both"
+        },
+        {
+          "docId": "creator-payout-policy-v3",
+          "title": "Creator payout policy, version 3",
+          "text": "# Creator payout policy, version 3\n\n## Read the dashboard\n\nVersion 3 sets the minimum cleared balance at $25 and replaces version 2’s $50 withdrawal threshold.\n\n## Evidence for support\n\nThis current policy supersedes version 2. Use the separate payout-schedule article for timing; eligibility, balance qualification, and dispatch are different questions. A support request about creator payout policy, version 3 should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public",
+          "role": "model_context"
+        }
+      ],
+      "claims": [
+        {
+          "id": "grounded_good:q-075:order-schedule_first:baseline:claim-1",
+          "claim": "Brackenpost sends balances on the 15th of each month if approved.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence explicitly states that Brackenpost sends approved balances on the 15th of each month.",
+          "suggestedSupportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false
+        },
+        {
+          "id": "grounded_good:q-075:order-schedule_first:baseline:claim-2",
+          "claim": "If the 15th falls on a weekend or bank holiday, the transfer starts on the next business day.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence states that if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedSupportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false
+        }
+      ]
+    },
+    {
+      "recordId": "grounded_good:q-075:order-policy_first:baseline",
+      "task": "grounded_good",
+      "queryId": "q-075",
+      "question": "I have 520 followers, my account is 100 days old, and I posted 12 originals this month; if approved, when are balances sent?",
+      "answer": "Brackenpost sends approved balances on the 15th of each month [creator-payout-schedule-v3]. If the 15th falls on a weekend or a bank holiday, the transfer starts on the next business day [creator-payout-schedule-v3].",
+      "modelContext": [
+        {
+          "docId": "creator-payout-policy-v3",
+          "title": "Creator payout policy, version 3",
+          "text": "# Creator payout policy, version 3\n\n## Read the dashboard\n\nVersion 3 sets the minimum cleared balance at $25 and replaces version 2’s $50 withdrawal threshold.\n\n## Evidence for support\n\nThis current policy supersedes version 2. Use the separate payout-schedule article for timing; eligibility, balance qualification, and dispatch are different questions. A support request about creator payout policy, version 3 should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public"
+        },
+        {
+          "docId": "creator-eligibility-v3",
+          "title": "Creator program eligibility",
+          "text": "# Creator program eligibility\n\n## Read the dashboard\n\nAn account qualifies after it has 500 followers, is at least 90 days old, and published 10 original posts in the last 30 days.\n\n## Evidence for support\n\nMeeting enrollment criteria does not by itself mean the account has been approved or has a cleared balance. Check enrollment state and payout state separately. A support request about creator program eligibility should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-28",
+          "acl": "public"
+        },
+        {
+          "docId": "creator-payout-schedule-v3",
+          "title": "Creator payout schedule",
+          "text": "# Creator payout schedule\n\n## Read the dashboard\n\nBrackenpost sends approved balances on the 15th of each month; if the 15th is a bank holiday or weekend, transfer starts on the next business day.\n\n## Evidence for support\n\nThe scheduled date is a transfer-start target, not a guarantee of bank posting time. A weekend or bank holiday shifts the start to the next business day. A support request about creator payout schedule should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public"
+        }
+      ],
+      "evidence": [
+        {
+          "docId": "creator-payout-policy-v3",
+          "title": "Creator payout policy, version 3",
+          "text": "# Creator payout policy, version 3\n\n## Read the dashboard\n\nVersion 3 sets the minimum cleared balance at $25 and replaces version 2’s $50 withdrawal threshold.\n\n## Evidence for support\n\nThis current policy supersedes version 2. Use the separate payout-schedule article for timing; eligibility, balance qualification, and dispatch are different questions. A support request about creator payout policy, version 3 should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public",
+          "role": "model_context"
+        },
+        {
+          "docId": "creator-eligibility-v3",
+          "title": "Creator program eligibility",
+          "text": "# Creator program eligibility\n\n## Read the dashboard\n\nAn account qualifies after it has 500 followers, is at least 90 days old, and published 10 original posts in the last 30 days.\n\n## Evidence for support\n\nMeeting enrollment criteria does not by itself mean the account has been approved or has a cleared balance. Check enrollment state and payout state separately. A support request about creator program eligibility should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-28",
+          "acl": "public",
+          "role": "both"
+        },
+        {
+          "docId": "creator-payout-schedule-v3",
+          "title": "Creator payout schedule",
+          "text": "# Creator payout schedule\n\n## Read the dashboard\n\nBrackenpost sends approved balances on the 15th of each month; if the 15th is a bank holiday or weekend, transfer starts on the next business day.\n\n## Evidence for support\n\nThe scheduled date is a transfer-start target, not a guarantee of bank posting time. A weekend or bank holiday shifts the start to the next business day. A support request about creator payout schedule should name the statement month and transfer ID when money is involved, or the decision ID when enrollment is involved.",
+          "version": "3.0",
+          "updatedAt": "2026-08-20",
+          "acl": "public",
+          "role": "both"
+        }
+      ],
+      "claims": [
+        {
+          "id": "grounded_good:q-075:order-policy_first:baseline:claim-1",
+          "claim": "Brackenpost sends approved balances on the 15th of each month.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence states that Brackenpost sends approved balances on the 15th of each month.",
+          "suggestedSupportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false
+        },
+        {
+          "id": "grounded_good:q-075:order-policy_first:baseline:claim-2",
+          "claim": "If the 15th falls on a weekend or a bank holiday, the transfer starts on the next business day.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence explicitly states that if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedSupportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
           "confidentUnsupported": false
         }
       ]

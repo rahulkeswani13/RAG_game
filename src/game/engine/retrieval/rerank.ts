@@ -20,7 +20,8 @@ export function lookupRerankScores(table: RerankTable | undefined, queryId: stri
   return table[queryId]
 }
 
-function readScore(scores: DocScores, id: string): number | undefined {
+export function lookupRerankScore(scores: DocScores | undefined, id: string): number | undefined {
+  if (scores === undefined) return undefined
   if (isDocScoreMap(scores)) {
     const value = scores.get(id)
     return typeof value === 'number' && Number.isFinite(value) ? value : undefined
@@ -36,7 +37,7 @@ export function rerankCandidates(candidates: readonly RankedHit[], scores: DocSc
   if (scores === undefined || hits.length === 0) return { hits, reranked: false }
   const crossScores: number[] = []
   for (const hit of hits) {
-    const score = readScore(scores, hit.id)
+    const score = lookupRerankScore(scores, hit.id)
     if (score === undefined) return { hits, reranked: false }
     crossScores.push(score)
   }

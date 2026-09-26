@@ -1091,12 +1091,23 @@
       "worldId": "reranking",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Recall is strong, but the top five contains near-matches.",
-      "situation": "Initial retrieval places the gold policy document in the top fifty on nearly every query. The top five still contain near-matches, and the generator cites them instead.",
+      "prompt": "A needed passage ranks 14th, outside the top five.",
+      "situation": "For this Brackenpost payout query, hybrid retrieval finds both needed passages within fifty candidates. One ranks 14th, outside the five passed to generation.",
+      "measured": {
+        "queryId": "q-027",
+        "configId": "tokens-512-o0",
+        "metricK": 5,
+        "before": { "retriever": "hybrid", "topK": 50, "rrfK": 60, "alpha": 0.5, "rerank": false, "role": "public" },
+        "perOption": [
+          { "retriever": "hybrid", "topK": 50, "rrfK": 60, "alpha": 0.5, "rerank": true, "role": "public" },
+          { "retriever": "hybrid", "topK": 400, "rrfK": 60, "alpha": 0.5, "rerank": false, "role": "public" },
+          { "retriever": "hybrid", "topK": 50, "rrfK": 60, "alpha": 0.5, "rerank": false, "role": "public" }
+        ]
+      },
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Top five",
-        "inputText": "The needed document arrived. The order is a mess."
+        "inputText": "Both needed passages arrived in fifty candidates; only one appears in the top five."
       },
       "options": [
         {
@@ -1115,8 +1126,8 @@
                 "text": "Gold policy is already among fifty candidates."
               },
               {
-                "label": "Faithfulness",
-                "text": "The gold policy moves into the top five for generation."
+            "label": "Top five",
+            "text": "Both needed policy passages now reach generation."
               },
               {
                 "label": "Response time",
@@ -1160,7 +1171,7 @@
           "label": "Ask the generator to infer which near-match is supported",
           "metrics": {
             "recallAtK": 0,
-            "faithfulness": 0.05,
+            "faithfulness": 0,
             "latencyMs": 10,
             "costUsdPer1k": 0.1
           },
@@ -2154,7 +2165,7 @@
       "answerIndex": 0,
       "explanation": "This level measures response time, including pair-scoring work before generation; lower is better.",
       "xpBase": 36,
-      "hint1": "The starting delay is 0.9s — the bot now, not your grade.",
+      "hint1": "Pair scoring adds work before the first answer token.",
       "hint2": "Lower response time is better. A skip should move that meter down.",
       "reveal": "Speed means response time added before generation. Lower is better.",
       "rationales": [
@@ -2183,7 +2194,7 @@
       "answerIndex": 0,
       "explanation": "The pair-scoring bill falls when an unnecessary pass is skipped.",
       "xpBase": 36,
-      "hint1": "The starting bill is $1.00 — the bot now.",
+      "hint1": "The bill grows with the number of pairs scored.",
       "hint2": "Lower cost is better when quality holds.",
       "reveal": "Cost is the pair-scoring bill. Lower is better.",
       "rationales": [
@@ -2849,7 +2860,7 @@
       "answerIndex": 0,
       "explanation": "Score fewer expensive pairs while preserving measured quality and coverage.",
       "xpBase": 50,
-      "hint1": "0.9s and $1.00 start as the bot now. A good cascade moves them down.",
+      "hint1": "Compare the expensive pairs scored before and after the cascade.",
       "hint2": "Quality must hold. Then the cheaper funnel is the save.",
       "reveal": "Fewer expensive pairs, quality held. That is a cascade win.",
       "rationales": [

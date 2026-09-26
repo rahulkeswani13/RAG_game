@@ -702,7 +702,11 @@ projects green).
   - [ ] Cloudflare Pages preview and handoff for 5–10 engineer testers
 - [x] 3 Home, system theme, real globe
 - [x] 4 Corpus and retrieval engine
-- [ ] 5 Sixty real-data labs and measured scenario meters
+- [x] 5 Sixty real-data labs and measured scenario meters
+  - [x] Record the three q-075 context-order answers with the provided Gemini API key at no more than 15 RPM; review claims against each exact answer and context. Describe only observed differences. No local models or local-model fallback for project data or evaluation.
+  - [x] Replace World 11's model-written step list with evidence of retrieval calls that actually ran; make the retrieve-again and stop decisions observable.
+  - [x] Complete World 12's stale-index, injected-document, and cache-hit exercises with exact corpus operations or recorded evidence. Keep ACL and cost checks tied to their real inputs.
+  - [x] Add nDCG, MRR, precision@k, and MMR to the glossary at their actual teaching levels; make World 8's MRR and nDCG calculations learner-computed from real ranked results.
 - [ ] 5b X algorithm case study
 - [ ] 6 Problems page and daily challenge
 - [ ] 7 Sharing

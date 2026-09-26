@@ -4,7 +4,7 @@
   "dimension": 384,
   "encoding": "int8-symmetric-per-vector-max-abs",
   "binaryFile": "vectors.i8.bin",
-  "vectorCount": 1349,
+  "vectorCount": 1337,
   "vectors": [
     {
       "id": "c_9dd771c7e2ce",
@@ -17173,7 +17173,7 @@
       "recordId": "multi_query:q-001:baseline",
       "itemIndex": 0,
       "offset": 493440,
-      "scale": 0.1412193477153778
+      "scale": 0.17550337314605713
     },
     {
       "id": "record:multi_query:q-001:baseline:1",
@@ -17182,7 +17182,7 @@
       "recordId": "multi_query:q-001:baseline",
       "itemIndex": 1,
       "offset": 493824,
-      "scale": 0.17550337314605713
+      "scale": 0.16409897804260254
     },
     {
       "id": "record:multi_query:q-001:baseline:2",
@@ -17191,15 +17191,6 @@
       "recordId": "multi_query:q-001:baseline",
       "itemIndex": 2,
       "offset": 494208,
-      "scale": 0.16409897804260254
-    },
-    {
-      "id": "record:multi_query:q-001:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-001",
-      "recordId": "multi_query:q-001:baseline",
-      "itemIndex": 3,
-      "offset": 494592,
       "scale": 0.15282095968723297
     },
     {
@@ -17208,8 +17199,8 @@
       "queryId": "q-002",
       "recordId": "multi_query:q-002:baseline",
       "itemIndex": 0,
-      "offset": 494976,
-      "scale": 0.1579364836215973
+      "offset": 494592,
+      "scale": 0.19812124967575073
     },
     {
       "id": "record:multi_query:q-002:baseline:1",
@@ -17217,8 +17208,8 @@
       "queryId": "q-002",
       "recordId": "multi_query:q-002:baseline",
       "itemIndex": 1,
-      "offset": 495360,
-      "scale": 0.19812124967575073
+      "offset": 494976,
+      "scale": 0.1659676730632782
     },
     {
       "id": "record:multi_query:q-002:baseline:2",
@@ -17226,16 +17217,7 @@
       "queryId": "q-002",
       "recordId": "multi_query:q-002:baseline",
       "itemIndex": 2,
-      "offset": 495744,
-      "scale": 0.1659676730632782
-    },
-    {
-      "id": "record:multi_query:q-002:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-002",
-      "recordId": "multi_query:q-002:baseline",
-      "itemIndex": 3,
-      "offset": 496128,
+      "offset": 495360,
       "scale": 0.18449850380420685
     },
     {
@@ -17244,8 +17226,8 @@
       "queryId": "q-003",
       "recordId": "multi_query:q-003:baseline",
       "itemIndex": 0,
-      "offset": 496512,
-      "scale": 0.15907831490039825
+      "offset": 495744,
+      "scale": 0.16020475327968597
     },
     {
       "id": "record:multi_query:q-003:baseline:1",
@@ -17253,8 +17235,8 @@
       "queryId": "q-003",
       "recordId": "multi_query:q-003:baseline",
       "itemIndex": 1,
-      "offset": 496896,
-      "scale": 0.16020475327968597
+      "offset": 496128,
+      "scale": 0.1958991140127182
     },
     {
       "id": "record:multi_query:q-003:baseline:2",
@@ -17262,16 +17244,7 @@
       "queryId": "q-003",
       "recordId": "multi_query:q-003:baseline",
       "itemIndex": 2,
-      "offset": 497280,
-      "scale": 0.1958991140127182
-    },
-    {
-      "id": "record:multi_query:q-003:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-003",
-      "recordId": "multi_query:q-003:baseline",
-      "itemIndex": 3,
-      "offset": 497664,
+      "offset": 496512,
       "scale": 0.15754292905330658
     },
     {
@@ -17280,8 +17253,8 @@
       "queryId": "q-025",
       "recordId": "multi_query:q-025:baseline",
       "itemIndex": 0,
-      "offset": 498048,
-      "scale": 0.16229309141635895
+      "offset": 496896,
+      "scale": 0.1805914044380188
     },
     {
       "id": "record:multi_query:q-025:baseline:1",
@@ -17289,8 +17262,8 @@
       "queryId": "q-025",
       "recordId": "multi_query:q-025:baseline",
       "itemIndex": 1,
-      "offset": 498432,
-      "scale": 0.1805914044380188
+      "offset": 497280,
+      "scale": 0.13348416984081268
     },
     {
       "id": "record:multi_query:q-025:baseline:2",
@@ -17298,16 +17271,7 @@
       "queryId": "q-025",
       "recordId": "multi_query:q-025:baseline",
       "itemIndex": 2,
-      "offset": 498816,
-      "scale": 0.13348416984081268
-    },
-    {
-      "id": "record:multi_query:q-025:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-025",
-      "recordId": "multi_query:q-025:baseline",
-      "itemIndex": 3,
-      "offset": 499200,
+      "offset": 497664,
       "scale": 0.1813255250453949
     },
     {
@@ -17316,8 +17280,8 @@
       "queryId": "q-026",
       "recordId": "multi_query:q-026:baseline",
       "itemIndex": 0,
-      "offset": 499584,
-      "scale": 0.16551394760608673
+      "offset": 498048,
+      "scale": 0.18841594457626343
     },
     {
       "id": "record:multi_query:q-026:baseline:1",
@@ -17325,8 +17289,8 @@
       "queryId": "q-026",
       "recordId": "multi_query:q-026:baseline",
       "itemIndex": 1,
-      "offset": 499968,
-      "scale": 0.18841594457626343
+      "offset": 498432,
+      "scale": 0.17286540567874908
     },
     {
       "id": "record:multi_query:q-026:baseline:2",
@@ -17334,16 +17298,7 @@
       "queryId": "q-026",
       "recordId": "multi_query:q-026:baseline",
       "itemIndex": 2,
-      "offset": 500352,
-      "scale": 0.17286540567874908
-    },
-    {
-      "id": "record:multi_query:q-026:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-026",
-      "recordId": "multi_query:q-026:baseline",
-      "itemIndex": 3,
-      "offset": 500736,
+      "offset": 498816,
       "scale": 0.1758163869380951
     },
     {
@@ -17352,8 +17307,8 @@
       "queryId": "q-027",
       "recordId": "multi_query:q-027:baseline",
       "itemIndex": 0,
-      "offset": 501120,
-      "scale": 0.15027886629104614
+      "offset": 452736,
+      "scale": 0.17387671768665314
     },
     {
       "id": "record:multi_query:q-027:baseline:1",
@@ -17361,8 +17316,8 @@
       "queryId": "q-027",
       "recordId": "multi_query:q-027:baseline",
       "itemIndex": 1,
-      "offset": 452736,
-      "scale": 0.17387671768665314
+      "offset": 499200,
+      "scale": 0.1445242464542389
     },
     {
       "id": "record:multi_query:q-027:baseline:2",
@@ -17370,16 +17325,7 @@
       "queryId": "q-027",
       "recordId": "multi_query:q-027:baseline",
       "itemIndex": 2,
-      "offset": 501504,
-      "scale": 0.1445242464542389
-    },
-    {
-      "id": "record:multi_query:q-027:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-027",
-      "recordId": "multi_query:q-027:baseline",
-      "itemIndex": 3,
-      "offset": 501888,
+      "offset": 499584,
       "scale": 0.20953230559825897
     },
     {
@@ -17388,8 +17334,8 @@
       "queryId": "q-075",
       "recordId": "multi_query:q-075:baseline",
       "itemIndex": 0,
-      "offset": 502272,
-      "scale": 0.1408795714378357
+      "offset": 499968,
+      "scale": 0.16091933846473694
     },
     {
       "id": "record:multi_query:q-075:baseline:1",
@@ -17397,8 +17343,8 @@
       "queryId": "q-075",
       "recordId": "multi_query:q-075:baseline",
       "itemIndex": 1,
-      "offset": 502656,
-      "scale": 0.16091933846473694
+      "offset": 500352,
+      "scale": 0.14652225375175476
     },
     {
       "id": "record:multi_query:q-075:baseline:2",
@@ -17406,16 +17352,7 @@
       "queryId": "q-075",
       "recordId": "multi_query:q-075:baseline",
       "itemIndex": 2,
-      "offset": 503040,
-      "scale": 0.14652225375175476
-    },
-    {
-      "id": "record:multi_query:q-075:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-075",
-      "recordId": "multi_query:q-075:baseline",
-      "itemIndex": 3,
-      "offset": 503424,
+      "offset": 500736,
       "scale": 0.14482298493385315
     },
     {
@@ -17424,8 +17361,8 @@
       "queryId": "q-076",
       "recordId": "multi_query:q-076:baseline",
       "itemIndex": 0,
-      "offset": 503808,
-      "scale": 0.1541602611541748
+      "offset": 501120,
+      "scale": 0.1433470994234085
     },
     {
       "id": "record:multi_query:q-076:baseline:1",
@@ -17433,8 +17370,8 @@
       "queryId": "q-076",
       "recordId": "multi_query:q-076:baseline",
       "itemIndex": 1,
-      "offset": 504192,
-      "scale": 0.1433470994234085
+      "offset": 501504,
+      "scale": 0.1331566423177719
     },
     {
       "id": "record:multi_query:q-076:baseline:2",
@@ -17442,16 +17379,7 @@
       "queryId": "q-076",
       "recordId": "multi_query:q-076:baseline",
       "itemIndex": 2,
-      "offset": 504576,
-      "scale": 0.1331566423177719
-    },
-    {
-      "id": "record:multi_query:q-076:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-076",
-      "recordId": "multi_query:q-076:baseline",
-      "itemIndex": 3,
-      "offset": 504960,
+      "offset": 501888,
       "scale": 0.1419799029827118
     },
     {
@@ -17460,8 +17388,8 @@
       "queryId": "q-090",
       "recordId": "multi_query:q-090:baseline",
       "itemIndex": 0,
-      "offset": 505344,
-      "scale": 0.14499656856060028
+      "offset": 502272,
+      "scale": 0.15766003727912903
     },
     {
       "id": "record:multi_query:q-090:baseline:1",
@@ -17469,8 +17397,8 @@
       "queryId": "q-090",
       "recordId": "multi_query:q-090:baseline",
       "itemIndex": 1,
-      "offset": 505728,
-      "scale": 0.15766003727912903
+      "offset": 502656,
+      "scale": 0.15566501021385193
     },
     {
       "id": "record:multi_query:q-090:baseline:2",
@@ -17478,16 +17406,7 @@
       "queryId": "q-090",
       "recordId": "multi_query:q-090:baseline",
       "itemIndex": 2,
-      "offset": 506112,
-      "scale": 0.15566501021385193
-    },
-    {
-      "id": "record:multi_query:q-090:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-090",
-      "recordId": "multi_query:q-090:baseline",
-      "itemIndex": 3,
-      "offset": 506496,
+      "offset": 503040,
       "scale": 0.1507209986448288
     },
     {
@@ -17496,8 +17415,8 @@
       "queryId": "q-091",
       "recordId": "multi_query:q-091:baseline",
       "itemIndex": 0,
-      "offset": 506880,
-      "scale": 0.14005360007286072
+      "offset": 503424,
+      "scale": 0.17068533599376678
     },
     {
       "id": "record:multi_query:q-091:baseline:1",
@@ -17505,8 +17424,8 @@
       "queryId": "q-091",
       "recordId": "multi_query:q-091:baseline",
       "itemIndex": 1,
-      "offset": 507264,
-      "scale": 0.17068533599376678
+      "offset": 503808,
+      "scale": 0.1770937144756317
     },
     {
       "id": "record:multi_query:q-091:baseline:2",
@@ -17514,16 +17433,7 @@
       "queryId": "q-091",
       "recordId": "multi_query:q-091:baseline",
       "itemIndex": 2,
-      "offset": 507648,
-      "scale": 0.1770937144756317
-    },
-    {
-      "id": "record:multi_query:q-091:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-091",
-      "recordId": "multi_query:q-091:baseline",
-      "itemIndex": 3,
-      "offset": 508032,
+      "offset": 504192,
       "scale": 0.17818008363246918
     },
     {
@@ -17532,8 +17442,8 @@
       "queryId": "q-105",
       "recordId": "multi_query:q-105:baseline",
       "itemIndex": 0,
-      "offset": 508416,
-      "scale": 0.18355479836463928
+      "offset": 504576,
+      "scale": 0.16971080005168915
     },
     {
       "id": "record:multi_query:q-105:baseline:1",
@@ -17541,8 +17451,8 @@
       "queryId": "q-105",
       "recordId": "multi_query:q-105:baseline",
       "itemIndex": 1,
-      "offset": 508800,
-      "scale": 0.16971080005168915
+      "offset": 504960,
+      "scale": 0.16019074618816376
     },
     {
       "id": "record:multi_query:q-105:baseline:2",
@@ -17550,16 +17460,7 @@
       "queryId": "q-105",
       "recordId": "multi_query:q-105:baseline",
       "itemIndex": 2,
-      "offset": 509184,
-      "scale": 0.16019074618816376
-    },
-    {
-      "id": "record:multi_query:q-105:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-105",
-      "recordId": "multi_query:q-105:baseline",
-      "itemIndex": 3,
-      "offset": 509568,
+      "offset": 505344,
       "scale": 0.16388800740242004
     },
     {
@@ -17568,8 +17469,8 @@
       "queryId": "q-106",
       "recordId": "multi_query:q-106:baseline",
       "itemIndex": 0,
-      "offset": 509952,
-      "scale": 0.1721450388431549
+      "offset": 505728,
+      "scale": 0.19380229711532593
     },
     {
       "id": "record:multi_query:q-106:baseline:1",
@@ -17577,8 +17478,8 @@
       "queryId": "q-106",
       "recordId": "multi_query:q-106:baseline",
       "itemIndex": 1,
-      "offset": 510336,
-      "scale": 0.19380229711532593
+      "offset": 506112,
+      "scale": 0.18390366435050964
     },
     {
       "id": "record:multi_query:q-106:baseline:2",
@@ -17586,16 +17487,7 @@
       "queryId": "q-106",
       "recordId": "multi_query:q-106:baseline",
       "itemIndex": 2,
-      "offset": 510720,
-      "scale": 0.18390366435050964
-    },
-    {
-      "id": "record:multi_query:q-106:baseline:3",
-      "kind": "multi_query",
-      "queryId": "q-106",
-      "recordId": "multi_query:q-106:baseline",
-      "itemIndex": 3,
-      "offset": 511104,
+      "offset": 506496,
       "scale": 0.1659841537475586
     },
     {
@@ -17604,7 +17496,7 @@
       "queryId": "q-001",
       "recordId": "rewrite:q-001:baseline",
       "itemIndex": 0,
-      "offset": 511488,
+      "offset": 506880,
       "scale": 0.214572474360466
     },
     {
@@ -17613,7 +17505,7 @@
       "queryId": "q-002",
       "recordId": "rewrite:q-002:baseline",
       "itemIndex": 0,
-      "offset": 511872,
+      "offset": 507264,
       "scale": 0.2349628210067749
     },
     {
@@ -17622,7 +17514,7 @@
       "queryId": "q-003",
       "recordId": "rewrite:q-003:baseline",
       "itemIndex": 0,
-      "offset": 512256,
+      "offset": 507648,
       "scale": 0.1872195303440094
     },
     {
@@ -17631,7 +17523,7 @@
       "queryId": "q-004",
       "recordId": "rewrite:q-004:baseline",
       "itemIndex": 0,
-      "offset": 512640,
+      "offset": 508032,
       "scale": 0.14386503398418427
     },
     {
@@ -17640,7 +17532,7 @@
       "queryId": "q-025",
       "recordId": "rewrite:q-025:baseline",
       "itemIndex": 0,
-      "offset": 513024,
+      "offset": 508416,
       "scale": 0.18349583446979523
     },
     {
@@ -17649,7 +17541,7 @@
       "queryId": "q-026",
       "recordId": "rewrite:q-026:baseline",
       "itemIndex": 0,
-      "offset": 513408,
+      "offset": 508800,
       "scale": 0.14976154267787933
     },
     {
@@ -17658,7 +17550,7 @@
       "queryId": "q-027",
       "recordId": "rewrite:q-027:baseline",
       "itemIndex": 0,
-      "offset": 513792,
+      "offset": 509184,
       "scale": 0.1506042182445526
     },
     {
@@ -17667,7 +17559,7 @@
       "queryId": "q-028",
       "recordId": "rewrite:q-028:baseline",
       "itemIndex": 0,
-      "offset": 514176,
+      "offset": 509568,
       "scale": 0.1744842380285263
     },
     {
@@ -17676,7 +17568,7 @@
       "queryId": "q-075",
       "recordId": "rewrite:q-075:baseline",
       "itemIndex": 0,
-      "offset": 514560,
+      "offset": 509952,
       "scale": 0.1408742070198059
     },
     {
@@ -17685,7 +17577,7 @@
       "queryId": "q-076",
       "recordId": "rewrite:q-076:baseline",
       "itemIndex": 0,
-      "offset": 514944,
+      "offset": 510336,
       "scale": 0.1670735627412796
     },
     {
@@ -17694,7 +17586,7 @@
       "queryId": "q-077",
       "recordId": "rewrite:q-077:baseline",
       "itemIndex": 0,
-      "offset": 515328,
+      "offset": 510720,
       "scale": 0.15539786219596863
     },
     {
@@ -17703,7 +17595,7 @@
       "queryId": "q-078",
       "recordId": "rewrite:q-078:baseline",
       "itemIndex": 0,
-      "offset": 515712,
+      "offset": 511104,
       "scale": 0.17137111723423004
     },
     {
@@ -17712,7 +17604,7 @@
       "queryId": "q-090",
       "recordId": "rewrite:q-090:baseline",
       "itemIndex": 0,
-      "offset": 516096,
+      "offset": 511488,
       "scale": 0.16358013451099396
     },
     {
@@ -17730,7 +17622,7 @@
       "queryId": "q-092",
       "recordId": "rewrite:q-092:baseline",
       "itemIndex": 0,
-      "offset": 516480,
+      "offset": 511872,
       "scale": 0.15446797013282776
     },
     {
@@ -17739,7 +17631,7 @@
       "queryId": "q-093",
       "recordId": "rewrite:q-093:baseline",
       "itemIndex": 0,
-      "offset": 516864,
+      "offset": 512256,
       "scale": 0.14186303317546844
     },
     {
@@ -17748,7 +17640,7 @@
       "queryId": "q-105",
       "recordId": "rewrite:q-105:baseline",
       "itemIndex": 0,
-      "offset": 517248,
+      "offset": 512640,
       "scale": 0.19906312227249146
     },
     {
@@ -17766,7 +17658,7 @@
       "queryId": "q-108",
       "recordId": "rewrite:q-108:baseline",
       "itemIndex": 0,
-      "offset": 517632,
+      "offset": 513024,
       "scale": 0.15073198080062866
     },
     {

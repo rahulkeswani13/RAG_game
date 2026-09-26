@@ -1683,7 +1683,7 @@
       "depth": 4,
       "kind": "scenario",
       "prompt": "Two retrieval calls improve coverage but affect response wait and serving cost.",
-      "situation": "On 500 labeled queries, the bot right now finds the required document in 64%, waits 0.90s, and costs $1.00 per 1,000 requests. The hybrid trial reaches Recall@k 70%, wait 0.98s, and cost $1.20. Targets: at least 70% Recall@k, at most 1.0s wait, and $1.25.",
+      "situation": "In this illustrative release case, a baseline on 500 labeled queries finds the required document in 64%, waits 0.90s, and costs $1.00 per 1,000 requests. A hybrid trial reaches 70%, 0.98s, and $1.20. Targets: at least 70%, at most 1.0s, and $1.25.",
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Bot performance now",

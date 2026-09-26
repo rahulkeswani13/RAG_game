@@ -13,7 +13,8 @@ import type {
   RecordedAnswer,
 } from './types.ts'
 import { toContextDocument } from './corpus.ts'
-import { generateWithRetry } from './provider.ts'
+import { cappedRequestsPerMinute, createRequestGate, generateWithRetry } from './provider.ts'
+import type { RequestGate } from './provider.ts'
 
 export interface AnnotateClaimsOptions {
   provider: LlmProvider
@@ -23,6 +24,7 @@ export interface AnnotateClaimsOptions {
   sleep?: (ms: number) => Promise<void>
   onProgress?: (done: number, total: number, recordId: string) => void
   cacheDirectory?: string
+  requestGate?: RequestGate
 }
 
 export interface ClaimAnnotationBundle {
@@ -51,6 +53,10 @@ export async function annotateClaims(
   const queriesById = new Map(queries.map((query) => [query.id, query]))
   const documentsById = new Map(documents.map((document) => [document.id, document]))
   const targetRecords = records.filter((record) => ANNOTATED_TASKS.has(record.task))
+  const requestGate = options.requestGate ?? createRequestGate(
+    cappedRequestsPerMinute(options.provider.name, options.requestsPerMinute),
+    options.sleep ? { sleep: options.sleep } : {},
+  )
   const annotations: ClaimsFile['records'] = []
   const reviewRecords: ClaimReviewFile['records'] = []
 
@@ -62,7 +68,7 @@ export async function annotateClaims(
     const firstPassEvidence = record.task === 'closed_book'
       ? evidence.evidence.filter((document) => document.role === 'reference_truth' || document.role === 'both')
       : evidence.evidence.filter((document) => document.role === 'model_context' || document.role === 'both')
-    const drafts = await firstPassClaims(record, answer, firstPassEvidence, options)
+    const drafts = await firstPassClaims(record, answer, firstPassEvidence, { ...options, requestGate })
     const claims: ClaimAnnotation[] = drafts.map((draft, claimIndex) => ({
       id: `${record.id}:claim-${claimIndex + 1}`,
       recordId: record.id,
@@ -263,6 +269,7 @@ function generationOptions(options: AnnotateClaimsOptions) {
   return {
     requestsPerMinute: options.requestsPerMinute,
     maxRetries: options.maxRetries,
+    ...(options.requestGate ? { requestGate: options.requestGate } : {}),
     ...(options.sleep ? { sleep: options.sleep } : {}),
   }
 }

@@ -1993,7 +1993,7 @@
       "depth": 4,
       "kind": "scenario",
       "prompt": "A rewrite call adds wait and cost to acknowledgments that need no search.",
-      "situation": "The path starts at 0.9 seconds and $1.00 per 1,000 requests. Running a rewrite on “thanks” adds a model call without producing a search query.",
+      "situation": "Running a rewrite on “thanks” adds a model call, wait, and cost without producing a useful search query.",
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Lines",
@@ -2302,22 +2302,22 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The initial 0.9 s and $1.00 meters describe…",
-      "explanation": "These are the bot’s current wait and bill before the player changes its path.",
-      "hint1": "Whose starting values are shown?",
-      "hint2": "The bot’s current latency and cost, not a grade.",
-      "reveal": "These starting meters describe the bot’s current wait and bill.",
+      "prompt": "A model-based estimate shows wait and cost for a bot configuration. What do those values describe?",
+      "explanation": "They estimate the bot’s response time and serving cost. Lower is better when answer quality holds.",
+      "hint1": "Are these values about the bot’s serving path or your lesson score?",
+      "hint2": "They are estimates for the configured bot; they are not observed timings.",
+      "reveal": "Read model-based wait and cost as estimates for the bot, not measured request results.",
       "xpBase": 36,
       "choices": [
-        "The bot’s current wait and bill, used as starting values",
+        "Estimated response time and serving cost for the bot",
         "A measured cost that excludes the query-rewrite call",
         "A measured wait that excludes rewriting and retrieval"
       ],
       "answerIndex": 0,
       "rationales": [
-        "The starting values show current bot performance before a choice.",
-        "The rewrite call contributes to the measured request cost.",
-        "The measured path includes rewrite and retrieval wait."
+        "The model estimates wait and cost for this configuration; it has not timed a live request.",
+        "The rewrite call contributes to the estimated request cost.",
+        "The estimated path includes rewrite and retrieval wait."
       ],
       "misconceptions": [
         null,
@@ -2950,20 +2950,20 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The 55% and 60% late meters describe…",
-      "explanation": "They show the bot’s starting Recall@k and Faithfulness, not the player’s grade.",
-      "hint1": "Are these values a player grade?",
-      "hint2": "They are the bot’s starting retrieval and grounding measures.",
-      "reveal": "The bot starts at 55% Recall@k and 60% Faithfulness; they are not a grade.",
+      "prompt": "A check reports evidence found and answer claims supported for a bot configuration. What do these results describe?",
+      "explanation": "They describe the bot’s retrieval coverage and answer support on labeled evidence, not your grade.",
+      "hint1": "Do these results describe the bot’s evidence or your lesson score?",
+      "hint2": "They check source finding and claim support separately.",
+      "reveal": "Compare the bot’s retrieval coverage and answer support separately.",
       "xpBase": 50,
       "choices": [
-        "The bot’s starting Recall@k and Faithfulness, not a player grade",
+        "The bot’s retrieval coverage and answer support, not your grade",
         "The last rewrite’s retrieval and answer-support gains over baseline",
         "The percentage of documents whose wording exactly matches the query"
       ],
       "answerIndex": 0,
       "rationales": [
-        "The meters describe the bot before a choice, not the player’s grade.",
+        "These checks describe the bot’s result on labeled evidence, not player progress.",
         "These are starting measures for the bot, before the player changes a query.",
         "Semantic retrieval does not require exact query-document word overlap."
       ],

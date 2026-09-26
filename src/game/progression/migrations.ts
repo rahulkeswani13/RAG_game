@@ -27,6 +27,17 @@ export interface ProgressShape {
   // v8 spellbook collectible + per-concept miss counts
   spellbookUnlocked: string[]
   conceptMisses: Record<string, number>
+  // v10 real corpus labs. Never inferred from the legacy labShipped flag.
+  labsSolved: Record<string, SolvedLab>
+  labIntroSeen: boolean
+}
+
+export type LabStoredValue = string | number | boolean | null
+
+export interface SolvedLab {
+  bestConfig: Record<string, LabStoredValue>
+  metrics: Record<string, LabStoredValue>
+  solvedAt: string
 }
 
 export type StoredIncidentGrade = 'S' | 'A' | 'B' | 'C'
@@ -70,7 +81,7 @@ export interface Settings {
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 
-export const PROGRESS_VERSION = 9
+export const PROGRESS_VERSION = 10
 
 const DEFAULTS: Omit<ProgressShape, 'version'> = {
   xp: 0,
@@ -92,6 +103,8 @@ const DEFAULTS: Omit<ProgressShape, 'version'> = {
   incidentBest: {},
   spellbookUnlocked: [],
   conceptMisses: {},
+  labsSolved: {},
+  labIntroSeen: false,
 }
 
 function num(v: unknown, fallback = 0): number {
@@ -168,6 +181,35 @@ function quietRecord(v: unknown): Record<string, number> {
 function stringList(v: unknown): string[] {
   if (!Array.isArray(v)) return []
   return [...new Set(v.filter((s): s is string => typeof s === 'string' && s.length > 0))]
+}
+
+function scalarRecord(v: unknown): Record<string, LabStoredValue> | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null
+  const out: Record<string, LabStoredValue> = {}
+  for (const [key, value] of Object.entries(v as Record<string, unknown>)) {
+    if (value === null || typeof value === 'string' || typeof value === 'boolean') {
+      out[key] = value
+    } else if (typeof value === 'number' && Number.isFinite(value)) {
+      out[key] = value
+    } else {
+      return null
+    }
+  }
+  return out
+}
+
+function solvedLabsRecord(v: unknown): Record<string, SolvedLab> {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return {}
+  const out: Record<string, SolvedLab> = {}
+  for (const [labId, value] of Object.entries(v as Record<string, unknown>)) {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) continue
+    const raw = value as Record<string, unknown>
+    const bestConfig = scalarRecord(raw.bestConfig)
+    const metrics = scalarRecord(raw.metrics)
+    if (!bestConfig || !metrics || typeof raw.solvedAt !== 'string' || raw.solvedAt.length === 0) continue
+    out[labId] = { bestConfig, metrics, solvedAt: raw.solvedAt }
+  }
+  return out
 }
 
 function dayCounters(v: unknown): DayCounters {
@@ -256,6 +298,8 @@ export function migrateProgress(raw: unknown, _fromVersion: number): ProgressSha
     incidentBest: incidentBestRecord(r.incidentBest),
     spellbookUnlocked: stringList(r.spellbookUnlocked),
     conceptMisses: quietRecord(r.conceptMisses),
+    labsSolved: solvedLabsRecord(r.labsSolved),
+    labIntroSeen: bool(r.labIntroSeen, false),
   }
 }
 

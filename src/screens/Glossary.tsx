@@ -5,9 +5,11 @@ import { getGlossary } from '../design/GlossaryTip'
 import { useProgress } from '../game/state/progress'
 import { glossaryCoverage } from '../content/prerequisites'
 
+const EMPTY_LESSONS_SEEN: Record<string, number[]> = {}
+
 export default function Glossary() {
   const [q, setQ] = useState('')
-  const lessonsSeen = (useProgress((s) => s.lessonsSeen) ?? {}) as Record<string, number[]>
+  const lessonsSeen = (useProgress((s) => s.lessonsSeen) ?? EMPTY_LESSONS_SEEN) as Record<string, number[]>
   const glossary = getGlossary()
   const coverage = useMemo(() => {
     try { return glossaryCoverage(glossary, lessonsSeen) } catch { return { seen: 0, total: glossary.length, pct: 0 } }
@@ -33,10 +35,10 @@ export default function Glossary() {
     <main className="mx-auto max-w-6xl px-3 py-6 sm:px-4 sm:py-8">
       <header className="grid gap-4 sm:grid-cols-[1.15fr_0.85fr] sm:items-end">
         <div>
-          <p className="font-code text-[11px] uppercase tracking-widest text-mid">lab notebook · glossary · 30 terms</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold leading-none tracking-tight sm:text-4xl">Nothing hits cold.</h1>
+          <p className="font-code text-[11px] uppercase tracking-widest text-mid">lab notebook · glossary · {glossary.length} terms</p>
+          <h1 className="mt-1 font-display text-3xl font-extrabold leading-none tracking-tight sm:text-4xl">Terms in context.</h1>
           <p className="mt-2 font-code text-xs leading-relaxed text-mid">
-            Every tagged term is taught before it’s tested. Dotted words anywhere → tap for 1-sentence + lesson link. This page is the full index.
+            Open a dotted term for a short definition and a link to its lesson. Use this index whenever you need a refresher.
           </p>
         </div>
         <div className="rounded-sm border border-line bg-raised p-4">
@@ -45,7 +47,7 @@ export default function Glossary() {
           <div className="mt-2 h-1.5 rounded bg-line">
             <div className="h-full rounded-sm bg-retrieval" style={{ width: `${coverage.pct}%` }} />
           </div>
-          <p className="mt-1 font-code text-xs text-mid">{coverage.pct}% terms introduced via lessons you’ve seen. Seen = lesson at or beyond its firstIntroduced.</p>
+          <p className="mt-1 font-code text-xs text-mid">{coverage.pct}% of terms introduced in lessons you’ve seen.</p>
         </div>
       </header>
 
@@ -90,9 +92,6 @@ export default function Glossary() {
 
       {filtered.length === 0 && <p className="mt-8 rounded-sm border border-dashed border-line bg-base p-4 text-center font-code text-sm text-mid">No terms match “{q}”.</p>}
 
-      <p className="mt-8 rounded-sm border border-dashed border-line bg-raised px-3 py-2.5 font-code text-xs leading-relaxed text-mid">
-        Linter guarantee: <span className="font-bold text-hi">every `tags:["..."]` must have its glossary entry’s `firstIntroduced` ≤ its own `world/depth`</span>. Run `npm run validate` — it prints `✓ prereqs: 780 items, 30 terms, 0 violations`.
-      </p>
     </main>
   )
 }

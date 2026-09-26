@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { applyClaimReview, annotateClaims } from '../../scripts/data/llm/claims.ts'
 import { cacheFilePath, cacheKey, readCache, writeCache } from '../../scripts/data/llm/cache.ts'
 import { parseDocument } from '../../scripts/data/llm/corpus.ts'
-import { createLlmProviderFromEnv, createRequestGate, generateWithRetry, LlmProviderError } from '../../scripts/data/llm/provider.ts'
+import { cappedRequestsPerMinute, createLlmProviderFromEnv, createRequestGate, generateWithRetry, LlmProviderError } from '../../scripts/data/llm/provider.ts'
 import { buildPrompt } from '../../scripts/data/llm/prompts.ts'
-import { countClosedBookHallucinations, createRecordPlan, pruneUnplannedBaselineRecords, selectHallucinationRetryStage, selectMissingBaselineRequests, selectRequestsRecordedByProvider, shouldPruneUnplannedBaselineRecords } from '../../scripts/data/llm/recording.ts'
+import { countClosedBookHallucinations, createContextOrderPlan, createRecordPlan, pruneUnplannedBaselineRecords, selectHallucinationRetryStage, selectMissingBaselineRequests, selectRequestsRecordedByProvider, shouldPruneUnplannedBaselineRecords } from '../../scripts/data/llm/recording.ts'
 import type { ClaimAnnotation, ClaimsFile, LlmProvider, QueryRecord, RecordedAnswer } from '../../scripts/data/llm/types.ts'
 
 function corpusDoc(
@@ -61,6 +61,16 @@ function answerRecord(overrides: Partial<RecordedAnswer> = {}): RecordedAnswer {
 }
 
 describe('LLM recording providers', () => {
+  it('caps Gemini requests at the provided 15 RPM limit', () => {
+    expect(cappedRequestsPerMinute('gemini', 30)).toBe(15)
+    expect(cappedRequestsPerMinute('gemini', 10)).toBe(10)
+    expect(cappedRequestsPerMinute('openai', 30)).toBe(30)
+  })
+
+  it('does not silently choose a local model when no API key is configured', () => {
+    expect(() => createLlmProviderFromEnv({}, {})).toThrow(/API key|provider/i)
+  })
+
   it('uses Gemini configuration only in the Node provider', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async (input, init) => {
       expect(String(input)).toContain('models/gemini-test:generateContent')
@@ -223,6 +233,22 @@ describe('record cache and plan', () => {
     expect(plan.some((request) => request.task === 'hyde')).toBe(true)
     expect(plan.some((request) => request.task === 'multi_query')).toBe(true)
     expect(plan.some((request) => request.task === 'multi_hop')).toBe(true)
+  })
+
+  it('plans three grounded outputs with the same real documents in distinct recorded orders', () => {
+    const q075: QueryRecord = { ...query, id: 'q-075', text: 'When are approved balances sent?', goldDocIds: ['creator-eligibility-v3', 'creator-payout-schedule-v3'] }
+    const eligibility = corpusDoc('creator-eligibility-v3', 'Creator eligibility', 'An account qualifies after 500 followers.')
+    const schedule = corpusDoc('creator-payout-schedule-v3', 'Payout schedule', 'Approved balances are sent on the 15th.')
+    const policy = corpusDoc('creator-payout-policy-v3', 'Payout policy', 'Use the separate payout-schedule article for timing.')
+    const plan = createContextOrderPlan([q075], [eligibility, schedule, policy], ['q-075'])
+    expect(plan).toHaveLength(3)
+    expect(plan.map((request) => request.input.contextOrderVariant)).toEqual(['eligibility_first', 'schedule_first', 'policy_first'])
+    expect(plan.map((request) => request.input.context?.map(({ docId }) => docId))).toEqual([
+      ['creator-eligibility-v3', 'creator-payout-schedule-v3', 'creator-payout-policy-v3'],
+      ['creator-payout-schedule-v3', 'creator-eligibility-v3', 'creator-payout-policy-v3'],
+      ['creator-payout-policy-v3', 'creator-eligibility-v3', 'creator-payout-schedule-v3'],
+    ])
+    expect(new Set(plan.map((request) => request.variantId)).size).toBe(3)
   })
 
   it('marks a context stale only when a gold document supersedes it', () => {

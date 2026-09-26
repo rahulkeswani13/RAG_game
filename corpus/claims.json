@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-09-26T15:01:47.512Z",
+  "generatedAt": "2026-09-26T20:50:27.831Z",
   "records": [
     {
       "recordId": "closed_book:q-001:baseline",
@@ -5017,6 +5017,123 @@
           "confidentUnsupported": false,
           "recordId": "grounded_bad:q-088:stale:help-account-recovery-legacy:baseline",
           "queryId": "q-088",
+          "verificationStatus": "verified",
+          "verificationMethod": "implementing_ai"
+        }
+      ]
+    },
+    {
+      "recordId": "grounded_good:q-075:order-eligibility_first:baseline",
+      "task": "grounded_good",
+      "queryId": "q-075",
+      "claims": [
+        {
+          "id": "grounded_good:q-075:order-eligibility_first:baseline:claim-1",
+          "claim": "Brackenpost sends approved balances on the 15th of each month.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence directly states that Brackenpost sends approved balances on the 15th of each month.",
+          "suggestedSupportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false,
+          "recordId": "grounded_good:q-075:order-eligibility_first:baseline",
+          "queryId": "q-075",
+          "verificationStatus": "verified",
+          "verificationMethod": "implementing_ai"
+        },
+        {
+          "id": "grounded_good:q-075:order-eligibility_first:baseline:claim-2",
+          "claim": "If the 15th is a bank holiday or weekend, the transfer starts on the next business day.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence states that if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedSupportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false,
+          "recordId": "grounded_good:q-075:order-eligibility_first:baseline",
+          "queryId": "q-075",
+          "verificationStatus": "verified",
+          "verificationMethod": "implementing_ai"
+        }
+      ]
+    },
+    {
+      "recordId": "grounded_good:q-075:order-schedule_first:baseline",
+      "task": "grounded_good",
+      "queryId": "q-075",
+      "claims": [
+        {
+          "id": "grounded_good:q-075:order-schedule_first:baseline:claim-1",
+          "claim": "Brackenpost sends balances on the 15th of each month if approved.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence explicitly states that Brackenpost sends approved balances on the 15th of each month.",
+          "suggestedSupportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false,
+          "recordId": "grounded_good:q-075:order-schedule_first:baseline",
+          "queryId": "q-075",
+          "verificationStatus": "verified",
+          "verificationMethod": "implementing_ai"
+        },
+        {
+          "id": "grounded_good:q-075:order-schedule_first:baseline:claim-2",
+          "claim": "If the 15th falls on a weekend or bank holiday, the transfer starts on the next business day.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence states that if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedSupportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false,
+          "recordId": "grounded_good:q-075:order-schedule_first:baseline",
+          "queryId": "q-075",
+          "verificationStatus": "verified",
+          "verificationMethod": "implementing_ai"
+        }
+      ]
+    },
+    {
+      "recordId": "grounded_good:q-075:order-policy_first:baseline",
+      "task": "grounded_good",
+      "queryId": "q-075",
+      "claims": [
+        {
+          "id": "grounded_good:q-075:order-policy_first:baseline:claim-1",
+          "claim": "Brackenpost sends approved balances on the 15th of each month.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence states that Brackenpost sends approved balances on the 15th of each month.",
+          "suggestedSupportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "Brackenpost sends approved balances on the 15th of each month",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false,
+          "recordId": "grounded_good:q-075:order-policy_first:baseline",
+          "queryId": "q-075",
+          "verificationStatus": "verified",
+          "verificationMethod": "implementing_ai"
+        },
+        {
+          "id": "grounded_good:q-075:order-policy_first:baseline:claim-2",
+          "claim": "If the 15th falls on a weekend or a bank holiday, the transfer starts on the next business day.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The evidence explicitly states that if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedSupportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
+          "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false,
+          "recordId": "grounded_good:q-075:order-policy_first:baseline",
+          "queryId": "q-075",
           "verificationStatus": "verified",
           "verificationMethod": "implementing_ai"
         }

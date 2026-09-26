@@ -58,7 +58,7 @@ export function modelFromEnv(provider: LlmProviderName, environment: NodeJS.Proc
 function inferProvider(environment: NodeJS.ProcessEnv): LlmProviderName {
   if (environment.GEMINI_API_KEY) return 'gemini'
   if (environment.OPENAI_API_KEY) return 'openai'
-  return 'ollama'
+  throw new Error('An external LLM provider and API key are required; no local-model fallback is allowed')
 }
 
 function parseEnvironmentProvider(value: string | undefined): LlmProviderName | undefined {
@@ -214,6 +214,10 @@ export interface RequestGate {
   acquire(): Promise<void>
 }
 
+export function cappedRequestsPerMinute(provider: LlmProviderName, requested: number): number {
+  return provider === 'gemini' ? Math.min(requested, 15) : requested
+}
+
 export function createRequestGate(
   requestsPerMinute: number,
   options: { now?: () => number; sleep?: (ms: number) => Promise<void> } = {},
@@ -253,7 +257,7 @@ export async function generateWithRetry(
   const baseBackoffMs = options.baseBackoffMs ?? 1000
   const sleep = options.sleep ?? delay
   const random = options.random ?? Math.random
-  const gate = options.requestGate ?? createRequestGate(options.requestsPerMinute, { sleep })
+  const gate = options.requestGate ?? createRequestGate(cappedRequestsPerMinute(provider.name, options.requestsPerMinute), { sleep })
 
   for (let retry = 0; ; retry += 1) {
     await gate.acquire()

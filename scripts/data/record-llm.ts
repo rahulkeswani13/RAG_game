@@ -6,6 +6,7 @@ import {
   countClosedBookHallucinations,
   closedBookRetryPlan,
   createRecordPlan,
+  createContextOrderPlan,
   DEFAULT_RECORD_PLAN,
   pruneUnplannedBaselineRecords,
   selectMissingBaselineRequests,
@@ -39,6 +40,7 @@ interface CliOptions {
   missingOnly: boolean
   replaceProvider?: LlmProviderName
   planCounts: typeof DEFAULT_RECORD_PLAN
+  contextOrderQuery?: string
 }
 
 const DEFAULT_CORPUS = resolve('corpus')
@@ -54,6 +56,37 @@ async function main(): Promise<void> {
   const queryRows = await readQueries(queriesPath)
   const documents = await readDocuments(documentsPath)
   const existing = await readRecordedAnswers(options.output)
+
+  if (options.contextOrderQuery) {
+    const plan = createContextOrderPlan(queryRows, documents, [options.contextOrderQuery])
+    const selected = selectMissingBaselineRequests(plan, existing.records)
+    if (options.dryRun) {
+      console.log(`Planned ${plan.length} real context-order requests; ${selected.length} are not recorded yet.`)
+      for (const request of selected) console.log(`${request.queryId} ${request.input.contextOrderVariant} ${request.variantId}`)
+      return
+    }
+    const provider = createLlmProviderFromEnv({
+      ...(options.provider ? { provider: options.provider } : {}),
+      ...(options.model ? { model: options.model } : {}),
+      ...(options.baseUrl ? { baseUrl: options.baseUrl } : {}),
+    })
+    console.log(`Recording ${selected.length}/${plan.length} context-order requests with ${provider.name}:${provider.model}.`)
+    const generated = await runRecordingPlan(selected, {
+      provider,
+      cacheDirectory: options.cacheDirectory,
+      companyName: options.companyName,
+      temperature: options.temperature,
+      requestsPerMinute: options.rpm,
+      attempt: options.attempt,
+      onProgress: (done, total, cacheHit, record) => {
+        console.log(`${done}/${total} ${cacheHit ? 'cache' : 'recorded'} ${record.id}`)
+      },
+    })
+    const merged = mergeRecords(existing, generated)
+    await writeRecordedAnswers(options.output, merged)
+    console.log(`Wrote ${generated.length} actual context-order model records to ${options.output}`)
+    return
+  }
 
   if (options.dryRun) {
     const plan = createRecordPlan(queryRows, documents, options.planCounts)
@@ -213,6 +246,7 @@ function parseArgs(args: string[]): CliOptions {
   const fallbackProvider = parseProvider(value('--fallback-provider'))
   const replaceProvider = parseProvider(value('--replace-provider'))
   if (replaceProvider && has('--missing-only')) throw new Error('--replace-provider and --missing-only cannot be used together')
+  if (has('--context-order-query') && has('--retry-closed-book')) throw new Error('--context-order-query cannot be used with --retry-closed-book')
   return {
     ...(provider ? { provider } : {}),
     ...(fallbackProvider ? { fallbackProvider } : {}),
@@ -234,6 +268,7 @@ function parseArgs(args: string[]): CliOptions {
     companyName: value('--company') ?? process.env.RAG_COMPANY_NAME ?? 'Brackenpost',
     dryRun: has('--dry-run'),
     missingOnly: has('--missing-only'),
+    ...(value('--context-order-query') ? { contextOrderQuery: value('--context-order-query') } : {}),
     planCounts: counts,
   }
 }

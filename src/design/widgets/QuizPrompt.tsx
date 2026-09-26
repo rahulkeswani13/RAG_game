@@ -56,6 +56,10 @@ export function useQuizKeys({
         !!target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
       if (e.key === 'Enter') {
+        // Let native keyboard activation reach focused answer buttons and
+        // selects. Otherwise this page-level shortcut submits before a user
+        // can choose the focused option.
+        if (target?.tagName === 'BUTTON' || target?.tagName === 'SELECT') return
         if (typing && target.tagName === 'TEXTAREA') return
         e.preventDefault()
         onEnter?.()
