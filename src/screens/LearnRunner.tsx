@@ -168,6 +168,7 @@ import { QuizPrompt, useQuizKeys } from '../design/widgets/QuizPrompt'
 import { ScenarioPrompt } from '../design/widgets/ScenarioPrompt'
 import { ReportLink } from '../design/ReportLink'
 import { HintLadder } from '../design/widgets/HintLadder'
+import { InTheWildCallout } from '../design/widgets/InTheWildCallout'
 import { isOn } from '../config/features'
 import { choiceOrder } from '../game/engine/shuffle'
 import { dayKey } from '../game/progression/streaks'
@@ -1037,6 +1038,7 @@ export default function LearnRunner() {
               ) : null}
               <ReportLink id={`${world.world.id}.d${depth}.panel${step.panel + 1}`} worldId={world.world.id} depth={depth} />
             </div>
+            {isLastExplain && <InTheWildCallout worldId={world.world.id} depth={depth} />}
           </div>
         )}
 

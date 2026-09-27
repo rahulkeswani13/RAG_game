@@ -7,6 +7,7 @@ import { earlyTeachMomentTerms, evidenceTextBlob, missingScenarioEvidence } from
 import { checkTagPrerequisites } from '../src/content/prerequisites'
 import { isHireHintItem } from '../src/content/hire-set'
 import { lessons } from '../src/content/lessons'
+import { IN_THE_WILD_CALLOUTS, validateInTheWildCallouts } from '../src/content/in-the-wild'
 import { auditPhase2Item, auditPhase2Lesson, standInsInValues } from '../src/content/phase2-quality'
 import { INCIDENT_CATALOG } from '../src/content/incidents'
 import { raggyLines, raggyNoticing } from '../src/data/raggy-lines'
@@ -74,6 +75,10 @@ const findings: Finding[] = []
 const allIds = new Map<string, string>()
 const allItems: ContentItem[] = []
 const orderByWorld = new Map<string, number>()
+
+for (const message of validateInTheWildCallouts(IN_THE_WILD_CALLOUTS, lessons)) {
+  findings.push({ level: 'error', where: 'in-the-wild.ts', message })
+}
 
 let files: string[] = []
 try {

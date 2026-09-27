@@ -4,13 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run data:feed:publish",
     "dev": "vite",
+    "prebuild": "npm run data:feed:publish",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "validate": "node --import tsx scripts/validate-content.ts",
+    "validate:x-sources": "node --import tsx scripts/check-x-source-links.ts",
+    "data:feed:publish": "node --import tsx scripts/data/copy-feed.ts",
     "gen:globe": "tsx scripts/build-globe.ts",
     "data:build": "node --import tsx scripts/data/build.ts && node --import tsx scripts/check-corpus.ts"
   },

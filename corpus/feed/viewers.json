@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-09-26T12:00:00.000Z",
+  "viewers": [
+    {
+      "id": "search-engineer",
+      "label": "Search engineer",
+      "profileText": "I work on search systems, distributed systems, open-source software, and machine learning. I follow engineers who explain retrieval tradeoffs and practical system design.",
+      "interests": [
+        "search",
+        "systems",
+        "open-source",
+        "machine-learning"
+      ],
+      "follows": [
+        "account-001",
+        "account-002",
+        "account-007",
+        "account-008",
+        "account-031",
+        "account-032",
+        "account-049",
+        "account-050"
+      ],
+      "engagedPostIds": [
+        "post-051",
+        "post-056",
+        "post-047",
+        "post-002",
+        "post-048",
+        "post-003",
+        "post-221",
+        "post-212"
+      ],
+      "engagedAuthorIds": [
+        "account-001",
+        "account-007",
+        "account-031",
+        "account-049"
+      ],
+      "subscriber": false,
+      "goals": [
+        {
+          "id": "topic-variety",
+          "label": "Show at least 4 topics in the selected posts",
+          "metric": "topicCount",
+          "operator": "gte",
+          "target": 4
+        },
+        {
+          "id": "followed-share",
+          "label": "At least 70% of selected posts come from followed accounts",
+          "metric": "followedShare",
+          "operator": "gte",
+          "target": 0.7
+        }
+      ]
+    },
+    {
+      "id": "data-analyst",
+      "label": "Data analyst",
+      "profileText": "I analyze data science results and climate data. I follow people who explain measurement, documentation, machine learning, and how to interpret uncertainty.",
+      "interests": [
+        "data-science",
+        "climate-data",
+        "machine-learning",
+        "documentation"
+      ],
+      "follows": [
+        "account-013",
+        "account-014",
+        "account-025",
+        "account-026",
+        "account-049",
+        "account-050",
+        "account-055",
+        "account-056"
+      ],
+      "engagedPostIds": [
+        "post-092",
+        "post-333",
+        "post-179",
+        "post-329",
+        "post-375",
+        "post-180",
+        "post-330",
+        "post-335"
+      ],
+      "engagedAuthorIds": [
+        "account-013",
+        "account-025",
+        "account-049",
+        "account-055"
+      ],
+      "subscriber": false,
+      "goals": [
+        {
+          "id": "topic-variety",
+          "label": "Show at least 5 topics in the selected posts",
+          "metric": "topicCount",
+          "operator": "gte",
+          "target": 5
+        },
+        {
+          "id": "followed-share",
+          "label": "No more than 70% of selected posts come from followed accounts",
+          "metric": "followedShare",
+          "operator": "lte",
+          "target": 0.7
+        }
+      ]
+    },
+    {
+      "id": "accessibility-lead",
+      "label": "Accessibility lead",
+      "profileText": "I work on accessibility, product design, privacy, and open-source software. I follow people who make interfaces usable and explain the choices behind them.",
+      "interests": [
+        "accessibility",
+        "product-design",
+        "privacy",
+        "open-source"
+      ],
+      "follows": [
+        "account-019",
+        "account-020",
+        "account-037",
+        "account-038",
+        "account-043",
+        "account-044",
+        "account-031",
+        "account-032"
+      ],
+      "engagedPostIds": [
+        "post-219",
+        "post-215",
+        "post-297",
+        "post-302",
+        "post-266",
+        "post-212",
+        "post-294",
+        "post-131"
+      ],
+      "engagedAuthorIds": [
+        "account-019",
+        "account-037",
+        "account-043",
+        "account-031"
+      ],
+      "subscriber": true,
+      "goals": [
+        {
+          "id": "topic-variety",
+          "label": "Show at least 5 topics in the selected posts",
+          "metric": "topicCount",
+          "operator": "gte",
+          "target": 5
+        },
+        {
+          "id": "followed-share",
+          "label": "No more than 80% of selected posts come from followed accounts",
+          "metric": "followedShare",
+          "operator": "lte",
+          "target": 0.8
+        },
+        {
+          "id": "member-posts",
+          "label": "Include at least 3 eligible subscriber posts",
+          "metric": "subscriberOnlyCount",
+          "operator": "gte",
+          "target": 3
+        }
+      ]
+    }
+  ]
+}

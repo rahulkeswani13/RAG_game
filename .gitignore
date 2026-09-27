@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 corpus/.cache/
+public/data/feed/
 
 # Test artifacts
 test-results/

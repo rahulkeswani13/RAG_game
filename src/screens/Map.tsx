@@ -94,6 +94,7 @@ function ProgressRing({ cleared, hue }: { cleared: number; hue: string }) {
 export default function Map() {
   const nodes = useProgress((state) => state.nodes) ?? {}
   const misses = useProgress((state) => state.misses) ?? []
+  const xFeedShipped = useProgress((state) => state.xFeedShipped)
   const worldGateOn = isOn('worldGate')
   const nodeRecord = nodes as Record<string, { depthsCleared: number[] }>
   const worldGateOpen = GATE_WORLD_IDS.every(
@@ -310,6 +311,11 @@ export default function Map() {
                 <path d="M3.5 12.5 12 4m-6.5 0H12v6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </Link>
+            {xFeedShipped.length > 0 && (
+              <span className="mt-1 block font-code text-xs text-evalmint">
+                {xFeedShipped.length} of 3 viewer feeds completed
+              </span>
+            )}
           </p>
         )}
       </div>

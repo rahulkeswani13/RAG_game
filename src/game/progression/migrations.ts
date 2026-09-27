@@ -30,6 +30,8 @@ export interface ProgressShape {
   // v10 real corpus labs. Never inferred from the legacy labShipped flag.
   labsSolved: Record<string, SolvedLab>
   labIntroSeen: boolean
+  // v11 optional X feed case-study completion, keyed by fictional viewer id.
+  xFeedShipped: string[]
 }
 
 export type LabStoredValue = string | number | boolean | null
@@ -81,7 +83,7 @@ export interface Settings {
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 
-export const PROGRESS_VERSION = 10
+export const PROGRESS_VERSION = 11
 
 const DEFAULTS: Omit<ProgressShape, 'version'> = {
   xp: 0,
@@ -105,6 +107,7 @@ const DEFAULTS: Omit<ProgressShape, 'version'> = {
   conceptMisses: {},
   labsSolved: {},
   labIntroSeen: false,
+  xFeedShipped: [],
 }
 
 function num(v: unknown, fallback = 0): number {
@@ -300,6 +303,7 @@ export function migrateProgress(raw: unknown, _fromVersion: number): ProgressSha
     conceptMisses: quietRecord(r.conceptMisses),
     labsSolved: solvedLabsRecord(r.labsSolved),
     labIntroSeen: bool(r.labIntroSeen, false),
+    xFeedShipped: stringList(r.xFeedShipped),
   }
 }
 

@@ -163,6 +163,74 @@ body {
   transform-origin: left center;
   animation: sweep 260ms var(--rq-ease-out) both;
 }
+
+/* The case-study pipeline reads as one connected sequence, not five cards. */
+.x-feed-pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.x-feed-pipeline-step {
+  position: relative;
+  min-width: 0;
+  padding: 0.75rem 0.9rem 0.75rem 0.75rem;
+  border-top: 1px solid var(--rq-line);
+}
+
+.x-feed-pipeline-step + .x-feed-pipeline-step {
+  border-left: 1px solid var(--rq-line);
+}
+
+.x-feed-pipeline-step:not(:last-child)::after {
+  position: absolute;
+  top: 1.1rem;
+  right: -4px;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid var(--rq-retrieval);
+  border-right: 1px solid var(--rq-retrieval);
+  background: var(--rq-base);
+  content: "";
+  transform: rotate(45deg);
+}
+
+@media (max-width: 767px) {
+  .x-feed-pipeline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .x-feed-pipeline-step {
+    padding: 0.25rem 0.5rem 0.75rem 1rem;
+    border-top: 0;
+    border-left: 1px solid var(--rq-line);
+  }
+
+  .x-feed-pipeline-step:first-child {
+    padding-top: 0;
+  }
+
+  .x-feed-pipeline-step + .x-feed-pipeline-step {
+    border-left: 1px solid var(--rq-line);
+  }
+
+  .x-feed-pipeline-step:not(:last-child)::after {
+    top: auto;
+    right: auto;
+    bottom: -3px;
+    left: -4px;
+    transform: rotate(135deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x-feed-pipeline-step::after {
+    transition: none;
+  }
+}
 @keyframes sweep {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }

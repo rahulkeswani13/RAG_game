@@ -1,12 +1,101 @@
 import { readFile } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { z } from 'zod'
 import { lessons } from '../src/content/lessons'
 import { LABS, TEACHING_POINTS, getTeachingAllowance, getTeachingPoint } from '../src/content/labs'
 import type { LabDefinition, LabPrimitive, TeachingPoint } from '../src/content/labs/types'
 import { createCorpusStore, type CorpusBundle } from '../src/game/data/corpusStore'
 import { CORPUS_CONFIG_IDS, evaluateLab, getCorpusConfigId } from '../src/game/engine/labs'
 import type { LabControlValues, LabEvaluation } from '../src/game/engine/labs/types'
+import { checkFeedReachability, type FeedCorpus, type FeedEmbeddingBundle, type FeedViewer } from '../src/game/engine/feed'
+import { unpackFeedEmbeddings } from '../src/game/engine/feed/binary'
+
+const feedPostSchema = z.object({
+  id: z.string().min(1),
+  authorId: z.string().min(1),
+  text: z.string().min(1),
+  topic: z.string().min(1),
+  createdAt: z.string().datetime(),
+  subscriberOnly: z.boolean(),
+})
+const feedAccountSchema = z.object({
+  id: z.string().min(1),
+  handle: z.string().min(1),
+  displayName: z.string().min(1),
+  topics: z.array(z.string()),
+})
+const feedViewerSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  profileText: z.string(),
+  interests: z.array(z.string()),
+  follows: z.array(z.string()),
+  engagedPostIds: z.array(z.string()),
+  engagedAuthorIds: z.array(z.string()),
+  subscriber: z.boolean(),
+  goals: z.array(z.object({
+    id: z.string().min(1),
+    label: z.string().min(1),
+    metric: z.enum(['topicCount', 'followedShare', 'subscriberOnlyCount']),
+    operator: z.enum(['gte', 'lte']),
+    target: z.number().finite(),
+  })),
+})
+const feedEmbeddingSchema = z.object({
+  schemaVersion: z.literal(2),
+  encoding: z.literal('float32-le'),
+  model: z.string().min(1),
+  revision: z.string().min(1),
+  dimension: z.number().int().positive(),
+  normalization: z.literal('mean-l2'),
+  postIds: z.array(z.string().min(1)),
+  viewerIds: z.array(z.string().min(1)),
+  byteLength: z.number().int().positive(),
+})
+
+export interface FeedLabBundle {
+  corpus: FeedCorpus
+  embeddings: FeedEmbeddingBundle
+  viewers: FeedViewer[]
+  asOf: string
+}
+
+async function readFeedJson(name: string): Promise<unknown> {
+  return JSON.parse(await readFile(resolve('corpus/feed', name), 'utf8')) as unknown
+}
+
+/** Load the exact authored feed artifacts used by the browser lab. */
+export async function loadFeedLabBundle(): Promise<FeedLabBundle> {
+  const [postsFile, accountsFile, viewersFile, embeddingsFile, embeddingBytes] = await Promise.all([
+    readFeedJson('posts.json'),
+    readFeedJson('accounts.json'),
+    readFeedJson('viewers.json'),
+    readFeedJson('embeddings.json'),
+    readFile(resolve('corpus/feed/embeddings.f32.bin')),
+  ])
+  const posts = z.object({ schemaVersion: z.literal(1), posts: z.array(feedPostSchema) }).parse(postsFile).posts
+  const accounts = z.object({ schemaVersion: z.literal(1), accounts: z.array(feedAccountSchema) }).parse(accountsFile).accounts
+  const viewerData = z.object({
+    schemaVersion: z.literal(1),
+    asOf: z.string().datetime(),
+    viewers: z.array(feedViewerSchema).min(1),
+  }).parse(viewersFile)
+  const metadata = feedEmbeddingSchema.parse(embeddingsFile)
+  if (metadata.postIds.length !== posts.length || metadata.postIds.some((id, index) => id !== posts[index]?.id)) {
+    throw new Error('Feed post vectors do not match the fictional posts')
+  }
+  if (metadata.viewerIds.length !== viewerData.viewers.length || metadata.viewerIds.some((id, index) => id !== viewerData.viewers[index]?.id)) {
+    throw new Error('Feed viewer vectors do not match the fictional viewers')
+  }
+  const embeddings = unpackFeedEmbeddings(metadata, embeddingBytes)
+  return { corpus: { posts, accounts }, viewers: viewerData.viewers, embeddings, asOf: viewerData.asOf }
+}
+
+/** Confirm each persona has a reachable, non-default goal set over the published control grid. */
+export function checkFeedLabBundle(bundle: FeedLabBundle): Array<{ viewerId: string; message: string }> {
+  return checkFeedReachability(bundle.corpus, bundle.embeddings, bundle.viewers, bundle.asOf).issues
+}
 
 export interface ReachabilityGoalObservation {
   metric: string
@@ -371,12 +460,15 @@ async function loadBundles(): Promise<Map<string, CorpusBundle>> {
 async function main(): Promise<void> {
   const bundles = await loadBundles()
   const issues = checkLabs(LABS, bundles)
+  const feedBundle = await loadFeedLabBundle()
+  const feedIssues = checkFeedLabBundle(feedBundle)
+  issues.push(...feedIssues.map(({ viewerId, message }) => ({ labId: `x-feed/${viewerId}`, message })))
   if (issues.length > 0) {
     for (const issue of issues) console.error(`${issue.labId ? `[${issue.labId}] ` : ''}${issue.message}`)
     process.exitCode = 1
     return
   }
-  console.log(`Validated ${LABS.length} labs across ${lessons.length} taught levels against ${bundles.size} real corpus configurations.`)
+  console.log(`Validated ${LABS.length} labs across ${lessons.length} taught levels against ${bundles.size} real corpus configurations and ${feedBundle.viewers.length} synthetic feed personas.`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

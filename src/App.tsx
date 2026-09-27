@@ -22,6 +22,7 @@ const Spellbook = lazy(() => import('./screens/Spellbook'))
 const SpellbookPeek = lazy(() =>
   import('./design/widgets/SpellbookPeek').then((mod) => ({ default: mod.SpellbookPeek })),
 )
+const XFeedCaseStudy = lazy(() => import('./screens/XFeedCaseStudy'))
 
 function RouteFallback() {
   return <p className="px-4 py-10 font-code text-xs text-mid">Loading</p>
@@ -71,6 +72,7 @@ export default function App() {
             <Route path="/medals" element={<Hidden flag="medals"><MedalCabinet /></Hidden>} />
             <Route path="/locker" element={<Hidden flag="locker"><Locker /></Hidden>} />
             <Route path="/glossary" element={<Glossary />} />
+            <Route path="/case-study/x-feed" element={<Hidden flag="xCaseStudy"><XFeedCaseStudy /></Hidden>} />
             <Route path="/review" element={<ReviewRoute />} />
             <Route path="/weekly" element={<Hidden flag="weekly"><WeeklyGauntlet /></Hidden>} />
             <Route path="/interview" element={<Hidden flag="interview"><InterviewRoute /></Hidden>} />

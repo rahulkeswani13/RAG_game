@@ -46,7 +46,7 @@ test('fresh map starts the course and shows the full unlocked path', async ({ pa
   await expect(page.getByRole('region', { name: 'Today' })).toHaveCount(0)
   await expect(page.getByText('Nothing due')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Daily challenge' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: /In the wild:/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /In the wild:/ })).toHaveAttribute('href', '/case-study/x-feed')
   await expect(page.getByRole('link', { name: /weekly/i })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /interview/i })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /incident/i })).toHaveCount(0)

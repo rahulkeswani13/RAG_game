@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { FEATURE_FLAGS, FEATURES, isFeatureFlag, parseDevFlags, resolveFeatureSet } from '../src/config/features'
 
 describe('resolveFeatureSet', () => {
-  it('keeps every launch switch off by default', () => {
+  it('enables the completed X case study by default and keeps other switches off', () => {
     const set = resolveFeatureSet(undefined)
-    for (const flag of FEATURE_FLAGS) expect(set[flag]).toBe(false)
+    for (const flag of FEATURE_FLAGS) expect(set[flag]).toBe(flag === 'xCaseStudy')
     expect(resolveFeatureSet('')).toEqual(set)
     expect(resolveFeatureSet('   ')).toEqual(set)
   })
@@ -20,6 +20,7 @@ describe('resolveFeatureSet', () => {
     expect(set.medals).toBe(true)
     expect(set.hints).toBe(false)
     expect(set.profile).toBe(false)
+    expect(set.xCaseStudy).toBe(false)
   })
 
   it('ignores unknown names', () => {

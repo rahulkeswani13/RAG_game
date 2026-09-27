@@ -20,13 +20,14 @@ describe('progress v10 migration', () => {
       9,
     )
 
-    expect(PROGRESS_VERSION).toBe(10)
-    expect(migrated.version).toBe(10)
+    expect(PROGRESS_VERSION).toBe(11)
+    expect(migrated.version).toBe(11)
     expect(migrated.settings.theme).toBe('dark')
     expect(migrated.nodes['rag-basics-core']?.depthsCleared).toEqual([1, 3])
     expect(migrated.labShipped['rag-basics-core']).toEqual([1, 2, 3])
     expect(migrated.labsSolved).toEqual({})
     expect(migrated.labIntroSeen).toBe(false)
+    expect(migrated.xFeedShipped).toEqual([])
   })
 
   it('keeps valid real-lab records and drops malformed entries', () => {

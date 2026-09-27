@@ -26,6 +26,7 @@ export async function enterWorld8RankingScores(page: Page): Promise<void> {
 export async function meetRealLab(page: Page, worldId: string, depth: number): Promise<void> {
   const lab = getLab(worldId, depth)
   if (!lab) throw new Error(`No authored real-data lab for ${worldId} d${depth}`)
+  if (await page.getByText(lab.successCopy, { exact: true }).isVisible().catch(() => false)) return
 
   const start = page.getByRole('button', { name: 'Start the lab', exact: true })
   if (await start.isVisible().catch(() => false)) await start.click()

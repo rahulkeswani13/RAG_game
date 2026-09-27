@@ -22,7 +22,7 @@ todos:
     status: completed
   - id: p5b-x-case-study
     content: "Phase 5b: In-the-wild callouts (Worlds 3, 4, 5, 6, 8, 10, 12) pinned to an xai-org/x-algorithm commit SHA; /case-study/x-feed page with synthetic mini-feed lab and pure feed engine; architecture only, no politics"
-    status: pending
+    status: completed
   - id: p6-problems
     content: "Phase 6: /problems with 50 problems; incidents rebuilt on real traces and redirected; seeded daily challenge with a 400-day solvability test; turn on problems and daily switches"
     status: pending
@@ -78,7 +78,7 @@ isProject: false
 - **Sharing:** pasteable daily result text, config deep links, and static preview images per lab and problem.
 - **Feedback:** a "Report a problem" link on every item that opens a prefilled GitHub issue, plus cookieless Cloudflare Web Analytics behind a switch.
 - **Sources:** teach panels get a `sources` field, required at level 3 and above.
-- **Saved progress:** item ids stay stable. Saved-progress migrations (v9 for theme, v10 for real labs) only add fields. There are no resets.
+- **Saved progress:** item ids stay stable. Saved-progress migrations (v9 for theme, v10 for real labs, v11 for X feed completion) only add fields. There are no resets.
 - **Launch:** soft launch to 5–10 engineers after Phases 0–2. Public launch after Phase 9.
 
 ## 2. Scorecard: what 10/10 means (verifiable)
@@ -564,12 +564,14 @@ Generate `docs/corpus-report.md` from the same run.
 - Do not copy from the older `twitter/the-algorithm` repo, which is AGPL-3.0.
 - Show "Not affiliated with or endorsed by X Corp." on the case-study page footer, in the README, and in the launch thread draft. Use X's name only to refer to its open-source code (no logo).
 - Pin every link to a commit SHA, not `main`, so links stay correct as the repo changes. Record the SHA and the date checked in `src/content/in-the-wild.ts`.
-- Before writing, re-read the README at that SHA and verify every claim. The mapping below was checked against the README on 2026-09-23.
+- Before writing, re-read the README at that SHA and verify every claim. The mapping and published defaults below were checked on 2026-09-26 against `4c5cfe8f07f1c76d4f04277e803f20e6039f5191`.
+- Put the source repository, exact commit-pinned file link, and Apache 2.0 attribution beside each published-weight table or calculation, not only in the page footer. Prefer original explanations and diagrams; if any source code is reproduced, retain the licence and applicable notices and identify modifications.
 
 **Scope rules:**
 
 - Architecture only. Leave out visibility-filtering label systems, account-scoring models, election filters, and anything political.
 - No claims about what X "boosts" or "suppresses" beyond what the pinned code shows.
+- Distinguish published parameter defaults from runtime configuration and observed outcomes. A coefficient multiplies a viewer's predicted probability of an action (or a predicted continuous value), not a raw action count. Never say one actual share is worth a fixed number of likes or that a calculated score guarantees reach.
 
 **Callouts (`src/content/in-the-wild.ts`, rendered by `InTheWildCallout.tsx`):**
 
@@ -579,9 +581,9 @@ Generate `docs/corpus-report.md` from the same run.
 - One callout per mapping:
   - **World 3, embeddings:** Phoenix retrieval embeds the viewer and each post as vectors, the same idea as query and document embeddings (`phoenix/`).
   - **World 4, vector search:** it returns the posts nearest the viewer, and the index updates live as posts arrive (`phoenix-rankall/`). That ties to index freshness.
-  - **World 5, hybrid search:** in-network (`thunder/`) and out-of-network (Phoenix retrieval, `simclusters/`) sources run in parallel, then `DropDuplicatesFilter` merges them. That's the same pattern as combining keyword and dense retrieval.
-  - **World 6, reranking:** the Phoenix transformer scores each candidate against the viewer, and candidates can't see each other ("candidate isolation"). That's the same idea as a cross-encoder scoring each query-document pair independently.
-  - **World 8, eval:** `Final Score = Σ weight × P(action)` (`home-mixer/scorers/ranking_scorer.rs`). The objective decides what "good" means, so engagement metrics differ from RAG metrics.
+  - **World 5, hybrid search:** in-network (`thunder/`) and out-of-network (Phoenix retrieval, `simclusters/`) sources run in parallel, then duplicates are removed. This is an analogous merge pattern; X's candidate sources are not BM25 and dense RAG retrievers.
+  - **World 6, reranking:** the Phoenix transformer scores each candidate against the viewer, and candidates cannot attend to one another ("candidate isolation"). This is analogous to a later RAG scoring stage, not the same model architecture as a cross-encoder.
+  - **World 8, eval:** weighted score contributions come from `xai-value-model/scoring.rs` and published defaults from `home-mixer/params/param.rs`. The objective decides what "good" means, so engagement prediction differs from RAG evaluation.
   - **World 10, context engineering:** `vm-ranker/` reorders results with a determinantal point process, trading a little score for diversity. The same idea as MMR when choosing context chunks.
   - **World 12, production:** pre-scoring filters such as `AgeFilter` (freshness) and `IneligibleSubscriptionFilter` (access control before ranking), then post-selection filters. The same place ACL filtering belongs in a RAG pipeline.
 
@@ -589,18 +591,20 @@ Generate `docs/corpus-report.md` from the same run.
 
 - Linked from the home page below the world path ("In the wild: how X's feed retrieves") and from each callout.
 - Top: a diagram of the feed pipeline with each stage labelled with its RAG equivalent. Draw this from the README's architecture; don't copy it.
+- Add a source-pinned scoring exercise using published defaults from `home-mixer/params/param.rs` and the scoring arithmetic in `xai-value-model/scoring.rs`. For example, the defaults checked on 2026-09-26 list `ShareViaCopyLinkWeight = 20.0` and `FavoriteWeight = 0.5`: a 40:1 ratio of coefficients, not of observed actions. Recheck both values at the selected commit before publishing. Give learners explicit predicted probabilities for two candidates, have them calculate each weighted contribution, and compare the candidates under that explicitly limited calculation. Show how changing a probability changes the computed subtotal. Label the inputs as exercise data and the output as calculated from the pinned defaults, not a full X ranking or measured reach change.
 - Then the **mini-feed lab**, which runs entirely in the browser on synthetic data:
   - **Data:** `corpus/feed/posts.json` (about 400 synthetic posts from the fictional platform, with author, topic, createdAt, and subscriber-only flag), `accounts.json` (about 60 accounts), and `viewers.json` (3 viewer personas with follows and engagement histories). Post and viewer embeddings come from the same `all-MiniLM-L6-v2` pipeline (Phase 4). Nothing is taken from X.
   - **Pure engine (`src/game/engine/feed/`, test-first):**
     - sources: followed-accounts recency, and nearest posts by embedding
     - merge and de-duplicate
     - filters: age window, already seen, subscriber-only access
-    - scorer: a weighted sum of simple, documented per-post signals (topic match, recency, author affinity) standing in for predicted actions, labelled "simplified"
+    - scorer: a weighted sum of simple, documented per-post signals (topic match, recency, author affinity) standing in for predicted actions, labelled "simplified"; keep its synthetic results separate from the published-weight calculation above
     - optional diversity rerank (MMR, labelled as the simpler cousin of a DPP)
     - top-k selection
-  - **Controls:** source mix, age window, scoring weights, diversity on/off with a lambda slider, and k.
+  - **Controls:** source mix, age window, scoring weights, diversity on/off with an MMR relevance choice, and k. Two- and three-stop settings use radio choices.
   - **Goals per viewer persona:** for example "at least 3 topics in the top 10", "no subscriber-only posts for a non-subscriber", "at least 40% from followed accounts". Ship when all chips are green, same as the other labs.
   - **Validation:** `scripts/check-labs.ts` covers this lab too, so every goal must be reachable and not met at the defaults.
+  - **Progress:** an additive v11 field records which viewer feeds were shipped. Shipping this case study does not award streak or XP credit.
 - Bottom: "What's different from RAG": no generator; engagement vs answer support; recency matters more; filters decide eligibility, not relevance.
 - Every section has a Report link.
 

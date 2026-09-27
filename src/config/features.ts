@@ -32,10 +32,11 @@ export function isFeatureFlag(value: string): value is FeatureFlag {
   return FLAG_SET.has(value)
 }
 
-/** `all`, or a comma-separated list. Empty and unknown tokens stay off. */
+/** `all`, or a comma-separated list. The completed case study is on by default. */
 export function resolveFeatureSet(raw: string | undefined): Record<FeatureFlag, boolean> {
   const trimmed = raw?.trim() ?? ''
   const all = trimmed === 'all'
+  const defaults = trimmed === ''
   const listed = new Set(
     trimmed
       .split(',')
@@ -43,7 +44,7 @@ export function resolveFeatureSet(raw: string | undefined): Record<FeatureFlag, 
       .filter((part) => part.length > 0 && part !== 'all'),
   )
   return Object.fromEntries(
-    FEATURE_FLAGS.map((flag) => [flag, all || listed.has(flag)]),
+    FEATURE_FLAGS.map((flag) => [flag, all || listed.has(flag) || (defaults && flag === 'xCaseStudy')]),
   ) as Record<FeatureFlag, boolean>
 }
 

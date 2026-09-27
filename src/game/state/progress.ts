@@ -42,6 +42,7 @@ interface Actions {
   recordLessonSeen: (nodeId: string, depth: number) => void
   recordLabSolved: (labId: string, result: SolvedLab) => void
   recordLabIntroSeen: () => void
+  recordXFeedShip: (viewerId: string) => void
   recordLabShip: (nodeId: string, depth: number) => void
   recordRaggyQuiet: (mechanicId: string) => void
   addMiss: (itemId: string, tag: string) => void
@@ -173,6 +174,11 @@ export function createProgressStore(storage: StateStorage) {
           })),
 
         recordLabIntroSeen: () => set((s) => (s.labIntroSeen ? s : { ...s, labIntroSeen: true })),
+
+        recordXFeedShip: (viewerId) =>
+          set((s) => s.xFeedShipped.includes(viewerId)
+            ? s
+            : { ...s, xFeedShipped: [...s.xFeedShipped, viewerId] }),
 
         recordLabShip: (nodeId, depth) =>
           set((s) => {
