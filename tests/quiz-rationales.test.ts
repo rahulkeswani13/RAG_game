@@ -49,7 +49,7 @@ describe('quiz option rationales', () => {
     vi.stubGlobal('__BUILD_SHA__', 'test')
     const html = render(mcq, 3, true)
     expect(html).toMatch(/Wrong guess<\/button><p[^>]*>Guess rationale\.<\/p>/)
-    expect(html).toMatch(/Correct source<\/button><p[^>]*>Source rationale\.<\/p>/)
+    expect(html).toMatch(/Correct source<span[^>]*>Correct answer<\/span><\/button><p[^>]*>Source rationale\.<\/p>/)
     expect(html).not.toContain('Model rationale.')
     expect(html).not.toContain('Prompt rationale.')
   })

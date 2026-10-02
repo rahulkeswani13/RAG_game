@@ -503,9 +503,10 @@ export default function LearnRunner() {
   const realLabStep = steps.find((candidate): candidate is Extract<Step, { kind: 'lab' }> => candidate.kind === 'lab')
   const realLabSolvedPersisted = realLabStep != null && labsSolvedMap[realLabStep.lab.id] != null
   const levelAlreadyCleared = nodeProgress?.depthsCleared.includes(depth) ?? false
-  const realLabLocked = realLabSolvedPersisted || labSolvedThisVisit
+  // Saved completion permits skipping; only this attempt locks the controls and reveals answers.
+  const realLabLocked = labSolvedThisVisit
   const realLabIntroPending = step?.kind === 'lab' && !labIntroSeen
-  const canSkipRealLab = step?.kind === 'lab' && levelAlreadyCleared && labIntroSeen && !realLabLocked
+  const canSkipRealLab = step?.kind === 'lab' && (levelAlreadyCleared || realLabSolvedPersisted) && labIntroSeen && !realLabLocked
   const lastCorrect = results[results.length - 1]
 
   const stepIdentity = !step
@@ -585,20 +586,22 @@ export default function LearnRunner() {
   }
 
   const shipRealLab = (fromKeyboard = false) => {
-    if (!step || step.kind !== 'lab' || !labShipDraft?.canShip || realLabSolvedPersisted || labSolvedThisVisit) return
+    if (!step || step.kind !== 'lab' || !labShipDraft?.canShip || labSolvedThisVisit) return
     if (!beginOnce(playLocks.current.ship)) return
-    const labApplied = shipItemXp(combo, true, LAB_XP_FIRST, hintTier)
+    const labApplied = shipItemXp(combo, true, realLabSolvedPersisted ? LAB_XP_REPEAT : LAB_XP_FIRST, hintTier)
     setCombo(labApplied.combo)
     setBestCombo((b) => Math.max(b, labApplied.combo.streak))
     setLabXpPosted((x) => x + labApplied.xp)
     setLabSolvedThisVisit(true)
     try {
       recordActivity({ answers: 1, correct: 1, xpEarned: labApplied.xp })
-      recordLabSolved(step.lab.id, {
-        bestConfig: labShipDraft.bestConfig,
-        metrics: labShipDraft.metrics,
-        solvedAt: new Date().toISOString(),
-      })
+      if (!realLabSolvedPersisted) {
+        recordLabSolved(step.lab.id, {
+          bestConfig: labShipDraft.bestConfig,
+          metrics: labShipDraft.metrics,
+          solvedAt: new Date().toISOString(),
+        })
+      }
       recordRaggyQuiet('real-lab')
     } catch { /* keep the lesson playable if persistence fails */ }
     if (sound) {
@@ -619,6 +622,13 @@ export default function LearnRunner() {
     if (!step || step.kind !== 'lab' || !canSkipRealLab) return
     if (!beginOnce(playLocks.current.next)) return
     setIndex((i) => i + 1)
+  }
+
+  const jumpToRealLab = () => {
+    if (step?.kind !== 'explain' || !levelAlreadyCleared) return
+    const labIndex = steps.findIndex((candidate) => candidate.kind === 'lab')
+    if (labIndex < 0 || !beginOnce(playLocks.current.next)) return
+    setIndex(labIndex)
   }
 
   const submit = (fromKeyboard = false) => {
@@ -951,7 +961,9 @@ export default function LearnRunner() {
           <div className="mx-auto max-w-3xl">
             {canSkipRealLab && !realLabIntroPending && (
               <p className="mb-3 rounded-sm border border-line bg-base p-3 font-code text-xs leading-relaxed text-mid" role="status">
-                This level was already cleared. Lab not tried yet; you can skip it and continue.
+                {realLabSolvedPersisted
+                  ? 'You solved this lab before. Try it again from the starting setup, or skip to the questions.'
+                  : 'This level was already cleared. Lab not tried yet; you can skip it and continue.'}
               </p>
             )}
             <RealParamLab
@@ -1128,15 +1140,19 @@ export default function LearnRunner() {
         {step.kind === 'lab' ? (
           realLabLocked ? (
             <Button className="flex-1" onClick={continueRealLab}>Continue →</Button>
-          ) : canSkipRealLab ? (
-            <Button className="flex-1" onClick={skipRealLab}>Skip for now →</Button>
           ) : (
-            <Button className="flex-1" disabled={!labShipDraft?.canShip} onClick={(event) => shipRealLab(event.detail === 0)}>Ship</Button>
+            <>
+              <Button className="flex-1" disabled={!labShipDraft?.canShip} onClick={(event) => shipRealLab(event.detail === 0)}>Ship</Button>
+              {canSkipRealLab && <Button variant="ghost" onClick={skipRealLab}>Skip for now →</Button>}
+            </>
           )
         ) : (
             <Button className="flex-1" disabled={footerDisabled} onClick={(event) => footerAction(event.detail === 0)}>
             {footerLabel}
           </Button>
+        )}
+        {isExplain && levelAlreadyCleared && realLabStep && (
+          <Button variant="ghost" onClick={jumpToRealLab}>Go to lab →</Button>
         )}
         {step.kind === 'lab' ? (
           <span className="hidden font-code text-[11px] text-mid sm:inline">

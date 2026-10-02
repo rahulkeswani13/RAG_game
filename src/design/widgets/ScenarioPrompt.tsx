@@ -113,14 +113,17 @@ export function ScenarioPrompt({
               className={`press min-h-11 w-full rounded-sm border p-3 text-left font-ui text-sm leading-snug ${
                 selected && !locked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'
               } ${
-                locked && selected
-                  ? o.best
-                    ? 'border-evalmint bg-evalmint/10'
-                    : 'border-danger/50 line-through decoration-danger decoration-2 opacity-70'
-                  : ''
+                locked && o.best
+                  ? 'border-evalmint bg-evalmint/10'
+                  : locked && selected
+                    ? 'border-danger/50 line-through decoration-danger decoration-2 opacity-70'
+                    : ''
               }`}
             >
               {o.label}
+              {locked && o.best && (
+                <span className="mt-2 block font-code text-xs font-bold text-evalmint">Correct answer</span>
+              )}
             </button>
           )
         })}

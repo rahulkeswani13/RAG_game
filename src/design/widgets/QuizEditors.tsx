@@ -295,7 +295,7 @@ export function NumericEditor({ item, locked, value, onChange }: { item: { answe
  * Hallucination hunt: context lines on top; click the unsupported claim.
  * Value contract: claim index (number | null).
  */
-export function HuntEditor({ item, locked, value, onChange }: { item: { id: string; context: string[]; claims: string[] }; locked: boolean; value: number | null; onChange: (v: number) => void }) {
+export function HuntEditor({ item, locked, spoil = true, value, onChange }: { item: { id: string; context: string[]; claims: string[]; badIndex: number }; locked: boolean; spoil?: boolean; value: number | null; onChange: (v: number) => void }) {
   return (
     <div className="grid gap-3">
       <div className="rounded-sm border border-dashed border-line bg-base p-3">
@@ -318,9 +318,10 @@ export function HuntEditor({ item, locked, value, onChange }: { item: { id: stri
               disabled={locked}
               aria-pressed={selected}
               onClick={() => onChange(original)}
-              className={`press w-full rounded-sm border p-3 text-left font-ui text-sm leading-snug ${selected && !locked ? 'border-danger bg-danger/10' : 'border-line bg-base hover:border-mid'}`}
+              className={`press w-full rounded-sm border p-3 text-left font-ui text-sm leading-snug ${selected && !locked ? 'border-danger bg-danger/10' : 'border-line bg-base hover:border-mid'} ${locked && spoil ? original === item.badIndex ? 'border-evalmint bg-evalmint/10' : selected ? 'line-through decoration-danger opacity-70' : '' : ''}`}
             >
               <span className="mr-2 font-code text-xs text-mid">{String.fromCharCode(65 + display)}</span>{claim}
+              {locked && spoil && original === item.badIndex && <span className="mt-2 block font-code text-xs font-bold text-evalmint">Correct answer · Unsupported claim</span>}
             </button>
           )
         })}
@@ -330,7 +331,7 @@ export function HuntEditor({ item, locked, value, onChange }: { item: { id: stri
 }
 
 /** Pairwise judge: pick the better-grounded answer. Value: 'A' | 'B'. */
-export function JudgeEditor({ item, locked, value, onChange }: { item: { answerA: string; answerB: string }; locked: boolean; value: string | null; onChange: (v: 'A' | 'B') => void }) {
+export function JudgeEditor({ item, locked, spoil = true, value, onChange }: { item: { answerA: string; answerB: string; better: 'A' | 'B' }; locked: boolean; spoil?: boolean; value: string | null; onChange: (v: 'A' | 'B') => void }) {
   const side = (label: 'A' | 'B', text: string) => {
     const selected = value === label
     return (
@@ -339,10 +340,11 @@ export function JudgeEditor({ item, locked, value, onChange }: { item: { answerA
         disabled={locked}
         aria-pressed={selected}
         onClick={() => onChange(label)}
-        className={`press grid gap-2 rounded-sm border p-3 text-left font-ui text-sm leading-snug ${selected && !locked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'}`}
+        className={`press grid gap-2 rounded-sm border p-3 text-left font-ui text-sm leading-snug ${selected && !locked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${locked && spoil ? label === item.better ? 'border-evalmint bg-evalmint/10' : selected ? 'line-through decoration-danger opacity-70' : '' : ''}`}
       >
         <span className="font-code text-[11px] font-bold uppercase tracking-widest text-mid">answer {label}</span>
         {text}
+        {locked && spoil && label === item.better && <span className="font-code text-xs font-bold text-evalmint">Correct answer</span>}
       </button>
     )
   }
@@ -525,6 +527,7 @@ export function MatchingEditor({ item, locked, spoil = true, value, onChange }: 
       <button
         key={`l-${i}`}
         data-testid="match-left"
+        disabled={locked}
         aria-pressed={isSelected}
         aria-label={`${item.pairs[i].left}${matchedRight != null ? `, paired with ${item.pairs[matchedRight].right}` : ', not paired'}`}
         onClick={() => {
@@ -585,7 +588,7 @@ export function MatchingEditor({ item, locked, spoil = true, value, onChange }: 
           {displayOrder.map((pairIdx) => rightCard(pairIdx))}
         </div>
       </div>
-      {selectedLeft != null && (
+      {selectedLeft != null && !locked && (
         <p className="font-code text-xs text-generation" role="status">Now pick the partner for “{item.pairs[selectedLeft].left}”.</p>
       )}
     </div>

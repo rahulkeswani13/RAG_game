@@ -6,6 +6,7 @@ import { isHeldKey } from '../../game/engine/play-input'
 import type { Response } from '../../game/engine/scoring'
 import { reportAnswer } from '../../content/report'
 import { ReportLink } from '../ReportLink'
+import { QuizSolution } from './QuizSolution'
 import {
   BucketsEditor,
   ClozeEditor,
@@ -118,6 +119,7 @@ export function QuizPrompt({
   const [draftKey, setDraftKey] = useState(0)
   return (
     <>
+      {locked && spoil && isStructuredFormat(item.format) && <p className="mb-2 font-ui text-sm font-semibold text-hi">Your answer</p>}
       <QuizPromptFields
         key={draftKey}
         item={item}
@@ -139,6 +141,7 @@ export function QuizPrompt({
           Start over
         </button>
       )}
+      {locked && spoil && <QuizSolution item={item} value={value} />}
       <ReportLink id={item.id} worldId={item.worldId} depth={item.depth} answer={reportAnswer(item, value)} />
     </>
   )
@@ -173,6 +176,7 @@ function QuizPromptFields({
                 className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === original ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && original === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && value === original && original !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
               >
                 {c}
+                {spoil && locked && original === item.answerIndex && <span className="mt-2 block font-code text-xs font-bold text-evalmint">Correct answer</span>}
               </button>
               {showRationale && <p className="px-3 pt-1 font-code text-xs leading-relaxed text-mid">{item.rationales[original]}</p>}
             </div>
@@ -209,7 +213,7 @@ function QuizPromptFields({
                 >
                   {sel ? '✓' : ''}
                 </span>
-                {c}
+                <span>{c}{spoil && locked && correct && <span className="mt-2 block font-code text-xs font-bold text-evalmint">Correct answer</span>}</span>
               </button>
               {showRationale && <p className="px-3 pt-1 font-code text-xs leading-relaxed text-mid">{item.rationales[original]}</p>}
             </div>
@@ -285,6 +289,7 @@ function QuizPromptFields({
       <HuntEditor
         item={item}
         locked={locked}
+        spoil={spoil}
         value={typeof value === 'number' ? value : null}
         onChange={(v) => onChange(v)}
       />
@@ -295,6 +300,7 @@ function QuizPromptFields({
       <JudgeEditor
         item={item}
         locked={locked}
+        spoil={spoil}
         value={typeof value === 'string' && (value === 'A' || value === 'B') ? value : null}
         onChange={(v) => onChange(v)}
       />
