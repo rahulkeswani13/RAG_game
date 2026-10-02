@@ -3,13 +3,13 @@ export function TwoJobsVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval/50 bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Missed page</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">The page with the answer never arrived. The writer had nothing real to use.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Fix lookup. More confident prose will not help.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">The source with the answer never arrived. The model had no evidence to use.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Improve retrieval. More confident prose will not help.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-danger">Invented claim</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">The right page is there. The write still adds a fluent line the page never said.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Fix the write. Fetching more junk will not help.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">The right source is present, but the model adds a claim it never supports.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Constrain the answer. Fetching more unrelated text will not help.</p>
       </div>
     </div>
   )
@@ -25,8 +25,8 @@ export function TwoScoresVisual() {
       </div>
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Faithfulness</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Did the write stay inside those pages?</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Higher is better. An extra clause means the write failed.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Did the answer stay within those sources?</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Higher is better. Unsupported claims lower this score.</p>
       </div>
     </div>
   )
@@ -50,7 +50,7 @@ export function TrimCiteVisual() {
           <span className="h-9 w-1/4 rounded-sm bg-retrieval" />
           <span className="h-9 w-1/4 rounded-sm bg-evalmint" />
         </div>
-        <p className="mt-2 font-code text-[10px] leading-snug text-mid">Keep the ranked pages the writer needs. Every claim points at a page.</p>
+        <p className="mt-2 font-code text-[10px] leading-snug text-mid">Keep the ranked sources the model needs. Point each claim to a source.</p>
       </div>
     </div>
   )
@@ -61,12 +61,12 @@ export function SpeedCostVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-generation/40 bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Speed</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Wait before the first word. Extra pages make the model read longer.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Time before the first word. Longer input can take more time to process.</p>
         <p className="mt-2 font-code text-[10px] text-mid">Lower wait is better.</p>
       </div>
       <div className="rounded-sm border border-medal/40 bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Cost</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">What you paid for the pages it had to read. Stuffing shows up on the bill.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Input tokens add to the request cost. Unneeded passages raise the bill.</p>
         <p className="mt-2 font-code text-[10px] text-mid">Lower bill is better.</p>
       </div>
     </div>
@@ -78,12 +78,12 @@ export function CiteOrStopVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Cite or stop</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A claim plus a pointer to the page, or an honest “I do not know.”</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A factual claim with a citation to its source, or an honest “I do not know.”</p>
         <p className="mt-2 font-code text-[10px] text-mid">You can check the source.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Fluent miss</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A confident line with no page behind it. Still a miss.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Unsupported claim</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A confident claim with no source support remains unsupported.</p>
         <p className="mt-2 font-code text-[10px] text-mid">Do not invent a source.</p>
       </div>
     </div>
@@ -95,15 +95,15 @@ export function ThreeLeversVisual() {
     <div className="grid gap-2 sm:grid-cols-3">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Index</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Fresh facts that move. Refresh pages in minutes.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Keep changing facts in the index and refresh it as sources change.</p>
       </div>
       <div className="rounded-sm border border-generation/40 bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Weights</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Style and format. Not yesterday’s price.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Fine-tuning changes response style, not current source facts.</p>
       </div>
       <div className="rounded-sm border border-line bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Long window</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">One-off giant read. Do not reload the whole corpus every query.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Use a fitting document for one request; retrieve across a recurring collection.</p>
       </div>
     </div>
   )

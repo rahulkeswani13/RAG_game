@@ -6,6 +6,8 @@ import {
   GRADUATED_BOX,
   type NodeProgress,
   type ProgressShape,
+  type SolvedLab,
+  type ThemePreference,
 } from '../progression/migrations'
 import { advanceStreak, dayKey } from '../progression/streaks'
 import { generateQuests, evaluateQuests, emptyDayCounters, mergeDayCounters, type DayCounters } from '../progression/quests'
@@ -17,6 +19,7 @@ import { applyConceptMiss, applyWorldClear } from '../engine/spellbook'
 
 export interface LessonResult {
   nodeId: string
+  labId?: string
   depth: number
   scorePct: number
   xpEarned: number
@@ -37,6 +40,9 @@ interface Actions {
   recordReview: (results: ReviewResult[]) => void
   recordBoss: (worldId: string, scorePct: number) => void
   recordLessonSeen: (nodeId: string, depth: number) => void
+  recordLabSolved: (labId: string, result: SolvedLab) => void
+  recordLabIntroSeen: () => void
+  recordXFeedShip: (viewerId: string) => void
   recordLabShip: (nodeId: string, depth: number) => void
   recordRaggyQuiet: (mechanicId: string) => void
   addMiss: (itemId: string, tag: string) => void
@@ -53,6 +59,7 @@ interface Actions {
   }) => void
   noteSpellbookMiss: (conceptId: string) => string | null
   setSkin: (skinId: string) => void
+  setTheme: (theme: ThemePreference) => void
   toggleSound: () => void
   reset: () => void
 }
@@ -102,12 +109,16 @@ export function createProgressStore(storage: StateStorage) {
         recordLesson: (r) =>
           set((s) => {
             const base: NodeProgress = s.nodes[r.nodeId] ?? { depthsCleared: [], bestScore: {}, attempts: 0 }
-            const isFirstClear = !base.depthsCleared.includes(r.depth) && r.scorePct >= 70
+            const alreadyCleared = base.depthsCleared.includes(r.depth)
+            const labSolved = r.labId != null && s.labsSolved[r.labId] != null
+            const hasClearScore = r.answers === 3 && r.correct >= 2
+            const qualifiesForClear = labSolved && hasClearScore
+            const isFirstClear = !alreadyCleared && qualifiesForClear
             // XP retune: repeats 20% (Q16:A)
             const xpAward = isFirstClear ? r.xpEarned : Math.round(r.xpEarned * 0.2)
             // soft gate: must have seen lesson to clear (Q9) - still allow but we track separately
             const seen = (s.lessonsSeen[r.nodeId] ?? []).includes(r.depth)
-            const canClear = r.scorePct >= 70 && seen
+            const canClear = seen && (alreadyCleared || qualifiesForClear)
             const nextCleared =
               canClear && !base.depthsCleared.includes(r.depth)
                 ? [...base.depthsCleared, r.depth].sort((a, b) => a - b)
@@ -155,6 +166,19 @@ export function createProgressStore(storage: StateStorage) {
             if (seen.includes(depth)) return s
             return { ...s, lessonsSeen: { ...s.lessonsSeen, [nodeId]: [...seen, depth].sort((a, b) => a - b) } }
           }),
+
+        recordLabSolved: (labId, result) =>
+          set((s) => ({
+            ...s,
+            labsSolved: { ...s.labsSolved, [labId]: result },
+          })),
+
+        recordLabIntroSeen: () => set((s) => (s.labIntroSeen ? s : { ...s, labIntroSeen: true })),
+
+        recordXFeedShip: (viewerId) =>
+          set((s) => s.xFeedShipped.includes(viewerId)
+            ? s
+            : { ...s, xFeedShipped: [...s.xFeedShipped, viewerId] }),
 
         recordLabShip: (nodeId, depth) =>
           set((s) => {
@@ -337,6 +361,9 @@ export function createProgressStore(storage: StateStorage) {
 
         setSkin: (skinId) =>
           set((s) => ({ skins: { ...s.skins, active: skinId } })),
+
+        setTheme: (theme) =>
+          set((s) => ({ settings: { ...s.settings, theme } })),
 
         toggleSound: () =>
           set((s) => ({ settings: { ...s.settings, sound: !s.settings.sound } })),

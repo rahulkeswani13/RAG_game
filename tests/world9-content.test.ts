@@ -87,12 +87,12 @@ describe('World 9 play items stay adult and altitude-scoped', () => {
     expect(d5).toMatch(/guard|refuse|block/i)
   })
 
-  it('L1 s1 best option moves the two page bars 55→77 and 60→80', () => {
+  it('L1 s1 scores the answer without changing retrieved coverage', () => {
     const s1 = world!.items.find((i) => i.id === 'faithfulness.d1.s1')
     expect(s1?.kind).toBe('scenario')
     if (s1?.kind !== 'scenario') return
     const best = s1.options.find((o) => o.best)
-    expect(best?.metrics.recallAtK).toBe(0.22)
+    expect(best?.metrics.recallAtK).toBe(0)
     expect(best?.metrics.faithfulness).toBe(0.20)
   })
 

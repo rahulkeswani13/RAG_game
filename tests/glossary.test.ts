@@ -8,9 +8,9 @@ describe('glossary.json', () => {
     expect(parsed.success, JSON.stringify((parsed as { error?: unknown }).error)).toBe(true)
   })
 
-  it('has 32 terms with caps', () => {
+  it('has a substantial term index with definition caps', () => {
     const arr = Array.isArray(data) ? data : (data as { terms: unknown[] }).terms
-    expect(arr.length).toBe(32)
+    expect(arr.length).toBeGreaterThanOrEqual(32)
     for (const e of arr as Array<Record<string, unknown>>) {
       expect(typeof e.tag).toBe('string')
       expect((e.tag as string).length).toBeGreaterThanOrEqual(2)
@@ -26,6 +26,15 @@ describe('glossary.json', () => {
     const arr = Array.isArray(data) ? data : (data as { terms: unknown[] }).terms
     const tags = (arr as Array<Record<string, unknown>>).map((e) => e.tag)
     expect(new Set(tags).size).toBe(tags.length)
+  })
+
+  it('includes the Phase 5 ranking terms at their teaching levels', () => {
+    const arr = (Array.isArray(data) ? data : (data as { terms: Array<Record<string, unknown>> }).terms) as Array<Record<string, unknown>>
+    const byTag = Object.fromEntries(arr.map((entry) => [entry.tag, entry]))
+    for (const tag of ['precision@k', 'mrr', 'ndcg']) {
+      expect(byTag[tag]?.firstIntroduced, tag).toEqual({ worldId: 'eval-metrics', depth: 3 })
+    }
+    expect(byTag.mmr?.firstIntroduced).toEqual({ worldId: 'context-eng', depth: 5 })
   })
 
   it('firstIntroduced worlds are known', () => {

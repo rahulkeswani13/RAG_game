@@ -2,14 +2,14 @@ export function RestatedAskVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Messy ask</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">“that fee thing from last week.” Lookup returns shipping FAQs.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">The index never saw the policy name.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">User query</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">“Plan A return fee?” names the plan and the policy topic.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">The query has enough information to preserve.</p>
       </div>
       <div className="rounded-sm border border-generation bg-generation/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Standalone ask</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Refund fee cap for last week’s order. The policy page can match.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Same intent. Words lookup can use.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Search query</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">“Plan A return fee policy” keeps the same request.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">No product or restriction was invented.</p>
       </div>
     </div>
   )
@@ -19,8 +19,8 @@ export function NameRewriteVisual() {
   return (
     <div className="rounded-sm border border-generation bg-generation/10 p-3">
       <p className="font-code text-[10px] font-bold tracking-widest text-hi">Rewrite</p>
-      <p className="mt-1 font-ui text-sm leading-snug text-hi">Restate the ask so lookup can match. Keep codes. Do not invent filters. This is not the answer.</p>
-      <p className="mt-2 font-code text-[10px] text-mid">Search string in. Pages still come from the index.</p>
+      <p className="mt-1 font-ui text-sm leading-snug text-hi">Restate the query while preserving intent, identifiers, and supplied constraints.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Search input first; evidence comes from retrieved chunks.</p>
     </div>
   )
 }
@@ -30,13 +30,13 @@ export function FakePassageVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-danger/40 bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-danger">Short question</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">“How do heat pumps work?” Pages say vapor-compression. The neighborhoods miss.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Question words ≠ page words.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A short question may not resemble source passage wording.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">A hypothetical passage can supply retrieval wording.</p>
       </div>
       <div className="rounded-sm border border-generation bg-generation/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Fake passage</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A written probe sits nearer real pages. Retrieve those pages. Never cite the probe.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Search hint, not a source.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Hypothetical passage</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Embed the generated probe to retrieve real chunks.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">The probe is not answer evidence.</p>
       </div>
     </div>
   )
@@ -46,8 +46,8 @@ export function NameHydeVisual() {
   return (
     <div className="rounded-sm border border-generation bg-generation/10 p-3">
       <p className="font-code text-[10px] font-bold tracking-widest text-hi">HyDE</p>
-      <p className="mt-1 font-ui text-sm leading-snug text-hi">Write a hypothetical document, embed it, retrieve real neighbors. Skip it on exact part numbers.</p>
-      <p className="mt-2 font-code text-[10px] text-mid">Passage-shaped probe. Real pages only.</p>
+      <p className="mt-1 font-ui text-sm leading-snug text-hi">Generate a hypothetical passage, embed it, and retrieve real documents.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Cite retrieved source chunks, never the probe.</p>
     </div>
   )
 }
@@ -55,7 +55,7 @@ export function NameHydeVisual() {
 export function SeveralAsksVisual() {
   return (
     <div className="rounded-sm border border-generation bg-generation/10 p-3">
-      <p className="font-code text-[10px] font-bold tracking-widest text-hi">3 asks</p>
+      <p className="font-code text-[10px] font-bold tracking-widest text-hi">Multiple query views</p>
       <div className="mt-2 grid gap-1.5" aria-hidden>
         <div className="flex items-center gap-2">
           <span className="h-8 flex-1 rounded-sm bg-generation/40" />
@@ -70,7 +70,7 @@ export function SeveralAsksVisual() {
           <span className="font-code text-[10px] text-hi">merge</span>
         </div>
       </div>
-      <p className="mt-2 font-code text-[10px] leading-snug text-mid">Rival readings get their own lookup. Then one pile.</p>
+      <p className="mt-2 font-code text-[10px] leading-snug text-mid">Search distinct views and merge retrieved chunks.</p>
     </div>
   )
 }
@@ -80,13 +80,13 @@ export function NameMultiScoresVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Recall@k</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Did the needed page make any of the merged cuts?</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Coverage is the ceiling.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Did relevant evidence reach the merged top k?</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Check whether extra queries improve coverage.</p>
       </div>
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Faithfulness</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Did the write stay inside those merged pages?</p>
-        <p className="mt-2 font-code text-[10px] text-mid">A miss cannot be cited later.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Are generated claims supported by source chunks?</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Query count alone cannot guarantee support.</p>
       </div>
     </div>
   )
@@ -97,13 +97,13 @@ export function DanglingThatVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-danger/40 bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-danger">Raw follow-up</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">“Does that apply to annual plans?” The index has no idea what that is.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Last turn never entered the query.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Earlier turn: refund policy. Follow-up: “Does that apply to annual plans?”</p>
+        <p className="mt-2 font-code text-[10px] text-mid">The raw follow-up omits its subject.</p>
       </div>
       <div className="rounded-sm border border-generation bg-generation/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Follow-up</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Refund SLA on annual plans. The missing noun is copied in.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Standalone string. Then lookup.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">“Refund policy for annual plans” uses the supplied earlier subject.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">If the reference is unclear, ask rather than guess.</p>
       </div>
     </div>
   )
@@ -114,13 +114,13 @@ export function FollowupBudgetVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-line bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-mid">Speed</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Wait before the first word, including the rewrite call. Lower is better.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">0.9s is the bot right now.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Measure response time including the rewrite step. Lower is better.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Compare with the current bot’s measured wait.</p>
       </div>
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Cost</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">What you paid to rewrite and search. Skip thanks. Lower is better.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">$1.00 is the bot right now.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Measure charges for rewriting and retrieval. Lower is better.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Compare with the current bot’s measured cost.</p>
       </div>
     </div>
   )
@@ -131,13 +131,13 @@ export function RewriteVsRawVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Raw vs rewrite</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Same labeled asks. Which path still lands the gold page?</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Pages found, not prettier sentences.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Use the same labeled queries for raw and rewritten retrieval.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Score relevant chunks found at k.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Taste ship</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Fluent prose, dropped identifier, missed page.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Do not promote on vibes.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Style-only choice</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A fluent rewrite drops an identifier and loses its target chunk.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Evaluate retrieval outcomes.</p>
       </div>
     </div>
   )
@@ -147,14 +147,14 @@ export function KeepIdsVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Paraphrased id</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">ERR-2041 became “the late payment case.” The ticket page vanished.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">The key left the query.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Dropped identifier</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A rewrite drops ERR-2041 and the ticket chunk disappears.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Preserve the exact code.</p>
       </div>
       <div className="rounded-sm border border-generation bg-generation/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Keep IDs</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Bypass the rewriter on id-shaped asks. Measure the rest.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Codes survive. Then shadow the winner.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Keep ERR-2041 or bypass rewriting for that query.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Check a held-out labeled query set.</p>
       </div>
     </div>
   )

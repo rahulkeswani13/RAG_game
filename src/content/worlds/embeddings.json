@@ -3,9 +3,9 @@
     "id": "embeddings",
     "order": 3,
     "title": "Embeddings",
-    "blurb": "Turn text into a meaning point so lookup can find the same idea in different words.",
+    "blurb": "Use embeddings to compare text by meaning across different wording.",
     "hue": "evalmint",
-    "objective": "Place text by meaning. Same embedder, angle, dimensions, and one frozen space come later."
+    "objective": "Evaluate embeddings on your queries, then keep model versions and indexes aligned."
   },
   "items": [
     {
@@ -13,67 +13,87 @@
       "worldId": "embeddings",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Keyword lookup misses the page that says the same thing in other words.",
-      "situation": "A traveler asks how to keep plants alive on vacation. The best guide is titled Holiday watering tips for houseplants. No shared keywords, so it never arrives.",
+      "prompt": "Keyword retrieval misses a support document that describes the same issue with different terms.",
+      "situation": "A customer asks how to pause recurring billing. The matching help article is titled “Suspend automatic charges.” Retrieval returns no result because the query and document use different wording.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Question",
-        "inputText": "How do I keep plants alive on vacation?"
+        "inputText": "How do I stop the next subscription charge?"
       },
       "options": [
         {
-          "label": "Place each page by what it is about, then take the nearest points",
-          "metrics": { "recallAtK": 0.25, "faithfulness": 0.2, "latencyMs": -200, "costUsdPer1k": -0.2 },
+          "label": "Use embeddings to match meaning across different wording.",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.2
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Nearest",
-                "text": "Holiday watering tips for houseplants."
+                "label": "Retrieved document",
+                "text": "Suspend automatic charges."
               }
             ],
-            "consequence": "The guide arrives even though it shares no keywords with the question."
-          }
+            "consequence": "The relevant help article appears despite the different terms."
+          },
+          "why": "Related meaning can connect the query with the matching document."
         },
         {
-          "label": "Tell users they must guess your exact keywords",
-          "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -80, "costUsdPer1k": 0 },
+          "label": "Use a hand-built synonym table so each query shares a term with the article.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -80,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Nearest",
-                "text": "No page. The traveler must guess the title words."
+                "label": "Synonym rules",
+                "text": "A fixed list covers only the phrases it names."
               }
             ],
-            "consequence": "The right guide stays hidden until the question uses its words."
-          }
+            "consequence": "Unlisted wording still has no shared term for keyword retrieval."
+          },
+          "why": "A fixed synonym table covers only listed phrases and still depends on term overlap.",
+          "misconception": "embedding-needs-shared-words"
         },
         {
-          "label": "Hand-write a synonym list for every phrase anyone might type",
-          "metrics": { "recallAtK": 0.05, "faithfulness": 0, "latencyMs": 200, "costUsdPer1k": 0.8 },
+          "label": "Require each query to repeat terms from the document title.",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": 0,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.8
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "List",
-                "text": "Hand-written swaps for vacation, holiday, plants."
+                "label": "Keyword requirement",
+                "text": "The customer’s wording does not include “suspend.”"
               }
             ],
-            "consequence": "The list covers this phrase. It does not cover the next one."
-          }
+            "consequence": "The matching article stays out of results until wording changes."
+          },
+          "why": "Requiring exact terms prevents retrieval across paraphrases.",
+          "misconception": "embedding-needs-shared-words"
         }
       ],
-      "explanation": "Meaning lookup finds the same idea in other words. Hand-built synonym lists do not scale.",
-      "xpBase": 20
+      "explanation": "Embeddings can connect phrases that express the same intent with different wording.",
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.s2",
       "worldId": "embeddings",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The bot ranks refund pages by how often they say refund.",
-      "situation": "A chargeback FAQ repeats refund twenty times and wins. The actual window lives on a page titled Money-back timeline, which barely uses that word.",
+      "prompt": "Keyword retrieval ranks repeated terms above the document with the requested billing rule.",
+      "situation": "A billing FAQ repeats “refund” throughout. The current policy calls the relevant period a “reimbursement window,” so the answer document shares few terms with the customer query.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Question",
@@ -81,109 +101,149 @@
       },
       "options": [
         {
-          "label": "Count the word refund even harder and trust the biggest number",
-          "metrics": { "recallAtK": -0.05, "faithfulness": -0.15, "latencyMs": -40, "costUsdPer1k": 0 },
+          "label": "Require the query and policy to share the same billing term before retrieving it.",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.15,
+            "latencyMs": -40,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "1",
-                "text": "Chargeback FAQ. The word refund, twenty times."
+                "label": "Required term",
+                "text": "The query says “money-back”; the policy says “reimbursement.”"
               }
             ],
-            "consequence": "Repetition wins. The window page barely uses that word."
-          }
+            "consequence": "The matching policy remains excluded because the wording differs."
+          },
+          "why": "This exact-term requirement still misses related phrases such as “money-back” and “reimbursement.”",
+          "misconception": "embedding-needs-shared-words"
         },
         {
-          "label": "Place each page by topic, then pick the nearest to the question",
-          "metrics": { "recallAtK": 0.3, "faithfulness": 0.15, "latencyMs": 80, "costUsdPer1k": 0.3 },
+          "label": "Use embeddings to match the query with the related policy text.",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.15,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Nearest",
-                "text": "Money-back timeline."
+                "label": "Retrieved document",
+                "text": "Reimbursement window and refund period."
               }
             ],
-            "consequence": "The page about the question ranks above the repeated word."
-          }
+            "consequence": "The policy describing the requested period now ranks first."
+          },
+          "why": "Embeddings can connect related terms without requiring an exact match."
         },
         {
-          "label": "Always return the shortest page to stay fast",
-          "metrics": { "recallAtK": -0.2, "faithfulness": -0.05, "latencyMs": -200, "costUsdPer1k": -0.2 },
+          "label": "Use a hand-built synonym list so each query shares an exact policy term.",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.05,
+            "latencyMs": -200,
+            "costUsdPer1k": -0.2
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Returned",
-                "text": "The shortest page, whatever it is about."
+                "label": "Synonym rules",
+                "text": "A fixed list maps only the phrases it contains."
               }
             ],
-            "consequence": "Speed picks a short page. Topic never gets a vote."
-          }
+            "consequence": "Unlisted wording still has no shared term with the policy."
+          },
+          "why": "A fixed list cannot cover new phrasing and still depends on exact term overlap.",
+          "misconception": "embedding-needs-shared-words"
         }
       ],
-      "explanation": "Word counts reward repetition. Nearby meaning finds the page that is actually about the question.",
-      "xpBase": 20
+      "explanation": "Related meaning can matter more than repeated query terms in this case.",
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.s3",
       "worldId": "embeddings",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Support tickets are filed by the first letter of the subject line.",
-      "situation": "Refund-policy and money-back tickets land in different letter bins. Agents hunting similar issues never see both. The first letter is not the topic.",
+      "prompt": "Support searches split similar account-recovery issues because customers describe them differently.",
+      "situation": "One ticket says “lost access after changing phones.” Another says “new device, cannot sign in.” Keyword search misses the first ticket even though both describe the same recovery problem.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Question",
-        "inputText": "Tickets like this refund-policy issue."
+        "inputText": "Find account-recovery tickets like “new phone, cannot sign in.”"
       },
       "options": [
         {
-          "label": "Group tickets by what they are about so similar issues sit together",
-          "metrics": { "recallAtK": 0.25, "faithfulness": 0.2, "latencyMs": 60, "costUsdPer1k": 0.2 },
+          "label": "Retrieve similar tickets by meaning, despite different wording.",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.2
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Together",
-                "text": "Refund-policy and money-back tickets."
+                "label": "Related tickets",
+                "text": "Lost access after changing phones; new device, cannot sign in."
               }
             ],
-            "consequence": "Similar issues sit together because they are about the same thing."
-          }
+            "consequence": "The search brings both descriptions into the candidate results."
+          },
+          "why": "The texts express a similar recovery issue despite different wording."
         },
         {
-          "label": "Sort twice as fast using the same letter rule",
-          "metrics": { "recallAtK": -0.1, "faithfulness": 0, "latencyMs": -300, "costUsdPer1k": -0.1 },
+          "label": "Require every ticket to use the same account-recovery phrase.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0,
+            "latencyMs": -300,
+            "costUsdPer1k": -0.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Bins",
-                "text": "Same first-letter bins, sorted faster."
+                "label": "Required phrase",
+                "text": "Only tickets containing “account recovery” match."
               }
             ],
-            "consequence": "Speed does not put money-back next to refund-policy."
-          }
+            "consequence": "Tickets with other descriptions remain outside the result set."
+          },
+          "why": "Exact wording excludes valid tickets that describe the same issue differently.",
+          "misconception": "embedding-needs-shared-words"
         },
         {
-          "label": "Give every ticket a random bin so it feels fair",
-          "metrics": { "recallAtK": -0.3, "faithfulness": -0.2, "latencyMs": 40, "costUsdPer1k": 0 },
+          "label": "Store near-duplicate copies of each ticket phrased for different search terms.",
+          "metrics": {
+            "recallAtK": -0.3,
+            "faithfulness": -0.2,
+            "latencyMs": 40,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Bins",
-                "text": "Each ticket in a random bin."
+                "label": "Ticket records",
+                "text": "Several near-duplicate copies describe the same recovery issue."
               }
             ],
-            "consequence": "Fair-looking bins scatter the tickets that belong together."
-          }
+            "consequence": "Duplicates increase, while unseen descriptions still need manual coverage."
+          },
+          "why": "Near-duplicate records can crowd results without representing the underlying meaning more reliably.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "Letters and filenames are not topics. Group by what the text is about.",
-      "xpBase": 20
+      "explanation": "Embeddings can retrieve related ticket descriptions despite different wording.",
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.q1",
@@ -191,11 +251,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "On a meaning map, pages that are about the same idea sit…",
-      "choices": ["Far apart", "Close together", "In alphabetical order"],
-      "answerIndex": 1,
-      "explanation": "Alike meaning gets neighboring spots. Distance stands in for difference.",
-      "xpBase": 10
+      "prompt": "When two documents express related meaning, their embeddings should…",
+      "choices": [
+        "Rank them near each other despite different terms.",
+        "Keep them close only when their text shares the same words.",
+        "Rank them together when their titles repeat the query terms."
+      ],
+      "answerIndex": 0,
+      "explanation": "Related meaning can place documents near each other even when their wording differs.",
+      "xpBase": 10,
+      "rationales": [
+        "Related meanings can produce nearby vectors despite different wording.",
+        "The requirement for exact terms excludes valid paraphrases from semantic retrieval.",
+        "Title term overlap does not represent similarity between the document meanings."
+      ],
+      "misconceptions": [
+        null,
+        "embedding-needs-shared-words",
+        "embedding-needs-shared-words"
+      ]
     },
     {
       "id": "embeddings.d1.q2",
@@ -203,15 +277,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why give each page its own meaning point?",
+      "prompt": "What does an embedding add to text retrieval?",
       "choices": [
-        "So finding look-alikes means checking nearby points",
-        "So the index looks colorful",
-        "So pages grow longer"
+        "A semantic representation for finding related text.",
+        "An exact phrase check that requires matching source terms.",
+        "A lossless encoding that can recreate the original document."
       ],
       "answerIndex": 0,
-      "explanation": "Once everything has a place, “what is like this?” becomes “what sits near?”",
-      "xpBase": 10
+      "explanation": "An embedding helps retrieval compare meaning across different wording.",
+      "xpBase": 10,
+      "rationales": [
+        "Embeddings represent text so related meanings can be found despite different terms.",
+        "Requiring exact terms repeats the limitation that semantic retrieval addresses.",
+        "An embedding is not a reversible copy of the source document."
+      ],
+      "misconceptions": [
+        null,
+        "embedding-needs-shared-words",
+        "embedding-is-lossless-text"
+      ]
     },
     {
       "id": "embeddings.d1.q3",
@@ -219,11 +303,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Money-back lands close to refund because…",
-      "choices": ["They share the letters n and e", "Their meanings match", "Both titles are short"],
+      "prompt": "Why can “money-back” retrieve a document about a “refund”?",
+      "choices": [
+        "The phrases share terms that keyword retrieval can match.",
+        "The model represents their meanings as related.",
+        "A close embedding guarantees the document answers the query."
+      ],
       "answerIndex": 1,
-      "explanation": "Spots come from what the text is about, not how it is spelled.",
-      "xpBase": 12
+      "explanation": "Related meanings can be close even when the terms differ.",
+      "xpBase": 10,
+      "rationales": [
+        "Shared terms can help keyword retrieval, but they are not required here.",
+        "The embedding model can represent these phrases as related in meaning.",
+        "Similarity does not prove that a document answers the specific query."
+      ],
+      "misconceptions": [
+        "embedding-needs-shared-words",
+        null,
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "embeddings.d1.q4",
@@ -231,11 +329,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Two unrelated topics should end up…",
-      "choices": ["Stacked on the same point", "On opposite sides of the map", "Erased from the index"],
+      "prompt": "How should embeddings represent documents about unrelated topics?",
+      "choices": [
+        "Place them close when their titles share common words.",
+        "Represent unrelated text with lower similarity.",
+        "Treat any close result as proof it answers the query."
+      ],
       "answerIndex": 1,
-      "explanation": "Different meanings sit far apart. Distance mirrors difference.",
-      "xpBase": 10
+      "explanation": "Embeddings should distinguish unrelated topics from related text.",
+      "xpBase": 10,
+      "rationales": [
+        "Shared title words alone do not establish that the document meanings match.",
+        "This is correct because unrelated topics should have lower similarity.",
+        "Closeness alone does not prove that a result answers the query."
+      ],
+      "misconceptions": [
+        "embedding-needs-shared-words",
+        null,
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "embeddings.d1.q5",
@@ -243,11 +355,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What decides a page’s spot after you embed it?",
-      "choices": ["How long the filename is", "What the page is about", "Alphabet order"],
+      "prompt": "What should determine whether two document embeddings are nearby?",
+      "choices": [
+        "How many query terms occur in both documents.",
+        "Whether the two documents express related meaning.",
+        "How often the document titles repeat those terms."
+      ],
       "answerIndex": 1,
-      "explanation": "Meaning sets the position. Spelling and file names do not.",
-      "xpBase": 10
+      "explanation": "Semantic similarity should reflect meaning rather than repeated terms.",
+      "xpBase": 10,
+      "rationales": [
+        "Term overlap can be useful, but it is not the meaning signal described here.",
+        "Related documents should have nearby numerical representations.",
+        "Repeated title terms do not establish that the documents address the same topic."
+      ],
+      "misconceptions": [
+        "embedding-needs-shared-words",
+        null,
+        "embedding-needs-shared-words"
+      ]
     },
     {
       "id": "embeddings.d1.q6",
@@ -255,16 +381,31 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO pairs the meaning map should place close together.",
+      "prompt": "Select TWO pairs that express the same request with different wording.",
       "choices": [
-        "Refund window and money-back timeline",
-        "Refund window and SSH key rotation",
-        "Parental leave and family leave",
-        "Parental leave and invoice tax codes"
+        "Query: pause recurring billing; document: suspend automatic charges.",
+        "Query: pause recurring billing; document: review the monthly invoice.",
+        "Query: restore account access; document: recover access after losing a phone.",
+        "Query: restore account access; document: update notification preferences."
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Close means the same idea, not things that merely appear in one company.",
-      "xpBase": 12
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Embedding similarity should connect paraphrases that preserve the request intent.",
+      "xpBase": 10,
+      "rationales": [
+        "These phrases describe stopping recurring charges using different wording.",
+        "Both concern billing, but invoice history does not answer how to pause charges.",
+        "These phrases describe restoring access after a phone change.",
+        "Both concern an account, but notification settings do not answer an access problem."
+      ],
+      "misconceptions": [
+        null,
+        "cosine-equals-relevance",
+        null,
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "embeddings.d1.q7",
@@ -272,16 +413,21 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the meaning-lookup steps in order.",
+      "prompt": "Order the steps for searching source documents with embeddings.",
       "steps": [
-        "Find the closest points to the question",
-        "Give every page its own meaning point",
-        "Notice what each page is about",
-        "Read the nearest pages as the answer sources"
+        "Compare the query embedding with document embeddings",
+        "Represent documents and the query as embeddings",
+        "Collect the source documents to search",
+        "Inspect the closest documents as answer candidates"
       ],
-      "correctOrder": [2, 1, 0, 3],
-      "explanation": "Describe, place, compare, then read. Four steps build meaning lookup.",
-      "xpBase": 14
+      "correctOrder": [
+        2,
+        1,
+        0,
+        3
+      ],
+      "explanation": "Collect the documents, encode both sides, compare embeddings, then inspect candidates.",
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.q8",
@@ -289,14 +435,23 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each map idea to its meaning.",
+      "prompt": "Match each embedding term to its meaning.",
       "pairs": [
-        { "left": "Close together", "right": "Pretty alike in meaning" },
-        { "left": "Far apart", "right": "Not much alike" },
-        { "left": "A page’s spot", "right": "Where its topic puts it" }
+        {
+          "left": "High embedding similarity",
+          "right": "Texts express related meaning"
+        },
+        {
+          "left": "Low embedding similarity",
+          "right": "Texts express less-related meaning"
+        },
+        {
+          "left": "Document embedding",
+          "right": "Numerical representation of document text"
+        }
       ],
-      "explanation": "Distance on the map stands in for how alike the ideas are.",
-      "xpBase": 12
+      "explanation": "Embedding similarity estimates how closely two texts relate in meaning.",
+      "xpBase": 10
     },
     {
       "id": "embeddings.d1.q9",
@@ -304,15 +459,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The map puts invoice near bill. Why believe it?",
+      "prompt": "An invoice document ranks near a bill document despite different wording. What explains this?",
       "choices": [
-        "The titles rhyme",
-        "It compared what they are about, not their spellings",
-        "Someone moved the labels by hand"
+        "A synonym list must have rewritten invoice to bill for exact matching.",
+        "Their meanings are related despite different wording.",
+        "Their similarity proves the invoice document answers the query."
       ],
       "answerIndex": 1,
-      "explanation": "Positions come from likeness of meaning, so closeness is earned.",
-      "xpBase": 10
+      "explanation": "Embeddings can capture related meaning without identical terms.",
+      "xpBase": 10,
+      "rationales": [
+        "No synonym rewrite is described; the vector representation connects related wording directly.",
+        "This is correct because both terms describe a payment document.",
+        "Semantic similarity alone does not prove that the document answers the query."
+      ],
+      "misconceptions": [
+        "embedding-needs-shared-words",
+        null,
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "embeddings.d1.q10",
@@ -320,196 +485,266 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A brand-new phrase appears. Where does its embedding go?",
+      "prompt": "A customer uses a new phrase that is absent from document titles. How can retrieval find candidates?",
       "choices": [
-        "Near the pages it resembles in meaning",
-        "Always the top-left corner",
-        "Off the map forever"
+        "It can retrieve text with related meaning despite new wording.",
+        "Only documents containing the exact phrase can be retrieved.",
+        "Generate a likely answer without retrieving a source document."
       ],
       "answerIndex": 0,
-      "explanation": "New text slots in by resemblance. The map works for anything you can describe.",
-      "xpBase": 12
+      "explanation": "Embeddings can represent new wording and retrieve related source text.",
+      "xpBase": 10,
+      "rationales": [
+        "This is correct because embeddings can connect related wording at query time.",
+        "Exact phrase matching would miss documents that express the same idea differently.",
+        "Generating an answer without retrieval supplies no source evidence."
+      ],
+      "misconceptions": [
+        null,
+        "embedding-needs-shared-words",
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "embeddings.d2.s1",
       "worldId": "embeddings",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Queries and stored pages were placed by two different embedders.",
-      "situation": "Half the library was scored by tool A, the live question by tool B. Nearby looks plausible and is wrong. Nobody can say which tool won.",
+      "prompt": "Queries and indexed documents were encoded with separate embedding models.",
+      "situation": "The support index was built with model A. After a deployment, incoming billing queries use model B. Retrieval quality drops even though both services return valid outputs.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Question",
-        "inputText": "Where is the refund window?"
+        "inputText": "Which change restores comparable stored and incoming representations?"
       },
       "options": [
         {
-          "label": "Place every page again with one embedder so both sides share a map",
-          "metrics": { "recallAtK": 0.3, "faithfulness": 0.15, "latencyMs": 280, "costUsdPer1k": 1.0 },
+          "label": "Use one model for queries and indexed documents.",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.15,
+            "latencyMs": 280,
+            "costUsdPer1k": 1
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Map",
-                "text": "Question and pages placed by the same embedder."
+                "label": "Model versions",
+                "text": "Stored documents and live queries use model A."
               }
             ],
-            "consequence": "Nearby means the same tool drew both points."
-          }
+            "consequence": "Results become comparable because both sides share one representation space."
+          },
+          "why": "One model keeps query and document embeddings compatible."
         },
         {
-          "label": "Add 3 to tool B’s numbers until results look plausible",
-          "metrics": { "recallAtK": -0.15, "faithfulness": -0.1, "latencyMs": -80, "costUsdPer1k": -0.2 },
+          "label": "Keep model B for queries and offset its outputs to match model A.",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.2
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Map",
-                "text": "Tool B’s numbers, each plus 3."
+                "label": "Query outputs",
+                "text": "A constant offset is applied to model B."
               }
             ],
-            "consequence": "A constant shift does not put tool B on tool A’s map."
-          }
+            "consequence": "Independent model spaces remain misaligned after a fixed shift."
+          },
+          "why": "A constant offset does not align independently learned spaces.",
+          "misconception": "mixed-embedding-spaces"
         },
         {
-          "label": "Compare fewer pages so mismatches show up less often",
-          "metrics": { "recallAtK": -0.2, "faithfulness": -0.05, "latencyMs": -160, "costUsdPer1k": -0.4 },
+          "label": "Increase the result count while both models remain in service.",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.05,
+            "latencyMs": -160,
+            "costUsdPer1k": -0.4
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Map",
-                "text": "Fewer pages compared. The two tools remain."
+                "label": "Retrieved candidates",
+                "text": "More results come from mismatched representations."
               }
             ],
-            "consequence": "Mismatches show up less often only because you look at less."
-          }
+            "consequence": "A larger candidate list still ranks from incompatible outputs."
+          },
+          "why": "More candidates do not make separate model spaces comparable.",
+          "misconception": "mixed-embedding-spaces"
         }
       ],
-      "explanation": "Two embedders draw two maps. Rebuild with one tool. Do not translate by adding a constant.",
-      "xpBase": 36
+      "explanation": "Queries and stored documents need representations from the same model.",
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.s2",
       "worldId": "embeddings",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "You upgraded the question embedder and left the old index in place.",
-      "situation": "Dashboards stay green. Answers quietly miss. The new question points sit on a new map. The stored pages still sit on the old one.",
+      "prompt": "The query model was upgraded, but the document index was not rebuilt.",
+      "situation": "The new query model is live while stored support documents retain their old embeddings. The service reports normal latency, but relevant policy documents stop appearing near the top.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Question",
-        "inputText": "Where is the refund window?"
+        "inputText": "Query model: new version. Document index: previous version."
       },
       "options": [
         {
-          "label": "Roll the question tool back, or rebuild the whole index on the new one",
-          "metrics": { "recallAtK": 0.28, "faithfulness": 0.12, "latencyMs": 200, "costUsdPer1k": 0.8 },
+          "label": "Roll back or rebuild the full index with the new model.",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.12,
+            "latencyMs": 200,
+            "costUsdPer1k": 0.8
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Question",
-                "text": "On the new map."
+                "label": "Compatible versions",
+                "text": "Queries and indexed documents use the same model version."
               },
               {
-                "label": "Pages",
-                "text": "Still on the old map, unless you rebuild."
+                "label": "Indexed documents",
+                "text": "Still encoded with the old model unless re-encoded."
               }
             ],
-            "consequence": "Both sides share one embedder, or you undo the one-sided upgrade."
-          }
+            "consequence": "Retrieval quality can recover once both sides use compatible representations."
+          },
+          "why": "Rollback restores compatibility, while a full rebuild enables the upgrade."
         },
         {
-          "label": "Keep both and average the two scores",
-          "metrics": { "recallAtK": -0.1, "faithfulness": -0.08, "latencyMs": 80, "costUsdPer1k": 0.3 },
+          "label": "Average similarity scores from both model versions.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.08,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "The average of two different maps."
+                "label": "Combined scores",
+                "text": "The mean of release 3 and release 4 scores."
               }
             ],
-            "consequence": "Averaging two maps does not make one map."
-          }
+            "consequence": "Averaging does not align the underlying representations."
+          },
+          "why": "Score averaging cannot make independently learned spaces compatible.",
+          "misconception": "mixed-embedding-spaces"
         },
         {
-          "label": "Raise the number of pages you return and hope one is right",
-          "metrics": { "recallAtK": -0.05, "faithfulness": -0.12, "latencyMs": 300, "costUsdPer1k": 0.6 },
+          "label": "Increase the result count to compensate for the mismatch.",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.12,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.6
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pages",
-                "text": "More pages from the old map."
+                "label": "Candidate set",
+                "text": "More documents from the old model index."
               }
             ],
-            "consequence": "A longer list from the wrong map still misses."
-          }
+            "consequence": "A larger candidate set still compares incompatible representations."
+          },
+          "why": "Raising result count does not align query and document models.",
+          "misconception": "mixed-embedding-spaces"
         }
       ],
-      "explanation": "A one-sided upgrade is two maps. Upgrade both sides, or upgrade neither.",
-      "xpBase": 36
+      "explanation": "A one-sided model upgrade creates incompatible query and document representations.",
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.s3",
       "worldId": "embeddings",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "A teammate wants to mix last quarter’s leftover points with today’s embedder.",
-      "situation": "Rebuilding takes a night. Someone proposes keeping old points that “look close enough” and only placing new files with the current tool.",
+      "prompt": "A planned rebuild would mix old document embeddings with the current model.",
+      "situation": "Rebuilding the support index takes several hours. A release proposal keeps old representations where available and uses the current model only for newly published documents.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Stored pages",
-        "inputText": "Last quarter’s points plus files added today."
+        "inputLabel": "Indexed documents",
+        "inputText": "Current query model: release 4. Stored document models: releases 2 and 4."
       },
       "options": [
         {
-          "label": "Refuse the mix. Place every stored page with the current embedder",
-          "metrics": { "recallAtK": 0.25, "faithfulness": 0.18, "latencyMs": 240, "costUsdPer1k": 0.9 },
+          "label": "Re-encode the full index before routing queries to release 4.",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.18,
+            "latencyMs": 240,
+            "costUsdPer1k": 0.9
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Stored pages",
-                "text": "All placed with today’s embedder."
+                "label": "Rebuilt index",
+                "text": "All stored documents use release 4."
               }
             ],
-            "consequence": "One tool owns the map, including last quarter’s files."
-          }
+            "consequence": "Queries and documents share the same representation space."
+          },
+          "why": "A complete rebuild keeps the index compatible with current queries."
         },
         {
-          "label": "Keep the leftovers and only place the new files",
-          "metrics": { "recallAtK": -0.2, "faithfulness": -0.12, "latencyMs": -40, "costUsdPer1k": -0.2 },
+          "label": "Keep old embeddings when their values look close to current outputs.",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.12,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Stored pages",
-                "text": "Old points kept. Only new files use today’s tool."
+                "label": "Mixed versions",
+                "text": "Old and current representations remain together."
               }
             ],
-            "consequence": "The mix keeps two maps in one index."
-          }
+            "consequence": "Visual similarity does not establish compatibility between model spaces."
+          },
+          "why": "Similar-looking outputs from separate models are not directly interchangeable.",
+          "misconception": "mixed-embedding-spaces"
         },
         {
-          "label": "Delete whichever half currently has fewer entries",
-          "metrics": { "recallAtK": -0.25, "faithfulness": -0.15, "latencyMs": -60, "costUsdPer1k": -0.3 },
+          "label": "Use the current model only for newly published documents.",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.15,
+            "latencyMs": -60,
+            "costUsdPer1k": -0.3
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Stored pages",
-                "text": "The smaller half is deleted."
+                "label": "Partial update",
+                "text": "Older documents remain encoded by earlier models."
               }
             ],
-            "consequence": "You lose pages. The leftover points are still from the other tool."
-          }
+            "consequence": "The index contains representations from multiple model spaces."
+          },
+          "why": "Partial migration leaves existing documents incompatible with new queries.",
+          "misconception": "mixed-embedding-spaces"
         }
       ],
-      "explanation": "Leftover points from another embedder do not sit on today’s map. Rebuild once.",
-      "xpBase": 36
+      "explanation": "A consistent rebuild keeps every stored document in one model space.",
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.q1",
@@ -517,15 +752,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Number lists from two different embedders should be…",
+      "prompt": "How should query and document embeddings from separate models be handled?",
       "choices": [
-        "Summed for confidence",
-        "Kept separate — they are not comparable",
-        "Averaged blindly"
+        "Compare them if they represent the same language.",
+        "Re-encode both sides with one model version.",
+        "Add a constant offset to align their output values."
       ],
       "answerIndex": 1,
-      "explanation": "Each embedder draws its own map. Compare lists only within one tool’s output.",
-      "xpBase": 18
+      "explanation": "Separate models can learn different representation spaces.",
+      "xpBase": 18,
+      "rationales": [
+        "Shared language does not make independently learned representations compatible.",
+        "This is correct because one model version gives both sides a shared space.",
+        "A fixed offset does not align separately learned model spaces."
+      ],
+      "misconceptions": [
+        "mixed-embedding-spaces",
+        null,
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d2.q2",
@@ -533,15 +778,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The live question and the stored pages must use…",
+      "prompt": "Which model setup keeps retrieval representations compatible?",
       "choices": [
-        "The same embedder",
-        "Whichever tool is cheapest that day",
-        "Two tools so results look diverse"
+        "Use one embedding model for queries and indexed documents.",
+        "Choose the cheapest model independently for each query.",
+        "Rotate models between requests to increase result diversity."
       ],
       "answerIndex": 0,
-      "explanation": "Both sides have to land on one map or nearby is noise.",
-      "xpBase": 18
+      "explanation": "The query and indexed text need a consistent embedding model.",
+      "xpBase": 18,
+      "rationales": [
+        "One model gives queries and indexed documents compatible representations.",
+        "Changing models per query breaks compatibility with the existing index.",
+        "Model rotation mixes representations instead of producing valid diversity."
+      ],
+      "misconceptions": [
+        null,
+        "mixed-embedding-spaces",
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d2.q3",
@@ -549,15 +804,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "You change only the question embedder. What happens?",
+      "prompt": "The query model changes while the index stays untouched. What follows?",
       "choices": [
-        "Lookup improves automatically",
-        "The question sits on a new map; stored pages do not",
-        "The index rewrites itself overnight"
+        "The index automatically converts every stored embedding.",
+        "Queries and documents now use different model versions.",
+        "Only query wording changes; stored representations remain compatible."
       ],
       "answerIndex": 1,
-      "explanation": "A one-sided swap is two maps. Rebuild or roll back.",
-      "xpBase": 18
+      "explanation": "A query-only model change creates a representation mismatch.",
+      "xpBase": 18,
+      "rationales": [
+        "Stored embeddings do not change when the query model is replaced.",
+        "This is correct because the index still contains the previous model’s representations.",
+        "The query and indexed documents no longer share a model space."
+      ],
+      "misconceptions": [
+        "mixed-embedding-spaces",
+        null,
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d2.q4",
@@ -565,15 +830,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Adding a constant to one tool’s numbers to “line them up” is…",
+      "prompt": "Why is adding a constant to model B’s outputs an unreliable way to align them with model A?",
       "choices": [
-        "A valid translation between maps",
-        "Noise — the maps still do not match",
-        "Required before every query"
+        "An offset maps any equal-length outputs into the same model space.",
+        "A model change can alter directions and neighbors, not just shift values.",
+        "An offset aligns spaces whenever both models encode the same text."
       ],
       "answerIndex": 1,
-      "explanation": "A shift does not turn one embedder’s space into another’s.",
-      "xpBase": 18
+      "explanation": "Model changes can alter neighbor relationships that a constant shift cannot repair.",
+      "xpBase": 18,
+      "rationales": [
+        "Equal output length alone does not make two embedding spaces compatible.",
+        "A fixed shift cannot reliably repair changed directions and neighbor relationships.",
+        "Encoding the same text does not guarantee compatible coordinates across models."
+      ],
+      "misconceptions": [
+        "mixed-embedding-spaces",
+        null,
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d2.q5",
@@ -581,16 +856,31 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO moves that silently break meaning lookup.",
+      "prompt": "Pick TWO practices that keep query and document embeddings comparable.",
       "choices": [
-        "Query with tool B against an index built by tool A",
-        "Keep last quarter’s leftover points after a swap",
-        "Rebuild every page with the current embedder",
-        "Use the same embedder for pages and the question"
+        "Use model B for queries against documents encoded by model A.",
+        "Keep previous-model embeddings after changing the query encoder.",
+        "Rebuild all indexed documents with the query model version.",
+        "Use the same model version for queries and stored documents."
       ],
-      "answerIndices": [0, 1],
-      "explanation": "Mixed maps fail quietly. One embedder on both sides is the fix.",
-      "xpBase": 20
+      "answerIndices": [
+        2,
+        3
+      ],
+      "explanation": "Queries and documents must use a consistent embedding model.",
+      "xpBase": 18,
+      "rationales": [
+        "Different models can place the same text in incompatible spaces.",
+        "Old embeddings remain incompatible after the query model changes.",
+        "A full rebuild restores compatibility with the query model.",
+        "A shared model version keeps the representations comparable."
+      ],
+      "misconceptions": [
+        "mixed-embedding-spaces",
+        "mixed-embedding-spaces",
+        null,
+        null
+      ]
     },
     {
       "id": "embeddings.d2.q6",
@@ -598,16 +888,21 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a safe embedder swap.",
+      "prompt": "Order a safe embedding model migration.",
       "steps": [
-        "Place every stored page with the new embedder",
-        "Freeze the chosen embedder version",
-        "Turn the new index live for questions",
-        "Pick one embedder for pages and questions"
+        "Re-encode every indexed document with the replacement model",
+        "Keep live queries on the old model during the rebuild",
+        "Route queries to the new model after the rebuilt index is ready",
+        "Choose the replacement embedding model"
       ],
-      "correctOrder": [3, 1, 0, 2],
-      "explanation": "Choose, freeze, rebuild, then cut over. Never mix leftover points.",
-      "xpBase": 22
+      "correctOrder": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "explanation": "Re-encode the complete document index before switching queries to the new model.",
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.q7",
@@ -615,14 +910,23 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each failure to its fix.",
+      "prompt": "Match each migration failure to its fix.",
       "pairs": [
-        { "left": "Two embedders", "right": "Rebuild with one tool" },
-        { "left": "Question-only upgrade", "right": "Upgrade the index too, or roll back" },
-        { "left": "Leftover old points", "right": "Place every page again" }
+        {
+          "left": "Query model changed; index stayed",
+          "right": "Re-encode documents or roll back the query model"
+        },
+        {
+          "left": "Queries and documents use separate models",
+          "right": "Use one embedding model for both sides"
+        },
+        {
+          "left": "Old document embeddings remain",
+          "right": "Rebuild every indexed document"
+        }
       ],
-      "explanation": "Most silent misses here are mixed maps, not bad questions.",
-      "xpBase": 20
+      "explanation": "A consistent model version keeps query and document embeddings comparable.",
+      "xpBase": 18
     },
     {
       "id": "embeddings.d2.q8",
@@ -630,15 +934,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Results rotted for three weeks after a “simple” model bump. Likely cause?",
+      "prompt": "Retrieval quality fell after a model upgrade. What is the likely cause?",
       "choices": [
-        "The new question tool and the old index no longer share a map",
-        "Users typed more slowly",
-        "Filenames got longer"
+        "The query encoder changed, but indexed documents still use the old model.",
+        "Assume equal output length makes release 4 queries compatible with release 3 documents.",
+        "Re-encode only changed documents and leave older documents in release 3 space."
       ],
       "answerIndex": 0,
-      "explanation": "Nothing crashes. Nearby just stops meaning alike.",
-      "xpBase": 18
+      "explanation": "A query-side upgrade can misalign queries with the existing index.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because stored documents were not re-encoded with the new model.",
+        "Equal vector length does not mean the two models assign the same meaning to each coordinate.",
+        "The index would still mix release 3 and release 4 document representations."
+      ],
+      "misconceptions": [
+        null,
+        "mixed-embedding-spaces",
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d2.q9",
@@ -646,15 +960,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Same-length number lists from two embedders are…",
+      "prompt": "Two embedding models produce outputs of the same length. What does that establish?",
       "choices": [
-        "Safe to compare because the lengths match",
-        "Still incomparable — length is not the map",
-        "Automatically translated by the database"
+        "Their representations are compatible because lengths match.",
+        "Equal length does not align independently learned spaces.",
+        "A database can translate the outputs automatically."
       ],
       "answerIndex": 1,
-      "explanation": "Matching length does not make two maps the same map.",
-      "xpBase": 18
+      "explanation": "Equal output length does not make model spaces compatible.",
+      "xpBase": 18,
+      "rationales": [
+        "Matching lengths do not ensure that coordinates have the same meaning.",
+        "This is correct because compatibility depends on the learned representation space.",
+        "A database cannot infer a translation between independently learned models."
+      ],
+      "misconceptions": [
+        "mixed-embedding-spaces",
+        null,
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d2.q10",
@@ -662,15 +986,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The cheapest way to stop a mixed-map outage is…",
+      "prompt": "What is the fastest safe recovery from a query-only model upgrade?",
       "choices": [
-        "Roll back to the embedder the index still uses",
-        "Average old and new scores",
-        "Hide the worst answers"
+        "Route queries through the index’s model version.",
+        "Average old and new model outputs for each query.",
+        "Raise the result count and retain both model versions."
       ],
       "answerIndex": 0,
-      "explanation": "Rollback restores one map immediately. Rebuild when you are ready to move.",
-      "xpBase": 18
+      "explanation": "Rollback restores compatibility before a complete model migration.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because the query encoder will again match the stored index.",
+        "Averaging representations from different models does not align their spaces.",
+        "More results do not repair model incompatibility."
+      ],
+      "misconceptions": [
+        null,
+        "mixed-embedding-spaces",
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d2.q11",
@@ -678,201 +1012,275 @@
       "depth": 2,
       "kind": "quiz",
       "format": "scatter",
-      "prompt": "Pin each page so similar topics sit near each other (within 1 cell counts).",
+      "prompt": "Place related documents near each other and the unrelated one apart on the empty concept map.",
       "chips": [
-        { "label": "Refund policy", "gx": 1, "gy": 1 },
-        { "label": "Money-back window", "gx": 1, "gy": 2 },
-        { "label": "API auth guide", "gx": 6, "gy": 2 }
+        {
+          "label": "Refund policy",
+          "gx": 1,
+          "gy": 1
+        },
+        {
+          "label": "Money-back window",
+          "gx": 1,
+          "gy": 2
+        },
+        {
+          "label": "API auth guide",
+          "gx": 6,
+          "gy": 2
+        }
       ],
       "tolerance": 1,
-      "explanation": "Refund and money-back are the same idea. Auth lives somewhere else. That clustering is the embedding.",
-      "tags": ["embedding"],
-      "xpBase": 24
+      "explanation": "The two refund phrasings are related; account authentication is a separate topic.",
+      "tags": [
+        "embedding"
+      ],
+      "xpBase": 18
     },
     {
       "id": "embeddings.d3.s1",
       "worldId": "embeddings",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Straight-line distance keeps promoting long pages over relevant ones.",
-      "situation": "A short question is compared to long manuals by raw length. Huge pages drift outward and still win. The needed short section never ranks.",
+      "prompt": "Raw Euclidean distance favors vector magnitude over semantic direction.",
+      "situation": "The model emits vectors with different magnitudes for long and short documents. Raw Euclidean distance ranks a long manual above a short policy chunk that answers the query.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Comparison",
-        "inputText": "A short question against a long manual."
+        "inputText": "Which comparison should rank the matching policy chunk?"
       },
       "options": [
         {
-          "label": "Compare the angle between the lists, or make every list the same length first",
-          "metrics": { "recallAtK": 0.28, "faithfulness": 0.12, "latencyMs": 0, "costUsdPer1k": 0.05 },
+          "label": "Normalize vectors, then compare the query by cosine similarity.",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.12,
+            "latencyMs": 0,
+            "costUsdPer1k": 0.05
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Before",
-                "text": "The long manual wins on raw length."
+                "label": "Ranked result",
+                "text": "Short matching policy chunk."
               },
               {
                 "label": "After",
-                "text": "The angle ranks the short refund page first."
+                "text": "Cosine ranks the short refund chunk first."
               }
             ],
-            "consequence": "The refund page ranks first. Raw length does not."
-          }
+            "consequence": "The comparison follows vector direction instead of raw magnitude."
+          },
+          "why": "Normalization removes magnitude differences before cosine compares direction."
         },
         {
-          "label": "Boost pages in proportion to how long they are",
-          "metrics": { "recallAtK": -0.15, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": 0 },
+          "label": "Use raw dot product and assume it preserves cosine ranking despite unequal magnitudes.",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -20,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Rank",
-                "text": "The longest manual wins by length."
+                "label": "Raw dot product",
+                "text": "The long manual wins because its vector has greater magnitude."
               }
             ],
-            "consequence": "Boosting length makes the miss worse."
-          }
+            "consequence": "The ranking differs from cosine because magnitude affects the dot product."
+          },
+          "why": "Raw dot product rewards magnitude, so it can rank the long manual above the matching short chunk.",
+          "misconception": "cosine-equals-relevance"
         },
         {
-          "label": "Cut every page down to the question’s word count before placing it",
-          "metrics": { "recallAtK": -0.2, "faithfulness": -0.15, "latencyMs": -50, "costUsdPer1k": -0.1 },
+          "label": "Accept the closest result without checking its document text.",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.15,
+            "latencyMs": -50,
+            "costUsdPer1k": -0.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Every page chopped to the question’s word count."
+                "label": "Top result",
+                "text": "A high-scoring manual does not contain the refund rule."
               }
             ],
-            "consequence": "The short section you needed is cut apart before ranking."
-          }
+            "consequence": "Similarity alone does not confirm that a document answers the query."
+          },
+          "why": "Embedding similarity ranks candidates but does not verify answer relevance.",
+          "misconception": "cosine-equals-relevance"
         }
       ],
-      "explanation": "Cosine compares direction. Raw length is not meaning. Normalization makes length a non-issue.",
-      "xpBase": 40
+      "explanation": "Cosine similarity compares direction instead of raw vector magnitude.",
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.s2",
       "worldId": "embeddings",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The ranker treats a longer vector as a better match.",
-      "situation": "Unnormalized lists from long chunks have bigger magnitudes. Relevant short chunks lose. Faithfulness drops because the write reads the wrong pile.",
+      "prompt": "Unnormalized vectors let magnitude dominate a direction-based retrieval task.",
+      "situation": "The retrieval model was trained to use direction as the similarity signal. Longer text produces larger vector magnitudes, so relevant short chunks lose under the current ranking method.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Rank",
-        "inputText": "Long chunks against a short relevant section."
+        "inputText": "Relevant short policy chunk; unrelated long document."
       },
       "options": [
         {
-          "label": "Scale each vector to the same length, then rank by cosine",
-          "metrics": { "recallAtK": 0.26, "faithfulness": 0.14, "latencyMs": 10, "costUsdPer1k": 0.04 },
+          "label": "Normalize vectors and use cosine so ranking reflects direction, not magnitude.",
+          "metrics": {
+            "recallAtK": 0.26,
+            "faithfulness": 0.14,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.04
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Before",
-                "text": "Long vectors win on raw size."
+                "label": "Top candidate",
+                "text": "Short chunk that matches the query direction."
               },
               {
                 "label": "After",
                 "text": "Each vector is the same length, then cosine ranks."
               }
             ],
-            "consequence": "Length stops deciding the rank."
-          }
+            "consequence": "The ranking reflects directional similarity rather than magnitude."
+          },
+          "why": "Cosine on normalized vectors matches the model’s direction-based signal."
         },
         {
-          "label": "Prefer whichever vector has the largest raw values",
-          "metrics": { "recallAtK": -0.18, "faithfulness": -0.12, "latencyMs": -10, "costUsdPer1k": 0 },
+          "label": "Use unnormalized raw dot product, assuming it preserves cosine ranking.",
+          "metrics": {
+            "recallAtK": -0.18,
+            "faithfulness": -0.12,
+            "latencyMs": -10,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Rank",
-                "text": "Whichever vector has the largest raw values."
+                "label": "Raw dot product",
+                "text": "The long document has larger magnitude than the matching short chunk."
               }
             ],
-            "consequence": "The long chunk wins because it is long."
-          }
+            "consequence": "Magnitude changes the ranking instead of isolating direction."
+          },
+          "why": "Raw dot product is affected by vector magnitude and can still favor the long document.",
+          "misconception": "cosine-equals-relevance"
         },
         {
-          "label": "Drop short chunks from the index so length cannot lose",
-          "metrics": { "recallAtK": -0.22, "faithfulness": -0.1, "latencyMs": -30, "costUsdPer1k": -0.1 },
+          "label": "Accept the highest-ranked document as the answer without checking its text.",
+          "metrics": {
+            "recallAtK": -0.22,
+            "faithfulness": -0.1,
+            "latencyMs": -30,
+            "costUsdPer1k": -0.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Index",
-                "text": "Short chunks removed."
+                "label": "Top result",
+                "text": "The high-ranked long document does not contain the requested policy."
               }
             ],
-            "consequence": "The relevant short section is gone, so length cannot lose."
-          }
+            "consequence": "The system can present a strong match score for a document that lacks the answer."
+          },
+          "why": "A similarity ranking retrieves candidates; it does not prove that the top document answers the query.",
+          "misconception": "cosine-equals-relevance"
         }
       ],
-      "explanation": "After every vector has the same length, cosine and the plain dot product rank alike.",
-      "xpBase": 40
+      "explanation": "Normalizing vectors lets cosine focus on their directional similarity.",
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.s3",
       "worldId": "embeddings",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "A teammate wants to keep Euclidean ranking “because the engine defaulted to it.”",
-      "situation": "The embedder was trained to care about direction. The index compares straight-line distance on unnormalized lists. Long pages keep winning.",
+      "prompt": "The index uses Euclidean distance even though the model was trained for direction-based similarity.",
+      "situation": "The default metric is Euclidean distance over unnormalized vectors. Longer documents receive larger magnitudes, and relevant short policy chunks rank below unrelated manuals.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Comparison",
-        "inputText": "The embedder was built to care about direction."
+        "inputText": "Which metric matches a model trained to represent direction?"
       },
       "options": [
         {
-          "label": "Match the comparison to the embedder: cosine, or normalize then compare",
-          "metrics": { "recallAtK": 0.24, "faithfulness": 0.1, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Use cosine and inspect whether the top chunks answer the query.",
+          "metrics": {
+            "recallAtK": 0.24,
+            "faithfulness": 0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Match",
-                "text": "Cosine, or the same length and then compare."
+                "label": "Ranked result",
+                "text": "Candidates ordered by cosine similarity."
               }
             ],
-            "consequence": "The comparison follows the direction the embedder was built for."
-          }
+            "consequence": "The comparison uses direction, and the top chunks can be checked for relevance."
+          },
+          "why": "Cosine matches the model’s direction-based representation; inspecting chunks checks relevance."
         },
         {
-          "label": "Leave the default. Defaults are usually right",
-          "metrics": { "recallAtK": -0.12, "faithfulness": -0.08, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Use unnormalized raw dot product, assuming its ranking matches cosine.",
+          "metrics": {
+            "recallAtK": -0.12,
+            "faithfulness": -0.08,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Default",
-                "text": "Straight-line distance on lists of uneven length."
+                "label": "Raw dot product",
+                "text": "Long manuals retain larger vector magnitudes."
               }
             ],
-            "consequence": "The engine default keeps promoting long pages."
-          }
+            "consequence": "Magnitude still affects ranking, unlike cosine similarity."
+          },
+          "why": "Raw dot product remains sensitive to magnitude, so the long manuals can still outrank matching short chunks.",
+          "misconception": "cosine-equals-relevance"
         },
         {
-          "label": "Double every value so distance looks more dramatic",
-          "metrics": { "recallAtK": -0.1, "faithfulness": -0.06, "latencyMs": 20, "costUsdPer1k": 0 },
+          "label": "Switch to cosine, then treat its top score as proof the result answers the query.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.06,
+            "latencyMs": 20,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Values",
-                "text": "Every number doubled."
+                "label": "Top cosine result",
+                "text": "The highest-scoring manual does not contain the requested policy."
               }
             ],
-            "consequence": "A louder distance is still the same wrong comparison."
-          }
+            "consequence": "A strong cosine score alone cannot establish answer relevance."
+          },
+          "why": "Cosine compares vector direction but does not verify whether a document contains the requested rule.",
+          "misconception": "cosine-equals-relevance"
         }
       ],
-      "explanation": "Use the comparison the embedder was built for. On normalized lists, cosine and Euclidean rank the same.",
-      "xpBase": 40
+      "explanation": "Use the model’s intended similarity measure and validate its retrieval results.",
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q1",
@@ -882,13 +1290,23 @@
       "format": "mcq",
       "prompt": "A vector in this world is…",
       "choices": [
-        "A list of numbers that locates one piece of text",
-        "A password hash of the file",
-        "A lossless zip of the page"
+        "An ordered list of numbers representing embedded text.",
+        "A lossless encoding that can reconstruct the source document.",
+        "An answer-quality score for a query and a document."
       ],
       "answerIndex": 0,
-      "explanation": "The embedding becomes coordinates you can compare.",
-      "xpBase": 24
+      "explanation": "A vector is a numeric representation, not source text or a relevance score.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because an embedding vector is an ordered numeric representation.",
+        "Vectors do not preserve enough information to reconstruct their source text.",
+        "A vector represents text; a later similarity comparison produces a score that does not prove answer quality."
+      ],
+      "misconceptions": [
+        null,
+        "embedding-is-lossless-text",
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "embeddings.d3.q2",
@@ -896,15 +1314,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Cosine similarity measures the…",
+      "prompt": "Cosine similarity between two vectors is based on their…",
       "choices": [
-        "Byte size of the two pages",
-        "Angle between two vectors",
-        "Number of shared words"
+        "One vector coordinate per source token.",
+        "Angle between their directions.",
+        "Number of words shared by the texts."
       ],
       "answerIndex": 1,
-      "explanation": "Cosine compares orientation: small angle, high similarity, regardless of length.",
-      "xpBase": 24
+      "explanation": "Cosine similarity compares vector direction rather than text length or overlap.",
+      "xpBase": 26,
+      "rationales": [
+        "Cosine measures the angle between vectors, not token-aligned dimensions.",
+        "This is correct because cosine similarity is defined by the angle between vectors.",
+        "Cosine does not count shared words in the source text."
+      ],
+      "misconceptions": [
+        "embedding-is-lossless-text",
+        null,
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "embeddings.d3.q3",
@@ -912,11 +1340,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Two unit-length vectors with dot product 1 are…",
-      "choices": ["Opposite", "Identical in direction", "Unrelated"],
+      "prompt": "Two normalized vectors have cosine similarity 1. What does this establish?",
+      "choices": [
+        "Vectors preserve exact source wording.",
+        "They point in the same direction.",
+        "Either document answers every query equally well."
+      ],
       "answerIndex": 1,
-      "explanation": "For unit vectors, dot product equals cosine: 1 means the same heading.",
-      "xpBase": 24
+      "explanation": "A cosine value of one means the vector directions match.",
+      "xpBase": 26,
+      "rationales": [
+        "A cosine score of one establishes shared direction, not lossless recovery of original text.",
+        "This is correct because normalized vectors with cosine one share direction.",
+        "The score does not show whether either document answers a particular query."
+      ],
+      "misconceptions": [
+        "embedding-is-lossless-text",
+        null,
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "embeddings.d3.q4",
@@ -924,11 +1366,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Vectors at cosine −1 are…",
-      "choices": ["Identical", "Unrelated", "Perfect opposites"],
+      "prompt": "For vectors with cosine similarity −1, choose the accurate interpretation.",
+      "choices": [
+        "They share no words, so similarity is undefined.",
+        "They are unrelated to every possible query.",
+        "They point in opposite directions."
+      ],
       "answerIndex": 2,
-      "explanation": "Cosine spans 1 (same) through 0 (unrelated) to −1 (opposite directions).",
-      "xpBase": 24
+      "explanation": "A cosine value of negative one means opposite vector directions.",
+      "xpBase": 26,
+      "rationales": [
+        "Cosine remains defined for vectors with a negative score.",
+        "The score describes vector direction, not relevance to every possible query.",
+        "This is correct because negative one indicates opposite directions."
+      ],
+      "misconceptions": [
+        "cosine-equals-relevance",
+        "cosine-equals-relevance",
+        null
+      ]
     },
     {
       "id": "embeddings.d3.q5",
@@ -936,16 +1392,31 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO true statements about cosine.",
+      "prompt": "Pick TWO accurate statements about cosine similarity.",
       "choices": [
-        "It ignores raw length and keeps the angle",
-        "It equals the word-overlap count",
-        "After normalizing, it ranks with the plain dot product",
-        "It requires two different embedders"
+        "Its value depends on direction rather than raw magnitude.",
+        "It counts terms shared between the source texts.",
+        "For unit vectors, cosine and dot product give the same ranking.",
+        "It guarantees that the highest-ranked document answers the query."
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Cosine is direction. Normalize once and the cheap dot product is enough.",
-      "xpBase": 26
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Cosine describes vector geometry, not shared words or answer correctness.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because cosine compares direction after accounting for magnitude.",
+        "Cosine uses vector values and does not count shared source terms.",
+        "This is correct because cosine equals dot product for unit-length vectors.",
+        "A high cosine score does not prove that a result answers the query."
+      ],
+      "misconceptions": [
+        null,
+        "cosine-equals-relevance",
+        null,
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "embeddings.d3.q6",
@@ -953,16 +1424,21 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order meaning lookup after pages are already cut.",
+      "prompt": "Order semantic retrieval from indexing to a later user query.",
       "steps": [
-        "Compare each page vector to the question vector by angle",
-        "Turn each page into a vector",
-        "Keep the closest few for the writer",
-        "Turn the question into a vector with the same embedder"
+        "Build the index by encoding each document chunk as an embedding vector",
+        "When a user submits a query, encode it with the same embedding model",
+        "Compare query and document vectors by cosine similarity",
+        "Return the nearest document chunks for the answer"
       ],
-      "correctOrder": [1, 3, 0, 2],
-      "explanation": "Embed both sides, compare angles, keep the nearest. Recall@k asks whether the needed page made that cut.",
-      "xpBase": 28
+      "correctOrder": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "Encode both sides, compare cosine similarity, and return the nearest candidates.",
+      "xpBase": 26
     },
     {
       "id": "embeddings.d3.q7",
@@ -970,13 +1446,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each term to its job.",
+      "prompt": "Match each retrieval term to its job.",
       "pairs": [
-        { "left": "Cosine", "right": "Angle between vectors" },
-        { "left": "Normalization", "right": "Scale a vector to unit length" },
-        { "left": "Recall@k", "right": "Did the needed page make the cut?" }
+        {
+          "left": "Cosine similarity",
+          "right": "Angle-based comparison of vector direction"
+        },
+        {
+          "left": "L2 normalization",
+          "right": "Rescale a vector to unit length"
+        },
+        {
+          "left": "Euclidean distance",
+          "right": "Straight-line distance between two vectors"
+        }
       ],
-      "explanation": "After normalization, cosine and the dot product coincide.",
+      "explanation": "Cosine compares direction, normalization sets unit length, and Euclidean distance measures straight-line separation.",
       "xpBase": 26
     },
     {
@@ -985,11 +1470,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Normalizing a vector preserves its…",
-      "choices": ["Magnitude", "Direction", "Word count"],
+      "prompt": "L2 normalization changes a vector’s magnitude. What does it preserve?",
+      "choices": [
+        "Its raw dot-product scores against unnormalized documents.",
+        "Its direction after magnitude is rescaled.",
+        "Its ranking relative to vectors from other models."
+      ],
       "answerIndex": 1,
-      "explanation": "Normalization rescales length to 1 and leaves orientation untouched.",
-      "xpBase": 24
+      "explanation": "Normalization rescales magnitude while preserving vector direction.",
+      "xpBase": 26,
+      "rationales": [
+        "Rescaling changes raw dot-product values unless the vector was already unit length.",
+        "This is correct because multiplying by a positive scale preserves direction.",
+        "Normalization does not align representations from independently trained models."
+      ],
+      "misconceptions": [
+        "normalization-preserves-dot",
+        null,
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d3.q9",
@@ -997,11 +1496,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Cosine near 0 between question and page suggests…",
-      "choices": ["An exact duplicate", "No detectable relation", "A guaranteed opposite stance"],
+      "prompt": "A cosine score near zero between two vectors suggests…",
+      "choices": [
+        "The exact source wording can be recovered from the vectors.",
+        "Their angle is near a right angle.",
+        "The texts have no words in common."
+      ],
       "answerIndex": 1,
-      "explanation": "Near-orthogonal directions mean the embedder found little overlap in meaning.",
-      "xpBase": 24
+      "explanation": "A near-zero cosine indicates little directional alignment, not whether words match.",
+      "xpBase": 26,
+      "rationales": [
+        "A near-right angle describes vector direction; it does not make the vectors reversible text.",
+        "This is correct because directions at right angles have cosine near zero.",
+        "Cosine does not directly measure whether two texts share words."
+      ],
+      "misconceptions": [
+        "embedding-is-lossless-text",
+        null,
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "embeddings.d3.q10",
@@ -1009,15 +1522,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Comparing vectors from different embedders is…",
+      "prompt": "Why can vectors from two embedding models be unsafe to compare?",
       "choices": [
-        "Safe once both are normalized",
-        "Meaningless — the spaces still do not match",
-        "The recommended way to ensemble"
+        "Normalization makes them compatible automatically.",
+        "The models may learn different representation spaces.",
+        "Combining them is the standard way to improve retrieval."
       ],
       "answerIndex": 1,
-      "explanation": "Normalization does not translate one map into another.",
-      "xpBase": 24
+      "explanation": "Normalization does not translate one learned model space into another.",
+      "xpBase": 26,
+      "rationales": [
+        "Rescaling vectors cannot align independently learned coordinates.",
+        "This is correct because each model defines its own representation space.",
+        "Combining incompatible representations does not guarantee better retrieval."
+      ],
+      "misconceptions": [
+        "mixed-embedding-spaces",
+        null,
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d3.q11",
@@ -1025,16 +1548,34 @@
       "depth": 3,
       "kind": "quiz",
       "format": "scatter",
-      "prompt": "Pin paraphrases together. Same idea, different wording should cluster (within 1 cell).",
+      "prompt": "Cluster paraphrases near each other and separate unrelated intents on the empty concept map.",
       "chips": [
-        { "label": "Returns within 30 days", "gx": 1, "gy": 1 },
-        { "label": "Send goods back in a month", "gx": 2, "gy": 1 },
-        { "label": "Rotate login keys quarterly", "gx": 6, "gy": 1 },
-        { "label": "Replace login keys every season", "gx": 6, "gy": 2 }
+        {
+          "label": "Returns within 30 days",
+          "gx": 1,
+          "gy": 1
+        },
+        {
+          "label": "Send goods back in a month",
+          "gx": 2,
+          "gy": 1
+        },
+        {
+          "label": "Rotate login keys quarterly",
+          "gx": 6,
+          "gy": 1
+        },
+        {
+          "label": "Replace login keys every season",
+          "gx": 6,
+          "gy": 2
+        }
       ],
       "tolerance": 1,
-      "explanation": "Two refund phrasings sit together; two key-rotation phrasings sit together. Vectors track meaning, not the surface string.",
-      "tags": ["embedding"],
+      "explanation": "Refund paraphrases should cluster together, as should the two key-rotation requests.",
+      "tags": [
+        "embedding"
+      ],
       "xpBase": 26
     },
     {
@@ -1042,198 +1583,258 @@
       "worldId": "embeddings",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Quality stopped rising, but you still store a much longer vector.",
-      "situation": "Offline checks flattened after a shorter list. You still scan the long list on every question. Wait and the bill keep climbing.",
+      "prompt": "Retrieval quality has plateaued, but a larger embedding output still costs more.",
+      "situation": "The current system uses a longer embedding output. Offline evaluations show the shorter trained output meets the agreed Recall@k target with the same score, while the longer output increases storage and comparison work.",
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Stored list",
-        "inputText": "Offline checks flattened, and the long list is still scanned."
+        "inputText": "Both outputs meet the agreed Recall@k target; the current longer output costs more."
       },
       "options": [
         {
-          "label": "Switch to the shorter list after confirming your questions still score",
-          "metrics": { "recallAtK": 0.02, "faithfulness": 0.02, "latencyMs": -80, "costUsdPer1k": -0.5 },
+          "label": "Choose the shorter model output after it meets the quality target.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.5
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Shorter list",
-                "text": "Your questions still match."
+                "label": "Selected output",
+                "text": "The shorter representation meets the same labeled-query target."
               },
               {
                 "label": "Wait and bill",
                 "text": "Both drop versus the long list."
               }
             ],
-            "consequence": "Extra dimensions were not moving the bars."
-          }
+            "consequence": "Storage and comparison work fall without reducing measured quality."
+          },
+          "why": "A validated shorter output preserves quality while lowering resource use."
         },
         {
-          "label": "Keep the longest list everywhere, just in case",
-          "metrics": { "recallAtK": 0.01, "faithfulness": 0, "latencyMs": 140, "costUsdPer1k": 0.8 },
+          "label": "Keep the longer output because more dimensions should improve quality.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Long list",
-                "text": "Kept everywhere, just in case."
+                "label": "Selected output",
+                "text": "The longer representation costs more with no measured gain."
               },
               {
                 "label": "Wait and bill",
-                "text": "Both keep climbing."
+                "text": "Both remain at the current baseline."
               }
             ],
-            "consequence": "You pay for numbers that no longer change the match."
-          }
+            "consequence": "The current larger output keeps its extra cost without improving retrieval."
+          },
+          "why": "More dimensions do not guarantee better retrieval on the evaluated queries.",
+          "misconception": "public-benchmark-transfers"
         },
         {
-          "label": "Delete every other number in the list and ship",
-          "metrics": { "recallAtK": -0.22, "faithfulness": -0.12, "latencyMs": -40, "costUsdPer1k": -0.3 },
+          "label": "Remove arbitrary coordinates from the longer output before indexing.",
+          "metrics": {
+            "recallAtK": -0.22,
+            "faithfulness": 0,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.3
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "List",
-                "text": "Every other number deleted, then shipped."
+                "label": "Modified output",
+                "text": "Pilot Recall@k falls from 0.80 to 0.58 after arbitrary coordinate removal."
               }
             ],
-            "consequence": "The list is shorter, and the match was not re-checked."
-          }
+            "consequence": "Changing coordinates can damage the learned relationships between texts."
+          },
+          "why": "Arbitrary truncation changes a representation the model learned as a whole.",
+          "misconception": "mixed-embedding-spaces"
         }
       ],
-      "explanation": "Extra dimensions are not free. Measure, then pay only for numbers that still move the bars.",
+      "explanation": "Keep the shorter trained output when it meets the measured quality target.",
       "hint1": "Quality already plateaued. The leftover numbers are a bill, not a safety net.",
       "hint2": "Keep the shorter list if your own questions still clear. Do not drop random columns.",
       "reveal": "Confirm on your questions, then store the shorter vector. Random deletion wrecks the geometry.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.s2",
       "worldId": "embeddings",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "RAM is tight, so someone deletes random columns from every vector.",
-      "situation": "The index now fits. Recall collapses. The remaining numbers were never trained to stand alone.",
+      "prompt": "The vector index exceeds its memory budget, so a team proposes dropping coordinates.",
+      "situation": "The service can meet its memory target only by shrinking the stored vectors. The current proposal removes the same random coordinates from every document and query.",
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Stored list",
-        "inputText": "Random columns were deleted so the index would fit."
+        "inputText": "Memory limit: exceeded. Proposed change: delete random coordinates."
       },
       "options": [
         {
-          "label": "Restore the trained list. If you must shrink, pick a model built for a shorter vector",
-          "metrics": { "recallAtK": 0.2, "faithfulness": 0.1, "latencyMs": 40, "costUsdPer1k": 0.2 },
+          "label": "Use a trained shorter-output model and test it.",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.1,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Fix",
-                "text": "Restore the trained list, or pick a model built shorter."
+                "label": "Replacement model",
+                "text": "A model trained to emit shorter vectors replaces the current model."
               }
             ],
-            "consequence": "A dimension is a trained axis. Dropping random ones is not compression."
-          }
+            "consequence": "The new representation is evaluated before the index is rebuilt."
+          },
+          "why": "A trained shorter output preserves its learned structure for evaluation."
         },
         {
-          "label": "Delete more columns until it fits again",
-          "metrics": { "recallAtK": -0.28, "faithfulness": -0.18, "latencyMs": -80, "costUsdPer1k": -0.6 },
+          "label": "Drop the same random coordinates from every stored vector.",
+          "metrics": {
+            "recallAtK": -0.28,
+            "faithfulness": -0.18,
+            "latencyMs": -80,
+            "costUsdPer1k": -0.6
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "List",
-                "text": "More columns deleted until it fits again."
+                "label": "Truncated vectors",
+                "text": "All vectors lose information in unselected coordinates."
               }
             ],
-            "consequence": "The fit gets easier. The match gets worse."
-          }
+            "consequence": "The index becomes smaller but its learned geometry may change."
+          },
+          "why": "Randomly dropping coordinates does not preserve trained relationships.",
+          "misconception": "mixed-embedding-spaces"
         },
         {
-          "label": "Leave the broken lists and add more machines",
-          "metrics": { "recallAtK": -0.2, "faithfulness": -0.12, "latencyMs": -20, "costUsdPer1k": 1.4 },
+          "label": "Remove low-magnitude coordinates and assume neighbor order stays unchanged.",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.12,
+            "latencyMs": -20,
+            "costUsdPer1k": 1.4
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Machines",
-                "text": "More machines on the broken lists."
+                "label": "Truncated index",
+                "text": "Low-magnitude coordinates are removed from every vector."
               }
             ],
-            "consequence": "Extra machines repeat a list that no longer means the text."
-          }
+            "consequence": "The shortened vectors may have different distances and nearest neighbors."
+          },
+          "why": "Even small coordinates can contribute to the learned geometry and nearest-neighbor ranking.",
+          "misconception": "mixed-embedding-spaces"
         }
       ],
-      "explanation": "Choose a shorter model, then measure.",
+      "explanation": "Choose a model trained for shorter vectors instead of deleting coordinates.",
       "hint1": "Random columns are not a shrink tool. The geometry was learned as a whole list.",
       "hint2": "Restore the trained vector. If RAM is the constraint, switch models and re-score.",
       "reveal": "Use a model that emits a shorter list. Do not punch holes in the one you have.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.s3",
       "worldId": "embeddings",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Leadership wants the longest list “for quality,” with no budget cap.",
-      "situation": "You already know a mid-length list matches the long one on your questions. The long list doubles wait and storage. Nobody has a target.",
+      "prompt": "Leadership favors the longest vector output despite higher cost and flat quality.",
+      "situation": "The current system uses a longer output that doubles storage and comparison work. A mid-sized output scores equally on labeled product queries, and both meet the agreed minimum retrieval target.",
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Two lists",
-        "inputText": "A mid-length list already matches the long one on your questions."
+        "inputText": "Current long and candidate mid-sized outputs tie and both meet the agreed retrieval target."
       },
       "options": [
         {
-          "label": "Show the two lists on the same labeled questions, then pick the cheaper one that holds",
-          "metrics": { "recallAtK": 0.04, "faithfulness": 0.03, "latencyMs": -60, "costUsdPer1k": -0.4 },
+          "label": "Compare both outputs, then keep the cheaper one that meets the target.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -60,
+            "costUsdPer1k": -0.4
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Mid-length",
-                "text": "Matches the long list on your questions."
+                "label": "Evaluation result",
+                "text": "The shorter output meets the agreed retrieval target."
               },
               {
                 "label": "Long list",
                 "text": "Doubles wait and storage."
               }
             ],
-            "consequence": "The cheaper list that still holds is the one you can defend."
-          }
+            "consequence": "The system keeps the lower-cost representation with equivalent measured quality."
+          },
+          "why": "Labeled queries show whether the extra representation size earns its cost."
         },
         {
-          "label": "Ship the longest list and hide the bill",
-          "metrics": { "recallAtK": 0.01, "faithfulness": 0, "latencyMs": 160, "costUsdPer1k": 1.1 },
+          "label": "Select the longest output because extra dimensions guarantee better retrieval.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Long list",
-                "text": "Shipped. The bill is hidden."
+                "label": "Selected output",
+                "text": "The highest-cost output remains despite flat quality."
               }
             ],
-            "consequence": "Quality was already flat. The bill was not."
-          }
+            "consequence": "The current higher resource use persists without a measured retrieval benefit."
+          },
+          "why": "Output length alone does not prove the model fits this workload.",
+          "misconception": "public-benchmark-transfers"
         },
         {
-          "label": "Cut to the shortest list with no re-score",
-          "metrics": { "recallAtK": -0.15, "faithfulness": -0.08, "latencyMs": -70, "costUsdPer1k": -0.5 },
+          "label": "Ship the public benchmark leader without testing labeled product queries.",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Shortest",
-                "text": "Cut with no re-score."
+                "label": "Public benchmark",
+                "text": "After release, product Recall@k falls from 0.80 to 0.65."
               }
             ],
-            "consequence": "The bill drops, and nobody checked that the questions still match."
-          }
+            "consequence": "The team discovers a product retrieval regression after release."
+          },
+          "why": "A public ranking may not transfer to this corpus, so the local quality target remains unverified.",
+          "misconception": "public-benchmark-transfers"
         }
       ],
-      "explanation": "Dimensions buy possible quality at a sure cost. Your questions decide where the exchange rate stops paying.",
+      "explanation": "Compare outputs on labeled queries and keep the lower-cost option that meets the target.",
       "hint1": "Longer is not automatically better. The bill is automatic.",
       "hint2": "Put both lists on the same labeled set. Keep the cheaper one if the bars hold.",
       "reveal": "Measure both lengths on your questions. Pay for extra numbers only when they move Recall@k.",
-      "xpBase": 46
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q1",
@@ -1241,18 +1842,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A dimension in this world is…",
+      "prompt": "A dimension in an embedding is…",
       "choices": [
-        "One number in the vector",
-        "One word in the vocabulary",
-        "One file on disk"
+        "One numbered position in the embedding vector.",
+        "One word or token in the source text.",
+        "The maximum source-token count the embedding model accepts."
       ],
       "answerIndex": 0,
-      "explanation": "Dimensions are learned axes of meaning, not slots for words — and each one costs memory.",
-      "hint1": "Think of the vector as a list. Each slot is one dimension.",
-      "hint2": "It is not a word and not a file. It is one number in the list.",
-      "reveal": "A dimension is one number in the vector. More numbers can separate more ideas.",
-      "xpBase": 30
+      "explanation": "A dimension names one position in the embedding vector.",
+      "hint1": "An embedding vector contains one value per dimension.",
+      "hint2": "A dimension counts output coordinates, not source words.",
+      "reveal": "A dimension is one coordinate in an embedding vector. More dimensions can improve separation.",
+      "xpBase": 36,
+      "rationales": [
+        "Each dimension names a vector position that holds a numeric value.",
+        "Dimensions are not counts of words or tokens in the input.",
+        "Input length and output vector dimensions are separate model properties."
+      ],
+      "misconceptions": [
+        null,
+        "embedding-is-lossless-text",
+        "dimension-is-input-length"
+      ]
     },
     {
       "id": "embeddings.d4.q2",
@@ -1260,18 +1871,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Doubling the dimensions roughly doubles…",
+      "prompt": "Doubling embedding dimensions roughly doubles…",
       "choices": [
-        "Storage and search work",
-        "Faithfulness by law",
-        "The writer’s honesty"
+        "Storage and per-comparison compute.",
+        "The maximum source length the model can encode.",
+        "Recall@k across every evaluation dataset."
       ],
       "answerIndex": 0,
-      "explanation": "Every added dimension is paid for at index time and again at question time.",
-      "hint1": "Think wait and bill, not a promised quality jump.",
-      "hint2": "You store more numbers and scan more numbers. Quality may not move.",
-      "reveal": "Storage and compare-cost scale with the list. Quality might already have plateaued.",
-      "xpBase": 32
+      "explanation": "More dimensions increase storage and comparison work, not guaranteed quality.",
+      "hint1": "Higher dimensions increase storage and comparison work.",
+      "hint2": "Measure retrieval quality separately on labeled queries.",
+      "reveal": "More dimensions increase storage and comparison work, while retrieval quality may stay flat.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because each stored vector and comparison uses more values.",
+        "Output dimensions do not determine the model’s input length limit.",
+        "More dimensions do not guarantee the same retrieval gain on every dataset."
+      ],
+      "misconceptions": [
+        null,
+        "dimension-is-input-length",
+        "public-benchmark-transfers"
+      ]
     },
     {
       "id": "embeddings.d4.q3",
@@ -1279,18 +1900,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Quality flattened. You still pay for a much longer list. Next step?",
+      "prompt": "Quality has plateaued while longer vectors cost more. What should you do?",
       "choices": [
-        "Score a shorter list on your questions, then switch if the bars hold",
-        "Delete random numbers until the bill looks better",
-        "Assume longer is safer and stop looking"
+        "Evaluate a shorter trained output on the same labeled queries.",
+        "Delete random coordinates until the storage bill falls.",
+        "Keep the longest output because size guarantees better quality."
       ],
       "answerIndex": 0,
-      "explanation": "Plateaus are common. Measure the cheaper list before you keep paying.",
-      "hint1": "The leftover numbers are a bill. Check whether you still need them.",
-      "hint2": "Do not punch holes in the list. Try a shorter trained list.",
-      "reveal": "Re-score a shorter vector on your questions. Keep it if Recall@k holds.",
-      "xpBase": 32
+      "explanation": "Measure a shorter trained representation against the same quality target.",
+      "hint1": "Compare retrieval quality before reducing output dimensions.",
+      "hint2": "Use a shorter model output rather than deleting coordinates.",
+      "reveal": "Evaluate a shorter model on labeled queries; keep it if recall holds.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because a controlled comparison tests quality and cost together.",
+        "Arbitrary coordinate deletion changes the representation learned by the model.",
+        "Output length alone does not guarantee better retrieval quality."
+      ],
+      "misconceptions": [
+        null,
+        "mixed-embedding-spaces",
+        "public-benchmark-transfers"
+      ]
     },
     {
       "id": "embeddings.d4.q4",
@@ -1298,19 +1929,34 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO costs of a longer vector.",
+      "prompt": "Pick TWO likely costs of choosing a longer embedding output.",
       "choices": [
-        "More storage for every page",
-        "More work to compare each question",
-        "A guaranteed jump in Faithfulness",
-        "A smaller index by law"
+        "More storage for each indexed representation.",
+        "More computation for each similarity comparison.",
+        "A guaranteed Recall@k gain on every corpus.",
+        "Randomly removed coordinates preserve neighbor order."
       ],
-      "answerIndices": [0, 1],
-      "explanation": "Length raises wait and bill. It does not promise a better write.",
-      "hint1": "Think store and scan. Quality is optional.",
-      "hint2": "Faithfulness is not a gift of extra numbers.",
-      "reveal": "You pay to store and to compare. Faithfulness can stay flat.",
-      "xpBase": 30
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Longer vectors increase resource use without guaranteeing a quality gain.",
+      "hint1": "Consider the storage and comparison work.",
+      "hint2": "Additional dimensions do not guarantee better retrieval.",
+      "reveal": "Longer vectors cost more to store and compare. Quality may remain unchanged.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because each stored representation contains more values.",
+        "This is correct because each similarity comparison processes more coordinates.",
+        "Quality gains depend on the evaluated corpus and model.",
+        "Removing coordinates can change the learned geometry and neighbor ranking."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "public-benchmark-transfers",
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d4.q5",
@@ -1318,18 +1964,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "How should you choose between a short list and a long one?",
+      "prompt": "How should a team choose between shorter and longer output vectors?",
       "choices": [
-        "Quality-per-cost on your labeled questions",
-        "Whichever ships by default",
-        "Alphabetical model names"
+        "Compare quality per cost on the same labeled queries.",
+        "Choose the larger output because representation size predicts quality.",
+        "Use the best public benchmark score without testing this corpus."
       ],
       "answerIndex": 0,
-      "explanation": "Dimensions buy possible quality at a price. Your questions set the exchange rate.",
-      "hint1": "Defaults and names are not evidence.",
-      "hint2": "Put both lists on the same labeled set and read the bars.",
-      "reveal": "Measure both lengths on your questions. Keep the cheaper one that still hits the target.",
-      "xpBase": 34
+      "explanation": "Evaluate each model on the target queries and compare its resource cost.",
+      "hint1": "Model names and defaults do not establish quality.",
+      "hint2": "Compare both models on identical labeled queries.",
+      "reveal": "Measure retrieval quality and operating cost on your target queries.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because both retrieval quality and operating cost matter.",
+        "A larger representation does not guarantee higher retrieval quality.",
+        "Public benchmark performance may not transfer to this corpus."
+      ],
+      "misconceptions": [
+        null,
+        "public-benchmark-transfers",
+        "public-benchmark-transfers"
+      ]
     },
     {
       "id": "embeddings.d4.q6",
@@ -1337,18 +1993,23 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a disciplined shrink of the vector.",
+      "prompt": "Order an evidence-based reduction in embedding dimensions.",
       "steps": [
-        "Switch if the bars hold and the bill drops",
-        "Score the shorter list on the same questions",
-        "Pick a model that emits a shorter trained list",
-        "Record today’s scores on your questions"
+        "Switch only after retrieval quality holds and costs fall",
+        "Measure the shorter model on the same labeled queries",
+        "Choose a shorter trained candidate model to test",
+        "Record baseline quality and operating costs"
       ],
-      "correctOrder": [3, 2, 1, 0],
-      "explanation": "Baseline, pick a trained shorter list, compare, then switch. Never delete random columns.",
-      "hint1": "You need today’s scores before you can call a shrink a win.",
-      "hint2": "A trained shorter list, not a punched-hole list.",
-      "reveal": "Record, pick a shorter model, compare, switch if the bars hold.",
+      "correctOrder": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "explanation": "Record the baseline, choose a shorter trained candidate, test it, then migrate if quality holds.",
+      "hint1": "Record baseline retrieval quality before changing models.",
+      "hint2": "Choose a shorter trained output instead of deleting coordinates.",
+      "reveal": "Compare the shorter model with the baseline, then switch if quality holds.",
       "xpBase": 36
     },
     {
@@ -1357,17 +2018,26 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each move to its result.",
+      "prompt": "Match each model choice to its likely effect.",
       "pairs": [
-        { "left": "Longer trained list", "right": "May separate closer ideas; always costs more" },
-        { "left": "Random column drop", "right": "Breaks the learned geometry" },
-        { "left": "Shorter trained list that holds", "right": "Same bars, lower wait and bill" }
+        {
+          "left": "Longer trained vector",
+          "right": "May improve separation; increases storage and comparison work"
+        },
+        {
+          "left": "Arbitrary coordinate deletion",
+          "right": "Can distort distances and nearest neighbors"
+        },
+        {
+          "left": "Shorter trained vector that meets targets",
+          "right": "Comparable retrieval at lower storage and compute"
+        }
       ],
-      "explanation": "Pay for trained length you can measure. Do not improvise a shorter list.",
-      "hint1": "Trained length can help. Random holes cannot.",
-      "hint2": "The win is a shorter model that still scores.",
-      "reveal": "Trained long costs more. Random drops break lookup. A holding short list is the save.",
-      "xpBase": 32
+      "explanation": "Evaluate trained output lengths instead of removing arbitrary coordinates.",
+      "hint1": "Trained vector lengths can differ in retrieval quality and cost.",
+      "hint2": "Arbitrary coordinate removal can distort nearest-neighbor distances.",
+      "reveal": "Use a shorter trained vector only when target retrieval quality holds.",
+      "xpBase": 36
     },
     {
       "id": "embeddings.d4.q8",
@@ -1375,18 +2045,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why not delete random numbers to save RAM?",
+      "prompt": "Why should a team avoid deleting arbitrary embedding coordinates?",
       "choices": [
-        "Those numbers were learned together; holes wreck the geometry",
-        "RAM cannot store shorter lists",
-        "The writer needs every leftover number to stay honest"
+        "Removing coordinates can change similarity between learned vectors.",
+        "Dropping the same coordinates from every vector preserves neighbor order.",
+        "Renormalizing after coordinate removal preserves nearest-neighbor order."
       ],
       "answerIndex": 0,
-      "explanation": "Compression that the model was not trained for is just damage.",
-      "hint1": "The list is a whole. Random gaps are not a smaller model.",
-      "hint2": "Choose a model that emits a shorter vector instead.",
-      "reveal": "Dropping untrained columns breaks nearest-meaning. Switch models, then measure.",
-      "xpBase": 30
+      "explanation": "Arbitrary coordinate deletion can damage the learned representation.",
+      "hint1": "A model learns relationships across its output dimensions.",
+      "hint2": "Choose a model trained to emit fewer dimensions.",
+      "reveal": "Arbitrary coordinate removal can distort similarity; evaluate a shorter model instead.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because removing arbitrary coordinates can change vector similarities.",
+        "Using the same reduced coordinates is consistent, but can still change neighbors.",
+        "Renormalization changes vector length, but cannot restore removed information."
+      ],
+      "misconceptions": [
+        null,
+        "dimension-pruning-preserves-neighbors",
+        "dimension-pruning-preserves-neighbors"
+      ]
     },
     {
       "id": "embeddings.d4.q9",
@@ -1394,18 +2074,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Speed and cost in this altitude track…",
+      "prompt": "For vector dimensions, what do the Level 4 wait and cost measures track?",
       "choices": [
-        "The wait to read the lists, and what you paid to store and scan them",
-        "How colorful the map looks",
-        "Whether the filename is short"
+        "Search wait and vector storage/comparison costs.",
+        "Only language-model generation time and answer-token charges.",
+        "Only the model’s training time and cost of collecting training examples."
       ],
       "answerIndex": 0,
-      "explanation": "Longer vectors raise wait before the first word and the bill for storage and compares.",
-      "hint1": "Lower is better on both dials.",
-      "hint2": "Think first-word wait and the list you stored.",
-      "reveal": "Speed is wait. Cost is the list you stored and scanned. Both rise with dimensions.",
-      "xpBase": 32
+      "explanation": "Vector size affects search work and storage alongside the measured wait and cost.",
+      "hint1": "Lower search latency and storage cost are preferable.",
+      "hint2": "Embedding dimensions count values stored and compared.",
+      "reveal": "More dimensions increase storage and search work. Lower wait and cost are preferable.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because storing and comparing more coordinates takes resources.",
+        "End-to-end latency and cost also include work outside language-model generation.",
+        "These meters measure search and storage during use, not model training."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-parallel-is-free",
+        "hybrid-parallel-is-free"
+      ]
     },
     {
       "id": "embeddings.d4.q10",
@@ -1413,208 +2103,278 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A longer vector that does not move Recall@k is…",
+      "prompt": "A longer vector leaves Recall@k unchanged on labeled queries. What follows?",
       "choices": [
-        "Waste you can measure and drop",
-        "Required for Faithfulness",
-        "Proof the shorter list is broken"
+        "A shorter model may meet the target at lower cost.",
+        "The longer output must improve retrieval on unseen queries.",
+        "The shorter model is broken because it has fewer coordinates."
       ],
       "answerIndex": 0,
-      "explanation": "If the bars do not move, you are paying for leftovers.",
-      "hint1": "Unmoved bars plus a higher bill is the tell.",
-      "hint2": "Faithfulness does not require leftover numbers.",
-      "reveal": "Keep the shorter list. Extra dimensions that do not move Recall@k are a bill.",
-      "xpBase": 34
+      "explanation": "A shorter output is preferable when quality holds and costs fall.",
+      "hint1": "Compare the same Recall@k target across model sizes.",
+      "hint2": "Unchanged retrieval quality with higher cost favors a shorter model.",
+      "reveal": "Keep the shorter model when labeled-query recall holds and operating cost falls.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because the longer output adds cost without measured recall gain.",
+        "More dimensions alone do not guarantee better retrieval on other questions.",
+        "Fewer coordinates do not make a trained model invalid."
+      ],
+      "misconceptions": [
+        null,
+        "public-benchmark-transfers",
+        "public-benchmark-transfers"
+      ]
     },
     {
       "id": "embeddings.d5.s1",
       "worldId": "embeddings",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "The public leader flopped on your case-law corpus.",
-      "situation": "You shipped the board’s top embedder for statute search. On 200 labeled internal queries it loses to a smaller generalist. Leadership wants to know why the board lied.",
+      "prompt": "A public embedding benchmark does not predict results on your product-support corpus.",
+      "situation": "A model tops a public benchmark, but scores below a smaller candidate on 200 labeled support queries from the product knowledge base. The team needs a defensible release decision.",
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Your questions",
-        "inputText": "200 labeled internal queries, plus a public board."
+        "inputText": "Candidate models; 200 labeled support queries; production index."
       },
       "options": [
         {
-          "label": "Trust the public average and ship anyway",
-          "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -20, "costUsdPer1k": 0 },
+          "label": "Ship the public benchmark leader because it has the strongest overall score.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -20,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Public board",
-                "text": "This embedder ranked first."
+                "label": "Public benchmark",
+                "text": "The benchmark reflects a different query and document distribution."
               },
               {
                 "label": "Your questions",
                 "text": "It loses. Ship anyway."
               }
             ],
-            "consequence": "The board average ships. Your labeled questions lose."
-          }
+            "consequence": "The support workload remains untested by the release decision."
+          },
+          "why": "A public score does not establish fit for this corpus.",
+          "misconception": "public-benchmark-transfers"
         },
         {
-          "label": "Fine-tune blind with no held-out questions",
-          "metrics": { "recallAtK": -0.05, "faithfulness": -0.1, "latencyMs": 180, "costUsdPer1k": 1.4 },
+          "label": "Score only easy queries whose wording matches the policy text.",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 180,
+            "costUsdPer1k": 1.4
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Train",
-                "text": "No held-out questions."
+                "label": "Training result",
+                "text": "The evaluation queries also trained the selected candidate."
               }
             ],
-            "consequence": "Nothing frozen can tell you the train helped."
-          }
+            "consequence": "The reported score cannot show performance on unseen requests."
+          },
+          "why": "Scoring on training examples overstates how well the model generalizes.",
+          "misconception": "eval-queries-match-docs"
         },
         {
-          "label": "Keep a golden set of real queries and score candidate embedders on it",
-          "metrics": { "recallAtK": 0.25, "faithfulness": 0.15, "latencyMs": 160, "costUsdPer1k": 0.5 },
+          "label": "Choose the candidate that wins on labeled support queries.",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.15,
+            "latencyMs": 160,
+            "costUsdPer1k": 0.5
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Your questions",
-                "text": "The same 200 queries score every candidate."
+                "label": "Measured result",
+                "text": "The smaller candidate ranks relevant support documents more reliably."
               }
             ],
-            "consequence": "The labeled set picks the embedder. The public board is only a guess."
-          }
+            "consequence": "The release decision follows evidence from the target workload."
+          },
+          "why": "A same-corpus evaluation provides evidence for the deployment choice."
         }
       ],
-      "explanation": "A public board is a starting guess. Your labeled queries pick the winner.",
+      "explanation": "Compare candidate models on labeled queries from the target corpus.",
       "hint1": "The board used other people’s tasks. Your statutes are not those tasks.",
       "hint2": "Do not ship on a public average, and do not train with no hold-out.",
       "reveal": "Build a labeled set of real queries. Score candidates there. That score is the decision.",
-      "xpBase": 52
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.s2",
       "worldId": "embeddings",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Clinic abbreviations sit far from the charts they belong with.",
-      "situation": "Notes read “pt c/o sob.” The general embedder places them nowhere near cardiology charts. Infrastructure is fine. The points themselves are wrong.",
+      "prompt": "Developer-support abbreviations remain far from documents that explain them.",
+      "situation": "Queries use “payout hold” and “rev share.” A labeled trial compares a domain-adapted model with the current general model against agreed quality, wait, and cost limits. Infrastructure checks are healthy.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Note",
-        "inputText": "pt c/o sob, next to a cardiology chart."
+        "inputText": "Current→domain-adapted model: Recall@k 55%→83%; wait 0.9s→1.26s; cost $1.00→$3.20/1k. Gates: ≥80%, ≤1.3s, ≤$3.50."
       },
       "options": [
         {
-          "label": "Lower the cutoff until something always matches",
-          "metrics": { "recallAtK": -0.18, "faithfulness": -0.14, "latencyMs": -20, "costUsdPer1k": -0.1 },
+          "label": "Keep the current general model because it costs less and answers sooner.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Match",
-                "text": "A distant chart is forced through."
+                "label": "Current model",
+                "text": "Recall@k stays at 55%; wait and cost remain below their limits."
               }
             ],
-            "consequence": "Something always matches. It is not the cardiology note."
-          }
+            "consequence": "Wait and cost pass, but recall remains below the 80% release gate."
+          },
+          "why": "Lower wait and cost do not waive the agreed retrieval-quality gate.",
+          "misconception": "cost-cap-waives-gates"
         },
         {
-          "label": "Train on domain pairs — referral questions matched to the right notes — or pick a model that saw that language",
-          "metrics": { "recallAtK": 0.28, "faithfulness": 0.18, "latencyMs": 360, "costUsdPer1k": 2.2 },
+          "label": "Use the domain-adapted model after its labeled trial shows a worthwhile gain.",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0,
+            "latencyMs": 360,
+            "costUsdPer1k": 2.2
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Note",
-                "text": "“pt c/o sob” sits next to the cardiology chart."
+                "label": "Candidate model",
+                "text": "The selected model represents the support terminology more closely."
               }
             ],
-            "consequence": "A model that saw this language, or pairs you labeled, closes the gap."
-          }
+            "consequence": "The candidate meets all three release gates on the labeled trial."
+          },
+          "why": "The candidate meets the agreed recall, wait, and cost limits on labeled queries."
         },
         {
-          "label": "Add index replicas while quality stays poor",
-          "metrics": { "recallAtK": -0.04, "faithfulness": -0.04, "latencyMs": -60, "costUsdPer1k": 1.1 },
+          "label": "Adopt the largest model based on its strong public benchmark score.",
+          "metrics": {
+            "recallAtK": -0.04,
+            "faithfulness": 0,
+            "latencyMs": -60,
+            "costUsdPer1k": 1.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Machines",
-                "text": "More copies of the same wrong neighborhood."
+                "label": "Public score",
+                "text": "The largest model leads on a public benchmark."
               }
             ],
-            "consequence": "Extra machines repeat the miss."
-          }
+            "consequence": "A larger model still may not represent this support terminology."
+          },
+          "why": "A public score and model size do not prove domain fit.",
+          "misconception": "public-benchmark-transfers"
         }
       ],
-      "explanation": "Unseen jargon sits in the wrong neighborhood. A domain model or a labeled-pair train closes that gap. More machines do not.",
-      "hint1": "The map is wrong, not the servers.",
-      "hint2": "Do not loosen the cutoff. Change the embedder or train on your pairs.",
-      "reveal": "Pick a model that knows the jargon, or train on referral–note pairs. Then rebuild.",
-      "xpBase": 52
+      "explanation": "The domain model clears the recall gate while staying within wait and cost limits.",
+      "hint1": "Infrastructure is healthy; inspect the measured retrieval gap.",
+      "hint2": "Use the labeled trial to compare domain fit, wait, and cost before switching models.",
+      "reveal": "Switch to the domain-adapted model when its measured retrieval gain justifies wait and cost.",
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.s3",
       "worldId": "embeddings",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "You swapped embedders mid-week and left yesterday’s points in the index.",
-      "situation": "New questions sit on the new map. Yesterday’s pages still sit on the old one. p95 looks fine. Answers quietly miss.",
+      "prompt": "A production embedder changed, but stored documents still use yesterday’s model.",
+      "situation": "New queries use model release 4 while existing support documents retain release 3 embeddings. Latency remains normal, but policy results disappear from the top candidates.",
       "evidence": {
         "kind": "ranked-matches",
         "inputLabel": "Index",
-        "inputText": "New questions on the new map. Yesterday’s pages on the old one."
+        "inputText": "Query model: release 4. Existing document index: release 3."
       },
       "options": [
         {
-          "label": "Scale old points by 0.9 to blend the families",
-          "metrics": { "recallAtK": -0.18, "faithfulness": -0.12, "latencyMs": -10, "costUsdPer1k": -0.05 },
+          "label": "Scale old embeddings by a constant so they blend with new outputs.",
+          "metrics": {
+            "recallAtK": -0.18,
+            "faithfulness": -0.12,
+            "latencyMs": -10,
+            "costUsdPer1k": -0.05
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Old points",
-                "text": "Scaled by 0.9, still on yesterday’s map."
+                "label": "Mixed index",
+                "text": "Old representations are shifted but remain from release 3."
               }
             ],
-            "consequence": "A scale factor does not move old points onto the new map."
-          }
+            "consequence": "A constant scale does not align separately learned spaces."
+          },
+          "why": "Scaling one model’s embeddings does not translate them into another space.",
+          "misconception": "mixed-embedding-spaces"
         },
         {
-          "label": "Delete whichever half currently has fewer entries",
-          "metrics": { "recallAtK": -0.28, "faithfulness": -0.18, "latencyMs": -40, "costUsdPer1k": -0.2 },
+          "label": "Re-encode only the documents changed since release 3.",
+          "metrics": {
+            "recallAtK": -0.28,
+            "faithfulness": -0.18,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.2
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Index",
-                "text": "The smaller half is deleted."
+                "label": "Partially rebuilt index",
+                "text": "Newer documents use release 4; older records still use release 3."
               }
             ],
-            "consequence": "You lose pages. The two maps remain."
-          }
+            "consequence": "The index continues to mix representations from both model versions."
+          },
+          "why": "Unchanged documents still use a different model space from queries.",
+          "misconception": "mixed-embedding-spaces"
         },
         {
-          "label": "Re-embed the entire corpus with the current model and freeze that version",
-          "metrics": { "recallAtK": 0.3, "faithfulness": 0.2, "latencyMs": 240, "costUsdPer1k": 1.0 },
+          "label": "Re-encode all documents with release 4 and freeze it.",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.2,
+            "latencyMs": 240,
+            "costUsdPer1k": 1
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Index",
-                "text": "Every page placed again with the current model."
+                "label": "Rebuilt index",
+                "text": "All documents and queries use release 4."
               }
             ],
-            "consequence": "One map, then that version stays frozen."
-          }
+            "consequence": "The new index becomes compatible with live query embeddings."
+          },
+          "why": "A full rebuild restores consistency between documents and queries."
         }
       ],
-      "explanation": "A swap without a rebuild is two spaces. Place every page again, then lock the version.",
-      "hint1": "Leftover points do not move when you change the question tool.",
-      "hint2": "Do not scale or delete a half. Rebuild the whole set.",
-      "reveal": "Re-embed every page with the current embedder and freeze the version until the next planned swap.",
-      "xpBase": 52
+      "explanation": "Re-encode the full corpus before routing queries to the new model.",
+      "hint1": "Stored embeddings do not change when the query model changes.",
+      "hint2": "Scale adjustment cannot align independent embedding spaces.",
+      "reveal": "Re-encode every document with the current model, then freeze its version until the next planned migration.",
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q1",
@@ -1622,18 +2382,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A public embedding leaderboard is best treated as…",
+      "prompt": "How should a team use a public embedding benchmark?",
       "choices": [
-        "A starting guess on other people’s tasks",
-        "A ship verdict for your corpus",
-        "A tokenizer family"
+        "Shortlist candidates for local workload evaluation.",
+        "Select the top-ranked model as a production guarantee.",
+        "Assume the benchmark workload matches your production query distribution."
       ],
       "answerIndex": 0,
-      "explanation": "Boards average many datasets. Your distribution can disagree.",
-      "hint1": "Useful for a shortlist. Not a production proof.",
-      "hint2": "Your labeled queries outrank a public average.",
-      "reveal": "Shortlist from the board. Decide on your labeled set.",
-      "xpBase": 38
+      "explanation": "Public benchmarks can suggest candidates but cannot replace task evaluation.",
+      "hint1": "Use public benchmarks to identify candidates for local tests.",
+      "hint2": "Public averages do not measure your production workload.",
+      "reveal": "Use the benchmark to shortlist models, then evaluate your labeled queries.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because the target corpus must determine model selection.",
+        "Public ranking does not guarantee performance on a different workload.",
+        "A benchmark measures its own workload; it does not establish that its queries match production."
+      ],
+      "misconceptions": [
+        null,
+        "public-benchmark-transfers",
+        "public-benchmark-transfers"
+      ]
     },
     {
       "id": "embeddings.d5.q2",
@@ -1641,18 +2411,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Strongest evidence an embedder fits your corpus?",
+      "prompt": "What is the strongest evidence that an embedding model fits your corpus?",
       "choices": [
-        "Vendor slides alone",
-        "Measured Recall@k on your labeled queries",
-        "Parameter count"
+        "A high score on a public benchmark with similar documents.",
+        "Recall@k on labeled target queries.",
+        "A larger parameter count than the current model."
       ],
       "answerIndex": 1,
-      "explanation": "Only evaluation on your distribution predicts your production behavior.",
-      "hint1": "Stars and parameter counts are not retrieval.",
-      "hint2": "You need labeled questions from your own traffic.",
-      "reveal": "Score candidate embedders on your labeled queries. That is the evidence.",
-      "xpBase": 38
+      "explanation": "Labeled target queries provide direct evidence of retrieval fit.",
+      "hint1": "Parameter count and public rank are indirect evidence.",
+      "hint2": "Measure retrieval on labeled queries from your corpus.",
+      "reveal": "Evaluate candidates against labeled target queries before selecting an embedding model.",
+      "xpBase": 50,
+      "rationales": [
+        "Similarity between benchmarks is not a substitute for evaluating the target workload.",
+        "This is correct because it measures retrieval against your own labeled evidence.",
+        "Model size alone does not establish retrieval quality."
+      ],
+      "misconceptions": [
+        "public-benchmark-transfers",
+        null,
+        "public-benchmark-transfers"
+      ]
     },
     {
       "id": "embeddings.d5.q3",
@@ -1660,18 +2440,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Swapping embedders in production requires…",
+      "prompt": "What must change when the production embedding model changes?",
       "choices": [
-        "Prompt edits only",
-        "Re-embedding the full corpus",
-        "Nothing — indexes adapt"
+        "Update the prompt and keep the existing index.",
+        "Re-encode stored documents with the new model version.",
+        "Wait for the index to translate old representations automatically."
       ],
       "answerIndex": 1,
-      "explanation": "New embedder, new map: every stored point must be placed again.",
-      "hint1": "The old points do not move by themselves.",
-      "hint2": "A prompt change does not translate maps.",
-      "reveal": "Re-embed every page, then freeze the new version.",
-      "xpBase": 38
+      "explanation": "A model change requires a matching document index rebuild.",
+      "hint1": "Stored document embeddings remain in the old model space.",
+      "hint2": "Changing the query encoder does not update the index.",
+      "reveal": "Re-encode every document with the selected model, then freeze its version.",
+      "xpBase": 50,
+      "rationales": [
+        "A prompt update does not make old document embeddings compatible.",
+        "This is correct because stored documents need the new model’s representations.",
+        "Indexes cannot translate old vectors into a new learned space automatically."
+      ],
+      "misconceptions": [
+        "mixed-embedding-spaces",
+        null,
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d5.q4",
@@ -1679,19 +2469,34 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO effects of training on your domain pairs.",
+      "prompt": "Pick TWO intended effects of training an embedding model on domain pairs.",
       "choices": [
-        "Known-relevant pairs move closer together",
-        "Irrelevant pairs get pushed apart",
-        "The tokenizer vocabulary shrinks by law",
-        "Stored list length doubles"
+        "Relevant query-document pairs become closer in the learned space.",
+        "Irrelevant pairs are separated under the training objective.",
+        "Index migration is unnecessary after model training finishes.",
+        "Use training pairs phrased like indexed documents as an unbiased production test set."
       ],
-      "answerIndices": [0, 1],
-      "explanation": "The train pulls useful pairs together and pushes the rest apart. It does not rewrite the tokenizer.",
-      "hint1": "Think closer and farther in the map, not a smaller alphabet.",
-      "hint2": "List length is a model choice, not a train side-effect.",
-      "reveal": "Relevant pairs close in. Irrelevant pairs move out. Then you still rebuild the index.",
-      "xpBase": 42
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Domain-pair training changes representations, but evaluation and reindexing remain necessary.",
+      "hint1": "Domain training can change which texts receive nearby embeddings.",
+      "hint2": "Changing vector dimensions is a separate model decision.",
+      "reveal": "Training can bring relevant pairs closer and separate irrelevant pairs. Rebuild the index afterward.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because training teaches the model which pairs are related.",
+        "This is correct because negative examples can separate unrelated pairs.",
+        "A trained model does not update the stored index automatically.",
+        "Matching evaluation wording to indexed text can overstate performance on unseen customer queries."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "retrain-for-fresh-facts",
+        "eval-queries-match-docs"
+      ]
     },
     {
       "id": "embeddings.d5.q5",
@@ -1699,18 +2504,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Domain training pays off most when failures come from…",
+      "prompt": "Domain adaptation is most useful when retrieval failures come from…",
       "choices": [
-        "Specialist language the base model never saw",
-        "Slow object storage",
-        "Idle GPU capacity"
+        "Specialist terms the base model represents poorly.",
+        "A stale index missing recently published support documents.",
+        "Mixed embeddings from two model versions in one index."
       ],
       "answerIndex": 0,
-      "explanation": "Wrong neighborhoods come from unseen jargon. Servers do not fix that.",
-      "hint1": "If the points are in the wrong place, more hardware will not help.",
-      "hint2": "Clinic shorthand and case citations are the classic gap.",
-      "reveal": "Train or pick a model that saw that language. Then re-embed.",
-      "xpBase": 38
+      "explanation": "Domain examples can help when the base model misrepresents specialist language.",
+      "hint1": "More compute does not fix poor domain representations.",
+      "hint2": "Check whether specialist vocabulary ranks poorly.",
+      "reveal": "Adapt the model when evaluation shows domain terms are poorly represented.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because the model needs a better representation of domain terms.",
+        "Missing current documents require index refresh, not domain adaptation.",
+        "Mixed model versions require a consistent rebuild before model adaptation."
+      ],
+      "misconceptions": [
+        null,
+        "retrain-for-fresh-facts",
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d5.q6",
@@ -1718,19 +2533,24 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a disciplined embedder adoption.",
+      "prompt": "Order a controlled embedding model evaluation and rollout.",
       "steps": [
-        "Score candidates on the labeled set",
-        "Assemble labeled query–page pairs",
-        "Freeze the winner and re-embed the corpus",
-        "Pick the best model that still fits the bill"
+        "Evaluate candidates on the held-out labeled query set",
+        "Build a held-out evaluation set with known relevant chunks",
+        "Freeze the chosen model version and re-encode the corpus",
+        "Select a candidate that meets quality and cost targets"
       ],
-      "correctOrder": [1, 0, 3, 2],
-      "explanation": "Label first, measure second, choose third, freeze last. Never rebuild on vibes.",
-      "hint1": "You cannot score what you have not labeled.",
-      "hint2": "Freeze and rebuild only after the labeled set picks a winner.",
-      "reveal": "Label, score, choose, then re-embed and freeze.",
-      "xpBase": 44
+      "correctOrder": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "explanation": "Build held-out relevance labels, evaluate candidates, select a model, then re-encode.",
+      "hint1": "Label target queries before measuring candidate models.",
+      "hint2": "Re-encode only after evaluation identifies the model to deploy.",
+      "reveal": "Evaluate, select, and freeze one model version before rebuilding the index.",
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q7",
@@ -1738,17 +2558,26 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each production move to its job.",
+      "prompt": "Match each production decision to its purpose.",
       "pairs": [
-        { "left": "Public board", "right": "Shortlist, not a ship verdict" },
-        { "left": "Labeled queries", "right": "Decide which embedder wins" },
-        { "left": "Version freeze", "right": "Stop silent map drift" }
+        {
+          "left": "Public benchmark results",
+          "right": "Shortlist models for local testing"
+        },
+        {
+          "left": "Labeled target queries",
+          "right": "Measure retrieval quality on your corpus"
+        },
+        {
+          "left": "Pinned model version",
+          "right": "Keep queries and index on one model"
+        }
       ],
-      "explanation": "Shortlist publicly, decide locally, then lock the winner.",
-      "hint1": "The board does not know your statutes.",
-      "hint2": "A freeze keeps tomorrow’s questions on today’s map.",
-      "reveal": "Board to shortlist. Labeled set to decide. Freeze so the map cannot drift.",
-      "xpBase": 40
+      "explanation": "Benchmark results shortlist candidates; labeled queries decide deployment.",
+      "hint1": "A public benchmark does not measure your target corpus.",
+      "hint2": "Pinning one version keeps query and index outputs compatible.",
+      "reveal": "Shortlist publicly, evaluate locally, then pin the selected model version.",
+      "xpBase": 50
     },
     {
       "id": "embeddings.d5.q8",
@@ -1756,18 +2585,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why freeze the embedder version after a rebuild?",
+      "prompt": "Why freeze the embedding model version after rebuilding the index?",
       "choices": [
-        "A quiet auto-upgrade puts new questions on a new map",
-        "Frozen models cannot answer",
-        "Version pins make cosine illegal"
+        "Keep query and document encoders on one model version.",
+        "Let the query model update while the index retains older embeddings.",
+        "Rely on the database to translate stored embeddings at query time."
       ],
       "answerIndex": 0,
-      "explanation": "Auto-upgrades are one-sided swaps. Pin the version until the next planned rebuild.",
-      "hint1": "Think about what happens if only the question tool moves.",
-      "hint2": "A pin is an operations lock, not a math rule.",
-      "reveal": "Freeze so questions and pages stay on one map until you choose to rebuild.",
-      "xpBase": 38
+      "explanation": "Freezing the version prevents an unplanned query-index mismatch.",
+      "hint1": "A query-only upgrade changes the embedding space.",
+      "hint2": "Pin the query and document encoder to one model version.",
+      "reveal": "Freeze the model version so query and document embeddings stay in one embedding space.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because queries and documents stay in the same model space.",
+        "Changing only the query model makes stored document embeddings incompatible.",
+        "The database cannot translate representations across model versions."
+      ],
+      "misconceptions": [
+        null,
+        "mixed-embedding-spaces",
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d5.q9",
@@ -1775,18 +2614,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Leftover points from last week’s embedder should be…",
+      "prompt": "What should happen to document embeddings from the previous model?",
       "choices": [
-        "Scaled by 0.9 and kept",
-        "Replaced — re-embed every page",
-        "Averaged with the new points"
+        "Scale them so they blend with the new model outputs.",
+        "Re-encode every document with the selected model.",
+        "Average old and new representations for each document."
       ],
       "answerIndex": 1,
-      "explanation": "Old points do not sit on the new map. Replace them.",
-      "hint1": "A scale factor is not a translation.",
-      "hint2": "Averages of two maps are still two maps.",
-      "reveal": "Re-embed the full corpus. Leftovers from another embedder are noise.",
-      "xpBase": 38
+      "explanation": "Re-encoding all documents restores a consistent model space.",
+      "hint1": "Scaling cannot align independently trained embedding spaces.",
+      "hint2": "Averaging outputs from two models preserves the mismatch.",
+      "reveal": "Re-encode the full corpus with the selected model for consistent document representations.",
+      "xpBase": 50,
+      "rationales": [
+        "Scaling does not align independently learned representations.",
+        "This is correct because every indexed document uses the selected model.",
+        "Averaging incompatible model outputs does not create a shared space."
+      ],
+      "misconceptions": [
+        "mixed-embedding-spaces",
+        null,
+        "mixed-embedding-spaces"
+      ]
     },
     {
       "id": "embeddings.d5.q10",
@@ -1794,18 +2643,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When should you train on your own pairs?",
+      "prompt": "When should you consider adapting an embedding model to your own pairs?",
       "choices": [
-        "When labeled queries show the base model parks jargon in the wrong neighborhood",
-        "Whenever a public board changes",
-        "Instead of ever labeling questions"
+        "When target queries expose a domain-language gap.",
+        "When a public benchmark ranks a different model first.",
+        "When current source documents have not been added to the index."
       ],
       "answerIndex": 0,
-      "explanation": "Training is for a measured representation gap, not a weekly board twitch.",
-      "hint1": "You still need a labeled set to see the gap.",
-      "hint2": "A board change is not a domain failure.",
-      "reveal": "Train after your labeled set shows unseen language sitting in the wrong place.",
-      "xpBase": 40
+      "explanation": "Adapt the model when evaluation exposes a domain representation gap.",
+      "hint1": "Use a labeled query set to identify representation gaps.",
+      "hint2": "A public ranking change does not prove a local failure.",
+      "reveal": "Adapt a model only when target evaluation reveals a domain-language gap.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because evidence shows the base model mishandles domain language.",
+        "A benchmark change alone does not show that your workload has a problem.",
+        "Missing source documents require an index refresh rather than model adaptation."
+      ],
+      "misconceptions": [
+        null,
+        "public-benchmark-transfers",
+        "retrain-for-fresh-facts"
+      ]
     }
   ]
 }

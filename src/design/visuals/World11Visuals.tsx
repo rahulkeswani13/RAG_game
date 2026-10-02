@@ -1,15 +1,15 @@
 export function LookThenCheckVisual() {
   return (
     <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-      <p className="font-code text-[10px] font-bold tracking-widest text-hi">Look then check</p>
+      <p className="font-code text-[10px] font-bold tracking-widest text-hi">Retrieve and check</p>
       <div className="mt-2 flex flex-wrap items-center gap-2" aria-hidden>
-        <span className="rounded-sm bg-retrieval px-2 py-2 font-code text-[10px] text-on-accent">Look</span>
+        <span className="rounded-sm bg-retrieval px-2 py-2 font-code text-[10px] text-on-accent">Retrieve</span>
         <span className="text-mid">→</span>
-        <span className="rounded-sm bg-line px-2 py-2 font-code text-[10px] text-hi">Write</span>
+        <span className="rounded-sm bg-line px-2 py-2 font-code text-[10px] text-hi">Check evidence</span>
         <span className="text-mid">→</span>
-        <span className="rounded-sm bg-retrieval/50 px-2 py-2 font-code text-[10px] text-hi">Check</span>
+        <span className="rounded-sm bg-retrieval/50 px-2 py-2 font-code text-[10px] text-hi">Retrieve if needed</span>
       </div>
-      <p className="mt-2 font-code text-[10px] text-mid">If a gap remains, look again. If the check passed, stop.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Search again only if the evidence check finds a gap.</p>
     </div>
   )
 }
@@ -19,13 +19,13 @@ export function NameToolLoopVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Tool loop</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">The writer can return for a missing page instead of shipping the first miss.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">One-shot RAG cannot go back.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">The system can search again for a missing fact.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">A single retrieval pass does not include another search.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Write first</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A memory draft with later footnotes is still ungrounded. Look first.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Do not decorate a guess.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Guess first</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">An unsupported draft does not become grounded by adding citations later.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Retrieve source text before making claims.</p>
       </div>
     </div>
   )
@@ -34,13 +34,13 @@ export function NameToolLoopVisual() {
 export function NextLookFirstVisual() {
   return (
     <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-      <p className="font-code text-[10px] font-bold tracking-widest text-hi">Next look first</p>
+      <p className="font-code text-[10px] font-bold tracking-widest text-hi">Next search action</p>
       <div className="mt-2 grid gap-1.5 font-code text-[10px] text-hi">
-        <p>Hop 1: studio name</p>
-        <p>Hop 2: owner of that studio</p>
-        <p>Then call hop 1</p>
+        <p>Missing: return exception</p>
+        <p>Query: return exception policy</p>
+        <p>Then run retrieval</p>
       </div>
-      <p className="mt-2 font-code text-[10px] text-mid">Write the next string, then run it. A plan on paper is theater.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">A stated evidence gap directs the next tool call.</p>
     </div>
   )
 }
@@ -50,13 +50,13 @@ export function NamePlanActVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Plan then act</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Name the next look, then call that look. Do not repeat a vague string, and do not wander.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">The plan steers the same loop.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Name the missing evidence, run a targeted query, and inspect results.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Update the plan from observed results.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Wander</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A weather search mid-loop steals hop 2. Stay on the next planned call.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Curiosity is not a plan.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Unrelated call</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">An unrelated query does not close the stated evidence gap.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Each call should have a reason.</p>
       </div>
     </div>
   )
@@ -65,15 +65,15 @@ export function NamePlanActVisual() {
 export function ChainOfLooksVisual() {
   return (
     <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-      <p className="font-code text-[10px] font-bold tracking-widest text-hi">Chain of looks</p>
+      <p className="font-code text-[10px] font-bold tracking-widest text-hi">Dependent searches</p>
       <div className="mt-2 flex flex-wrap items-center gap-2" aria-hidden>
-        <span className="rounded-sm bg-retrieval px-2 py-2 font-code text-[10px] text-on-accent">Studio</span>
+        <span className="rounded-sm bg-retrieval px-2 py-2 font-code text-[10px] text-on-accent">Project → studio</span>
         <span className="text-mid">→</span>
-        <span className="rounded-sm bg-retrieval/70 px-2 py-2 font-code text-[10px] text-hi">Owner</span>
+        <span className="rounded-sm bg-retrieval/70 px-2 py-2 font-code text-[10px] text-hi">Studio → owner</span>
         <span className="text-mid">→</span>
-        <span className="rounded-sm bg-line px-2 py-2 font-code text-[10px] text-hi">Write</span>
+        <span className="rounded-sm bg-line px-2 py-2 font-code text-[10px] text-hi">Draft</span>
       </div>
-      <p className="mt-2 font-code text-[10px] text-mid">Hop 2 cannot be written until hop 1 returns a name.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">The first result supplies the entity in the second query.</p>
     </div>
   )
 }
@@ -82,14 +82,14 @@ export function NameMultiHopVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Multi hop</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A later look that needs an earlier fact. Reusing the original ask is still one hop.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">New string. Real dependence.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Multi-hop</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">The second search depends on a fact from the first result.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Inspect both retrieved sources.</p>
       </div>
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Recall and Faithfulness</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Recall@k drops if hop 2 never runs. Faithfulness drops if two true hops are stitched false.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Do not blend the two.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Check that both required sources arrived and the final claim follows.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Measure coverage and support separately.</p>
       </div>
     </div>
   )
@@ -98,13 +98,13 @@ export function NameMultiHopVisual() {
 export function PassCapRefuseVisual() {
   return (
     <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-      <p className="font-code text-[10px] font-bold tracking-widest text-hi">Pass, cap, refuse</p>
+      <p className="font-code text-[10px] font-bold tracking-widest text-hi">Stop rule</p>
       <div className="mt-2 grid gap-1.5 font-code text-[10px] text-hi">
-        <p>Check passed → write</p>
-        <p>Hop cap, still no page → report the gap</p>
-        <p>Pages cannot help → refuse the claim</p>
+        <p>Enough evidence → answer</p>
+        <p>Call cap → report the gap</p>
+        <p>No useful lead → decline the claim</p>
       </div>
-      <p className="mt-2 font-code text-[10px] text-mid">Do not invent a hop to exit the loop.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Do not invent missing evidence.</p>
     </div>
   )
 }
@@ -113,14 +113,14 @@ export function StopBudgetVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-line bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-mid">Wait and bill</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Each extra look raises wait and cost. Lower is better. 0.9s and $1.00 are the bot now.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">A coverage hop after a pass is a bill.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-mid">Time and cost</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Measure response time and cost for each added call.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Stop when the evidence check passes.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Unbounded</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">The same miss on repeat is not a strategy. Cap the hops, then stop.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Luck is not a stop rule.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">No call limit</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Repeated queries can waste calls without finding new evidence.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Set an explicit call cap.</p>
       </div>
     </div>
   )
@@ -130,14 +130,14 @@ export function PathNotLastLineVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Path not last line</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A grounded ending with four dummy hops still fails. Score useful looks and the stop.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Last-line-only hides the bill.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Review the trace</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A correct final answer can conceal unnecessary tool calls.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Inspect evidence found and work spent.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Hop count</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Rewarding length teaches dummy looks. Count reasons, not hops.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Effort is not quality.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Raw call count</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">More calls do not mean better evidence or reasoning.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Score useful actions and a valid stop.</p>
       </div>
     </div>
   )
@@ -146,13 +146,13 @@ export function PathNotLastLineVisual() {
 export function NameAgentEvalVisual() {
   return (
     <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-      <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Agent eval</p>
+      <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Agent evaluation</p>
       <div className="mt-2 grid gap-1.5 font-code text-[10px] text-hi">
-        <p>Each look had a reason</p>
-        <p>The stop was lawful</p>
-        <p>The write stayed on those pages</p>
+        <p>Each query targeted a gap</p>
+        <p>The stop followed the rule</p>
+        <p>Claims used retrieved evidence</p>
       </div>
-      <p className="mt-2 font-code text-[10px] text-mid">Same ending, better path wins.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Compare traces on the same task.</p>
     </div>
   )
 }

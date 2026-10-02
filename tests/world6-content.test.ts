@@ -37,7 +37,7 @@ describe('World 6 play items stay adult and altitude-scoped', () => {
   it('loads the reranking world', () => {
     expect(world?.world.id).toBe('reranking')
     expect(world?.world.blurb).toMatch(/shortlist/i)
-    expect(world?.world.objective).toMatch(/second pass/i)
+    expect(world?.world.objective).toMatch(/retrieved candidates.*ordered/i)
   })
 
   it('has no kid register, next-world junk, or unverifiable slogans', () => {

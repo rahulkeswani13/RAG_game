@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createProgressStore } from '../src/game/state/progress'
+import { PROGRESS_VERSION } from '../src/game/progression/migrations'
 
 function makeStore() {
   const mem = new Map<string, string>()
@@ -9,6 +10,27 @@ function makeStore() {
     removeItem: (k: string) => { mem.delete(k) },
   }
   return createProgressStore(storage as never)
+}
+
+function solveLab(store: ReturnType<typeof makeStore>, labId: string) {
+  store.getState().recordLabSolved(labId, {
+    bestConfig: { topK: 5 },
+    metrics: { recallAtK: 0.8 },
+    solvedAt: '2026-09-26T12:00:00.000Z',
+  })
+}
+
+function lessonResult(nodeId: string, depth: number) {
+  return {
+    nodeId,
+    labId: `${nodeId.replace(/-core$/, '')}.d${depth}.lab`,
+    depth,
+    scorePct: 67,
+    xpEarned: 100,
+    answers: 3,
+    correct: 2,
+    bestCombo: 2,
+  }
 }
 
 describe('progress store learn extensions', () => {
@@ -22,29 +44,37 @@ describe('progress store learn extensions', () => {
 
   it('recordLesson requires lessonSeen to clear depth (soft gate)', () => {
     const use = makeStore()
-    // no lesson seen -> score 90 should not clear, but XP still 100% because first attempt
-    use.getState().recordLesson({ nodeId: 'rag-basics-core', depth: 1, scorePct: 90, xpEarned: 100, answers: 4, correct: 4, bestCombo: 4 })
+    const result = lessonResult('rag-basics-core', 1)
+    solveLab(use, result.labId)
+    // No lesson seen -> a shipped real lab and 2/3 score still cannot clear.
+    use.getState().recordLesson(result)
     expect(use.getState().nodes['rag-basics-core'].depthsCleared).toEqual([]) // gated
-    expect(use.getState().xp).toBe(100) // xp still awarded (first attempt, even gated -> isFirstClear true)
-    // now mark seen and try again -> should clear on second attempt; still considered first clear -> 100%
+    expect(use.getState().xp).toBe(100)
+    // Once the panel has been seen, the same real lab + 2/3 result clears.
     use.getState().recordLessonSeen('rag-basics-core', 1)
-    use.getState().recordLesson({ nodeId: 'rag-basics-core', depth: 1, scorePct: 90, xpEarned: 100, answers: 4, correct: 4, bestCombo: 4 })
+    use.getState().recordLesson(result)
     expect(use.getState().nodes['rag-basics-core'].depthsCleared).toEqual([1])
     expect(use.getState().xp).toBe(200) // both count as first-clear attempts (depth not yet cleared)
     // third repeat -> now 20%
-    use.getState().recordLesson({ nodeId: 'rag-basics-core', depth: 1, scorePct: 90, xpEarned: 100, answers: 4, correct: 4, bestCombo: 4 })
+    use.getState().recordLesson(result)
     expect(use.getState().xp).toBe(220)
   })
 
   it('XP retune: first clear 100%, repeats 20%', () => {
     const use = makeStore()
     use.getState().recordLessonSeen('w-core', 1)
-    use.getState().recordLesson({ nodeId: 'w-core', depth: 1, scorePct: 80, xpEarned: 50, answers: 4, correct: 3, bestCombo: 2 })
+    const first = lessonResult('w-core', 1)
+    first.xpEarned = 50
+    solveLab(use, first.labId)
+    use.getState().recordLesson(first)
     expect(use.getState().xp).toBe(50)
-    use.getState().recordLesson({ nodeId: 'w-core', depth: 1, scorePct: 80, xpEarned: 50, answers: 4, correct: 3, bestCombo: 2 })
+    use.getState().recordLesson(first)
     expect(use.getState().xp).toBe(60) // 50 + 10
-    use.getState().recordLesson({ nodeId: 'w-core', depth: 2, scorePct: 60, xpEarned: 50, answers: 4, correct: 2, bestCombo: 0 }) // not cleared (<70) so still 20%? first attempt not cleared -> isFirstClear false? but attempts increments, XP still 10?
-    // depth2 not seen, but score <70 so not isFirstClear, XP 10
+    const second = lessonResult('w-core', 2)
+    second.scorePct = 60
+    second.xpEarned = 50
+    use.getState().recordLessonSeen('w-core', 2)
+    use.getState().recordLesson(second) // no solved lab: no clear and repeat-rate XP
     expect(use.getState().xp).toBe(70)
   })
 
@@ -131,7 +161,7 @@ describe('progress store learn extensions', () => {
     }
     const use = createProgressStore(storage as never)
     const s = use.getState()
-    expect(s.version).toBe(8)
+    expect(s.version).toBe(PROGRESS_VERSION)
     expect(s.spellbookUnlocked).toEqual([])
     expect(s.conceptMisses).toEqual({})
     expect(s.misses[0]?.box).toBe(1)
@@ -196,13 +226,12 @@ describe('progress store learn extensions', () => {
     use.getState().recordLessonSeen('chunking-core', 4)
     use.getState().recordLessonSeen('chunking-core', 5)
     for (const depth of [1, 2, 3, 4, 5]) {
+      const result = lessonResult('chunking-core', depth)
+      result.xpEarned = 10
+      solveLab(use, result.labId)
       use.getState().recordLesson({
-        nodeId: 'chunking-core',
-        depth,
-        scorePct: 80,
-        xpEarned: 10,
-        answers: 4,
-        correct: 3,
+        ...result,
+        scorePct: 67,
         bestCombo: 1,
       })
     }
@@ -213,15 +242,9 @@ describe('progress store learn extensions', () => {
   it('reset wipes persisted XP, nodes, and lesson seen', () => {
     const use = makeStore()
     use.getState().recordLessonSeen('rag-basics-core', 1)
-    use.getState().recordLesson({
-      nodeId: 'rag-basics-core',
-      depth: 1,
-      scorePct: 90,
-      xpEarned: 100,
-      answers: 4,
-      correct: 4,
-      bestCombo: 4,
-    })
+    const result = lessonResult('rag-basics-core', 1)
+    solveLab(use, result.labId)
+    use.getState().recordLesson(result)
     expect(use.getState().xp).toBeGreaterThan(0)
     expect(use.getState().nodes['rag-basics-core']?.depthsCleared).toEqual([1])
 

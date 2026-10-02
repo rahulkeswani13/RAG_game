@@ -1,0 +1,19 @@
+{
+  "worldId": "vector-search",
+  "depth": 5,
+  "answers": [
+    {"id": "vector-search.d5.s1", "response": 1, "flags": []},
+    {"id": "vector-search.d5.s2", "response": 2, "flags": []},
+    {"id": "vector-search.d5.s3", "response": 2, "flags": []},
+    {"id": "vector-search.d5.q1", "response": 1, "flags": []},
+    {"id": "vector-search.d5.q2", "response": 2, "flags": []},
+    {"id": "vector-search.d5.q3", "response": 3, "flags": []},
+    {"id": "vector-search.d5.q4", "response": [2, 4], "flags": []},
+    {"id": "vector-search.d5.q5", "response": 2, "flags": []},
+    {"id": "vector-search.d5.q6", "response": [4, 3, 1, 2], "flags": []},
+    {"id": "vector-search.d5.q7", "response": [3, 1, 2], "flags": []},
+    {"id": "vector-search.d5.q8", "response": 2, "flags": []},
+    {"id": "vector-search.d5.q9", "response": 1, "flags": []},
+    {"id": "vector-search.d5.q10", "response": 1, "flags": []}
+  ]
+}

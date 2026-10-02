@@ -3,13 +3,13 @@ export function TwoListsVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-medal/50 bg-medal/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-medal">Keyword list</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Needs the same words. Nails a part number. Misses a paraphrase.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Exact string. Blind to other wording.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Matches query terms. Often finds an exact part number; may miss a paraphrase.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Uses terms rather than embedding proximity.</p>
       </div>
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Meaning list</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Needs the same idea. Nails a reworded ask. Misses a rare code.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Nearby meaning. Weak on exact tokens.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Vector list</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Compares embeddings. Can find a paraphrase; may miss a rare code.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Uses vector proximity rather than exact tokens.</p>
       </div>
     </div>
   )
@@ -19,8 +19,8 @@ export function NameHybridVisual() {
   return (
     <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
       <p className="font-code text-[10px] font-bold tracking-widest text-hi">Hybrid</p>
-      <p className="mt-1 font-ui text-sm leading-snug text-hi">Run both lookups. Merge into one ranking. Neither list is the whole system.</p>
-      <p className="mt-2 font-code text-[10px] text-mid">Keep both doors open. The merge comes next.</p>
+      <p className="mt-1 font-ui text-sm leading-snug text-hi">Combine keyword and vector retrieval into one ranked list.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">A chunk may appear in one list or both.</p>
     </div>
   )
 }
@@ -30,13 +30,13 @@ export function RankNotScoreVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-danger/40 bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-danger">Add the scores</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">12.4 plus 0.83 is not a fair vote. The scales never matched.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Raw scores do not share units.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A keyword score of 12.4 and vector score of 0.83 use different scales.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Adding them without calibration can skew the ranking.</p>
       </div>
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Use the place</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">First, second, third. Add those place-votes. The numbers on each list can stay private.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Rank is comparable. Score is not.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Use the rank</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Use each chunk’s position in each list to compute a fusion score.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Ranks avoid mixing uncalibrated score scales.</p>
       </div>
     </div>
   )
@@ -46,8 +46,8 @@ export function NameRrfVisual() {
   return (
     <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
       <p className="font-code text-[10px] font-bold tracking-widest text-hi">RRF</p>
-      <p className="mt-1 font-ui text-sm leading-snug text-hi">Each list gives 1 / (60 + rank). Sum those votes. A missing list adds nothing.</p>
-      <p className="mt-2 font-code text-[10px] text-mid">Agreement from both lists lifts the page.</p>
+      <p className="mt-1 font-ui text-sm leading-snug text-hi">Each list contributes 1 / (60 + rank). A missing chunk contributes zero.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">The contribution from both lists is summed.</p>
     </div>
   )
 }
@@ -57,13 +57,13 @@ export function WeightKnobsVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-medal/50 bg-medal/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-medal">Keyword weight</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Raise it when the ask is a code, SKU, or statute cite.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Do not mute the meaning list.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Test more keyword weight for exact codes or identifiers.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Compare results on labeled queries.</p>
       </div>
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Meaning weight</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Raise it when users reword the same request.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Do not mute the keyword list.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Vector weight</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Test more vector weight for paraphrased queries.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Check exact identifiers still arrive.</p>
       </div>
     </div>
   )
@@ -74,13 +74,13 @@ export function NamedScoresHybridVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">BM25</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">The keyword ranker. Rare exact terms count more than filler.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Recall@k: did the needed page make the cut?</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A keyword ranker that weighs term matches and frequency.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Recall@k: did relevant evidence reach the top k?</p>
       </div>
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Two scores</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Recall@k asks if the page arrived. Faithfulness asks if the write stayed on it.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Faithfulness: did the write stay on those pages?</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Recall@k checks retrieval; faithfulness checks answer support.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Higher is better for both scores.</p>
       </div>
     </div>
   )
@@ -91,13 +91,13 @@ export function FuseFailVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-danger/40 bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-danger">Bad mix</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Add raw scores. Invent a first place for an empty list. Drop the smoother to 0.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Any of these can bury the hit.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Add uncalibrated scores or invent a rank for an absent chunk.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">These changes can distort the ranking.</p>
       </div>
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Honest fuse</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Missing list adds zero. Smoother stays near 60. Votes stay ranks, not raw scores.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Empty list means no vote, not a fake win.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Correct RRF</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Absent chunk adds zero. Use the rank constant chosen and tested.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Compare k = 60 with any proposed change.</p>
       </div>
     </div>
   )
@@ -108,12 +108,12 @@ export function DualRetrieveVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-line bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-mid">Speed</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Wait before the first word. Two lookups raise it. The slower list sets the floor.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Parallel retrieval still waits for the slower of two searches.</p>
         <p className="mt-2 font-code text-[10px] text-mid">Lower is better.</p>
       </div>
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Cost</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">You pay to query both indexes and to read the merged pages.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Measure the retrieval service and generation costs in your setup.</p>
         <p className="mt-2 font-code text-[10px] text-mid">Lower is better.</p>
       </div>
     </div>
@@ -125,13 +125,13 @@ export function MeasureMixVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-line bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-mid">Copied mix</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Someone else’s weights are a starting guess. Their corpus is not yours.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Do not ship a blog default as proof.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Weights copied from another corpus may not fit your queries.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Test a held-out labeled query set.</p>
       </div>
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Your labeled asks</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Score keyword-only, meaning-only, and the fused mix on the same questions.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Keep the mix that moves your bars.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Your labeled queries</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Compare keyword-only, vector-only, and fused rankings at the same k.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Measure recall and response time.</p>
       </div>
     </div>
   )
@@ -141,14 +141,14 @@ export function LeanMixVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-medal/50 bg-medal/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-medal">Codes lean keyword</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">SKUs, error codes, and cites want more keyword weight.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Keep a meaning vote so paraphrases still land.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-medal">Exact codes</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Test higher keyword weight for missed codes and identifiers.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Confirm paraphrase retrieval on held-out queries.</p>
       </div>
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Rewords lean meaning</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Support asks that change wording want more meaning weight.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Freeze the mix until the next measured change.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-hi">Paraphrases</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Test higher vector weight for missed paraphrases.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Confirm that other query types do not degrade.</p>
       </div>
     </div>
   )

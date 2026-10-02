@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
+import { choiceOrder } from '../../game/engine/shuffle'
+import { dayKey } from '../../game/progression/streaks'
 import type { QuizItem } from '../../content/schema'
 import { isHeldKey } from '../../game/engine/play-input'
 import type { Response } from '../../game/engine/scoring'
+import { reportAnswer } from '../../content/report'
+import { ReportLink } from '../ReportLink'
+import { QuizSolution } from './QuizSolution'
 import {
   BucketsEditor,
   ClozeEditor,
@@ -52,6 +57,10 @@ export function useQuizKeys({
         !!target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
       if (e.key === 'Enter') {
+        // Let native keyboard activation reach focused answer buttons and
+        // selects. Otherwise this page-level shortcut submits before a user
+        // can choose the focused option.
+        if (target?.tagName === 'BUTTON' || target?.tagName === 'SELECT') return
         if (typing && target.tagName === 'TEXTAREA') return
         e.preventDefault()
         onEnter?.()
@@ -59,21 +68,27 @@ export function useQuizKeys({
       }
       if (locked || !item || typing) return
       if (item.format === 'mcq' || item.format === 'multi') {
+        const order = choiceOrder(item.id, item.choices.length, dayKey(new Date()))
         const n = Number(e.key)
-        if (!Number.isInteger(n) || n < 1 || n > item.choices.length) return
+        if (!Number.isInteger(n) || n < 1 || n > order.length) return
+        const original = order[n - 1]
+        if (original === undefined) return
         if (item.format === 'multi') {
           onChange((r) => {
             const arr = Array.isArray(r) ? r : []
-            return arr.includes(n - 1) ? arr.filter((v) => v !== n - 1) : [...arr, n - 1]
+            return arr.includes(original) ? arr.filter((v) => v !== original) : [...arr, original]
           })
         } else {
-          onChange(n - 1)
+          onChange(original)
         }
         return
       }
       if (item.format === 'hunt') {
+        const order = choiceOrder(item.id, item.claims.length, dayKey(new Date()))
         const n = Number(e.key)
-        if (Number.isInteger(n) && n >= 1 && n <= item.claims.length) onChange(n - 1)
+        if (!Number.isInteger(n) || n < 1 || n > order.length) return
+        const original = order[n - 1]
+        if (original !== undefined) onChange(original)
         return
       }
       if (item.format === 'judge') {
@@ -104,6 +119,7 @@ export function QuizPrompt({
   const [draftKey, setDraftKey] = useState(0)
   return (
     <>
+      {locked && spoil && isStructuredFormat(item.format) && <p className="mb-2 font-ui text-sm font-semibold text-hi">Your answer</p>}
       <QuizPromptFields
         key={draftKey}
         item={item}
@@ -125,6 +141,8 @@ export function QuizPrompt({
           Start over
         </button>
       )}
+      {locked && spoil && <QuizSolution item={item} value={value} />}
+      <ReportLink id={item.id} worldId={item.worldId} depth={item.depth} answer={reportAnswer(item, value)} />
     </>
   )
 }
@@ -143,46 +161,62 @@ function QuizPromptFields({
   onChange: React.Dispatch<React.SetStateAction<Response | null>>
 }) {
   if (item.format === 'mcq') {
+    const order = choiceOrder(item.id, item.choices.length, dayKey(new Date()))
     return (
       <>
-        {item.choices.map((c, i) => (
-          <button
-            key={i}
-            onClick={() => !locked && onChange(i)}
-            disabled={locked}
-            className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === i ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && i === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && value === i && i !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
-          >
-            {c}
-          </button>
-        ))}
+        {order.map((original) => {
+          const c = item.choices[original]
+          if (c === undefined) return null
+          const showRationale = spoil && locked && (value === original || original === item.answerIndex)
+          return (
+            <div key={original}>
+              <button
+                onClick={() => !locked && onChange(original)}
+                disabled={locked}
+                className={`press w-full rounded-sm border p-3 text-left font-ui text-sm ${!locked && value === original ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && original === item.answerIndex ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && value === original && original !== item.answerIndex ? 'line-through decoration-danger opacity-70' : ''}`}
+              >
+                {c}
+                {spoil && locked && original === item.answerIndex && <span className="mt-2 block font-code text-xs font-bold text-evalmint">Correct answer</span>}
+              </button>
+              {showRationale && <p className="px-3 pt-1 font-code text-xs leading-relaxed text-mid">{item.rationales[original]}</p>}
+            </div>
+          )
+        })}
       </>
     )
   }
   if (item.format === 'multi') {
+    const order = choiceOrder(item.id, item.choices.length, dayKey(new Date()))
     return (
       <>
-        {item.choices.map((c, i) => {
-          const sel = Array.isArray(value) && value.includes(i)
+        {order.map((original) => {
+          const c = item.choices[original]
+          if (c === undefined) return null
+          const sel = Array.isArray(value) && value.includes(original)
+          const correct = item.answerIndices.includes(original)
+          const showRationale = spoil && locked && (sel || correct)
           return (
-            <button
-              key={i}
-              onClick={() =>
-                !locked &&
-                onChange((r) => {
-                  const arr = Array.isArray(r) ? r : []
-                  return arr.includes(i) ? arr.filter((v) => v !== i) : [...arr, i]
-                })
-              }
-              disabled={locked}
-              className={`press flex w-full items-center gap-3 rounded-sm border p-3 text-left font-ui text-sm ${sel && !locked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'}`}
-            >
-              <span
-                className={`grid h-5 w-5 place-items-center rounded-sm border font-code text-[10px] ${sel ? 'border-retrieval bg-retrieval text-on-accent' : 'border-line'}`}
+            <div key={original}>
+              <button
+                onClick={() =>
+                  !locked &&
+                  onChange((r) => {
+                    const arr = Array.isArray(r) ? r : []
+                    return arr.includes(original) ? arr.filter((v) => v !== original) : [...arr, original]
+                  })
+                }
+                disabled={locked}
+                className={`press flex w-full items-center gap-3 rounded-sm border p-3 text-left font-ui text-sm ${sel && !locked ? 'border-retrieval bg-retrieval/10' : 'border-line bg-base hover:border-mid'} ${spoil && locked && correct ? 'border-evalmint bg-evalmint/5' : ''} ${spoil && locked && sel && !correct ? 'line-through decoration-danger opacity-70' : ''}`}
               >
-                {sel ? '✓' : ''}
-              </span>
-              {c}
-            </button>
+                <span
+                  className={`grid h-5 w-5 place-items-center rounded-sm border font-code text-[10px] ${sel ? 'border-retrieval bg-retrieval text-on-accent' : 'border-line'}`}
+                >
+                  {sel ? '✓' : ''}
+                </span>
+                <span>{c}{spoil && locked && correct && <span className="mt-2 block font-code text-xs font-bold text-evalmint">Correct answer</span>}</span>
+              </button>
+              {showRationale && <p className="px-3 pt-1 font-code text-xs leading-relaxed text-mid">{item.rationales[original]}</p>}
+            </div>
           )
         })}
       </>
@@ -255,6 +289,7 @@ function QuizPromptFields({
       <HuntEditor
         item={item}
         locked={locked}
+        spoil={spoil}
         value={typeof value === 'number' ? value : null}
         onChange={(v) => onChange(v)}
       />
@@ -265,6 +300,7 @@ function QuizPromptFields({
       <JudgeEditor
         item={item}
         locked={locked}
+        spoil={spoil}
         value={typeof value === 'string' && (value === 'A' || value === 'B') ? value : null}
         onChange={(v) => onChange(v)}
       />

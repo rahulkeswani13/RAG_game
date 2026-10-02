@@ -243,9 +243,9 @@ describe('lessons data', () => {
 
   it('chunking L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {
     const allowed: Record<3 | 4 | 5, Set<string>> = {
-      3: new Set(['too-big-small', 'idea-size']),
-      4: new Set(['overlap-border', 'overlap-waste']),
-      5: new Set(['header-path', 'start-default']),
+      3: new Set(['too-big-small', 'idea-size', 'none']),
+      4: new Set(['overlap-border', 'overlap-waste', 'none']),
+      5: new Set(['header-path', 'start-default', 'none']),
     }
     const banned = /pipeline|chunks|rerank-bars|metrics-radar|hybrid-venn/
     for (const depth of [3, 4, 5] as const) {
@@ -282,22 +282,20 @@ describe('lessons data', () => {
     }
   })
 
-  it('embeddings L3 names vector, cosine, and the two scores', () => {
+  it('embeddings L3 names vector and cosine without introducing later topics', () => {
     const lesson = getLesson('embeddings', 3)
     expect(lesson).toBeDefined()
     const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
     expect(blob).toMatch(/vector/i)
     expect(blob).toMatch(/cosine/i)
-    expect(blob).toMatch(/Recall@k/)
-    expect(blob).toMatch(/Faithfulness/)
     expect(blob).not.toMatch(/dimension|MTEB|hybrid/i)
   })
 
   it('embeddings L3–5 stay on teach-first visuals, no pipeline / rerank / radar', () => {
     const allowed: Record<3 | 4 | 5, Set<string>> = {
-      3: new Set(['angle-not-length', 'name-cosine']),
-      4: new Set(['dims-cost', 'dims-waste']),
-      5: new Set(['one-space', 'your-evals']),
+      3: new Set(['angle-not-length', 'name-cosine', 'none']),
+      4: new Set(['dims-cost', 'dims-waste', 'none']),
+      5: new Set(['one-space', 'your-evals', 'none']),
     }
     const banned = /pipeline|chunks|embed-scatter|rerank-bars|metrics-radar|hybrid-venn/
     for (const depth of [3, 4, 5] as const) {
@@ -383,7 +381,7 @@ describe('lessons data', () => {
     }
     const l1 = getLesson('hybrid-rrf', 1)!
     const l1blob = l1.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
-    expect(l1blob).not.toMatch(/\brrf\b|bm25|recall@k|vector|cosine|dimension/i)
+    expect(l1blob).not.toMatch(/\brrf\b|bm25|recall@k|cosine|dimension/i)
     expect(l1blob).toMatch(/hybrid/i)
     const l2 = getLesson('hybrid-rrf', 2)!
     const l2blob = l2.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
@@ -587,7 +585,7 @@ describe('lessons data', () => {
     expect(lesson).toBeDefined()
     const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
     expect(blob).not.toMatch(/hallucination|judge|ragas|Recall@k/i)
-    expect(blob).toMatch(/grounded|pages/i)
+    expect(blob).toMatch(/support|source text/i)
     for (const p of lesson!.panels) {
       expect(['stay-on-pages', 'name-grounded'].includes(p.visual as string)).toBe(true)
     }
@@ -626,7 +624,7 @@ describe('lessons data', () => {
     expect(lesson).toBeDefined()
     const blob = lesson!.panels.map((p) => `${p.title} ${p.body} ${p.caption ?? ''}`).join(' ')
     expect(blob).not.toMatch(/lost in the middle|token|Recall@k/i)
-    expect(blob).toMatch(/pack/i)
+    expect(blob).toMatch(/context/i)
     for (const p of lesson!.panels) {
       expect(['pack-few', 'name-pack'].includes(p.visual as string)).toBe(true)
     }

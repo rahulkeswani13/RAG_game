@@ -75,7 +75,7 @@ export function decisionFingerprint(item: QuizItem): string {
     case 'judge':
       return `judge:${item.better}:${item.answerA.length}:${item.answerB.length}:${item.context.length}`
     case 'querylab':
-      return `querylab:${[...item.goldTerms].map((t) => t.toLowerCase()).sort().join(',')}:${item.minCoverage}:${(item.antiTerms ?? []).map((t) => t.toLowerCase()).sort().join(',')}`
+      return `querylab:${[...item.goldTerms].map((t) => t.toLowerCase()).sort().join(',')}:${JSON.stringify(item.goldAlternates ?? {})}:${item.minCoverage}:${(item.antiTerms ?? []).map((t) => t.toLowerCase()).sort().join(',')}`
     case 'stages':
       return `stages:${pipelineOrder(item).join('>')}`
     case 'cloze':

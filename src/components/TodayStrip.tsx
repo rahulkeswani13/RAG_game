@@ -8,6 +8,7 @@ import {
 import { emptyDayCounters, generateQuests } from '../game/progression/quests'
 import { dayKey } from '../game/progression/streaks'
 import { useProgress } from '../game/state/progress'
+import { isOn } from '../config/features'
 
 const rowClass =
   'flex min-h-11 w-full items-center rounded-sm border border-line bg-base px-3 font-code text-xs text-hi hover:border-mid'
@@ -27,6 +28,11 @@ export function TodayStrip({ onOpenQuests }: { onOpenQuests: () => void }) {
   const nextTitle = next ? (worlds.find((w) => w.world.id === next.worldId)?.world.title ?? next.worldId) : ''
   const quests = generateQuests(today)
   const counters = questsState.dayKey === today ? (questsState.counters ?? emptyDayCounters()) : emptyDayCounters()
+  const showHire =
+    (hire.to.startsWith('/weekly') && isOn('weekly')) ||
+    (hire.to.startsWith('/interview') && isOn('interview')) ||
+    hire.to.startsWith('/incident')
+  const showQuests = isOn('quests')
 
   return (
     <section aria-label="Today" className="mt-4 rounded-sm border border-line bg-raised p-3 sm:p-4">
@@ -59,11 +65,14 @@ export function TodayStrip({ onOpenQuests }: { onOpenQuests: () => void }) {
             </Link>
           </li>
         )}
-        <li>
-          <Link to={hire.to} className={rowClass}>
-            {hire.label} →
-          </Link>
-        </li>
+        {showHire && (
+          <li>
+            <Link to={hire.to} className={rowClass}>
+              {hire.label} →
+            </Link>
+          </li>
+        )}
+        {showQuests && (
         <li>
           <button
             type="button"
@@ -86,6 +95,7 @@ export function TodayStrip({ onOpenQuests }: { onOpenQuests: () => void }) {
             </ul>
           </button>
         </li>
+        )}
       </ul>
     </section>
   )

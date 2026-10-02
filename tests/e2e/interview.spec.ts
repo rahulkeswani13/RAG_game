@@ -20,6 +20,9 @@ test('chooser offers Practice and Screen', async ({ page }) => {
 test('practice intro, three questions by input, progress advances', async ({ page }) => {
   await page.goto('/interview?mode=practice')
   await expect(page.getByText(/practice/i).first()).toBeVisible()
+  const initialCounter = (await page.locator('main').innerText()).match(/(\d+)\/15/)
+  if (!initialCounter) throw new Error('Missing practice progress counter')
+  const initialProgress = Number(initialCounter[1])
 
   for (let q = 0; q < 3; q++) {
     const submit = page.getByRole('button', { name: /^Ship$/ })
@@ -45,7 +48,10 @@ test('practice intro, three questions by input, progress advances', async ({ pag
     await next.click()
   }
 
-  await expect(page.getByText(/4\/15/)).toBeVisible()
+  await expect.poll(async () => {
+    const counter = (await page.locator('main').innerText()).match(/(\d+)\/15/)
+    return counter ? Number(counter[1]) : -1
+  }).toBe(initialProgress + 3)
 })
 
 test('screen locks without per-item explain and has no start over', async ({ page }) => {

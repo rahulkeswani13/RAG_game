@@ -1,0 +1,155 @@
+import { labDefinitionsSchema } from './schema'
+import type { LabDefinition } from './types'
+import { W2_W4_LABS } from './worlds/w2-w4'
+import { W5_W6_LABS } from './worlds/w5-w6'
+import { W7_W8_LABS } from './worlds/w7-w8'
+import { W9_W10_LABS } from './worlds/w9-w10'
+import { W11_W12_LABS } from './worlds/w11-w12'
+
+/** Authored definitions are parsed at import time so content errors fail early. */
+export const LABS: LabDefinition[] = labDefinitionsSchema.parse([
+  {
+    id: 'rag-basics.d1.lab',
+    worldId: 'rag-basics',
+    depth: 1,
+    kind: 'tune',
+    title: 'Find the source before answering',
+    brief: 'Compare the recorded answer without retrieved evidence with the answer that uses the real source.',
+    controls: [{
+      id: 'queryMode',
+      label: 'Answer source',
+      options: [
+        { value: 'closed_book', label: 'No retrieved source' },
+        { value: 'grounded_good', label: 'Use the retrieved source' },
+      ],
+    }],
+    defaults: { queryMode: 'closed_book' },
+    queryIds: ['q-001'],
+    goals: [{ metric: 'recordedContextCount', op: 'gte', value: 1, label: 'Use at least one real source', evidence: 'recorded' }],
+    taughtTerms: ['rag', 'retrieval', 'generation'],
+    scoreColumns: [],
+    resultViews: ['rankedDocuments', 'recordedAnswer'],
+    hints: [{ text: 'Look for the actual context supplied with the recorded answer.', taughtTerms: ['retrieval', 'generation'] }],
+    successCopy: 'The answer now uses the real source supplied for this question.',
+    reveals: [{ text: 'Retrieval gives generation source material; the answer still needs to use it accurately.', taughtTerms: ['retrieval', 'generation'] }],
+  },
+  {
+    id: 'rag-basics.d2.lab',
+    worldId: 'rag-basics',
+    depth: 2,
+    kind: 'tune',
+    title: 'Select enough relevant pages',
+    brief: 'Choose a focused set of real passages that includes more of the evidence for this question.',
+    controls: [{
+      id: 'topK',
+      label: 'Pages to return',
+      options: [
+        { value: 1, label: '1 page' },
+        { value: 8, label: '8 pages' },
+      ],
+    }],
+    defaults: { topK: 1 },
+    queryIds: ['q-025'],
+    goals: [{ metric: 'goldHitCount', op: 'gte', value: 2, label: 'Find at least two relevant pages', evidence: 'measured' }],
+    taughtTerms: ['retrieval', 'relevant-sources'],
+    scoreColumns: [],
+    resultViews: ['rankedDocuments', 'goldAnchors'],
+    hints: [{ text: 'Compare the visible results with the passages this question needs.', taughtTerms: ['relevant-sources'] }],
+    successCopy: 'You found a broader set of relevant evidence without sending the whole collection.',
+    reveals: [{ text: 'More passages help only when they include evidence needed for this question.', taughtTerms: ['relevant-sources'] }],
+  },
+  {
+    id: 'rag-basics.d3.lab',
+    worldId: 'rag-basics',
+    depth: 3,
+    kind: 'tune',
+    title: 'Separate retrieval from support',
+    brief: 'Find the labeled source pages, then compare the actual recorded answers against their supplied evidence.',
+    controls: [
+      {
+        id: 'topK',
+        label: 'Pages to return',
+        options: [
+          { value: 1, label: '1 page' },
+          { value: 10, label: '10 pages' },
+        ],
+      },
+      {
+        id: 'queryMode',
+        label: 'Recorded answer',
+        options: [
+          { value: 'closed_book', label: 'Without retrieved passages' },
+          { value: 'grounded_good', label: 'With retrieved passages' },
+        ],
+      },
+    ],
+    defaults: { topK: 1, queryMode: 'closed_book' },
+    queryIds: ['q-025'],
+    goals: [
+      { metric: 'recallAtK', op: 'gte', value: 0.75, label: 'Find at least three quarters of the relevant pages', evidence: 'measured' },
+      { metric: 'faithfulness', op: 'gte', value: 1, label: 'Keep every recorded claim supported', evidence: 'recorded' },
+    ],
+    taughtTerms: ['recall-at-k', 'faithfulness'],
+    scoreColumns: [],
+    resultViews: ['rankedDocuments', 'goldAnchors', 'recordedAnswer', 'claimLabels'],
+    hints: [{ text: 'A retrieval miss and an unsupported answer claim need different measurements.', taughtTerms: ['recall-at-k', 'faithfulness'] }],
+    successCopy: 'Both checks pass: the source set has coverage and the recorded claims have support.',
+    reveals: [{ text: 'Recall@k checks which relevant sources arrived; faithfulness checks claims against supplied text.', taughtTerms: ['recall-at-k', 'faithfulness'] }],
+  },
+  {
+    id: 'rag-basics.d4.lab',
+    worldId: 'rag-basics',
+    depth: 4,
+    kind: 'tune',
+    title: 'Keep evidence inside the context budget',
+    brief: 'Trim the retrieved passages to a measured token budget while retaining relevant source evidence.',
+    controls: [{
+      id: 'contextBudget',
+      label: 'Context budget',
+      options: [
+        { value: 32, label: '32 tokens' },
+        { value: 128, label: '128 tokens' },
+        { value: 512, label: '512 tokens' },
+      ],
+    }],
+    defaults: { contextBudget: 32 },
+    queryIds: ['q-025'],
+    goals: [{ metric: 'goldHitCount', op: 'gte', value: 2, label: 'Retain two relevant source passages', evidence: 'measured' }],
+    taughtTerms: ['context', 'context-budget', 'citation', 'latency', 'time-to-first-token'],
+    scoreColumns: [],
+    resultViews: ['rankedDocuments', 'goldAnchors'],
+    hints: [{ text: 'A larger budget can preserve more of the real evidence; check which needed passages remain.', taughtTerms: ['context-budget'] }],
+    successCopy: 'The selected context keeps multiple relevant passages within the measured budget.',
+    reveals: [{ text: 'A budget limits supplied context; keep the evidence needed for the answer before measuring wait and cost.', taughtTerms: ['context-budget', 'latency'] }],
+  },
+  {
+    id: 'rag-basics.d5.lab',
+    worldId: 'rag-basics',
+    depth: 5,
+    kind: 'tune',
+    title: 'Abstain when the source is missing',
+    brief: 'Use the actual recorded response for a public question with no matching source in the corpus.',
+    controls: [{
+      id: 'queryMode',
+      label: 'Evidence available to the answer',
+      options: [
+        { value: 'raw', label: 'Inspect retrieval only' },
+        { value: 'closed_book', label: 'Use the recorded answer' },
+      ],
+    }],
+    defaults: { queryMode: 'raw' },
+    queryIds: ['q-096'],
+    goals: [{ metric: 'abstained', op: 'eq', value: true, label: 'Decline to answer without supporting evidence', evidence: 'derived' }],
+    taughtTerms: ['abstention', 'citation', 'faithfulness', 'retrieval'],
+    scoreColumns: [],
+    resultViews: ['rankedDocuments', 'recordedAnswer', 'claimLabels'],
+    hints: [{ text: 'This public question has no matching source passage; inspect the recorded response.', taughtTerms: ['abstention'] }],
+    successCopy: 'The recorded answer states that the available evidence cannot support a response.',
+    reveals: [{ text: 'When no source supports a factual claim, abstention protects the answer from inventing one.', taughtTerms: ['abstention'] }],
+  },
+  ...W2_W4_LABS,
+  ...W5_W6_LABS,
+  ...W7_W8_LABS,
+  ...W9_W10_LABS,
+  ...W11_W12_LABS,
+])

@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test'
+import { choiceOrder } from '../../src/game/engine/shuffle'
+import { bucketAssignments, correctAnswerText, FIXED_TEST_DAY_KEY, freezeDailySeed, itemPrompt, numericAnswer, stageOrder } from './shuffle-helpers'
 
 function seedMiss(id: string, dayKey: string) {
   return {
@@ -19,23 +21,17 @@ function seedMiss(id: string, dayKey: string) {
   }
 }
 
-function todayKey() {
-  const today = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
-}
-
 test('review plays a hunt contradiction clone', async ({ page }) => {
+  await freezeDailySeed(page)
   await page.goto('/')
-  const key = todayKey()
   await page.evaluate((blob) => {
     localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress: blob }, version: 3 }))
-  }, seedMiss('faithfulness.d4.q11', key))
+  }, seedMiss('faithfulness.d4.q11', FIXED_TEST_DAY_KEY))
 
   await page.goto('/review')
   await expect(page.getByText(/review · box 1/i)).toBeVisible()
-  await expect(page.getByText(/one claim fights that year/i)).toBeVisible()
-  await page.getByTestId('hunt-claim').nth(2).click()
+  await expect(page.getByText(itemPrompt('faithfulness.d4.q11'), { exact: true })).toBeVisible()
+  await page.getByTestId('hunt-claim').filter({ hasText: correctAnswerText('faithfulness.d4.q11') }).click()
   await page.getByRole('button', { name: /^Ship$/ }).click()
   await expect(page.getByRole('button', { name: /Next|See results/ })).toBeVisible()
   await page.getByRole('button', { name: /Next|See results/ }).click()
@@ -43,15 +39,15 @@ test('review plays a hunt contradiction clone', async ({ page }) => {
 })
 
 test('review plays a numeric reciprocal-rank clone', async ({ page }) => {
+  await freezeDailySeed(page)
   await page.goto('/')
-  const key = todayKey()
   await page.evaluate((blob) => {
     localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress: blob }, version: 3 }))
-  }, seedMiss('eval-metrics.d4.q11', key))
+  }, seedMiss('eval-metrics.d4.q11', FIXED_TEST_DAY_KEY))
 
   await page.goto('/review')
-  await expect(page.getByText(/first relevant hit sits at rank 4/i)).toBeVisible()
-  await page.getByLabel('numeric answer').fill('0.25')
+  await expect(page.getByText(itemPrompt('eval-metrics.d4.q11'), { exact: true })).toBeVisible()
+  await page.getByLabel('numeric answer').fill(String(numericAnswer('eval-metrics.d4.q11')))
   await expect(page.getByRole('button', { name: /^Ship$/ })).toBeEnabled()
   await page.getByRole('button', { name: /^Ship$/ }).click()
   await page.getByRole('button', { name: /Next|See results/ }).click()
@@ -59,18 +55,19 @@ test('review plays a numeric reciprocal-rank clone', async ({ page }) => {
 })
 
 test('review plays a query-time stages clone', async ({ page }) => {
+  await freezeDailySeed(page)
+  const itemId = 'rag-basics.d2.q12'
   await page.goto('/')
-  const key = todayKey()
   await page.evaluate((blob) => {
     localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress: blob }, version: 3 }))
-  }, seedMiss('rag-basics.d2.q12', key))
+  }, seedMiss(itemId, FIXED_TEST_DAY_KEY))
 
   await page.goto('/review')
-  await expect(page.getByText(/the index already exists/i)).toBeVisible()
+  await expect(page.getByText(itemPrompt(itemId), { exact: true })).toBeVisible()
   const stages = page.getByTestId('pipeline-stage')
   await expect(stages).toHaveCount(4)
   await expect(page.getByText(/^ingest$/i)).toHaveCount(0)
-  const want = ['look up matching pages', 'write from those pages', 'name the sources', 'check the answer']
+  const want = stageOrder(itemId).map((step) => step.toLowerCase())
   const read = async () =>
     (await stages.locator('span.flex-1').allTextContents()).map((s) => s.trim().toLowerCase())
   const nudge = page.locator('button[aria-label^="move "][aria-label$=" down"]:not([disabled])').first()
@@ -89,4 +86,31 @@ test('review plays a query-time stages clone', async ({ page }) => {
   await page.getByRole('button', { name: /^Ship$/ }).click()
   await page.getByRole('button', { name: /Next|See results/ }).click()
   await expect(page.getByText(/recalled/)).toBeVisible()
+})
+
+test('bucket chips display daily order and still grade by their authored indices', async ({ page }) => {
+  await freezeDailySeed(page)
+  const itemId = 'faithfulness.d2.q11'
+  await page.goto('/')
+  await page.evaluate((blob) => {
+    localStorage.setItem('ragquest-progress', JSON.stringify({ state: { progress: blob }, version: 3 }))
+  }, seedMiss(itemId, FIXED_TEST_DAY_KEY))
+
+  await page.goto('/review')
+  await expect(page.getByText(itemPrompt(itemId), { exact: true })).toBeVisible()
+  const displayedIndices = await page.getByTestId('bucket-chip').evaluateAll((chips) =>
+    chips.map((chip) => Number(chip.getAttribute('data-chip-index'))),
+  )
+  expect(displayedIndices).toEqual(choiceOrder(itemId, 4, FIXED_TEST_DAY_KEY))
+
+  const correctAssignments = bucketAssignments(itemId)
+  for (const [chip, bucket] of correctAssignments) {
+    await page.getByRole('button', { name: `sort "${chip}" into ${bucket}`, exact: true }).click()
+  }
+
+  const ship = page.getByRole('button', { name: /^Ship$/ })
+  await expect(ship).toBeEnabled()
+  await ship.click()
+  await page.getByRole('button', { name: /Next|See results/ }).click()
+  await expect(page.getByText('1/1 recalled')).toBeVisible()
 })

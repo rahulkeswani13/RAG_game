@@ -1,21 +1,32 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { FeatureRoute } from './components/FeatureRoute'
+import { isOn, type FeatureFlag } from './config/features'
 import Map from './screens/Map'
 import NodeDetail from './screens/NodeDetail'
 import LearnRunner from './screens/LearnRunner'
-import BossFight from './screens/BossFight'
-import BossRubric from './screens/BossRubric'
-import Profile from './screens/Profile'
-import MedalCabinet from './screens/MedalCabinet'
-import Locker from './screens/Locker'
 import Glossary from './screens/Glossary'
 import ReviewRunner from './screens/ReviewRunner'
-import WeeklyGauntlet from './screens/WeeklyGauntlet'
-import MockInterview from './screens/MockInterview'
 import IncidentSim from './screens/IncidentSim'
-import Spellbook from './screens/Spellbook'
-import { SpellbookPeek } from './design/widgets/SpellbookPeek'
+
+const BossFight = lazy(() => import('./screens/BossFight'))
+const BossRubric = lazy(() => import('./screens/BossRubric'))
+const Profile = lazy(() => import('./screens/Profile'))
+const MedalCabinet = lazy(() => import('./screens/MedalCabinet'))
+const Locker = lazy(() => import('./screens/Locker'))
+const WeeklyGauntlet = lazy(() => import('./screens/WeeklyGauntlet'))
+const MockInterview = lazy(() => import('./screens/MockInterview'))
+const Spellbook = lazy(() => import('./screens/Spellbook'))
+const SpellbookPeek = lazy(() =>
+  import('./design/widgets/SpellbookPeek').then((mod) => ({ default: mod.SpellbookPeek })),
+)
+const XFeedCaseStudy = lazy(() => import('./screens/XFeedCaseStudy'))
+
+function RouteFallback() {
+  return <p className="px-4 py-10 font-code text-xs text-mid">Loading</p>
+}
 
 function RedirectLearnToPlay() {
   const { worldId, depth } = useParams()
@@ -25,11 +36,6 @@ function RedirectLearnToPlay() {
 function PlayRoute() {
   const { worldId, depth } = useParams()
   return <LearnRunner key={`${worldId}-${depth}`} />
-}
-
-function BossRoute() {
-  const { worldId } = useParams()
-  return <BossFight key={worldId} />
 }
 
 function ReviewRoute() {
@@ -42,6 +48,14 @@ function InterviewRoute() {
   return <MockInterview key={params.get('mode') ?? 'choose'} />
 }
 
+function Hidden({ flag, children }: { flag: FeatureFlag; children: ReactNode }) {
+  return (
+    <FeatureRoute flag={flag}>
+      <Suspense fallback={<RouteFallback />}>{children}</Suspense>
+    </FeatureRoute>
+  )
+}
+
 export default function App() {
   return (
     <div className="min-h-dvh bg-base font-ui text-hi">
@@ -52,22 +66,32 @@ export default function App() {
             <Route path="/world/:worldId" element={<NodeDetail />} />
             <Route path="/world/:worldId/play/:depth" element={<PlayRoute />} />
             <Route path="/world/:worldId/learn/:depth" element={<RedirectLearnToPlay />} />
-            <Route path="/world/:worldId/boss" element={<BossRoute />} />
-            <Route path="/world/:worldId/rubric" element={<BossRubric />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/medals" element={<MedalCabinet />} />
-            <Route path="/locker" element={<Locker />} />
+            <Route path="/world/:worldId/boss" element={<Hidden flag="boss"><BossRoute /></Hidden>} />
+            <Route path="/world/:worldId/rubric" element={<Hidden flag="boss"><BossRubric /></Hidden>} />
+            <Route path="/profile" element={<Hidden flag="profile"><Profile /></Hidden>} />
+            <Route path="/medals" element={<Hidden flag="medals"><MedalCabinet /></Hidden>} />
+            <Route path="/locker" element={<Hidden flag="locker"><Locker /></Hidden>} />
             <Route path="/glossary" element={<Glossary />} />
+            <Route path="/case-study/x-feed" element={<Hidden flag="xCaseStudy"><XFeedCaseStudy /></Hidden>} />
             <Route path="/review" element={<ReviewRoute />} />
-            <Route path="/weekly" element={<WeeklyGauntlet />} />
-            <Route path="/interview" element={<InterviewRoute />} />
+            <Route path="/weekly" element={<Hidden flag="weekly"><WeeklyGauntlet /></Hidden>} />
+            <Route path="/interview" element={<Hidden flag="interview"><InterviewRoute /></Hidden>} />
             <Route path="/incident" element={<IncidentSim />} />
             <Route path="/incident/:incidentId" element={<IncidentSim />} />
-            <Route path="/spellbook" element={<Spellbook />} />
+            <Route path="/spellbook" element={<Hidden flag="spellbook"><Spellbook /></Hidden>} />
           </Routes>
-          <SpellbookPeek />
+          {isOn('spellbook') ? (
+            <Suspense fallback={null}>
+              <SpellbookPeek />
+            </Suspense>
+          ) : null}
         </AppShell>
       </ErrorBoundary>
     </div>
   )
+}
+
+function BossRoute() {
+  const { worldId } = useParams()
+  return <BossFight key={worldId} />
 }

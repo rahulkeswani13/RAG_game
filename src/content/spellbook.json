@@ -3,240 +3,240 @@
     "id": "rag",
     "glossaryTerm": "rag",
     "worldId": "rag-basics",
-    "definition": "Look up real docs before the model answers.",
-    "example": "The kite question hits the album first, then a cited reply.",
-    "antiPattern": "Answering from weights when the room already has the clues."
+    "definition": "Retrieval-augmented generation retrieves relevant evidence before a language model answers.",
+    "example": "A support query retrieves the current refund policy before the model drafts a cited response.",
+    "antiPattern": "The model guesses the refund period without checking the policy."
   },
   {
     "id": "retrieval",
     "glossaryTerm": "retrieval",
     "worldId": "rag-basics",
-    "definition": "Finding the few passages that matter for a question.",
-    "example": "Top-5 chunks about refunds, not the whole handbook.",
-    "antiPattern": "Dumping the corpus into the prompt and hoping rank is optional."
+    "definition": "Search that finds documents or chunks relevant to a query.",
+    "example": "Search returns the current policy chunk for a refund query.",
+    "antiPattern": "Send the full corpus to the model without ranking relevant evidence."
   },
   {
     "id": "generation",
     "glossaryTerm": "generation",
     "worldId": "rag-basics",
-    "definition": "Writing the answer from retrieved context, with a fallback.",
-    "example": "Cite three passages or say I don't know.",
-    "antiPattern": "Fluent filler when the retrieved set is empty."
+    "definition": "The language model produces a response from the query and retrieved context.",
+    "example": "Answer with the refund limit stated in the retrieved policy chunk.",
+    "antiPattern": "Use fluent wording to fill details missing from retrieved evidence."
   },
   {
     "id": "citation",
     "glossaryTerm": "citation",
     "worldId": "rag-basics",
-    "definition": "A pointer to the source passage that supports a claim.",
-    "example": "Each sentence maps to chunk #12 of the SLA page.",
-    "antiPattern": "Decorative footnotes that do not match the words."
+    "definition": "A reference linking an answer claim to its supporting source.",
+    "example": "Link the refund claim to the policy document and section that support it.",
+    "antiPattern": "Add a source label that does not support the attached claim."
   },
   {
     "id": "hallucination",
     "glossaryTerm": "hallucination",
     "worldId": "rag-basics",
-    "definition": "A confident answer that invents facts not in context.",
-    "example": "The bot invents a 14-day credit the policy page never named.",
-    "antiPattern": "Treating fluency as evidence the fact is in the index."
+    "definition": "An unsupported claim presented as though it were a fact.",
+    "example": "The response invents a credit period absent from the retrieved policy.",
+    "antiPattern": "Treat a plausible response as correct without checking its evidence."
   },
   {
     "id": "chunk",
     "glossaryTerm": "chunk",
     "worldId": "chunking",
-    "definition": "A stand-alone slice of a document used for retrieval.",
-    "example": "A refund section stored so lookup can fetch it without the whole handbook.",
-    "antiPattern": "Cuts that split a table across cells or leave a claim mid-sentence."
+    "definition": "A segment of a document stored and retrieved as one unit.",
+    "example": "Keep an eligibility rule and its exception in the same retrievable chunk.",
+    "antiPattern": "Split a table row so its value loses the column label."
   },
   {
     "id": "ingestion",
     "glossaryTerm": "ingestion",
     "worldId": "rag-basics",
-    "definition": "Parse, clean, chunk, embed, and index so retrieval has something to find.",
-    "example": "Friday’s docs redesign is crawled before Saturday’s pricing questions.",
-    "antiPattern": "Shipping new pages and never re-ingesting the subtree."
+    "definition": "Preparing source content for search through parsing, chunking, embedding, and indexing.",
+    "example": "Rebuild the index after publishing a revised payout policy.",
+    "antiPattern": "Publish the revised policy but leave the old index in service."
   },
   {
     "id": "context-window",
     "glossaryTerm": "context-window",
     "worldId": "rag-basics",
-    "definition": "How much question plus passages plus answer the model can see.",
-    "example": "Keep 5 reranked chunks so prefill stays under a second.",
-    "antiPattern": "k=50 into a small window, then blaming the generator."
+    "definition": "The token capacity for instructions, query, retrieved context, and output.",
+    "example": "Fit four evidence chunks and the response within the model limit.",
+    "antiPattern": "Retrieve more text than the model can process in one request."
   },
   {
     "id": "top-k",
     "glossaryTerm": "top-k",
     "worldId": "rag-basics",
-    "definition": "The k best-ranked passages you keep for the prompt.",
-    "example": "Retrieve 20, rerank, keep 5.",
-    "antiPattern": "k=1 forever, or k=100 with no rerank and a melted bill."
+    "definition": "The k highest-ranked candidates kept from a retrieval result list.",
+    "example": "Retrieve twenty chunks, rerank them, and send the best five to generation.",
+    "antiPattern": "Set k to one without checking whether a query needs multiple sources."
   },
   {
     "id": "embedding",
     "glossaryTerm": "embedding",
     "worldId": "embeddings",
-    "definition": "A meaning point for a piece of text. Nearby points are alike.",
-    "example": "Refund and money-back sit near each other after embedding.",
-    "antiPattern": "Upgrading the query embedder and leaving the old index in place."
+    "definition": "A numeric vector representing text for semantic comparison.",
+    "example": "A query about 'money back' retrieves a chunk about refunds.",
+    "antiPattern": "Change the query embedding model while serving vectors created by the old model."
   },
   {
     "id": "vector",
     "glossaryTerm": "vector",
     "worldId": "embeddings",
-    "definition": "A point in high-dimensional space representing meaning.",
-    "example": "Refund and money-back sit near each other after embedding.",
-    "antiPattern": "Comparing vectors from two models as if they share a space."
+    "definition": "An ordered list of numbers representing an embedding.",
+    "example": "Compare the query vector with stored document vectors from the same model.",
+    "antiPattern": "Compare vectors from incompatible embedding models as though their coordinates matched."
   },
   {
     "id": "cosine",
     "glossaryTerm": "cosine",
     "worldId": "embeddings",
-    "definition": "Angle between vectors — closer angle means closer meaning.",
-    "example": "Normalized embeddings ranked by cosine for paraphrase search.",
-    "antiPattern": "Reading raw dot products across unnormalized, mixed-length vectors."
+    "definition": "A similarity measure based on the angle between two vectors.",
+    "example": "Rank normalized query embeddings by cosine similarity for semantic search.",
+    "antiPattern": "Interpret raw dot products across vectors with different lengths as comparable."
   },
   {
     "id": "vector-search",
     "glossaryTerm": "vector-search",
     "worldId": "vector-search",
-    "definition": "Nearest-neighbor search: keep the closest stored pages to the question.",
-    "example": "Take the 8 nearest policy pages to a refund question.",
-    "antiPattern": "Walking every page, or treating a random popular page as nearby."
+    "definition": "Search that ranks documents by similarity between their embeddings.",
+    "example": "Retrieve policy chunks whose embeddings are nearest to the query embedding.",
+    "antiPattern": "Assume the nearest embeddings are relevant without checking the retrieved text."
   },
   {
     "id": "hnsw",
     "glossaryTerm": "hnsw",
     "worldId": "vector-search",
-    "definition": "Layered neighbor-graph index. Search hops; extra RAM buys recall.",
-    "example": "Widen hop search when recall slips; do not blame the embedder first.",
-    "antiPattern": "Tuning graph links for hours in the wrong vector space."
+    "definition": "A graph index for approximate nearest-neighbor search.",
+    "example": "Increase graph search breadth after exact-search comparison exposes missed neighbors.",
+    "antiPattern": "Tune graph connections before confirming that the embedding model fits the query set."
   },
   {
     "id": "ann",
     "glossaryTerm": "ann",
     "worldId": "vector-search",
-    "definition": "Approximate nearest neighbors — fast, not exact.",
-    "example": "Ship ANN after labeled questions still clear Recall@k.",
-    "antiPattern": "Treating a green speed dashboard as proof no neighbor was missed."
+    "definition": "Approximate nearest-neighbor search that reduces work but can miss close vectors.",
+    "example": "Measure recall against exact nearest-neighbor results on labeled queries.",
+    "antiPattern": "Treat lower latency as proof that the index found every relevant result."
   },
   {
     "id": "bm25",
     "glossaryTerm": "bm25",
     "worldId": "hybrid-rrf",
-    "definition": "Keyword scorer that loves exact codes and rare terms.",
-    "example": "E-4471 hits the keyword index even when meaning lookup blurs it.",
-    "antiPattern": "Meaning-only search on SKUs, error codes, and legal tokens."
+    "definition": "A keyword-ranking function that uses term frequency, rarity, and document length.",
+    "example": "Find an exact error code with BM25 when vector search misses its spelling.",
+    "antiPattern": "Use meaning-based search alone for identifiers that require exact matching."
   },
   {
     "id": "hybrid",
     "glossaryTerm": "hybrid",
     "worldId": "hybrid-rrf",
-    "definition": "Keyword lookup and meaning lookup, merged into one ranking.",
-    "example": "Paraphrase from meaning, part numbers from keywords, then one list.",
-    "antiPattern": "Picking only one lookup because the demo looked clean."
+    "definition": "Search that combines keyword and vector retrieval.",
+    "example": "Use vector search for paraphrases and BM25 for exact identifiers, then combine results.",
+    "antiPattern": "Discard exact-term results after vector search returns a semantically similar document."
   },
   {
     "id": "rrf",
     "glossaryTerm": "rrf",
     "worldId": "hybrid-rrf",
-    "definition": "Reciprocal rank fusion — merge lists without comparing raw scores.",
-    "example": "1/(60+rank) from each list, then cut top-k.",
-    "antiPattern": "Adding keyword scores to meaning scores as if they share units."
+    "definition": "Reciprocal Rank Fusion combines ranked lists using each result position.",
+    "example": "Merge BM25 and vector rankings using reciprocal-rank contributions.",
+    "antiPattern": "Add BM25 scores to cosine similarities as if both score scales matched."
   },
   {
     "id": "rerank",
     "glossaryTerm": "rerank",
     "worldId": "reranking",
-    "definition": "A second pass that re-orders a shortlist for this question.",
-    "example": "Grab 50 maybe-right pages, re-score them, keep the best 5.",
-    "antiPattern": "Scoring the whole library, or grabbing more pages instead of ordering."
+    "definition": "Re-score a retrieval shortlist for a query and reorder its candidates.",
+    "example": "Retrieve fifty candidates, rerank them for the query, then keep five.",
+    "antiPattern": "Increase the candidate count when relevant documents are present but poorly ordered."
   },
   {
     "id": "cross-encoder",
     "glossaryTerm": "cross-encoder",
     "worldId": "reranking",
-    "definition": "Reads question and page together and emits one pair score.",
-    "example": "Each shortlisted page is scored as a pair, not as two stored lists.",
-    "antiPattern": "Calling a bi-encoder a reranker, or pair-scoring the whole library."
+    "definition": "A model that scores a query and candidate document together.",
+    "example": "Score each shortlisted document against the query before selecting context.",
+    "antiPattern": "Run the expensive model over every document instead of reranking a shortlist."
   },
   {
     "id": "faithfulness",
     "glossaryTerm": "faithfulness",
     "worldId": "eval-metrics",
-    "definition": "Are the answer’s claims supported by retrieved context?",
-    "example": "Every sentence maps to a passage, or the model withholds.",
-    "antiPattern": "High faithfulness to junk context treated as a correct product answer."
+    "definition": "The share of answer claims supported by context supplied to generation.",
+    "example": "Check that each refund claim follows from the retrieved policy evidence.",
+    "antiPattern": "Accept an unsupported detail because the response sounds certain."
   },
   {
     "id": "context-recall",
     "glossaryTerm": "context-recall",
     "worldId": "eval-metrics",
-    "definition": "Did retrieval surface everything the answer needed?",
-    "example": "The gold exception paragraph is in top-k for refund probes.",
-    "antiPattern": "Scoring only the final wording while evidence never retrieved."
+    "definition": "A measure of how much needed evidence appears in retrieved context.",
+    "example": "Verify that retrieval includes the exception needed for the reference answer.",
+    "antiPattern": "Score response wording while the required evidence is missing from context."
   },
   {
     "id": "context-precision",
     "glossaryTerm": "context-precision",
     "worldId": "eval-metrics",
-    "definition": "Are the relevant chunks actually ranked on top?",
-    "example": "The SLA chunk is #2, not buried at #18 behind nav pages.",
-    "antiPattern": "Celebrating k=20 coverage when the gold chunk is always last."
+    "definition": "A measure of how much retrieved context is relevant, accounting for rank.",
+    "example": "Rank the useful service-level agreement chunk above unrelated navigation text.",
+    "antiPattern": "Celebrate a large result set when the relevant chunk is always ranked last."
   },
   {
     "id": "hyde",
     "glossaryTerm": "hyde",
     "worldId": "query-rewrite",
-    "definition": "Embed a fake passage, then retrieve real neighbors.",
-    "example": "Write a short heat-pump passage, embed it, land on vapor-compression pages.",
-    "antiPattern": "Citing the fake passage, or running HyDE on a part number."
+    "definition": "Hypothetical Document Embeddings uses generated text to guide retrieval of real documents.",
+    "example": "Use a hypothetical description to find real documents about a technical process.",
+    "antiPattern": "Cite generated hypothetical text as evidence for the answer."
   },
   {
     "id": "query-rewrite",
     "glossaryTerm": "query-rewrite",
     "worldId": "query-rewrite",
-    "definition": "Restate the ask so lookup can match. Keep codes.",
-    "example": "that fee thing becomes refund fee cap for last week’s order.",
-    "antiPattern": "Dropping ERR-2041 so the sentence reads well and the page vanishes."
+    "definition": "Transform a query into a clearer search query while preserving its intent.",
+    "example": "Rewrite a vague fee query while preserving the exact order identifier.",
+    "antiPattern": "Remove an error code from the rewritten query because it looks unusual."
   },
   {
     "id": "agentic-rag",
     "glossaryTerm": "agentic-rag",
     "worldId": "agentic-rag",
-    "definition": "Look, write, check, and look again when a gap remains.",
-    "example": "First grab missed the exception, so the check sent a second look.",
-    "antiPattern": "Twelve extra looks after the check already passed."
+    "definition": "A RAG system that plans, checks, and repeats retrieval steps when evidence is missing.",
+    "example": "A check finds a missing exception, so the system retrieves another relevant document before answering.",
+    "antiPattern": "Continue searching after the retrieved evidence supports every required claim."
   },
   {
     "id": "context-eng",
     "glossaryTerm": "context-eng",
     "worldId": "context-eng",
-    "definition": "Pack the few pages this ask needs, in a usable order.",
-    "example": "Keep the exception, drop duplicate neighbors, seat the exception on an edge.",
-    "antiPattern": "Dumping every neighbor page so the useful line sits unused in the middle."
+    "definition": "Select and order the retrieved context supplied to a language model.",
+    "example": "Keep the exception chunk, remove duplicates, and place the supporting evidence near the query.",
+    "antiPattern": "Send every retrieved chunk so the needed exception is buried in the input."
   },
   {
     "id": "production",
     "glossaryTerm": "production",
     "worldId": "production",
-    "definition": "Ship when the two jobs hold, then canary a slice with a rollback.",
-    "example": "Hold the noon flip. Replay the frozen set, then send a small slice.",
-    "antiPattern": "Shipping because the launch thread is written."
+    "definition": "Operate RAG for live requests with measured quality and service limits.",
+    "example": "Replay labeled queries, canary a small traffic slice, and keep rollback ready.",
+    "antiPattern": "Release globally because the launch message is ready."
   },
   {
     "id": "fine-tuning",
     "glossaryTerm": "fine-tuning",
     "worldId": "rag-basics",
-    "definition": "Shaping style and behavior in weights, not fresh facts.",
-    "example": "Fine-tune tone; put the new price list in the index the same day.",
-    "antiPattern": "Fine-tuning weekly to teach facts the crawl already has."
+    "definition": "Further training that adapts model behavior or output format.",
+    "example": "Fine-tune the response format and update the index with the current price list.",
+    "antiPattern": "Fine-tune repeatedly to teach facts that change faster than the model can be retrained."
   },
   {
     "id": "index",
     "glossaryTerm": "index",
     "worldId": "rag-basics",
-    "definition": "A prebuilt map so queries do not scan every document.",
-    "example": "HNSW plus a BM25 postings list, rebuilt after ingest.",
-    "antiPattern": "Serving Saturday traffic from Friday’s retired pricing pages."
+    "definition": "A data structure that organizes content for efficient search.",
+    "example": "Refresh keyword and vector indexes after the source document changes.",
+    "antiPattern": "Serve traffic from an index that still contains a retired policy."
   }
 ]

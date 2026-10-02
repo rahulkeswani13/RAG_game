@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isMisconception } from './misconceptions'
 
 export const DEPTHS = [1, 2, 3, 4, 5] as const
 export type Depth = (typeof DEPTHS)[number]
@@ -49,11 +50,36 @@ export const scenarioEvidenceSchema = z.object({
   inputText: evidenceText(180),
 })
 
+const scenarioPipelineConfigSchema = z.object({
+  retriever: z.enum(['keyword', 'dense', 'hybrid']),
+  topK: z.number().int().min(0).max(500),
+  rrfK: z.number().int().min(1).max(200),
+  alpha: z.number().min(0).max(1),
+  rerank: z.boolean(),
+  role: z.enum(['public', 'internal', 'restricted']),
+})
+
+export const scenarioMeasurementSchema = z.object({
+  queryId: z.string().min(1),
+  configId: z.string().min(1),
+  metricK: z.number().int().min(1).max(50).optional(),
+  before: scenarioPipelineConfigSchema,
+  perOption: z.array(scenarioPipelineConfigSchema).min(3).max(5),
+})
+export type ScenarioMeasurement = z.infer<typeof scenarioMeasurementSchema>
+
 const scenarioOptionSchema = z.object({
   label: z.string().min(1).max(200),
   metrics: metricsDeltaSchema,
   best: z.boolean().optional(),
   evidence: optionEvidenceSchema.optional(),
+  why: z.string().min(8).max(200),
+  misconception: z.string().refine(isMisconception, 'unknown misconception').optional(),
+})
+
+const sourceSchema = z.object({
+  title: z.string().min(3).max(120),
+  url: z.url().refine((url) => url.startsWith('https://'), 'source URL must use HTTPS'),
 })
 
 export const lessonPanelSchema = z.object({
@@ -190,6 +216,7 @@ export const lessonPanelSchema = z.object({
     'none',
   ]).optional(),
   caption: z.string().max(120).optional(),
+  sources: z.array(sourceSchema).min(1),
 })
 
 const baseFields = {
@@ -214,7 +241,7 @@ const baseFields = {
 
 type QuizFormat = 'mcq' | 'multi' | 'ordering' | 'matching' | 'numeric' | 'buckets' | 'cloze' | 'stages' | 'hunt' | 'judge' | 'querylab' | 'scatter'
 
-const quizBranch = (format: QuizFormat, payload: z.ZodRawShape) =>
+const quizBranch = <F extends QuizFormat, P extends z.ZodRawShape>(format: F, payload: P) =>
   z.object({
     ...baseFields,
     kind: z.literal('quiz'),
@@ -227,10 +254,14 @@ const quizUnion = z.discriminatedUnion('format', [
   quizBranch('mcq', {
     choices: z.array(z.string().min(1).max(200)).min(3).max(6),
     answerIndex: z.number().int().min(0),
+    rationales: z.array(z.string().min(8).max(160)),
+    misconceptions: z.array(z.string().nullable()),
   }),
   quizBranch('multi', {
     choices: z.array(z.string().min(1).max(200)).min(3).max(6),
     answerIndices: z.array(z.number().int().min(0)).min(2).max(5),
+    rationales: z.array(z.string().min(8).max(160)),
+    misconceptions: z.array(z.string().nullable()),
   }),
   quizBranch('ordering', {
     steps: z.array(z.string().min(1).max(160)).min(3).max(6),
@@ -289,6 +320,7 @@ const quizUnion = z.discriminatedUnion('format', [
   }),
   quizBranch('querylab', {
     goldTerms: z.array(z.string().min(2).max(30)).min(2).max(5),
+    goldAlternates: z.record(z.string(), z.array(z.string().min(2).max(30)).min(1).max(5)).optional(),
     minCoverage: z.number().int().min(1),
     antiTerms: z.array(z.string().min(1).max(20)).max(3).optional(),
   }),
@@ -307,11 +339,43 @@ export const itemSchema = z.union([
     kind: z.literal('scenario'),
     situation: z.string().min(20).max(280),
     evidence: scenarioEvidenceSchema.optional(),
+    measured: scenarioMeasurementSchema.optional(),
     options: z.array(scenarioOptionSchema).min(3).max(5),
     xpBase: z.number().int().min(10).max(100),
   }),
   quizUnion,
-])
+]).superRefine((item, ctx) => {
+  if (item.kind === 'scenario') {
+    if (item.measured && item.measured.perOption.length !== item.options.length) {
+      ctx.addIssue({ code: 'custom', path: ['measured', 'perOption'], message: 'measured configs must match scenario options' })
+    }
+    for (const [index, option] of item.options.entries()) {
+      if (option.best && option.misconception) {
+        ctx.addIssue({ code: 'custom', path: ['options', index, 'misconception'], message: 'correct option must not have a misconception' })
+      }
+      if (!option.best && !option.misconception) {
+        ctx.addIssue({ code: 'custom', path: ['options', index, 'misconception'], message: 'wrong option needs a misconception' })
+      }
+    }
+    return
+  }
+  if (item.format !== 'mcq' && item.format !== 'multi') return
+  const count = item.choices.length
+  if (item.rationales.length !== count) {
+    ctx.addIssue({ code: 'custom', path: ['rationales'], message: 'rationales must match choices length' })
+  }
+  if (item.misconceptions.length !== count) {
+    ctx.addIssue({ code: 'custom', path: ['misconceptions'], message: 'misconceptions must match choices length' })
+  }
+  for (const [index, tag] of item.misconceptions.entries()) {
+    if (tag !== null && !isMisconception(tag)) {
+      ctx.addIssue({ code: 'custom', path: ['misconceptions', index], message: `unknown misconception: ${tag}` })
+    }
+    const correct = item.format === 'mcq' ? index === item.answerIndex : item.answerIndices.includes(index)
+    if (correct && tag !== null) ctx.addIssue({ code: 'custom', path: ['misconceptions', index], message: 'correct choice must use null' })
+    if (!correct && tag === null) ctx.addIssue({ code: 'custom', path: ['misconceptions', index], message: 'wrong choice needs a misconception' })
+  }
+})
 /* runtime-validated (loose) — precise mirrors defined below */
 
 export const worldMetaSchema = z.object({
@@ -399,7 +463,8 @@ export interface ScenarioItem extends BaseItem {
   kind: 'scenario'
   situation: string
   evidence?: ScenarioEvidence
-  options: { label: string; metrics: MetricsDelta; best?: boolean; evidence?: OptionEvidence }[]
+  measured?: ScenarioMeasurement
+  options: { label: string; metrics: MetricsDelta; best?: boolean; evidence?: OptionEvidence; why: string; misconception?: string }[]
   xpBase: number
 }
 
@@ -408,6 +473,8 @@ export interface McqItem extends BaseItem {
   format: 'mcq'
   choices: string[]
   answerIndex: number
+  rationales: string[]
+  misconceptions: (string | null)[]
   xpBase: number
 }
 export interface MultiItem extends BaseItem {
@@ -415,6 +482,8 @@ export interface MultiItem extends BaseItem {
   format: 'multi'
   choices: string[]
   answerIndices: number[]
+  rationales: string[]
+  misconceptions: (string | null)[]
   xpBase: number
 }
 export interface OrderingItem extends BaseItem {
@@ -499,15 +568,17 @@ export interface QueryLabItem extends BaseItem {
   kind: 'quiz'
   format: 'querylab'
   goldTerms: string[]
+  goldAlternates?: Record<string, string[]>
   minCoverage: number
   antiTerms?: string[]
   xpBase: number
 }
-/** Pin doc chips on a spatial concept grid (gx 0..7, gy 0..5). */
+/** Place related chips near each other on a grid with no fixed origin (gx 0..7, gy 0..5). */
 export interface ScatterItem extends BaseItem {
   kind: 'quiz'
   format: 'scatter'
   chips: { label: string; gx: number; gy: number }[]
+  /** Gold pairs within tolerance + 1 cells are expected to cluster. */
   tolerance: number
   xpBase: number
 }
@@ -520,6 +591,7 @@ export interface LessonPanel {
   body: string
   visual?: 'pipeline' | 'chunks' | 'embed-scatter' | 'hybrid-venn' | 'rerank-bars' | 'metrics-radar' | 'look-first' | 'closed-open' | 'few-pages' | 'two-jobs' | 'two-scores' | 'trim-cite' | 'speed-cost' | 'cite-or-stop' | 'three-levers' | 'why-cut' | 'name-chunk' | 'clean-cut' | 'cold-read' | 'too-big-small' | 'idea-size' | 'overlap-border' | 'overlap-waste' | 'header-path' | 'table-intact' | 'start-default' | 'when-to-deviate' | 'meaning-nearby' | 'name-embedding' | 'same-embedder' | 'mixed-spaces' | 'angle-not-length' | 'name-cosine' | 'dims-cost' | 'dims-waste' | 'one-space' | 'your-evals' | 'look-nearby' | 'name-neighbors' | 'full-scan' | 'two-indexes' | 'skip-can-miss' | 'name-ann' | 'filter-first' | 'postfilter-starve' | 'hnsw-vs-ivf' | 'scale-choice' | 'two-lists' | 'name-hybrid' | 'rank-not-score' | 'name-rrf' | 'weight-knobs' | 'named-scores-hybrid' | 'fuse-fail' | 'dual-retrieve' | 'measure-mix' | 'lean-mix' | 'second-pass' | 'name-rerank' | 'pair-score' | 'name-cross' | 'pair-wait' | 'name-rerank-scores' | 'when-skip' | 'skip-budget' | 'cascade-funnel' | 'spend-few' | 'restated-ask' | 'name-rewrite' | 'fake-passage' | 'name-hyde' | 'several-asks' | 'name-multi-scores' | 'dangling-that' | 'followup-budget' | 'rewrite-vs-raw' | 'keep-ids' | 'two-jobs-score' | 'name-score-answers' | 'gold-card' | 'name-gold-set' | 'offline-run' | 'name-offline-scores' | 'live-signals' | 'online-budget' | 'gate-bar' | 'ship-or-stop' | 'stay-on-pages' | 'name-grounded' | 'cite-span' | 'name-cite-claim' | 'two-hallucinations' | 'name-faith-scores' | 'judge-rubric' | 'judge-budget' | 'cite-or-stop-guard' | 'guard-stack' | 'pack-few' | 'name-pack' | 'lost-middle' | 'name-u-shape' | 'token-budget' | 'name-budget-scores' | 'order-edges' | 'order-budget' | 'policy-card' | 'policy-drop' | 'look-then-check' | 'name-tool-loop' | 'next-look-first' | 'name-plan-act' | 'chain-of-looks' | 'name-multi-hop' | 'pass-cap-refuse' | 'stop-budget' | 'path-not-last-line' | 'name-agent-eval' | 'ship-gate' | 'name-ship-safely' | 'fresh-clock' | 'name-fresh-sla' | 'acl-at-retrieve' | 'name-acl-scores' | 'cost-cap' | 'cost-budget-meters' | 'ops-card' | 'ops-never-cut' | 'none'
   caption?: string
+  sources: { title: string; url: string }[]
 }
 
 export interface Lesson {

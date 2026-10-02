@@ -13,16 +13,16 @@
       "worldId": "agentic-rag",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The first lookup missed the exception. The write shipped anyway.",
-      "situation": "The ask is the fee cap. The first grab returned a generic refund page. The write invented the cap instead of looking again.",
+      "prompt": "A fee answer ships although retrieval missed the required exception.",
+      "situation": "A customer asks for the refund fee cap. Retrieval returns a general policy, but the draft states a cap that this source does not support.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Draft",
-        "inputText": "The first lookup missed the exception. The write shipped."
+        "inputLabel": "Answer draft",
+        "inputText": "Fee cap stated; general refund policy retrieved."
       },
       "options": [
         {
-          "label": "Check the draft, then look again for the exception page",
+          "label": "Check the draft; retrieve the missing exception",
           "metrics": {
             "recallAtK": 0.22,
             "faithfulness": 0.2,
@@ -34,41 +34,44 @@
             "lines": [
               {
                 "label": "Check",
-                "text": "The draft is missing the exception."
+                "text": "The draft states a cap absent from retrieved evidence."
               },
               {
-                "label": "Look again",
-                "text": "The exception page."
+                "label": "Search",
+                "text": "Target the missing exception."
               }
             ],
-            "consequence": "The second look happens only because the check found a gap."
-          }
+            "consequence": "The next search addresses the specific evidence gap."
+          },
+          "why": "The check exposes a gap, so the next search has a clear target."
         },
         {
-          "label": "Ship the first write so the user is not kept waiting",
+          "label": "Send the unsupported fee answer to keep response time low",
           "metrics": {
             "recallAtK": -0.08,
             "faithfulness": -0.2,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
                 "label": "Check",
-                "text": "Skipped."
+                "text": "The draft does not match the retrieved policy."
               },
               {
-                "label": "Write",
-                "text": "The first draft ships."
+                "label": "Action",
+                "text": "Send it without another retrieval."
               }
             ],
-            "consequence": "The user gets a write that never saw the exception."
-          }
+            "consequence": "The unsupported fee cap reaches the customer."
+          },
+          "why": "The retrieved policy does not support the amount in the draft.",
+          "misconception": "prompt-replaces-retrieval"
         },
         {
-          "label": "Look twenty more times with no check in between",
+          "label": "Infer the fee cap from a similar refund policy",
           "metrics": {
             "recallAtK": 0.04,
             "faithfulness": -0.1,
@@ -79,41 +82,43 @@
           "evidence": {
             "lines": [
               {
-                "label": "Looks",
-                "text": "Twenty more, with no check between them."
+                "label": "Comparison",
+                "text": "A similar product has a different policy."
               },
               {
-                "label": "Exception",
-                "text": "Still not the reason for the next look."
+                "label": "Action",
+                "text": "Infer the missing cap."
               }
             ],
-            "consequence": "Extra looks without a check add pages that were not a gap."
-          }
+            "consequence": "The answer substitutes an unverified product rule."
+          },
+          "why": "A related policy cannot establish this product’s stated fee cap.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "A tool loop is look, write, check, and look again only if a gap remains.",
-      "hint1": "Was the first grab enough?",
-      "hint2": "No. The exception never arrived.",
-      "reveal": "Check, then look again for the gap.",
-      "xpBase": 20
+      "explanation": "The tool loop checks retrieved evidence before another targeted search.",
+      "hint1": "Does the retrieved policy support the fee cap?",
+      "hint2": "The source lacks the exception needed for that claim.",
+      "reveal": "Check the evidence, then search for the specific missing exception.",
+      "xpBase": 10
     },
     {
       "id": "agentic-rag.d1.s2",
       "worldId": "agentic-rag",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The first grab already holds the cap. The bot looks five more times.",
-      "situation": "The needed page is in the tray. Extra lookups pull neighbor SKUs. The write mixes products.",
+      "prompt": "The retrieved policy supports the fee cap, but the agent keeps searching.",
+      "situation": "The required policy is present in the retrieved evidence. Further searches return nearby product rules, and the answer combines them with the supported fee cap.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Grab",
-        "inputText": "The first grab already holds the cap."
+        "inputLabel": "Retrieved evidence",
+        "inputText": "Matching policy contains the requested fee cap."
       },
       "options": [
         {
-          "label": "Stop. The check passed. Write from the first grab",
+          "label": "Check support and answer from the matching policy",
           "metrics": {
-            "recallAtK": 0.08,
+            "recallAtK": 0,
             "faithfulness": 0.16,
             "latencyMs": -80,
             "costUsdPer1k": -0.2
@@ -123,41 +128,44 @@
             "lines": [
               {
                 "label": "Check",
-                "text": "Passed. The pages hold the cap."
+                "text": "The matching policy supports the fee cap."
               },
               {
-                "label": "Stop",
-                "text": "No further looks. The write uses the first grab."
+                "label": "Answer",
+                "text": "Use that policy for the response."
               }
             ],
-            "consequence": "The loop ends when the check already passed."
-          }
+            "consequence": "The supported policy stays clear in the answer."
+          },
+          "why": "The required claim has support, so another search adds no needed evidence."
         },
         {
-          "label": "Keep looking so the loop looks busy",
+          "label": "Search again for broader coverage after the cap is supported",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": -0.14,
             "latencyMs": 280,
-            "costUsdPer1k": 1.0
+            "costUsdPer1k": 1
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Looks",
-                "text": "Five more, so the loop looks busy."
+                "label": "Check",
+                "text": "The fee cap already has support."
               },
               {
-                "label": "Cap",
-                "text": "Already in the first grab."
+                "label": "Search",
+                "text": "Run another broad call."
               }
             ],
-            "consequence": "The extra looks run after the pages already hold the cap."
-          }
+            "consequence": "The extra search returns unrelated product rules."
+          },
+          "why": "An extra call adds latency without addressing an evidence gap.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Throw away the first grab and start over",
+          "label": "Include every nearby product policy in the answer context",
           "metrics": {
             "recallAtK": -0.12,
             "faithfulness": -0.08,
@@ -168,39 +176,41 @@
           "evidence": {
             "lines": [
               {
-                "label": "First grab",
-                "text": "Thrown away."
+                "label": "Sources",
+                "text": "Several neighboring product policies."
               },
               {
-                "label": "Start",
-                "text": "A new look, without the cap page."
+                "label": "Action",
+                "text": "Include them all with the matching rule."
               }
             ],
-            "consequence": "Starting over drops the grab that already held the cap."
-          }
+            "consequence": "The answer can mix rules from different products."
+          },
+          "why": "Unrelated policies can compete with the source that supports the fee cap.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "A loop is optional. If the check says the pages hold it, stop looking.",
-      "hint1": "Did the check already pass?",
-      "hint2": "Yes. Stop looking.",
-      "reveal": "Pass means write, not another grab.",
-      "xpBase": 20
+      "explanation": "A useful retrieval loop checks support and avoids needless searches.",
+      "hint1": "Does the current evidence already support the fee cap?",
+      "hint2": "The policy supports it; nearby rules add confusion.",
+      "reveal": "Answer from sufficient evidence instead of adding unrelated results.",
+      "xpBase": 10
     },
     {
       "id": "agentic-rag.d1.s3",
       "worldId": "agentic-rag",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The bot writes first from memory, then looks up to decorate the draft.",
-      "situation": "The write already promised a 14-day credit. Lookup later finds a 30-day window. The credit stays in the answer.",
+      "prompt": "The agent drafts a 14-day return window before retrieval finds a 30-day policy.",
+      "situation": "The answer draft states a 14-day return window from memory. A later retrieval finds the policy’s 30-day window, but the answer keeps its original number.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Order",
-        "inputText": "A memory draft, then a lookup for footnotes."
+        "inputLabel": "Draft and source",
+        "inputText": "Draft says 14 days; retrieved policy says 30 days."
       },
       "options": [
         {
-          "label": "Look first, write from those pages, then check",
+          "label": "Retrieve the policy, draft from it, then check support",
           "metrics": {
             "recallAtK": 0.16,
             "faithfulness": 0.18,
@@ -211,23 +221,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Look",
-                "text": "First."
+                "label": "Retrieval",
+                "text": "Policy states a 30-day credit window."
               },
               {
-                "label": "Write",
-                "text": "From those pages."
-              },
-              {
-                "label": "Check",
-                "text": "After the write."
+                "label": "Draft",
+                "text": "Use the retrieved window, then check it."
               }
             ],
-            "consequence": "The draft starts from pages, not from memory."
-          }
+            "consequence": "The answer reflects the policy that retrieval found."
+          },
+          "why": "The retrieved 30-day rule can ground a corrected draft before it ships."
         },
         {
-          "label": "Keep write-first; lookup is only for footnotes",
+          "label": "Keep the 14-day window and add a later citation",
           "metrics": {
             "recallAtK": -0.06,
             "faithfulness": -0.22,
@@ -238,46 +245,50 @@
           "evidence": {
             "lines": [
               {
-                "label": "Write",
-                "text": "From memory first."
+                "label": "Draft",
+                "text": "The 14-day claim remains."
               },
               {
-                "label": "Lookup",
-                "text": "Only to decorate footnotes."
+                "label": "Citation",
+                "text": "The cited policy states 30 days."
               }
             ],
-            "consequence": "The footnotes sit on a draft the pages did not write."
-          }
+            "consequence": "The citation exposes rather than fixes the contradiction."
+          },
+          "why": "A citation cannot support a claim that contradicts its source.",
+          "misconception": "citation-proves-support"
         },
         {
-          "label": "Skip lookup entirely so the loop is faster",
+          "label": "Rely on a stricter prompt instead of retrieving policy",
           "metrics": {
             "recallAtK": -0.14,
             "faithfulness": -0.18,
             "latencyMs": -20,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Lookup",
-                "text": "Skipped."
+                "label": "Prompt",
+                "text": "Instructions ask for a careful answer."
               },
               {
-                "label": "Write",
-                "text": "From memory."
+                "label": "Retrieval",
+                "text": "The current policy is never loaded."
               }
             ],
-            "consequence": "The loop never looks, so the write stays on memory."
-          }
+            "consequence": "The answer still lacks the source needed for its claim."
+          },
+          "why": "Instructions cannot supply the current credit window.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "The loop starts with a look. A decorated memory draft is still ungrounded.",
-      "hint1": "Write first or look first?",
-      "hint2": "Look first, then write.",
-      "reveal": "Lookup, write, check. Not memory first.",
-      "xpBase": 20
+      "explanation": "Retrieval must inform the draft before the answer makes a policy claim.",
+      "hint1": "Which policy should support the credit window?",
+      "hint2": "Retrieve the policy before drafting the answer.",
+      "reveal": "Retrieve the policy, draft from it, and check the claim.",
+      "xpBase": 10
     },
     {
       "id": "agentic-rag.d1.q1",
@@ -285,18 +296,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A tool loop in this world is\u2026",
-      "explanation": "Look up, write, check whether the pages hold it, and look again only if a gap remains.",
-      "hint1": "What happens after the write?",
-      "hint2": "A check, then maybe another look.",
-      "reveal": "Look, write, check, maybe look again.",
+      "prompt": "A tool loop checks evidence before deciding whether to search again. Which sequence fits?",
+      "explanation": "A check identifies the gap that can justify another targeted retrieval.",
+      "hint1": "What should happen after the first answer draft?",
+      "hint2": "Inspect whether its claims have retrieved support.",
+      "reveal": "Retrieve, draft, check support, then search again for a gap.",
       "xpBase": 10,
       "choices": [
-        "Look, write, check, and look again only on a gap",
-        "Write once from memory and stop",
-        "Look twenty times with no check"
+        "Retrieve evidence, draft, check support, then search for a gap",
+        "Retrieve once and answer without checking the returned evidence",
+        "Repeat searches until the answer contains many documents"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The check identifies a gap that can justify another targeted retrieval.",
+        "A single retrieval without an evidence check can leave unsupported claims.",
+        "Repeated calls without a check do not target a known gap."
+      ],
+      "misconceptions": [
+        null,
+        "tool-use-replaces-eval",
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "agentic-rag.d1.q2",
@@ -304,18 +325,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The first grab missed the needed page. The right move is\u2026",
-      "explanation": "Notice the gap, then look again for that page. Shipping the miss is not a loop.",
-      "hint1": "Ship or look again?",
-      "hint2": "Look again for the gap.",
-      "reveal": "Check found a hole. Retrieve it.",
-      "xpBase": 12,
+      "prompt": "The first retrieval misses a required policy exception. What should the agent do?",
+      "explanation": "A targeted search can find the exception missing from the retrieved source.",
+      "hint1": "Does the returned policy include the exception?",
+      "hint2": "Name the missing exception in the next query.",
+      "reveal": "Search for the specific exception absent from the result.",
+      "xpBase": 10,
       "choices": [
-        "Look again for the missing page",
-        "Ship the first write so wait stays low",
-        "Invent the missing line from memory"
+        "Send the draft with an inferred exception",
+        "Search for the missing exception with a targeted query",
+        "Cite the general policy as proof of the exception"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "An inference does not supply the policy evidence the draft lacks.",
+        "The query now targets the evidence needed to support the claim.",
+        "A citation cannot establish an exception the source does not contain."
+      ],
+      "misconceptions": [
+        "plausibility-is-support",
+        null,
+        "citation-proves-support"
+      ]
     },
     {
       "id": "agentic-rag.d1.q3",
@@ -323,18 +354,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The check says the pages already hold the answer. Next you\u2026",
-      "explanation": "Stop looking and write. Extra grabs add junk.",
-      "hint1": "More lookups?",
-      "hint2": "No. The check passed.",
-      "reveal": "Pass \u2192 write. Do not wander.",
-      "xpBase": 12,
+      "prompt": "The retrieved policy supports the answer. What should the agent do next?",
+      "explanation": "After the evidence check passes, the agent can answer from its sources.",
+      "hint1": "Does another search address a remaining evidence gap?",
+      "hint2": "The required claim already has support.",
+      "reveal": "Answer from the checked source without adding unrelated results.",
+      "xpBase": 10,
       "choices": [
-        "Stop looking and write from this pack",
-        "Look five more times for coverage",
-        "Throw the pack out and restart"
+        "Search again for broader coverage",
+        "Add nearby policies to the answer context",
+        "Answer from the source after checking its support"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "Another call has no identified gap to resolve.",
+        "Unrelated product rules can confuse which policy supports the claim.",
+        "The retrieved policy supports the answer, so no extra call is needed."
+      ],
+      "misconceptions": [
+        "topk-fixes-faithfulness",
+        "more-context-better",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d1.q4",
@@ -342,18 +383,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Writing first and looking up later fails because\u2026",
-      "explanation": "The draft is already committed. Lookup becomes decoration.",
-      "hint1": "Can lookup fix a shipped draft?",
-      "hint2": "No. Look before you write.",
-      "reveal": "Lookup first. Do not decorate memory.",
-      "xpBase": 12,
+      "prompt": "Why can drafting from memory before retrieval leave an answer ungrounded?",
+      "explanation": "The claim exists before retrieved evidence is available to support it.",
+      "hint1": "When does the draft make its policy claim?",
+      "hint2": "The retrieval result arrives only after that claim is written.",
+      "reveal": "Retrieve first so evidence can support the draft before it ships.",
+      "xpBase": 10,
       "choices": [
-        "The draft is already committed before the pages arrive",
-        "Lookup cannot run after a check",
-        "Memory drafts are always grounded"
+        "The answer is fluent enough to establish its policy claim",
+        "Its claim exists before retrieved evidence can support it",
+        "Retrieval works only when the user names a source"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "Fluency cannot establish whether a policy claim is supported.",
+        "The draft can preserve an unsupported claim after evidence arrives.",
+        "The system can retrieve relevant sources without a named document."
+      ],
+      "misconceptions": [
+        "plausibility-is-support",
+        null,
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "agentic-rag.d1.q5",
@@ -361,21 +412,33 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO reasons to run a second lookup.",
-      "explanation": "A needed page is missing, or the draft left the pages. Curiosity is not a reason.",
-      "hint1": "Gap or wander?",
-      "hint2": "A real gap.",
-      "reveal": "Missing page, or an ungrounded draft.",
-      "xpBase": 12,
+      "prompt": "Choose TWO reasons for another retrieval call.",
+      "explanation": "Search again when a required source or claim remains unsupported.",
+      "hint1": "Which conditions show an evidence gap?",
+      "hint2": "Look for a missing source or unsupported draft claim.",
+      "reveal": "Retrieve again when needed evidence is missing or a claim lacks support.",
+      "xpBase": 10,
       "choices": [
-        "The needed page never arrived",
-        "The draft left the pages",
-        "The loop should always look five times",
-        "The user likes a longer wait"
+        "A required policy source is missing",
+        "The draft states a claim absent from retrieved evidence",
+        "Every answer should use a fixed number of searches",
+        "More documents would make the answer look thorough"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "A missing source leaves a required answer fact unsupported.",
+        "A claim without retrieved support identifies a concrete evidence gap.",
+        "A fixed call count ignores whether the evidence is already sufficient.",
+        "More context can add unrelated information without resolving a gap."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "topk-fixes-faithfulness",
+        "more-context-better"
       ]
     },
     {
@@ -384,17 +447,17 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put a tool loop in order.",
-      "explanation": "Look up, write from those pages, check for a gap, look again only if needed.",
-      "hint1": "What comes first?",
-      "hint2": "The first lookup.",
-      "reveal": "Look \u2192 write \u2192 check \u2192 look again if needed.",
-      "xpBase": 14,
+      "prompt": "Order a basic retrieval and evidence check.",
+      "explanation": "Retrieve evidence, draft from it, check support, then search a gap.",
+      "hint1": "Which action must happen before the draft?",
+      "hint2": "Retrieval returns the evidence used in the draft.",
+      "reveal": "Retrieve, draft, check support, then target any missing evidence.",
+      "xpBase": 10,
       "steps": [
-        "Look again only if a gap remains",
-        "Look up pages",
-        "Check whether the pages hold the write",
-        "Write from those pages"
+        "Search again only if a check finds a gap",
+        "Retrieve the source evidence",
+        "Check whether evidence supports the draft",
+        "Draft from the retrieved source"
       ],
       "correctOrder": [
         1,
@@ -409,24 +472,24 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the miss to the loop step.",
-      "explanation": "No look, no check, extra looks.",
-      "hint1": "Which step failed?",
-      "hint2": "Look, check, or stop.",
-      "reveal": "Look first. Check. Stop when it holds.",
-      "xpBase": 12,
+      "prompt": "Match each retrieval miss to the step it skipped.",
+      "explanation": "A supported draft needs retrieval, checking, and a targeted follow-up.",
+      "hint1": "Which action failed in each example?",
+      "hint2": "Separate the missing first search from the missing evidence check.",
+      "reveal": "Retrieve before drafting, check support, and search only for a gap.",
+      "xpBase": 10,
       "pairs": [
         {
-          "left": "Wrote from memory first",
-          "right": "Skipped the first look"
+          "left": "Drafted from memory first",
+          "right": "Skipped initial retrieval"
         },
         {
-          "left": "Shipped a miss with no check",
-          "right": "Skipped the check"
+          "left": "Sent an unsupported claim",
+          "right": "Skipped evidence check"
         },
         {
-          "left": "Looked five times after a pass",
-          "right": "Failed to stop"
+          "left": "Searched after full support",
+          "right": "Added an unnecessary call"
         }
       ]
     },
@@ -436,18 +499,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "One-shot RAG is not a tool loop because\u2026",
-      "explanation": "It looks once and writes. It cannot go back when a gap remains.",
-      "hint1": "Can it look again?",
-      "hint2": "No. One pass only.",
-      "reveal": "A loop can return for the gap.",
-      "xpBase": 12,
+      "prompt": "How does an agentic retrieval loop differ from a single-pass call?",
+      "explanation": "A check can justify another search aimed at a specific evidence gap.",
+      "hint1": "Can the agent respond to a gap it finds?",
+      "hint2": "The evidence check can guide a second retrieval call.",
+      "reveal": "A checked gap can guide another targeted retrieval call.",
+      "xpBase": 10,
       "choices": [
-        "It cannot return for a missing page",
-        "It never retrieves",
-        "It always looks twice"
+        "It runs a second search for every question",
+        "A citation by itself proves the answer has support",
+        "It can target another search after finding a gap"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "A second call should address an observed gap, not run by default.",
+        "A citation does not prove that its source supports the claim.",
+        "The check provides a reason and target for another retrieval call."
+      ],
+      "misconceptions": [
+        "topk-fixes-faithfulness",
+        "citation-proves-support",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d1.q9",
@@ -455,18 +528,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "55% and 60% on the bars are\u2026",
-      "explanation": "The bot right now. A better loop moves them. They are not your grade.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s starting scores.",
-      "reveal": "Starting find and stick \u2014 the bot now.",
-      "xpBase": 12,
+      "prompt": "The two starting percentage bars describe…",
+      "explanation": "They describe the bot’s current evidence results, not your grade.",
+      "hint1": "Whose current retrieval results do they describe?",
+      "hint2": "They describe the bot before you change its path.",
+      "reveal": "The bars show the bot’s starting evidence results, not your grade.",
+      "xpBase": 10,
       "choices": [
-        "Starting scores for the bot, not your grade",
-        "A hire-bar you must clear to finish",
-        "Proof the loop is already done"
+        "A required score for clearing this level",
+        "The bot’s current evidence results before your change",
+        "Proof that the retrieval loop has finished"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "The percentages are starting values rather than a player threshold.",
+        "They describe the current bot and can move after your choice.",
+        "Starting values do not show whether a later evidence check passed."
+      ],
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        null,
+        "tool-use-replaces-eval"
+      ]
     },
     {
       "id": "agentic-rag.d1.q10",
@@ -474,34 +557,44 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Tool loops means\u2026",
-      "explanation": "The writer can look again after a check, instead of shipping the first miss.",
-      "hint1": "What is new?",
-      "hint2": "A second look after a check.",
-      "reveal": "Look, write, check, maybe look again.",
+      "prompt": "What makes a second retrieval call part of a useful tool loop?",
+      "explanation": "The check finds a gap, and the next query targets it.",
+      "hint1": "What should justify the second retrieval call?",
+      "hint2": "The first result leaves a needed claim unsupported.",
+      "reveal": "Check for a gap, then target it with another search.",
       "xpBase": 10,
       "choices": [
-        "Look again after a check when a gap remains",
-        "Always retrieve twenty times",
-        "Replace lookup with a longer window"
+        "A check finds a gap that the next query can target",
+        "The agent repeats each query on a fixed schedule",
+        "A longer prompt can replace retrieving source evidence"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "An observed gap gives the next retrieval call a clear purpose.",
+        "A fixed retry can repeat a miss without changing its target.",
+        "Instructions cannot supply current evidence from the source documents."
+      ],
+      "misconceptions": [
+        null,
+        "topk-fixes-faithfulness",
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "agentic-rag.d2.s1",
       "worldId": "agentic-rag",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The bot calls lookup twice with the same vague string.",
-      "situation": "The ask is who owned the studio that shipped the console. Both grabs return the console page. The owner page never arrives.",
+      "prompt": "A broad refund search misses an exception, and the agent repeats it.",
+      "situation": "The customer asks whether a purchase made 45 days ago qualifies for a refund. Retrieval returns the general policy, but not the exception. The agent should specify the missing evidence before another call.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Calls",
-        "inputText": "Two lookups, both the same vague string."
+        "inputLabel": "Search result",
+        "inputText": "General refund policy returned; exception missing."
       },
       "options": [
         {
-          "label": "Plan the next look: first the studio name, then the owner",
+          "label": "Name the missing exception, then run that targeted search",
           "metrics": {
             "recallAtK": 0.18,
             "faithfulness": 0.14,
@@ -512,19 +605,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Next look",
-                "text": "The studio name."
+                "label": "Plan",
+                "text": "Find the 45-day purchase exception."
               },
               {
-                "label": "Then",
-                "text": "The owner of that studio."
+                "label": "Action",
+                "text": "Run a query for that exception."
               }
             ],
-            "consequence": "The second call is a different string, written before it runs."
-          }
+            "consequence": "The next call has a defined evidence target."
+          },
+          "why": "The plan identifies the missing evidence and the action that can find it."
         },
         {
-          "label": "Repeat the same string; a loop will get lucky",
+          "label": "Repeat the broad refund query and expect different results",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": -0.12,
@@ -535,19 +629,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "String",
-                "text": "The same vague string, again."
+                "label": "Plan",
+                "text": "No new evidence target."
               },
               {
-                "label": "Plan",
-                "text": "Luck."
+                "label": "Action",
+                "text": "Repeat the broad query."
               }
             ],
-            "consequence": "The second call searches the same words as the first."
-          }
+            "consequence": "Retrieval may return the same general policy again."
+          },
+          "why": "The same vague query gives no new reason to expect the exception.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Skip the plan and write from the console page",
+          "label": "Write a plan but answer before calling retrieval",
           "metrics": {
             "recallAtK": -0.08,
             "faithfulness": -0.16,
@@ -559,38 +655,40 @@
             "lines": [
               {
                 "label": "Plan",
-                "text": "Skipped."
+                "text": "Exception search is written down."
               },
               {
-                "label": "Write",
-                "text": "From the console page."
+                "label": "Action",
+                "text": "No retrieval call runs."
               }
             ],
-            "consequence": "The write uses the console page instead of a planned look."
-          }
+            "consequence": "The exception remains absent from the answer evidence."
+          },
+          "why": "A written plan cannot return evidence until its search runs.",
+          "misconception": "plan-is-action"
         }
       ],
-      "explanation": "Plan the next look before you call it. A repeated vague string is not a plan.",
-      "hint1": "Same string twice?",
-      "hint2": "Yes. Plan the next look.",
-      "reveal": "Name hop 1, then hop 2. Then call.",
-      "xpBase": 20
+      "explanation": "Plan then act names the missing evidence before running its search.",
+      "hint1": "What evidence did the first search fail to find?",
+      "hint2": "Name the exception, then target it with a query.",
+      "reveal": "Specify the missing exception and run a targeted retrieval.",
+      "xpBase": 18
     },
     {
       "id": "agentic-rag.d2.s2",
       "worldId": "agentic-rag",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The bot plans three lookups, then calls none of them and writes.",
-      "situation": "The plan looks careful. The write still comes from memory. The loop never ran.",
+      "prompt": "The agent writes a search plan but drafts an answer without running it.",
+      "situation": "The planned query targets a return exception, but retrieval never runs. The draft still relies on memory and has no source for the exception.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Plan",
-        "inputText": "Three lookups written. None of them called."
+        "inputLabel": "Planned query",
+        "inputText": "Find the return exception; no retrieval call ran."
       },
       "options": [
         {
-          "label": "Act on the plan: run hop 1, then hop 2, then write",
+          "label": "Run the planned search, inspect it, then draft",
           "metrics": {
             "recallAtK": 0.16,
             "faithfulness": 0.16,
@@ -601,23 +699,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Hop 1",
-                "text": "Run."
+                "label": "Action",
+                "text": "Run the query for the return exception."
               },
               {
-                "label": "Hop 2",
-                "text": "Run."
-              },
-              {
-                "label": "Write",
-                "text": "After those looks."
+                "label": "Review",
+                "text": "Inspect the returned source before drafting."
               }
             ],
-            "consequence": "The written looks actually run before the write."
-          }
+            "consequence": "The draft can use evidence from the planned search."
+          },
+          "why": "Only the executed search can return evidence for the answer."
         },
         {
-          "label": "Keep the written plan as the answer",
+          "label": "Treat the written plan as completed retrieval work",
           "metrics": {
             "recallAtK": -0.1,
             "faithfulness": -0.18,
@@ -629,18 +724,20 @@
             "lines": [
               {
                 "label": "Plan",
-                "text": "Kept as the answer."
+                "text": "The query is written down."
               },
               {
-                "label": "Tools",
-                "text": "None called."
+                "label": "Result",
+                "text": "No source has been retrieved."
               }
             ],
-            "consequence": "The user gets the plan, and no page from a look."
-          }
+            "consequence": "The exception remains unsupported in the draft."
+          },
+          "why": "A plan records an action but does not execute or return it.",
+          "misconception": "plan-is-action"
         },
         {
-          "label": "Call ten extra tools not on the plan",
+          "label": "Run several unrelated searches before reviewing the plan",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": -0.1,
@@ -651,39 +748,41 @@
           "evidence": {
             "lines": [
               {
-                "label": "Tools",
-                "text": "Ten calls that are not on the plan."
+                "label": "Searches",
+                "text": "Several unrelated topics are queried."
               },
               {
-                "label": "Plan",
-                "text": "Unused."
+                "label": "Review",
+                "text": "The planned exception query remains unrun."
               }
             ],
-            "consequence": "The extra calls are not the looks the plan named."
-          }
+            "consequence": "More calls do not provide the missing policy evidence."
+          },
+          "why": "Unrelated calls add work without addressing the identified exception.",
+          "misconception": "topk-fixes-faithfulness"
         }
       ],
-      "explanation": "A plan that never calls a tool is theater. Plan, then act.",
-      "hint1": "Did any lookup run?",
-      "hint2": "No. The plan stayed on paper.",
-      "reveal": "Run the planned looks. Then write.",
-      "xpBase": 20
+      "explanation": "Plan then act requires the agent to run the planned retrieval call.",
+      "hint1": "Did the planned query return any evidence?",
+      "hint2": "The agent must run the query before drafting.",
+      "reveal": "Run the planned search, inspect its result, then draft.",
+      "xpBase": 18
     },
     {
       "id": "agentic-rag.d2.s3",
       "worldId": "agentic-rag",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Mid-loop the bot invents a new tool call that was not in the plan.",
-      "situation": "Hop 1 found the studio. Hop 2 should be the owner. The bot instead searches weather. The owner never arrives.",
+      "prompt": "The agent abandons its planned exception search for a broad query.",
+      "situation": "The first result is a general refund policy. The next planned call should find its exception, but the agent searches for general refund information instead.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Mid-loop",
-        "inputText": "A new tool call that was not in the plan."
+        "inputLabel": "Next planned search",
+        "inputText": "Find the exception to the general refund policy."
       },
       "options": [
         {
-          "label": "Stay on the plan: look up the owner next",
+          "label": "Run the planned search for the missing exception",
           "metrics": {
             "recallAtK": 0.14,
             "faithfulness": 0.12,
@@ -695,18 +794,19 @@
             "lines": [
               {
                 "label": "Plan",
-                "text": "The next look is the owner."
+                "text": "Find the exception to the general rule."
               },
               {
-                "label": "Call",
-                "text": "That look, not a new one."
+                "label": "Action",
+                "text": "Run that targeted retrieval."
               }
             ],
-            "consequence": "The loop stays on the look it already named."
-          }
+            "consequence": "The next result can resolve the named policy gap."
+          },
+          "why": "The planned query directly targets the evidence the first result lacks."
         },
         {
-          "label": "Follow the new curiosity; the plan was only a sketch",
+          "label": "Add a broad refund search before the targeted query",
           "metrics": {
             "recallAtK": -0.06,
             "faithfulness": -0.14,
@@ -717,46 +817,50 @@
           "evidence": {
             "lines": [
               {
-                "label": "Call",
-                "text": "The new curiosity."
+                "label": "Plan",
+                "text": "The exception is already named."
               },
               {
-                "label": "Plan",
-                "text": "Left as a sketch."
+                "label": "Action",
+                "text": "Search broad topics first."
               }
             ],
-            "consequence": "The loop follows a call the plan never named."
-          }
+            "consequence": "The missing exception still has no targeted search."
+          },
+          "why": "A broader call adds results without improving the stated target.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Stop the loop and invent the owner",
+          "label": "Draft an exception from the general policy alone",
           "metrics": {
             "recallAtK": -0.08,
             "faithfulness": -0.2,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Loop",
-                "text": "Stopped."
+                "label": "Source",
+                "text": "Only the general refund rule arrived."
               },
               {
-                "label": "Owner",
-                "text": "Invented."
+                "label": "Draft",
+                "text": "An exception is inferred without evidence."
               }
             ],
-            "consequence": "The owner is written with no look."
-          }
+            "consequence": "The answer states a policy the source does not contain."
+          },
+          "why": "The general rule does not establish the missing exception.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "The plan is the next look. Do not wander to an unrelated tool.",
-      "hint1": "Was weather on the plan?",
-      "hint2": "No. The owner was.",
-      "reveal": "Act the next planned look.",
-      "xpBase": 20
+      "explanation": "The next search should follow the evidence gap named in the plan.",
+      "hint1": "Which evidence gap did the result reveal?",
+      "hint2": "Keep the next call aimed at the missing exception.",
+      "reveal": "Run the planned query for the missing exception evidence.",
+      "xpBase": 18
     },
     {
       "id": "agentic-rag.d2.q1",
@@ -764,18 +868,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Plan then act means\u2026",
-      "explanation": "Write the next lookup, then call that lookup. Do not wander, and do not skip the call.",
-      "hint1": "Paper or call?",
-      "hint2": "Write it, then call it.",
-      "reveal": "Name the next look. Then run it.",
-      "xpBase": 10,
+      "prompt": "Plan then act means the agent…",
+      "explanation": "Plan then act names the evidence need and runs its targeted query.",
+      "hint1": "What must follow the written search plan?",
+      "hint2": "The agent has to run the planned retrieval call.",
+      "reveal": "Name the missing evidence, then run the targeted search.",
+      "xpBase": 18,
       "choices": [
-        "Name the next look, then run that look",
-        "Write a plan and ship it as the answer",
-        "Call random tools until something fits"
+        "State the missing evidence, then run a targeted search",
+        "Write a plan and use it as the answer",
+        "Run several broad searches before choosing a target"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The plan specifies an action that retrieval then executes.",
+        "A written plan does not return the source needed for an answer.",
+        "Extra broad calls do not identify the evidence gap first."
+      ],
+      "misconceptions": [
+        null,
+        "plan-is-action",
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "agentic-rag.d2.q2",
@@ -783,18 +897,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Two identical vague lookups in a row usually fail because\u2026",
-      "explanation": "Hop 2 needs a new string from hop 1. Repeating hop 1 is not a plan.",
-      "hint1": "New string or same string?",
-      "hint2": "A new string from hop 1.",
-      "reveal": "Use what hop 1 found.",
-      "xpBase": 12,
+      "prompt": "Why is repeating a broad query unlikely to find a missed exception?",
+      "explanation": "The repeated query still does not target the evidence that is missing.",
+      "hint1": "Did the agent change what evidence its query seeks?",
+      "hint2": "A repeated broad query leaves the exception unnamed.",
+      "reveal": "Target the missing exception instead of repeating a broad query.",
+      "xpBase": 18,
       "choices": [
-        "Hop 2 needs a new string from hop 1",
-        "Vague strings always find owners",
-        "Plans forbid a second lookup"
+        "A broad query cannot retrieve policy information",
+        "Repeated calls guarantee the same response time",
+        "The query still does not target the missing evidence"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "Broad queries can retrieve policy sources when they match the query.",
+        "Response time does not explain why the exception remains missing.",
+        "The query needs to name the evidence the first result omitted."
+      ],
+      "misconceptions": [
+        "dense-matches-exact-codes",
+        "hybrid-parallel-is-free",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d2.q3",
@@ -802,18 +926,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A careful plan that never calls a tool is\u2026",
-      "explanation": "Theater. The pages never arrive. Act the plan.",
-      "hint1": "Did lookup run?",
-      "hint2": "No. Act the plan.",
-      "reveal": "Plans without calls do not retrieve.",
-      "xpBase": 12,
+      "prompt": "A search plan exists, but the planned retrieval never runs. What is true?",
+      "explanation": "The evidence cannot arrive until the agent runs its planned query.",
+      "hint1": "Did retrieval return a source for the planned query?",
+      "hint2": "The plan is recorded, but its action never happened.",
+      "reveal": "Run the query before using its expected evidence in a draft.",
+      "xpBase": 18,
       "choices": [
-        "Theater \u2014 no page arrived",
-        "A finished loop",
-        "Better than a real lookup"
+        "The written plan counts as completed retrieval",
+        "No exception source can arrive until the query runs",
+        "The agent should search the whole corpus before drafting"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "A written plan cannot execute a search or return evidence.",
+        "Only the executed retrieval can return the missing source.",
+        "A targeted call follows the known gap more directly."
+      ],
+      "misconceptions": [
+        "plan-is-action",
+        null,
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "agentic-rag.d2.q4",
@@ -821,18 +955,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Mid-loop curiosity that was not planned\u2026",
-      "explanation": "Steals the next look. Stay on the next planned call.",
-      "hint1": "Follow weather?",
-      "hint2": "No. Stay on the plan.",
-      "reveal": "The next look is the owner, not weather.",
-      "xpBase": 12,
+      "prompt": "Why should the next search stay aimed at the identified evidence gap?",
+      "explanation": "An unrelated result does not address the missing exception.",
+      "hint1": "What did the first result fail to provide?",
+      "hint2": "The next call should target that specific missing evidence.",
+      "reveal": "Keep the planned retrieval focused on the unresolved evidence need.",
+      "xpBase": 18,
       "choices": [
-        "Steals the next planned look",
-        "Is required so the loop feels alive",
-        "Replaces the need for hop 1"
+        "A broad extra call supplies better evidence by volume",
+        "Any tool call is enough once an agent starts searching",
+        "A targeted query addresses the exception that remains missing"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "More results do not ensure the missing exception is retrieved.",
+        "A tool call must return relevant evidence for its goal.",
+        "The query follows the gap found in the first result."
+      ],
+      "misconceptions": [
+        "topk-fixes-faithfulness",
+        "tool-use-replaces-eval",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d2.q5",
@@ -840,21 +984,33 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO parts of plan then act.",
-      "explanation": "Name the next look, then run it. Shipping the plan is not acting.",
-      "hint1": "Name and run?",
-      "hint2": "Yes. Both.",
-      "reveal": "Write the call. Then make the call.",
-      "xpBase": 12,
+      "prompt": "Choose TWO actions that complete plan then act.",
+      "explanation": "Plan then act specifies the next retrieval and then executes it.",
+      "hint1": "Which two steps connect a plan to evidence?",
+      "hint2": "Name the query, then run it.",
+      "reveal": "Specify the targeted query and execute that retrieval call.",
+      "xpBase": 18,
       "choices": [
-        "Name the next lookup",
-        "Run that lookup",
-        "Ship the plan as the answer",
-        "Call every tool you have"
+        "Name the evidence the next query should find",
+        "Run the query that targets that evidence",
+        "Treat the written plan as the returned source",
+        "Run every available search before reviewing results"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "The plan defines a specific evidence target for the next call.",
+        "Executing the query is what returns evidence for inspection.",
+        "A plan records intent but does not produce retrieved evidence.",
+        "Unrelated calls do not improve the plan’s identified target."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "plan-is-action",
+        "topk-fixes-faithfulness"
       ]
     },
     {
@@ -863,17 +1019,17 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Plan a two-look ask.",
-      "explanation": "Read the ask, name hop 1, name hop 2 from hop 1, then run them.",
-      "hint1": "What is named first?",
-      "hint2": "Name hop 1 first.",
-      "reveal": "Ask \u2192 name hop 1 \u2192 name hop 2 \u2192 run.",
-      "xpBase": 14,
+      "prompt": "Order a targeted plan then act search.",
+      "explanation": "Identify the gap, write the query, run it, then inspect its result.",
+      "hint1": "What does the first result reveal?",
+      "hint2": "Name the missing evidence before writing the query.",
+      "reveal": "Identify the gap, target it in a query, and run the search.",
+      "xpBase": 18,
       "steps": [
-        "Run hop 1, then hop 2",
-        "Read the ask",
-        "Name hop 2 from what hop 1 must find",
-        "Name hop 1"
+        "Run the targeted retrieval call",
+        "Inspect the request and current evidence",
+        "Write a query for the missing evidence",
+        "State which evidence is still missing"
       ],
       "correctOrder": [
         1,
@@ -888,24 +1044,24 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the miss to the plan failure.",
-      "explanation": "Same string, no call, wander.",
-      "hint1": "What broke?",
-      "hint2": "Repeat, theater, or wander.",
-      "reveal": "New string. Actual call. Stay on plan.",
-      "xpBase": 12,
+      "prompt": "Match each search behavior to its plan then act failure.",
+      "explanation": "A useful plan targets a gap and the agent executes it.",
+      "hint1": "Did the agent identify a target and run it?",
+      "hint2": "Distinguish a repeated query from an unexecuted plan.",
+      "reveal": "Target the gap, execute the query, and avoid unrelated calls.",
+      "xpBase": 18,
       "pairs": [
         {
-          "left": "Same vague string twice",
-          "right": "Hop 2 was not planned"
+          "left": "Repeated the broad query",
+          "right": "Ignored the named evidence gap"
         },
         {
-          "left": "Plan written, no lookup",
-          "right": "Never acted"
+          "left": "Wrote a query but ran none",
+          "right": "Planned without acting"
         },
         {
-          "left": "Weather search mid-loop",
-          "right": "Wandered off plan"
+          "left": "Searched an unrelated topic",
+          "right": "Left the plan’s target"
         }
       ]
     },
@@ -915,18 +1071,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The next lookup string should come from\u2026",
-      "explanation": "What hop 1 must find, not from a new guess.",
-      "hint1": "Where does hop 2\u2019s string come from?",
-      "hint2": "Hop 1\u2019s result.",
-      "reveal": "Use the name hop 1 returned.",
-      "xpBase": 12,
+      "prompt": "The next retrieval query should use…",
+      "explanation": "A useful query names the evidence still missing after the first search.",
+      "hint1": "What did the first retrieval fail to return?",
+      "hint2": "Build the next query around that specific gap.",
+      "reveal": "Use the unresolved evidence need to form the next query.",
+      "xpBase": 18,
       "choices": [
-        "What hop 1 found",
-        "A random synonym of the original ask",
-        "The weather page"
+        "A random variation of the original wording",
+        "The evidence gap identified in the first result",
+        "An unrelated query with a larger result count"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "Changing wording without a target may repeat the same miss.",
+        "The query should seek the evidence the first result lacked.",
+        "A larger unrelated result set does not address the named gap."
+      ],
+      "misconceptions": [
+        "topk-fixes-faithfulness",
+        null,
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "agentic-rag.d2.q9",
@@ -934,18 +1100,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Plan then act is still a tool loop because\u2026",
-      "explanation": "You still look, write, and check. The plan only chooses the next look.",
-      "hint1": "Did the loop go away?",
-      "hint2": "No. The plan steers it.",
-      "reveal": "Plan steers the same loop.",
-      "xpBase": 12,
+      "prompt": "Plan then act remains a tool loop because…",
+      "explanation": "The agent runs retrieval and checks its result after planning.",
+      "hint1": "Does planning replace retrieval and evidence review?",
+      "hint2": "The plan selects the query; the agent still runs it.",
+      "reveal": "The agent executes the planned retrieval and inspects its evidence.",
+      "xpBase": 18,
       "choices": [
-        "The plan only chooses the next look",
-        "Plans replace lookup",
-        "Checks are illegal after a plan"
+        "The plan itself contains every required source",
+        "The agent still retrieves and inspects the returned evidence",
+        "A check cannot follow a planned retrieval call"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "A plan describes a search; it does not contain source documents.",
+        "The retrieval call runs, then the agent can review its result.",
+        "Inspecting the result is how the agent learns whether the gap remains."
+      ],
+      "misconceptions": [
+        "plan-is-action",
+        null,
+        "tool-use-replaces-eval"
+      ]
     },
     {
       "id": "agentic-rag.d2.q10",
@@ -953,18 +1129,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "If hop 1 fails, a good plan\u2026",
-      "explanation": "Stops or restates hop 1. It does not invent hop 2\u2019s answer.",
-      "hint1": "Invent hop 2?",
-      "hint2": "No. Fix hop 1 first.",
-      "reveal": "No name, no second look.",
-      "xpBase": 12,
+      "prompt": "The first search misses the exception. What should the next plan do?",
+      "explanation": "Revise the query to target the exception before drafting its answer.",
+      "hint1": "Did the first query identify the needed exception?",
+      "hint2": "Make the missing exception the next retrieval target.",
+      "reveal": "Target the missing exception with a revised retrieval query.",
+      "xpBase": 18,
       "choices": [
-        "Stops or restates hop 1",
-        "Invent hop 2 from memory",
-        "Skips to a final write"
+        "Write the exception from memory",
+        "Repeat the same broad query unchanged",
+        "Revise the query to target the missing exception"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "Memory does not provide the missing policy evidence.",
+        "An unchanged broad query has no new target for retrieval.",
+        "The revised query names what the first result did not return."
+      ],
+      "misconceptions": [
+        "plausibility-is-support",
+        "topk-fixes-faithfulness",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d2.q11",
@@ -972,11 +1158,11 @@
       "depth": 2,
       "kind": "quiz",
       "format": "stages",
-      "prompt": "A checking agent can retrieve twice. Order this loop.",
-      "explanation": "Agentic RAG is retrieve, draft, check, retrieve the gap, rewrite. It is a loop, not a single pass.",
-      "hint1": "What sits between the two retrieves?",
-      "hint2": "A draft and a check.",
-      "reveal": "Retrieve, generate, check, retrieve again, generate final.",
+      "prompt": "Arrange a second targeted retrieval cycle after a support check.",
+      "explanation": "After the check finds a gap, run the planned search and draft again.",
+      "hint1": "What should the agent inspect before its next call?",
+      "hint2": "Check the draft, then retrieve the missing support.",
+      "reveal": "Retrieve, draft, check support, target the gap, and draft again.",
       "xpBase": 18,
       "steps": [
         "retrieve",
@@ -994,16 +1180,16 @@
       "worldId": "agentic-rag",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The ask needs the studio, then the owner. One grab cannot do both.",
-      "situation": "Recall@k on a single grab looks fine for the console page. Faithfulness dies because the owner never arrived. Hop 2 depends on hop 1.",
+      "prompt": "The answer needs a studio name, then the owner of that studio.",
+      "situation": "Retrieval finds the console’s product document, but it does not name the studio or its owner. The owner search depends on first finding the studio name.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Ask",
-        "inputText": "The studio, then the owner. One grab cannot do both."
+        "inputLabel": "Dependent search",
+        "inputText": "Find studio name first; owner query needs that name."
       },
       "options": [
         {
-          "label": "Hop 1: studio name. Hop 2: owner of that studio. Then write",
+          "label": "Find the studio name, then search for its owner",
           "metrics": {
             "recallAtK": 0.16,
             "faithfulness": 0.18,
@@ -1014,23 +1200,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Hop 1",
-                "text": "The studio name."
+                "label": "First search",
+                "text": "Retrieve the studio named by the console document."
               },
               {
-                "label": "Hop 2",
-                "text": "The owner of that studio."
-              },
-              {
-                "label": "Write",
-                "text": "After both pages arrive."
+                "label": "Second search",
+                "text": "Query for that studio’s owner."
               }
             ],
-            "consequence": "The second look uses the name the first look returned."
-          }
+            "consequence": "Both required sources can support the final answer."
+          },
+          "why": "The first result supplies the studio name required by the second query."
         },
         {
-          "label": "One grab for the whole ask so wait stays low",
+          "label": "Use one search to retrieve both unknown entities",
           "metrics": {
             "recallAtK": -0.08,
             "faithfulness": -0.16,
@@ -1041,62 +1224,62 @@
           "evidence": {
             "lines": [
               {
-                "label": "Grab",
-                "text": "One, for the whole ask."
+                "label": "Query",
+                "text": "Ask for studio and owner together."
               },
               {
-                "label": "Hop 2",
-                "text": "Never written."
+                "label": "Result",
+                "text": "The query lacks the studio name."
               }
             ],
-            "consequence": "One grab never gets a name to look up next."
-          }
+            "consequence": "The second entity remains difficult to retrieve precisely."
+          },
+          "why": "The owner query lacks the studio name until the first result arrives.",
+          "misconception": "single-hop-suffices-for-dependent-query"
         },
         {
-          "label": "Average Recall@k and Faithfulness so the missing hop disappears",
+          "label": "Search for the console maker and treat it as the studio owner",
           "metrics": {
             "recallAtK": -0.04,
             "faithfulness": -0.08,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "latencyMs": 60,
+            "costUsdPer1k": 0.2
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Scores",
-                "text": "Recall@k and Faithfulness averaged."
-              },
-              {
-                "label": "Missing hop",
-                "text": "Hidden."
+                "label": "Maker source",
+                "text": "Names a console manufacturer, not the studio owner."
               }
             ],
-            "consequence": "The average hides a hop that never ran."
-          }
+            "consequence": "The ownership claim has no source tying the maker to the studio."
+          },
+          "why": "A console manufacturer is not necessarily the owner of the studio that built it.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "Multi-hop means hop 2 needs a fact hop 1 must find. One grab cannot replace that chain.",
-      "hint1": "Can one grab finish it?",
-      "hint2": "No. Hop 2 needs hop 1.",
-      "reveal": "Two looks. Second uses the first.",
-      "xpBase": 20
+      "explanation": "A multi-hop question needs an earlier retrieved fact to form its later query.",
+      "hint1": "What entity must retrieval find before searching for its owner?",
+      "hint2": "Find the studio name first, then search for its owner.",
+      "reveal": "Use the first result to form the owner search query.",
+      "xpBase": 26
     },
     {
       "id": "agentic-rag.d3.s2",
       "worldId": "agentic-rag",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Hop 1 found the studio. Hop 2 used the original ask instead of that name.",
-      "situation": "The second grab still returns console pages. The owner page is in the index under the studio name.",
+      "prompt": "Hop one finds the studio, but hop two repeats the original query.",
+      "situation": "The first result names Northline Studio. The owner source is indexed under that name, but the second search still asks only about the console.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Hops",
-        "inputText": "Hop 1 found the studio. Hop 2 reused the original ask."
+        "inputLabel": "First search result",
+        "inputText": "Northline Studio is named as the console developer."
       },
       "options": [
         {
-          "label": "Rewrite hop 2 using the studio name hop 1 just found",
+          "label": "Search for the owner of Northline Studio",
           "metrics": {
             "recallAtK": 0.14,
             "faithfulness": 0.16,
@@ -1107,19 +1290,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Hop 2",
-                "text": "Rewritten with the studio name hop 1 found."
+                "label": "First result",
+                "text": "Northline Studio."
               },
               {
-                "label": "Lookup",
-                "text": "That name."
+                "label": "Second query",
+                "text": "Find that studio’s owner."
               }
             ],
-            "consequence": "The second string is the entity the first hop returned."
-          }
+            "consequence": "Retrieval can target the source that names the owner."
+          },
+          "why": "The first result supplies the exact entity needed for the owner query."
         },
         {
-          "label": "Repeat the original ask; multi-hop will sort itself out",
+          "label": "Repeat the console query and expect the owner result",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": -0.12,
@@ -1130,64 +1314,68 @@
           "evidence": {
             "lines": [
               {
-                "label": "Hop 2",
-                "text": "The original ask again."
+                "label": "First result",
+                "text": "Northline Studio."
               },
               {
-                "label": "Chain",
-                "text": "Still one hop."
+                "label": "Second query",
+                "text": "Ask about the console again."
               }
             ],
-            "consequence": "Hop 2 searches the original words and never uses the studio name."
-          }
+            "consequence": "The owner source may remain outside the returned results."
+          },
+          "why": "The repeated query still omits the studio name found earlier.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Stop and invent the owner so the chain ends",
+          "label": "Infer the owner from the studio’s product description",
           "metrics": {
             "recallAtK": -0.06,
             "faithfulness": -0.2,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Stop",
-                "text": "Before hop 2."
+                "label": "First result",
+                "text": "Studio name only."
               },
               {
-                "label": "Owner",
-                "text": "Invented."
+                "label": "Answer draft",
+                "text": "Owner inferred without its source."
               }
             ],
-            "consequence": "The chain ends on an owner no hop retrieved."
-          }
+            "consequence": "The answer invents a relationship the result does not state."
+          },
+          "why": "A product description does not establish who owns its studio.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "Hop 2\u2019s string is the entity hop 1 returned. Reusing the original ask is still one hop.",
-      "hint1": "What string should hop 2 use?",
-      "hint2": "The studio name from hop 1.",
-      "reveal": "Use the entity. Not the original ask.",
-      "xpBase": 20
+      "explanation": "The later query must use the entity returned by the earlier search.",
+      "hint1": "What name did the first search return?",
+      "hint2": "Use Northline Studio in the owner query.",
+      "reveal": "Build the second query from the studio name retrieved first.",
+      "xpBase": 26
     },
     {
       "id": "agentic-rag.d3.s3",
       "worldId": "agentic-rag",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Two hops returned two true lines. The write stitched them into a false bundle.",
-      "situation": "Hop 1: Pro has support. Hop 2: Enterprise has a domain. The write said Pro has a domain. Recall@k is fine. Faithfulness should fall.",
+      "prompt": "Two retrieved facts are true, but the answer joins them incorrectly.",
+      "situation": "One source says Pro includes support. Another says Enterprise includes a custom domain. The answer claims Pro includes a custom domain, merging facts about different plans.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Hops",
-        "inputText": "Two true lines. The write bundles them into one false claim."
+        "inputLabel": "Two retrieved facts",
+        "inputText": "Pro includes support; Enterprise includes a custom domain."
       },
       "options": [
         {
-          "label": "Keep each hop on its own plan; do not stitch add-ons",
+          "label": "Keep each claim tied to its own plan source",
           "metrics": {
-            "recallAtK": 0.04,
+            "recallAtK": 0,
             "faithfulness": 0.16,
             "latencyMs": 30,
             "costUsdPer1k": 0.1
@@ -1196,73 +1384,74 @@
           "evidence": {
             "lines": [
               {
-                "label": "Hop 1",
-                "text": "Kept on its own page."
+                "label": "Pro source",
+                "text": "Pro includes support."
               },
               {
-                "label": "Hop 2",
-                "text": "Kept on its own page."
-              },
-              {
-                "label": "Faithfulness",
-                "text": "The stitch does not happen."
+                "label": "Enterprise source",
+                "text": "Enterprise includes a custom domain."
               }
             ],
-            "consequence": "Each hop stays on the page that returned it."
-          }
+            "consequence": "The final answer does not transfer a feature between plans."
+          },
+          "why": "The answer should preserve the product named by each source."
         },
         {
-          "label": "Lower Recall@k because a second hop ran",
+          "label": "Lower Recall@k because the answer merged two claims",
           "metrics": {
-            "recallAtK": -0.12,
+            "recallAtK": 0,
             "faithfulness": 0.04,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Recall@k",
-                "text": "Lowered because a second hop ran."
+                "label": "Retrieved sources",
+                "text": "Both plan documents are present."
               },
               {
-                "label": "Faithfulness",
-                "text": "The stitch is not scored there."
+                "label": "Metric changed",
+                "text": "Coverage is reduced instead of answer support."
               }
             ],
-            "consequence": "The find score moves for a bundle the write made."
-          }
+            "consequence": "The score hides a generation error despite complete retrieval."
+          },
+          "why": "Both sources arrived, so the retrieval coverage did not fail.",
+          "misconception": "recall-faithfulness-confused"
         },
         {
-          "label": "Drop hop 2 so a stitch cannot happen",
+          "label": "Drop the Enterprise source to prevent any combined answer",
           "metrics": {
-            "recallAtK": -0.1,
+            "recallAtK": 0,
             "faithfulness": 0.06,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Hop 2",
-                "text": "Dropped."
+                "label": "Pro source",
+                "text": "Support claim remains."
               },
               {
-                "label": "Stitch",
-                "text": "Cannot happen, and that page is gone."
+                "label": "Enterprise source",
+                "text": "Domain evidence is discarded."
               }
             ],
-            "consequence": "Dropping the second hop removes a true page."
-          }
+            "consequence": "The answer lacks evidence for the domain claim."
+          },
+          "why": "Removing needed evidence leaves the domain question unanswered.",
+          "misconception": "single-hop-suffices-for-dependent-query"
         }
       ],
-      "explanation": "Multi-hop still has to stay on each page. Stitching two true hops can fail Faithfulness.",
-      "hint1": "Find miss or write miss?",
-      "hint2": "Write miss. Both hops arrived.",
-      "reveal": "Keep add-ons on their own hops.",
-      "xpBase": 20
+      "explanation": "Faithfulness can fail even when both required retrieval results arrive.",
+      "hint1": "Which plan does each retrieved source describe?",
+      "hint2": "Keep the support and domain claims attached to their own plans.",
+      "reveal": "Check that every joined claim follows from its own sources.",
+      "xpBase": 26
     },
     {
       "id": "agentic-rag.d3.q1",
@@ -1270,18 +1459,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A multi-hop ask is one where\u2026",
-      "explanation": "Hop 2 needs a fact that hop 1 must find first. One grab cannot see the second entity yet.",
-      "hint1": "Why two looks?",
-      "hint2": "Hop 2 depends on hop 1.",
-      "reveal": "Find the entity, then look it up.",
-      "xpBase": 10,
+      "prompt": "A multi-hop question requires…",
+      "explanation": "A multi-hop query uses a fact retrieved earlier to form a later search.",
+      "hint1": "What must the first retrieval contribute?",
+      "hint2": "It returns the entity that the second query needs.",
+      "reveal": "The later search depends on a fact from the earlier result.",
+      "xpBase": 26,
       "choices": [
-        "Hop 2 needs a fact hop 1 must find",
-        "The user asked two unrelated questions",
-        "Any loop with a check is multi-hop"
+        "A later query needs a fact from an earlier result",
+        "The user asks two unrelated questions at once",
+        "Any retrieval loop with an evidence check"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The first result supplies information needed to form the later query.",
+        "Two unrelated questions do not create a dependent search chain.",
+        "A check-and-retrieve loop is not necessarily multi-hop."
+      ],
+      "misconceptions": [
+        null,
+        "single-hop-suffices-for-dependent-query",
+        "single-hop-suffices-for-dependent-query"
+      ]
     },
     {
       "id": "agentic-rag.d3.q2",
@@ -1289,18 +1488,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Reusing the original ask on hop 2 usually\u2026",
-      "explanation": "Returns the same first-hop pages. The new entity never enters the query.",
-      "hint1": "New entity in the string?",
-      "hint2": "No. It reused the ask.",
-      "reveal": "Put hop 1\u2019s name into hop 2.",
-      "xpBase": 12,
+      "prompt": "After retrieving the studio name, repeating the original console query will…",
+      "explanation": "The unchanged query omits the studio name needed for its owner search.",
+      "hint1": "Does the original query include the newly retrieved studio name?",
+      "hint2": "Use the result to form a query about its owner.",
+      "reveal": "Put the retrieved studio name into the second query.",
+      "xpBase": 26,
       "choices": [
-        "Misses the entity hop 1 already found",
-        "Guarantees the owner page",
-        "Skips the need for hop 1"
+        "Find the owner because the first result is retained automatically",
+        "Miss the studio name needed to find its owner",
+        "Guarantee a different result on its next retrieval"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "A retained result does not make the query target the owner source.",
+        "The original query still omits the entity returned in hop one.",
+        "Repeating a query does not guarantee a new result."
+      ],
+      "misconceptions": [
+        "single-hop-suffices-for-dependent-query",
+        null,
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "agentic-rag.d3.q3",
@@ -1308,18 +1517,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Recall@k can look fine on hop 1 while Faithfulness dies when\u2026",
-      "explanation": "Hop 2 never ran, so the write invents the second fact.",
-      "hint1": "Which hop is missing?",
-      "hint2": "Hop 2 never ran.",
-      "reveal": "First page arrived. Second fact was invented.",
-      "xpBase": 12,
+      "prompt": "Overall Recall@k can fall while the first search succeeds when…",
+      "explanation": "The required owner source is absent, so evidence coverage remains incomplete.",
+      "hint1": "Did retrieval return every source required by the question?",
+      "hint2": "The studio arrived, but its owner source did not.",
+      "reveal": "Recall@k falls when a required source never enters the results.",
+      "xpBase": 26,
       "choices": [
-        "The second needed page never arrived",
-        "The first page was a duplicate",
-        "The suite forgot to name Recall@k"
+        "The two sources use different product names",
+        "The final answer cites only one source after both sources arrived",
+        "The required owner source never arrived"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "Different names do not prove that a required source is missing.",
+        "If both sources arrived, the citation choice is an answer-support issue, not a retrieval miss.",
+        "The question needs the owner source as well as the studio result."
+      ],
+      "misconceptions": [
+        "dense-matches-exact-codes",
+        "recall-faithfulness-confused",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d3.q4",
@@ -1327,18 +1546,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Stitching two true hops into one false claim is\u2026",
-      "explanation": "A Faithfulness miss. Both pages arrived. The write merged them.",
-      "hint1": "Did both hops arrive?",
-      "hint2": "Yes. The merge failed.",
-      "reveal": "Keep each hop\u2019s claim on its page.",
-      "xpBase": 12,
+      "prompt": "Both sources arrive, but the answer assigns Enterprise’s domain feature to Pro. What failed?",
+      "explanation": "Faithfulness fails because the generated claim does not follow from its sources.",
+      "hint1": "Did retrieval miss a needed source, or did the answer merge claims?",
+      "hint2": "Both sources arrived; the answer transferred a feature between plans.",
+      "reveal": "Check whether each generated claim follows from its own sources.",
+      "xpBase": 26,
       "choices": [
-        "A Faithfulness miss on present hops",
-        "A Recall@k miss",
-        "Proof you needed a third hop"
+        "Recall@k, because one source was not retrieved",
+        "Faithfulness: the answer assigned a feature to the wrong plan",
+        "Search quality, because two sources arrived"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "Both plan sources arrived, so retrieval coverage is present.",
+        "The answer assigns a source-supported feature to the wrong plan.",
+        "Two returned sources do not establish that the answer used them correctly."
+      ],
+      "misconceptions": [
+        "recall-faithfulness-confused",
+        null,
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "agentic-rag.d3.q5",
@@ -1346,21 +1575,33 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO marks of a real multi-hop.",
-      "explanation": "Hop 2\u2019s string changes, and it depends on hop 1. Two copies of hop 1 do not count.",
-      "hint1": "Dependence and a new string?",
-      "hint2": "Yes. Both.",
-      "reveal": "New string, and it needs hop 1.",
-      "xpBase": 12,
+      "prompt": "Choose TWO signs of a dependent multi-hop retrieval chain.",
+      "explanation": "The second query uses the first result and cannot precede it.",
+      "hint1": "What relationship connects the first and second searches?",
+      "hint2": "The first result supplies the later query’s entity.",
+      "reveal": "The second search uses a fact that the first search retrieves.",
+      "xpBase": 26,
       "choices": [
-        "Hop 2 uses what hop 1 found",
-        "Hop 2 cannot run before hop 1",
-        "Two identical first grabs",
-        "A longer wait with one grab"
+        "The second query uses an entity found by the first",
+        "The later search waits for the earlier result",
+        "Both searches repeat the original query",
+        "A single search takes longer than two searches"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "The first result provides the entity needed in the later query.",
+        "The dependent query cannot be formed until the earlier result arrives.",
+        "Repeating a query does not make the searches dependent.",
+        "Response time does not define a multi-hop evidence dependency."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "topk-fixes-faithfulness",
+        "single-hop-suffices-for-dependent-query"
       ]
     },
     {
@@ -1369,17 +1610,17 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Answer a studio-then-owner ask.",
-      "explanation": "Read the ask, look up the studio, look up the owner, then write from both pages.",
-      "hint1": "What is hop 1?",
-      "hint2": "The studio.",
-      "reveal": "Ask \u2192 studio \u2192 owner \u2192 write.",
-      "xpBase": 14,
+      "prompt": "Order retrieval for a question about a console’s studio and owner.",
+      "explanation": "Retrieve the studio first, use its name for the owner search, then answer.",
+      "hint1": "Which entity must retrieval find first?",
+      "hint2": "Use the studio name to form the owner query.",
+      "reveal": "Find the studio, search for its owner, then answer from both sources.",
+      "xpBase": 26,
       "steps": [
-        "Write from both pages",
-        "Read the ask",
-        "Look up the owner of that studio",
-        "Look up the studio name"
+        "Answer from both retrieved sources",
+        "Read the question about the console",
+        "Search for the owner of that studio",
+        "Retrieve the studio named by the console source"
       ],
       "correctOrder": [
         1,
@@ -1394,24 +1635,24 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the hop miss to the score.",
-      "explanation": "Missing hop, unused hop, stitch.",
-      "hint1": "Find or stick?",
-      "hint2": "Missing hop hurts find. Stitch hurts stick.",
-      "reveal": "Arrive, then stay on each hop.",
-      "xpBase": 12,
+      "prompt": "Match each multi-hop failure to the affected evidence check.",
+      "explanation": "Missing sources reduce recall; unsupported joins reduce faithfulness.",
+      "hint1": "Did retrieval miss evidence, or did the answer misuse it?",
+      "hint2": "Recall covers evidence retrieval; Faithfulness covers claim support.",
+      "reveal": "Separate a missing source from an unsupported generated claim.",
+      "xpBase": 26,
       "pairs": [
         {
-          "left": "Owner page never retrieved",
-          "right": "Recall@k down"
+          "left": "Owner source never retrieved",
+          "right": "Recall@k falls"
         },
         {
-          "left": "Both hops arrived, write merged them",
-          "right": "Faithfulness down"
+          "left": "Two sources arrived; answer merged plans",
+          "right": "Faithfulness falls"
         },
         {
-          "left": "Hop 2 reused the original ask",
-          "right": "Still a one-hop grab"
+          "left": "Second query omitted the studio name",
+          "right": "Dependent search missed"
         }
       ]
     },
@@ -1421,18 +1662,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "One-shot RAG fails many multi-hop asks because\u2026",
-      "explanation": "The second entity is not in the first query. The owner page never enters the race.",
-      "hint1": "Is the owner in grab 1?",
-      "hint2": "Usually not.",
-      "reveal": "Hop 1 cannot name hop 2 yet.",
-      "xpBase": 12,
+      "prompt": "Why can a single retrieval miss a multi-hop owner question?",
+      "explanation": "The first query cannot name an entity that its result has not revealed.",
+      "hint1": "Does the first query know the studio name yet?",
+      "hint2": "The result must reveal the studio before the owner query.",
+      "reveal": "Retrieve the first entity before searching for its dependent owner.",
+      "xpBase": 26,
       "choices": [
-        "The second entity is not in the first query",
-        "Multi-hop forbids retrieval",
-        "One grab always includes every entity"
+        "The first query does not yet contain the studio name",
+        "A multi-hop question does not require retrieval",
+        "One search returns every related entity in the corpus"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The owner query becomes specific only after the studio is retrieved.",
+        "Multi-hop questions require retrieval for each needed source.",
+        "A broad result set does not guarantee that every entity appears."
+      ],
+      "misconceptions": [
+        null,
+        "single-hop-suffices-for-dependent-query",
+        "more-context-better"
+      ]
     },
     {
       "id": "agentic-rag.d3.q9",
@@ -1440,18 +1691,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "After hop 1 returns a name, hop 2 should\u2026",
-      "explanation": "Search that name. Do not invent the next fact from memory.",
-      "hint1": "Search or invent?",
-      "hint2": "Search the name.",
-      "reveal": "The name is the next query.",
-      "xpBase": 12,
+      "prompt": "Hop one returns Northline Studio. What should the owner search use?",
+      "explanation": "The second query should name the studio found in the first result.",
+      "hint1": "Which entity did retrieval return?",
+      "hint2": "Search for Northline Studio’s owner.",
+      "reveal": "Use the retrieved studio name to target the owner source.",
+      "xpBase": 26,
       "choices": [
-        "Search that name",
-        "Invent the owner from memory",
-        "Repeat hop 1 for coverage"
+        "A guessed owner from model memory",
+        "The original console query without its new entity",
+        "The retrieved name Northline Studio"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "Memory does not establish who owns the studio.",
+        "The original query still does not name the studio.",
+        "The retrieved entity makes the dependent query specific."
+      ],
+      "misconceptions": [
+        "plausibility-is-support",
+        "topk-fixes-faithfulness",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d3.q10",
@@ -1459,36 +1720,46 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Multi hop means\u2026",
-      "explanation": "A later look that cannot be written until an earlier look returns a fact.",
-      "hint1": "Why later?",
-      "hint2": "It needs the earlier fact.",
-      "reveal": "Chain the looks. Do not guess the link.",
-      "xpBase": 10,
+      "prompt": "In multi-hop retrieval, a later search…",
+      "explanation": "The later query uses a fact that an earlier retrieval supplied.",
+      "hint1": "What must be known before the later search?",
+      "hint2": "The earlier result supplies a name or other needed fact.",
+      "reveal": "A later search depends on evidence retrieved in an earlier step.",
+      "xpBase": 26,
       "choices": [
-        "A later look that needs an earlier fact",
-        "Any loop that checks grounding",
-        "Two copies of the same grab"
+        "Can use evidence retrieved earlier to form its query",
+        "Repeats the same query to increase the result count",
+        "Checks any draft without needing an earlier retrieval"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "An earlier result can supply the entity needed for a later query.",
+        "Repeating the same query does not establish a dependency.",
+        "A check alone does not form a multi-hop retrieval chain."
+      ],
+      "misconceptions": [
+        null,
+        "topk-fixes-faithfulness",
+        "single-hop-suffices-for-dependent-query"
+      ]
     },
     {
       "id": "agentic-rag.d4.s1",
       "worldId": "agentic-rag",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The bot has looked six times. The owner page is still missing.",
-      "situation": "Speed starts at 0.9s. Cost starts at $1.00. Each extra look raises both. The pages still cannot support an owner.",
+      "prompt": "The configured cap is six searches; none found the owner source.",
+      "situation": "The bot has a limit of six searches. Six targeted calls found no owner source or new lead for another query. More calls would add wait and cost without new evidence.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Loop",
-        "inputText": "Six looks. The owner page is still missing."
+        "inputLabel": "Search result",
+        "inputText": "Configured cap: six calls. Six targeted searches found no owner source or new lead."
       },
       "options": [
         {
-          "label": "Stop and say the pages do not name an owner",
+          "label": "Stop at the cap and report the owner is unverified",
           "metrics": {
-            "recallAtK": 0.08,
+            "recallAtK": 0,
             "faithfulness": 0.2,
             "latencyMs": 40,
             "costUsdPer1k": 0.1
@@ -1497,21 +1768,22 @@
           "evidence": {
             "lines": [
               {
-                "label": "Stop",
-                "text": "The pages do not name an owner."
+                "label": "Call count",
+                "text": "The configured limit is six."
               },
               {
-                "label": "Exit",
-                "text": "Nothing is invented to end the loop."
+                "label": "Evidence",
+                "text": "No source identifies an owner."
               }
             ],
-            "consequence": "The loop ends on the gap instead of a made-up owner."
-          }
+            "consequence": "The response reports the unresolved evidence gap."
+          },
+          "why": "The limit is reached and retrieval has no source for the owner."
         },
         {
-          "label": "Keep looping until wait hits ten seconds",
+          "label": "Keep searching without a limit until an owner appears",
           "metrics": {
-            "recallAtK": -0.02,
+            "recallAtK": 0,
             "faithfulness": -0.12,
             "latencyMs": 400,
             "costUsdPer1k": 1.6
@@ -1520,25 +1792,23 @@
           "evidence": {
             "lines": [
               {
-                "label": "Loop",
-                "text": "Continues until wait hits ten seconds."
+                "label": "Call count",
+                "text": "No limit is configured."
               },
               {
-                "label": "Wait and bill",
-                "text": "Much higher."
-              },
-              {
-                "label": "Owner",
-                "text": "Still missing."
+                "label": "Search",
+                "text": "Repeat calls after six misses."
               }
             ],
-            "consequence": "Waiting out the clock does not name an owner."
-          }
+            "consequence": "The system can spend more without verifying an owner."
+          },
+          "why": "Unbounded retries can add time and cost without new evidence.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Invent the owner so the loop can end cleanly",
+          "label": "Infer the owner from the studio description",
           "metrics": {
-            "recallAtK": 0.02,
+            "recallAtK": 0,
             "faithfulness": -0.22,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
@@ -1547,41 +1817,43 @@
           "evidence": {
             "lines": [
               {
-                "label": "Owner",
-                "text": "Invented, so the loop can end."
+                "label": "Evidence",
+                "text": "No source names the owner."
               },
               {
-                "label": "Page",
-                "text": "None that names them."
+                "label": "Answer",
+                "text": "An owner is inferred anyway."
               }
             ],
-            "consequence": "A clean ending writes an owner the pages do not hold."
-          }
+            "consequence": "The answer presents an unsupported relationship as fact."
+          },
+          "why": "A description does not establish the missing ownership fact.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "A stop rule ends the loop when pages still cannot help. Do not invent to exit.",
-      "hint1": "Can more looks invent an owner?",
-      "hint2": "No. Stop and say so.",
-      "reveal": "Refuse the claim. Do not wander.",
-      "xpBase": 20
+      "explanation": "A stop rule reports an evidence gap when the call limit is reached.",
+      "hint1": "Did the final search find a source naming the owner?",
+      "hint2": "No source arrived, and the call limit has been reached.",
+      "reveal": "Stop at the limit and report that the owner remains unknown.",
+      "xpBase": 36
     },
     {
       "id": "agentic-rag.d4.s2",
       "worldId": "agentic-rag",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The check already passed on hop 2. The bot schedules hop 3 \u201cfor coverage.\u201d",
-      "situation": "Both needed pages are in the tray. Hop 3 will pull ads. Wait and bill will rise for no new support.",
+      "prompt": "Both required sources support the answer, but another search is queued.",
+      "situation": "The evidence check passed after the second call. A third broad search may return unrelated product documents and increase the bot’s wait and bill without adding support.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Check",
-        "inputText": "Passed on hop 2. Hop 3 is scheduled for coverage."
+        "inputLabel": "Evidence check",
+        "inputText": "Both required sources support the requested claims."
       },
       "options": [
         {
-          "label": "Fire the stop: the check passed, write the answer",
+          "label": "Use the checked evidence and end retrieval now",
           "metrics": {
-            "recallAtK": 0.06,
+            "recallAtK": 0,
             "faithfulness": 0.16,
             "latencyMs": -60,
             "costUsdPer1k": -0.2
@@ -1591,22 +1863,19 @@
             "lines": [
               {
                 "label": "Check",
-                "text": "Passed."
+                "text": "Both required claims have source support."
               },
               {
-                "label": "Stop",
-                "text": "Fired. The write uses hop 2."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Lower."
+                "label": "Action",
+                "text": "Draft from the checked evidence."
               }
             ],
-            "consequence": "The extra coverage hop never runs, so wait and the bill fall."
-          }
+            "consequence": "The supported answer avoids an unnecessary third call."
+          },
+          "why": "The required sources support the answer, so another call has no target."
         },
         {
-          "label": "Run hop 3 so the trace looks thorough",
+          "label": "Run a third search to increase coverage after the check passed",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": -0.1,
@@ -1617,64 +1886,68 @@
           "evidence": {
             "lines": [
               {
-                "label": "Hop 3",
-                "text": "Runs so the trace looks thorough."
+                "label": "Check",
+                "text": "No evidence gap remains."
               },
               {
-                "label": "Wait and bill",
-                "text": "Higher."
+                "label": "Action",
+                "text": "Run another broad search."
               }
             ],
-            "consequence": "The coverage hop adds wait and bill after the check already passed."
-          }
+            "consequence": "The call can add unrelated results without new support."
+          },
+          "why": "The extra call adds latency and cost without a missing claim to address.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Delete hop 2 so the pack is shorter",
+          "label": "Add every nearby product document to the answer context",
           "metrics": {
             "recallAtK": -0.14,
             "faithfulness": -0.08,
             "latencyMs": -20,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Hop 2",
-                "text": "Deleted to shorten the pack."
+                "label": "Sources",
+                "text": "Several neighboring product documents."
               },
               {
-                "label": "Check",
-                "text": "The passing page is gone."
+                "label": "Action",
+                "text": "Include all of them."
               }
             ],
-            "consequence": "Shortening the pack removes the hop the check passed on."
-          }
+            "consequence": "Extra context can confuse which policy supports each claim."
+          },
+          "why": "Unrelated sources can introduce claims about other products.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "Enough support is a stop. Extra hops after a pass add junk and bill.",
-      "hint1": "Did the check pass?",
-      "hint2": "Yes. Stop the loop.",
-      "reveal": "Pass \u2192 write. No bonus hop.",
-      "xpBase": 20
+      "explanation": "A passed evidence check is a clear reason to end retrieval.",
+      "hint1": "Did the check find any claim still missing support?",
+      "hint2": "Both needed sources are present and support the answer.",
+      "reveal": "Write from the checked evidence and end the retrieval loop.",
+      "xpBase": 36
     },
     {
       "id": "agentic-rag.d4.s3",
       "worldId": "agentic-rag",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "There is no max-hop cap. A bad first string loops until the budget dies.",
-      "situation": "Hop 1 keeps missing. The bot restates the same vague ask. Cost climbs. No owner ever arrives.",
+      "prompt": "A vague query repeats without a cap and never finds the owner source.",
+      "situation": "The first search misses. Later calls repeat the same vague query, cost rises, and no returned source names the owner.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Loop",
-        "inputText": "No max-hop cap. A bad first string keeps going."
+        "inputLabel": "Repeated search",
+        "inputText": "Same vague query; no owner source; no call cap."
       },
       "options": [
         {
-          "label": "Cap the hops. After the cap, stop and report the gap",
+          "label": "Set a call cap and report any unresolved owner gap",
           "metrics": {
-            "recallAtK": 0.1,
+            "recallAtK": 0,
             "faithfulness": 0.14,
             "latencyMs": 30,
             "costUsdPer1k": 0.1
@@ -1683,19 +1956,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Cap",
-                "text": "The hops stop."
+                "label": "Limit",
+                "text": "Set a maximum number of calls."
               },
               {
-                "label": "After the cap",
-                "text": "The gap is reported."
+                "label": "Outcome",
+                "text": "Report the missing owner source."
               }
             ],
-            "consequence": "The cap ends the loop and says what is still missing."
-          }
+            "consequence": "The loop cannot spend indefinitely on the same miss."
+          },
+          "why": "The cap bounds repeated work while preserving an honest answer."
         },
         {
-          "label": "Remove the cap so the loop can eventually luck out",
+          "label": "Remove limits so repeated searches eventually find an owner",
           "metrics": {
             "recallAtK": -0.04,
             "faithfulness": -0.12,
@@ -1706,50 +1980,50 @@
           "evidence": {
             "lines": [
               {
-                "label": "Cap",
-                "text": "Removed."
+                "label": "Limit",
+                "text": "No maximum call count."
               },
               {
-                "label": "Loop",
-                "text": "Keeps going, hoping to luck out."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Much higher."
+                "label": "Search",
+                "text": "Repeat the unchanged query."
               }
             ],
-            "consequence": "An open loop spends the wait and the bill on luck."
-          }
+            "consequence": "Wait and cost can grow while the evidence gap remains."
+          },
+          "why": "Repeating a vague query does not guarantee a useful new result.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Disable the check so the loop writes sooner",
+          "label": "Skip evidence checks and infer an owner from context",
           "metrics": {
             "recallAtK": -0.06,
             "faithfulness": -0.18,
             "latencyMs": -10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
                 "label": "Check",
-                "text": "Disabled."
+                "text": "No source supports ownership."
               },
               {
-                "label": "Write",
-                "text": "Sooner, from the bad first string."
+                "label": "Answer",
+                "text": "Infer an owner anyway."
               }
             ],
-            "consequence": "Writing sooner skips the check that would have stopped the loop."
-          }
+            "consequence": "The answer states an unverified relationship."
+          },
+          "why": "Context that omits ownership cannot support an owner claim.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "A hop cap is a stop rule. Luck is not a stop rule.",
-      "hint1": "Unbounded loops?",
-      "hint2": "No. Cap, then report the gap.",
-      "reveal": "Max hops, then stop.",
-      "xpBase": 20
+      "explanation": "A call limit prevents repeated misses from running without end.",
+      "hint1": "Has each repeated query found different supporting evidence?",
+      "hint2": "The same query keeps missing and the call count has no limit.",
+      "reveal": "Set a call cap and report the owner if evidence stays missing.",
+      "xpBase": 36
     },
     {
       "id": "agentic-rag.d4.q1",
@@ -1757,18 +2031,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A stop rule is\u2026",
-      "explanation": "A written reason to end the loop: enough support, a hop cap, or a refuse when pages cannot help.",
-      "hint1": "Why stop?",
-      "hint2": "Pass, cap, or refuse.",
-      "reveal": "Enough, max hops, or cannot help.",
-      "xpBase": 10,
+      "prompt": "A stop rule is…",
+      "explanation": "A stop rule states when enough evidence or a call limit ends retrieval.",
+      "hint1": "What does the rule specify?",
+      "hint2": "It defines when another retrieval call should end.",
+      "reveal": "Stop when support is sufficient, the cap is reached, or no lead remains.",
+      "xpBase": 36,
       "choices": [
-        "A written reason to end the loop",
-        "A vibe that the demo is long enough",
-        "A rule that forbids a second look"
+        "A defined condition for ending retrieval",
+        "A fluent answer that sounds complete",
+        "A policy that prohibits every second search"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The rule gives the loop a clear evidence or call limit.",
+        "Fluency does not show whether the answer has source support.",
+        "A second search can be useful when evidence is missing."
+      ],
+      "misconceptions": [
+        null,
+        "plausibility-is-support",
+        "single-hop-suffices-for-dependent-query"
+      ]
     },
     {
       "id": "agentic-rag.d4.q2",
@@ -1776,18 +2060,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The pages still cannot name an owner after the cap. You\u2026",
-      "explanation": "Stop and say so. Inventing an owner is not a stop.",
-      "hint1": "Invent to exit?",
-      "hint2": "No. Refuse the claim.",
-      "reveal": "Stop. Do not fabricate the hop.",
-      "xpBase": 12,
+      "prompt": "The call cap is reached, and no source names the owner. What should the agent do?",
+      "explanation": "It should stop and report that the available sources do not identify an owner.",
+      "hint1": "Did the search find support before reaching its cap?",
+      "hint2": "No source names the owner after the allowed calls.",
+      "reveal": "Report the unresolved owner claim instead of inventing it.",
+      "xpBase": 36,
       "choices": [
-        "Stop and say the pages do not name an owner",
-        "Invent the owner so the loop ends cleanly",
-        "Remove the cap and continue"
+        "Keep searching after the configured limit",
+        "Infer the owner from a related product source",
+        "Stop and say the sources do not identify the owner"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "Continuing past the limit removes the bound on retrieval work.",
+        "A related source does not establish this studio’s owner.",
+        "The answer should report the evidence gap honestly."
+      ],
+      "misconceptions": [
+        "topk-fixes-faithfulness",
+        "plausibility-is-support",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d4.q3",
@@ -1795,18 +2089,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A passed check means the next action is\u2026",
-      "explanation": "Write. A coverage hop after a pass adds junk.",
-      "hint1": "Bonus hop?",
-      "hint2": "No. Write.",
-      "reveal": "Pass is a stop. Then write.",
-      "xpBase": 12,
+      "prompt": "The evidence check passes on the second search. What is the next action?",
+      "explanation": "The required sources support the answer, so retrieval can end.",
+      "hint1": "Does the checked answer still lack a required source?",
+      "hint2": "The check passed after the second search.",
+      "reveal": "Write from the supported evidence and finish retrieval.",
+      "xpBase": 36,
       "choices": [
-        "Write the answer",
-        "Schedule one more hop for coverage",
-        "Restart hop 1"
+        "Search again to collect unrelated context",
+        "Draft from the checked evidence and end retrieval",
+        "Restart the first search to confirm its result"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "Unrelated results do not improve already sufficient support.",
+        "The check confirms the available evidence supports the answer.",
+        "Repeating a successful search adds work without a new gap."
+      ],
+      "misconceptions": [
+        "topk-fixes-faithfulness",
+        null,
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "agentic-rag.d4.q4",
@@ -1814,18 +2118,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An unbounded loop is a stop-rule miss because\u2026",
-      "explanation": "Wait and bill climb while the same miss repeats. Cap it.",
-      "hint1": "Will luck replace a cap?",
-      "hint2": "No. Cap the hops.",
-      "reveal": "Max hops, then report the gap.",
-      "xpBase": 12,
+      "prompt": "Why does an uncapped loop of repeated misses create a production problem?",
+      "explanation": "Repeated misses can raise response time and cost without adding evidence.",
+      "hint1": "What changes when an unsuccessful call repeats?",
+      "hint2": "The same miss can consume more time and serving budget.",
+      "reveal": "Cap repeated calls because each one can add time and cost.",
+      "xpBase": 36,
       "choices": [
-        "Wait and bill climb on a repeating miss",
-        "Caps are illegal on tool loops",
-        "Unbounded loops raise Faithfulness"
+        "An unchanged retry may eventually find the missing source",
+        "Repeated misses add time and cost without narrowing the gap",
+        "Retrieval calls do not affect end-to-end response time"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "Repeating an unsuccessful query without new evidence can waste calls.",
+        "Each call can add latency and cost while the gap remains.",
+        "Retrieval is part of the work the user waits for."
+      ],
+      "misconceptions": [
+        "topk-fixes-faithfulness",
+        null,
+        "hybrid-parallel-is-free"
+      ]
     },
     {
       "id": "agentic-rag.d4.q5",
@@ -1833,21 +2147,33 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO valid stops.",
-      "explanation": "Enough support, or a refuse after the cap. Curiosity is not a stop.",
-      "hint1": "Which two?",
-      "hint2": "Pass, or refuse at cap.",
-      "reveal": "Enough pages, or cannot help.",
-      "xpBase": 12,
+      "prompt": "Choose TWO conditions that can end retrieval.",
+      "explanation": "Sufficient support ends the search; a reached cap can require reporting a gap.",
+      "hint1": "Which conditions define an evidence or call boundary?",
+      "hint2": "A passed check or a reached limit can end the loop.",
+      "reveal": "End after sufficient support or report a gap at the call limit.",
+      "xpBase": 36,
       "choices": [
-        "The check passed",
-        "The cap hit and pages still cannot help",
-        "The trace looks short",
-        "A teammate is watching the demo"
+        "The check confirms that needed claims have support",
+        "The call cap is reached while a needed source is absent",
+        "The response reads fluently despite a missing source",
+        "A nearby document could make the context longer"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Sufficient source support means another search has no required target.",
+        "The cap bounds further calls, so the missing claim must be reported.",
+        "Fluency does not establish whether the missing claim is supported.",
+        "More unrelated context does not resolve the evidence gap."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "plausibility-is-support",
+        "more-context-better"
       ]
     },
     {
@@ -1856,17 +2182,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Apply stop rules on a missing owner.",
-      "explanation": "Run planned hops, check support, hit the cap, then refuse the owner claim.",
-      "hint1": "Last step?",
-      "hint2": "Refuse the claim.",
-      "reveal": "Hops \u2192 check \u2192 cap \u2192 refuse.",
-      "xpBase": 14,
+      "prompt": "The owner source remains missing after each call. Order the capped search loop.",
+      "explanation": "Run a planned call, inspect its result, repeat only to the cap, then report an unresolved gap.",
+      "hint1": "What should happen after the planned searches finish?",
+      "hint2": "Check whether the source arrived before reporting an unresolved gap.",
+      "reveal": "Check each call’s result and stop at the cap when the owner remains unsupported.",
+      "xpBase": 36,
       "steps": [
-        "Refuse the owner claim",
-        "Run the planned hops",
-        "Hit the hop cap with no owner page",
-        "Check whether the pages name an owner"
+        "At the cap, report that the owner remains unsupported",
+        "Run one planned retrieval call",
+        "If the source stays missing, continue until the configured call cap",
+        "After that call, check whether a source names the owner"
       ],
       "correctOrder": [
         1,
@@ -1881,24 +2207,24 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the stop to the reason.",
-      "explanation": "Pass, cap, refuse.",
-      "hint1": "Why each stop?",
-      "hint2": "Enough, max, cannot help.",
-      "reveal": "Pass writes. Cap reports. Gap refuses.",
-      "xpBase": 12,
+      "prompt": "Match each stopping condition to its next action.",
+      "explanation": "The evidence result determines whether to answer or report uncertainty.",
+      "hint1": "What action follows a passed check?",
+      "hint2": "A reached cap with missing support leaves a gap to report.",
+      "reveal": "Answer on sufficient support and report claims the sources cannot support.",
+      "xpBase": 36,
       "pairs": [
         {
-          "left": "Check passed",
-          "right": "Write now"
+          "left": "Evidence check passed",
+          "right": "Draft the supported answer"
         },
         {
-          "left": "Hop cap hit, still no page",
-          "right": "Report the gap"
+          "left": "Call cap reached, source missing",
+          "right": "Report the unresolved gap"
         },
         {
-          "left": "Pages cannot support the claim",
-          "right": "Refuse the claim"
+          "left": "Sources do not support the claim",
+          "right": "Refuse that unsupported claim"
         }
       ]
     },
@@ -1908,18 +2234,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Speed and cost on a loop are\u2026",
-      "explanation": "Wait before the first word, and what you paid for those looks. Lower is better. 0.9s and $1.00 are the bot now.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s wait and bill.",
-      "reveal": "Starting speed and cost \u2014 the bot now.",
-      "xpBase": 12,
+      "prompt": "A model-based estimate shows wait and cost for a bot configuration. What do those values describe?",
+      "explanation": "They estimate the bot’s response time and serving cost. Lower is better when answer quality holds.",
+      "hint1": "Are these values about the bot’s serving path or your lesson score?",
+      "hint2": "They are estimates for the configured bot; they are not observed timings.",
+      "reveal": "Read model-based wait and cost as estimates for the bot, not measured request results.",
+      "xpBase": 36,
       "choices": [
-        "Wait and bill for this loop \u2014 the bot now, not your grade",
-        "A hire-bar you must clear to finish",
-        "Proof more hops are free"
+        "Estimated bot response time and cost",
+        "A required time and cost score for the player",
+        "Evidence that extra searches have no serving cost"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The model estimates wait and cost for this configuration; it has not timed a live request.",
+        "They are baseline values for the bot rather than a player grade.",
+        "Additional calls can add both response time and serving cost."
+      ],
+      "misconceptions": [
+        null,
+        "feedback-is-ground-truth",
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "agentic-rag.d4.q9",
@@ -1927,18 +2263,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Disabling the check to \u201cstop sooner\u201d fails because\u2026",
-      "explanation": "You ship an ungrounded write. A stop without a check is just a shorter miss.",
-      "hint1": "Stop without a check?",
-      "hint2": "No. That ships a miss.",
-      "reveal": "Check, then stop. Do not skip the check.",
-      "xpBase": 12,
+      "prompt": "Why does disabling the evidence check merely to stop sooner fail?",
+      "explanation": "Without a check, the agent can ship a claim its sources do not support.",
+      "hint1": "How will the agent detect a missing source?",
+      "hint2": "Disabling the check hides whether the answer is grounded.",
+      "reveal": "Keep the check so unsupported claims can be reported before shipping.",
+      "xpBase": 36,
       "choices": [
-        "You ship an ungrounded write",
-        "Checks are only for one-shot RAG",
-        "Stops forbid checks"
+        "The answer may ship without support from its retrieved sources",
+        "Checks only apply to single-pass retrieval",
+        "A stop condition makes evidence review unnecessary"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The check reveals whether the retrieved sources support the draft.",
+        "A tool loop also needs to inspect its retrieval results.",
+        "The loop needs evidence review to choose a safe stopping action."
+      ],
+      "misconceptions": [
+        null,
+        "tool-use-replaces-eval",
+        "tool-use-replaces-eval"
+      ]
     },
     {
       "id": "agentic-rag.d4.q10",
@@ -1946,235 +2292,235 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Stop rules means\u2026",
-      "explanation": "End the loop on enough support, a hop cap, or a refuse \u2014 never by inventing the missing hop.",
-      "hint1": "How does a loop end?",
-      "hint2": "Pass, cap, or refuse.",
-      "reveal": "Enough, max, or cannot help. No invention.",
-      "xpBase": 10,
+      "prompt": "Which description fits a retrieval stop rule?",
+      "explanation": "End when support is sufficient or the limit requires an uncertainty report.",
+      "hint1": "What are two clear reasons to stop retrieval?",
+      "hint2": "Sufficient support or a reached limit with a remaining gap.",
+      "reveal": "Use an evidence check and call limit to decide when retrieval ends.",
+      "xpBase": 36,
       "choices": [
-        "End on enough support, a cap, or a refuse",
-        "End by inventing the missing hop",
-        "Never end until the window is full"
+        "Continue until every related source has been searched",
+        "Invent a plausible claim whenever evidence is missing",
+        "End on sufficient support or report a gap at the cap"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "Searching every related source can add cost after support is sufficient.",
+        "A plausible claim is not a substitute for missing evidence.",
+        "The rule ends useful retrieval and bounds unresolved searches."
+      ],
+      "misconceptions": [
+        "topk-fixes-faithfulness",
+        "plausibility-is-support",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d5.s1",
       "worldId": "agentic-rag",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "The final sentence is grounded. The trace shows four useless extra hops.",
-      "situation": "Users saw a fine answer. The bill is 4\u00d7. You need a score for the path, not only the last sentence.",
+      "prompt": "The answer is grounded, but its retrieval path contains four useless calls.",
+      "situation": "The user receives a supported answer, but four extra searches raised the serving bill to four times its target. Reviewers need a score for the path as well as the final answer.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Trace",
-        "inputText": "The last sentence is grounded. Four extra hops did nothing."
+        "inputLabel": "Completed run",
+        "inputText": "Grounded final answer; four searches added no needed evidence."
       },
       "options": [
         {
-          "label": "Score the trace: needed hops only, then the grounded write",
+          "label": "Score useful searches, the stop, and the grounded answer",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.14,
-            "latencyMs": -80,
-            "costUsdPer1k": -0.4
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Hops",
-                "text": "Only the ones the ask needed."
+                "label": "Path",
+                "text": "Four calls found no needed evidence."
               },
               {
-                "label": "Stop",
-                "text": "On time."
-              },
-              {
-                "label": "Write",
-                "text": "Grounded, after that path."
+                "label": "Answer",
+                "text": "The final claim has support."
               }
             ],
-            "consequence": "The extra hops are scored as waste, and wait and the bill fall."
-          }
+            "consequence": "The evaluation recognizes the answer and the inefficient path."
+          },
+          "why": "The score should credit needed evidence and expose wasted calls."
         },
         {
-          "label": "Score only the final sentence; the path is private",
+          "label": "Score only the final answer and ignore earlier searches",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.04,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.8
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "The final sentence only."
-              },
-              {
                 "label": "Path",
-                "text": "Four useless hops, uncounted."
+                "text": "Four unnecessary calls are omitted."
               },
               {
-                "label": "Wait and bill",
-                "text": "Higher."
+                "label": "Score",
+                "text": "Only the final answer is reviewed."
               }
             ],
-            "consequence": "A grounded last line hides the hops that did not help."
-          }
+            "consequence": "The serving cost and wasted retrieval work go unreported."
+          },
+          "why": "A correct answer does not show that the retrieval path was efficient.",
+          "misconception": "tool-use-replaces-eval"
         },
         {
-          "label": "Reward any trace that ends in a fluent sentence",
+          "label": "Reward the run because its trace contains many searches",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.1,
-            "latencyMs": 160,
-            "costUsdPer1k": 0.6
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "Any fluent ending."
+                "label": "Path",
+                "text": "Four calls add no needed evidence."
               },
               {
-                "label": "Path",
-                "text": "Unchecked."
+                "label": "Score",
+                "text": "More calls receive more credit."
               }
             ],
-            "consequence": "Fluency stands in for a path that had a reason."
-          }
+            "consequence": "The evaluation rewards waste instead of useful retrieval."
+          },
+          "why": "Call count does not show whether retrieval found useful evidence.",
+          "misconception": "tool-use-replaces-eval"
         }
       ],
-      "explanation": "Agent eval scores the path: did each look have a reason, and did it stop on time?",
-      "hint1": "Final sentence enough?",
-      "hint2": "No. Score the path too.",
-      "reveal": "Needed hops. On-time stop. Grounded write.",
-      "xpBase": 20
+      "explanation": "Agent evaluation checks useful retrieval steps and the final supported answer.",
+      "hint1": "Does a correct ending explain why four extra calls ran?",
+      "hint2": "Review each search reason, stopping behavior, and answer support.",
+      "reveal": "Score the retrieval path, stop decision, and grounded final answer.",
+      "xpBase": 50
     },
     {
       "id": "agentic-rag.d5.s2",
       "worldId": "agentic-rag",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "A nightly score loves long traces. Short correct loops look \u201cthin.\u201d",
-      "situation": "The scorer counts hops as effort. Teams add dummy looks to raise the score. Wait and bill climb.",
+      "prompt": "A nightly score rewards long retrieval paths, so teams add dummy calls.",
+      "situation": "The current score treats the number of searches as effort. Teams add calls after evidence is sufficient, increasing response time and cost.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Score",
-        "inputText": "Long traces win. Short correct loops look thin."
+        "inputLabel": "Scoring behavior",
+        "inputText": "More calls score higher even after evidence is sufficient."
       },
       "options": [
         {
-          "label": "Score useful hops and a correct stop, not hop count",
+          "label": "Score useful evidence gains and a correct stop",
           "metrics": {
-            "recallAtK": 0.06,
-            "faithfulness": 0.16,
-            "latencyMs": -40,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "Useful hops and a lawful stop."
+                "label": "Searches",
+                "text": "Credit calls that add needed evidence."
               },
               {
-                "label": "Hop count",
-                "text": "Not the score."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Lower."
+                "label": "Stop",
+                "text": "Credit ending after support is sufficient."
               }
             ],
-            "consequence": "A short loop that stopped on time outscores a long one."
-          }
+            "consequence": "Dummy calls no longer improve the evaluation."
+          },
+          "why": "The score should favor needed retrieval and end when support is sufficient."
         },
         {
-          "label": "Keep rewarding hop count so traces look serious",
+          "label": "Keep rewarding every call as proof of stronger reasoning",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.12,
-            "latencyMs": 240,
-            "costUsdPer1k": 0.9
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "Hop count."
+                "label": "Searches",
+                "text": "All calls earn effort credit."
               },
               {
-                "label": "Traces",
-                "text": "Longer ones win."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Higher."
+                "label": "Stop",
+                "text": "No check for sufficient evidence."
               }
             ],
-            "consequence": "Looking serious costs more wait and bill than a useful stop."
-          }
+            "consequence": "Teams have a reason to add unnecessary calls."
+          },
+          "why": "A longer path can add cost without improving evidence or the answer.",
+          "misconception": "tool-use-replaces-eval"
         },
         {
-          "label": "Ban all second looks so traces stay short",
+          "label": "Ban every second search, even when evidence is missing",
           "metrics": {
-            "recallAtK": -0.14,
-            "faithfulness": -0.08,
-            "latencyMs": -60,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Second looks",
-                "text": "Banned."
+                "label": "Searches",
+                "text": "The first call is the only allowed call."
               },
               {
-                "label": "Needed hop",
-                "text": "Also banned when the first look missed."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Lower."
+                "label": "Gap",
+                "text": "Missing evidence cannot be retrieved."
               }
             ],
-            "consequence": "Banning every second look is cheaper and drops the page the first look missed."
-          }
+            "consequence": "Some supported answers become impossible to complete."
+          },
+          "why": "A later search may be needed to retrieve a dependent fact.",
+          "misconception": "single-hop-suffices-for-dependent-query"
         }
       ],
-      "explanation": "Hop count is not a quality score. Count useful looks and lawful stops.",
-      "hint1": "Is more hops better?",
-      "hint2": "No. Useful hops are.",
-      "reveal": "Score reasons, not length.",
-      "xpBase": 20
+      "explanation": "Evaluate whether each retrieval call helped and whether the agent stopped correctly.",
+      "hint1": "What behavior does the current score reward?",
+      "hint2": "It rewards call count even when a search adds no evidence.",
+      "reveal": "Reward useful searches and a correct stop, not raw call count.",
+      "xpBase": 50
     },
     {
       "id": "agentic-rag.d5.s3",
       "worldId": "agentic-rag",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Two traces end with the same grounded sentence. Trace A wandered. Trace B followed the plan.",
-      "situation": "A final-only score ties them. You must pick a winner for the next ship.",
+      "prompt": "Two traces end with the same supported answer, but one wanders.",
+      "situation": "Trace A makes unrelated calls and continues after the evidence check passes. Trace B follows its plan, retrieves the required sources, and ends on time.",
       "evidence": {
         "kind": "step-trace",
-        "inputLabel": "Traces",
-        "inputText": "Same grounded sentence. A wandered. B followed the plan."
+        "inputLabel": "Two retrieval traces",
+        "inputText": "A wanders after a pass; B follows its plan."
       },
       "options": [
         {
-          "label": "Prefer B: planned hops, on-time stop, same grounded write",
+          "label": "Prefer B: needed sources retrieved and loop ended on time",
           "metrics": {
-            "recallAtK": 0.04,
-            "faithfulness": 0.12,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": -40,
             "costUsdPer1k": -0.2
           },
@@ -2182,26 +2528,23 @@
           "evidence": {
             "lines": [
               {
-                "label": "Trace",
-                "text": "B. Planned hops, stop on time."
+                "label": "Trace A",
+                "text": "Unrelated calls continue after the check passes."
               },
               {
-                "label": "Write",
-                "text": "The same grounded sentence."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Lower than the wander."
+                "label": "Trace B",
+                "text": "Planned calls end when sources support the answer."
               }
             ],
-            "consequence": "The planned path wins when the last sentences match."
-          }
+            "consequence": "B avoids extra work while preserving the grounded result."
+          },
+          "why": "Trace B reaches the same supported answer with a sounder path."
         },
         {
-          "label": "Prefer A: longer traces must have tried harder",
+          "label": "Prefer A because more calls show a stronger retrieval effort",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.08,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 180,
             "costUsdPer1k": 0.7
           },
@@ -2209,50 +2552,50 @@
           "evidence": {
             "lines": [
               {
-                "label": "Trace",
-                "text": "A, because it is longer."
+                "label": "Trace A",
+                "text": "More calls, including unrelated searches."
               },
               {
-                "label": "Write",
-                "text": "The same sentence."
-              },
-              {
-                "label": "Wait and bill",
-                "text": "Higher."
+                "label": "Trace B",
+                "text": "Fewer calls with the required sources."
               }
             ],
-            "consequence": "Length picks the wander over the plan."
-          }
+            "consequence": "The longer trace is rewarded despite its unnecessary work."
+          },
+          "why": "Extra calls do not prove better evidence or more careful reasoning.",
+          "misconception": "tool-use-replaces-eval"
         },
         {
-          "label": "Flip a coin; path scores are theater",
+          "label": "Treat the equal final answers as proof that both paths are equal",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.06,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pick",
-                "text": "A coin flip."
+                "label": "Final answers",
+                "text": "Both are grounded and identical."
               },
               {
-                "label": "Path",
-                "text": "Unscored."
+                "label": "Retrieval paths",
+                "text": "One path has unnecessary calls."
               }
             ],
-            "consequence": "The two paths are treated as the same because the last line matches."
-          }
+            "consequence": "A final-only comparison hides a meaningful path difference."
+          },
+          "why": "Matching answers do not reveal the cost or quality of each path.",
+          "misconception": "tool-use-replaces-eval"
         }
       ],
-      "explanation": "Same ending, worse path. Agent eval picks the planned trace.",
-      "hint1": "Same ending, which path?",
-      "hint2": "The planned one.",
-      "reveal": "Prefer planned hops and an on-time stop.",
-      "xpBase": 20
+      "explanation": "A useful evaluation distinguishes paths that have the same final answer.",
+      "hint1": "Which trace reached sufficient evidence with fewer irrelevant calls?",
+      "hint2": "Trace B follows its plan and ends after the check passes.",
+      "reveal": "Prefer the trace that finds needed evidence and stops on time.",
+      "xpBase": 50
     },
     {
       "id": "agentic-rag.d5.q1",
@@ -2260,18 +2603,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Agent eval means\u2026",
-      "explanation": "Score the path \u2014 useful hops, lawful stops, grounded write \u2014 not only the last sentence.",
-      "hint1": "Path or last line?",
-      "hint2": "The path too.",
-      "reveal": "Hops, stop, write. Not the last line only.",
-      "xpBase": 10,
+      "prompt": "Agent evaluation reviews…",
+      "explanation": "Agent evaluation scores the retrieval path, stopping behavior, and answer support.",
+      "hint1": "What information does the tool trace reveal?",
+      "hint2": "Review the calls, their evidence, and the final answer.",
+      "reveal": "Score useful retrieval steps, the stop decision, and answer support.",
+      "xpBase": 50,
       "choices": [
-        "Score useful hops, the stop, and the write",
-        "Score only the final sentence",
-        "Score hop count as effort"
+        "Useful searches, the stop decision, and the final answer",
+        "Only the final answer after all calls are hidden",
+        "The number of calls as a measure of effort"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These checks show whether the path and result are both sound.",
+        "A final answer cannot show whether calls were useful or wasteful.",
+        "Call count alone does not measure evidence quality."
+      ],
+      "misconceptions": [
+        null,
+        "tool-use-replaces-eval",
+        "tool-use-replaces-eval"
+      ]
     },
     {
       "id": "agentic-rag.d5.q2",
@@ -2279,18 +2632,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A grounded final sentence with four dummy hops should\u2026",
-      "explanation": "Fail the path score. The write is not enough if the loop wandered.",
-      "hint1": "Does the ending waive the path?",
-      "hint2": "No. Dummy hops fail.",
-      "reveal": "Path score catches useless looks.",
-      "xpBase": 12,
+      "prompt": "A grounded answer follows four useless extra searches. How should it score?",
+      "explanation": "The answer is grounded, but its path still contains costly waste.",
+      "hint1": "Does answer support erase the cost of earlier calls?",
+      "hint2": "Score the final answer and the unnecessary retrieval path.",
+      "reveal": "Credit the grounded answer while marking the wasted searches as a path failure.",
+      "xpBase": 50,
       "choices": [
-        "Fail the path score",
-        "Pass, because the ending was grounded",
-        "Pass, because hop count is quality"
+        "Pass the entire run because the ending is grounded",
+        "Pass the answer and fail its inefficient retrieval path",
+        "Reward the path because it made many calls"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "The grounded ending does not make the extra calls useful.",
+        "The answer is supported, while the path wasted retrieval work.",
+        "More calls do not show better evidence or a correct stop."
+      ],
+      "misconceptions": [
+        "tool-use-replaces-eval",
+        null,
+        "tool-use-replaces-eval"
+      ]
     },
     {
       "id": "agentic-rag.d5.q3",
@@ -2298,18 +2661,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Rewarding hop count teaches teams to\u2026",
-      "explanation": "Add dummy looks. Score useful hops and a correct stop instead.",
-      "hint1": "What gets gamed?",
-      "hint2": "Hop count.",
-      "reveal": "Count reasons, not hops.",
-      "xpBase": 12,
+      "prompt": "A score rewards raw search count. What behavior will it encourage?",
+      "explanation": "Teams may add unnecessary calls to improve a count-based score.",
+      "hint1": "What behavior raises the current score?",
+      "hint2": "The score increases whenever the agent adds a call.",
+      "reveal": "A raw call-count reward can encourage teams to add dummy searches.",
+      "xpBase": 50,
       "choices": [
-        "Add dummy looks",
-        "Stop earlier",
-        "Skip hop 1"
+        "Add searches that do not improve the evidence",
+        "Stop after the required sources support the answer",
+        "Limit calls to those justified by a missing claim"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Teams can improve the score by adding useless calls.",
+        "A raw count score gives no special reward for stopping early.",
+        "A count-only score does not reward the reason for each call."
+      ],
+      "misconceptions": [
+        null,
+        "tool-use-replaces-eval",
+        "tool-use-replaces-eval"
+      ]
     },
     {
       "id": "agentic-rag.d5.q4",
@@ -2317,18 +2690,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Two traces, same grounded ending. Prefer the one that\u2026",
-      "explanation": "Followed the plan and stopped on time.",
-      "hint1": "Which path?",
-      "hint2": "Planned, on-time stop.",
-      "reveal": "Same write. Better path wins.",
-      "xpBase": 12,
+      "prompt": "Two traces reach the same grounded answer. Which path should score better?",
+      "explanation": "The stronger path follows its plan and ends once support is sufficient.",
+      "hint1": "Which trace has fewer irrelevant calls and an appropriate stop?",
+      "hint2": "Prefer the trace that follows its evidence plan and stops on time.",
+      "reveal": "Prefer the supported answer reached through needed searches and a correct stop.",
+      "xpBase": 50,
       "choices": [
-        "Followed the plan and stopped on time",
-        "Took more hops",
-        "Shuffled tools for coverage"
+        "The trace with more calls and broader searches",
+        "The trace that followed its plan and stopped on time",
+        "The trace that changed tools after its check passed"
       ],
-      "answerIndex": 0
+      "answerIndex": 1,
+      "rationales": [
+        "More calls do not improve an already grounded answer.",
+        "The path found needed evidence without continuing unnecessarily.",
+        "Changing tools after a passed check adds no needed support."
+      ],
+      "misconceptions": [
+        "tool-use-replaces-eval",
+        null,
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "agentic-rag.d5.q5",
@@ -2336,21 +2719,33 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO things agent eval must score.",
-      "explanation": "Whether each look had a reason, and whether the stop was lawful. Fluency is not enough.",
-      "hint1": "Reason and stop?",
-      "hint2": "Yes. Both.",
-      "reveal": "Useful hops. Lawful stop.",
-      "xpBase": 12,
+      "prompt": "Choose TWO parts of the retrieval path that agent evaluation should score.",
+      "explanation": "Score why each search ran and whether retrieval ended appropriately.",
+      "hint1": "What does the trace show about each call and its ending?",
+      "hint2": "Check the reason for each search and the stop condition.",
+      "reveal": "Review each search reason and whether the agent stopped correctly.",
+      "xpBase": 50,
       "choices": [
-        "Each look had a reason",
-        "The stop was lawful",
-        "The trace used every tool",
-        "The sentence was long"
+        "Whether each search addressed a real evidence need",
+        "Whether the stop condition was met appropriately",
+        "Whether the agent used every available search tool",
+        "Whether the final sentence used many words"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Each call should target evidence needed to answer the request.",
+        "A correct stop avoids unsupported answers and unnecessary calls.",
+        "Using every tool can add irrelevant retrieval without better evidence.",
+        "Sentence length does not show whether the path was useful."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "tool-use-replaces-eval",
+        "tool-use-replaces-eval"
       ]
     },
     {
@@ -2359,17 +2754,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Score an agent trace.",
-      "explanation": "Read the plan, check each hop\u2019s reason, check the stop, then score the write.",
-      "hint1": "What is scored last?",
-      "hint2": "The write.",
-      "reveal": "Plan \u2192 hop reasons \u2192 stop \u2192 write.",
-      "xpBase": 14,
+      "prompt": "Order a review of an agent retrieval trace.",
+      "explanation": "Read the plan, inspect search reasons, check the stop, and score the answer.",
+      "hint1": "What should reviewers inspect before scoring the final answer?",
+      "hint2": "Review each search against the plan and its evidence.",
+      "reveal": "Inspect the plan and calls, check the stop, then score the answer.",
+      "xpBase": 50,
       "steps": [
-        "Score the final write",
-        "Read the planned hops",
-        "Check the stop rule",
-        "Check each hop\u2019s reason"
+        "Score the final answer and its source support",
+        "Read the planned searches",
+        "Check whether retrieval stopped appropriately",
+        "Review the evidence reason for each search"
       ],
       "correctOrder": [
         1,
@@ -2384,24 +2779,24 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the trace miss to the eval fail.",
-      "explanation": "Dummy hops, late stop, pretty ending.",
-      "hint1": "What fails each?",
-      "hint2": "Path, stop, ending-only.",
-      "reveal": "Reasons, on-time stop, not last-line-only.",
-      "xpBase": 12,
+      "prompt": "Match each retrieval trace failure to the evaluation result.",
+      "explanation": "Trace review separates wasted calls, failed stopping, and missing path review.",
+      "hint1": "What did each review fail to inspect?",
+      "hint2": "Separate path efficiency, stopping behavior, and final-only scoring.",
+      "reveal": "Review calls, stopping behavior, and the final answer together.",
+      "xpBase": 50,
       "pairs": [
         {
-          "left": "Four dummy hops",
-          "right": "Path score fails"
+          "left": "Four calls add no required evidence",
+          "right": "Repeated calls wasted time without evidence gain"
         },
         {
-          "left": "Looped past a passed check",
-          "right": "Stop score fails"
+          "left": "Search continued after a passed check",
+          "right": "The stop rule failed"
         },
         {
-          "left": "Scored the last sentence only",
-          "right": "Missed the path"
+          "left": "Only the final answer was scored",
+          "right": "Earlier path decisions went unreviewed"
         }
       ]
     },
@@ -2411,18 +2806,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Agent eval belongs next to the loop because\u2026",
-      "explanation": "A nightly last-line score still paid for dummy hops users already waited on.",
-      "hint1": "When do dummy hops hurt?",
-      "hint2": "During the loop.",
-      "reveal": "Score the path when it runs.",
-      "xpBase": 12,
+      "prompt": "Why should agent evaluation review a trace while the loop runs?",
+      "explanation": "Unnecessary calls already affect user wait and serving cost.",
+      "hint1": "When do extra searches consume time and budget?",
+      "hint2": "The user waits and the service pays as calls run.",
+      "reveal": "Review the path because unnecessary searches already affect wait and cost.",
+      "xpBase": 50,
       "choices": [
-        "Dummy hops already cost wait and bill",
-        "Path scores are illegal at run time",
-        "Last-line scores replace stop rules"
+        "A grounded ending makes every earlier call irrelevant",
+        "A longer trace proves the system searched more carefully",
+        "Unnecessary calls already add wait and serving cost"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "The ending does not explain whether the retrieval path was useful.",
+        "Trace length does not measure whether calls found needed evidence.",
+        "Calls consume user time and serving budget as they happen."
+      ],
+      "misconceptions": [
+        "tool-use-replaces-eval",
+        "tool-use-replaces-eval",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d5.q9",
@@ -2430,18 +2835,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "55% and 60% on late meters are\u2026",
-      "explanation": "The bot right now. Use them to see if a better path helped.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s starting scores.",
-      "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
-      "xpBase": 12,
+      "prompt": "A check reports evidence found and answer claims supported for a bot configuration. What do these results describe?",
+      "explanation": "They describe the bot’s retrieval coverage and answer support on labeled evidence, not your grade.",
+      "hint1": "Do these results describe the bot’s evidence or your lesson score?",
+      "hint2": "They check source finding and claim support separately.",
+      "reveal": "Compare the bot’s retrieval coverage and answer support separately.",
+      "xpBase": 50,
       "choices": [
-        "Starting Recall@k and Faithfulness for the bot, not your grade",
-        "A hire-bar you must clear to finish the level",
-        "Proof agent eval is already done"
+        "A player threshold that must be reached to clear the level",
+        "Proof that any retrieved source supports each final claim",
+        "The bot’s evidence coverage and answer support"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "The values describe the bot’s current run rather than player progress.",
+        "Retrieved evidence still needs to support each generated claim.",
+        "These checks describe the bot’s result on labeled evidence, not player progress."
+      ],
+      "misconceptions": [
+        "feedback-is-ground-truth",
+        "retrieved-source-is-true",
+        null
+      ]
     },
     {
       "id": "agentic-rag.d5.q10",
@@ -2449,18 +2864,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Agent eval means you can ship a loop when\u2026",
-      "explanation": "The path used only needed hops, stopped on time, and the write stayed on those pages.",
-      "hint1": "What three?",
-      "hint2": "Needed hops, on-time stop, grounded write.",
-      "reveal": "Path, stop, write. All three.",
-      "xpBase": 10,
+      "prompt": "When does an agent evaluation support shipping a retrieval loop?",
+      "explanation": "Needed searches found support, the loop stopped on time, and the answer stayed grounded.",
+      "hint1": "Which three parts of the run need evidence?",
+      "hint2": "Check useful calls, a correct stop, and supported claims.",
+      "reveal": "Ship when the path is useful, the stop is sound, and claims are supported.",
+      "xpBase": 50,
       "choices": [
-        "Needed hops, on-time stop, and a grounded write",
-        "A long trace and a fluent ending",
-        "A last-line score with no path check"
+        "A long retrieval path ends with fluent language",
+        "The final answer passes while calls and stopping stay unreviewed",
+        "Needed evidence arrives, the loop stops correctly, and claims stay supported"
       ],
-      "answerIndex": 0
+      "answerIndex": 2,
+      "rationales": [
+        "A fluent ending does not establish a useful or efficient path.",
+        "Final-only scoring misses wasted calls and stopping failures.",
+        "These checks cover the retrieval path, stopping behavior, and answer support."
+      ],
+      "misconceptions": [
+        "tool-use-replaces-eval",
+        "tool-use-replaces-eval",
+        null
+      ]
     }
   ]
 }

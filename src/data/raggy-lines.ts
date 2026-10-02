@@ -1,25 +1,25 @@
 export const raggyLines = {
   correct: [
-    "Trash panda approves.",
-    "Retrieved that like a pro.",
-    "The raccoon nods slowly. Respect.",
-    "Clean context, clean answer.",
-    "You dug through the garbage and found gold.",
+    'Strong retrieval choice.',
+    'The cited evidence supports that answer.',
+    'The context contains the detail you needed.',
+    'Good call: check the retrieved source.',
+    'That change improves the evidence path.',
   ],
   wrong: [
-    "RAGgy side-eyes your source.",
-    "That answer came from imagination, not the index.",
-    "Hmm. RAGgy smells a hallucination.",
-    "Even the raccoon checked the docs on that one.",
-    "Bold guess. Wrong, but bold.",
+    'That answer is not supported by the retrieved context.',
+    'Check whether retrieval returned the source.',
+    'The response makes a claim the context cannot support.',
+    'A plausible answer still needs evidence.',
+    'That choice does not address the retrieval failure.',
   ],
 }
 
 /** One scripted noticing line per opening do mechanic (Epic 3). */
 export const raggyNoticing = {
-  paramlab: 'Watch the meters. Overlap and hybrid lift recall; cost and latency still collect a tax.',
-  chunkSlicer: 'Slide the cut. If a chunk can’t stand alone cold, retrieval will choke on it too.',
-  embedScatter: 'Drag the points. Same meaning should cluster; mixed embedders scatter into noise.',
+  paramlab: 'Compare the current retrieval result with your target before changing the available parameters.',
+  chunkSlicer: 'Adjust chunk boundaries so each chunk keeps enough surrounding text to make sense when retrieved.',
+  embedScatter: 'Compare the embeddings produced by the same model for related pieces of text.',
 } as const
 
 export type RaggyMechanic = keyof typeof raggyNoticing

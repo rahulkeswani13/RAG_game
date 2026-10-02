@@ -64,9 +64,9 @@ describe('scenario evidence content', () => {
     expect(item).toBeDefined()
     const best = item!.options.find((option) => option.best)
     const lines = best?.evidence?.lines.map((line) => line.text).join(' ') ?? ''
-    expect(lines).toMatch(/angle ranks the short refund page/i)
+    expect(lines).toMatch(/cosine ranks the short refund chunk first/i)
     expect(lines).not.toMatch(/larger raw length/i)
-    expect(best?.evidence?.consequence).toBe('The refund page ranks first. Raw length does not.')
+    expect(best?.evidence?.consequence).toMatch(/vector direction instead of raw magnitude/i)
   })
 
   it('keeps world 1 evidence inside the depth that taught those words', () => {

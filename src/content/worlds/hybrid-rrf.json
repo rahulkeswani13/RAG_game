@@ -3,9 +3,9 @@
     "id": "hybrid-rrf",
     "order": 5,
     "title": "Hybrid Search",
-    "blurb": "Keyword lookup and meaning lookup, fused into one ranking.",
+    "blurb": "Combine exact-term and meaning-based retrieval in one ranked result list.",
     "hue": "medal",
-    "objective": "Run both lookups, fuse by rank, then weight and measure the mix."
+    "objective": "Compare retrieval methods, fuse ranked results, and evaluate weights on labeled queries."
   },
   "items": [
     {
@@ -13,217 +13,245 @@
       "worldId": "hybrid-rrf",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Meaning lookup misses the page that names the exact part.",
-      "situation": "A buyer pastes AXL-2200X. The catalog page uses that code once. Meaning lookup returns nearby adapters. Keyword lookup would have put the part page first.",
+      "prompt": "A part-number query retrieves similar products but misses the exact catalog record.",
+      "situation": "A support engineer searches for warranty terms for sensor AX-2407B. Meaning-based retrieval returns manuals for nearby models, but the catalog record with the exact identifier is absent from its candidates.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Part code",
-        "inputText": "AXL-2200X"
+        "inputLabel": "Part number",
+        "inputText": "AX-2407B warranty terms"
       },
       "options": [
         {
-          "label": "Run keyword lookup beside meaning lookup, then merge the two lists",
-          "metrics": { "recallAtK": 0.25, "faithfulness": 0.2, "latencyMs": 80, "costUsdPer1k": 0.2 },
+          "label": "Run exact-term and meaning-based retrieval, then combine their candidates.",
+          "metrics": {
+            "recallAtK": 0.25,
+            "faithfulness": 0.2,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Keyword list",
-                "text": "AXL-2200X catalog page is first."
+                "label": "Exact-term result",
+                "text": "AX-2407B warranty record"
               },
               {
-                "label": "Meaning list",
-                "text": "Nearby adapters."
-              },
-              {
-                "label": "Merged",
-                "text": "The part page leads."
+                "label": "Meaning-based result",
+                "text": "AX-2407A installation manual"
               }
             ],
-            "consequence": "The code page survives the merge."
-          }
+            "consequence": "The exact identifier enters the candidate set while related results remain available."
+          },
+          "why": "Keyword retrieval matches exact identifiers that semantic similarity can miss."
         },
         {
-          "label": "Tell buyers they must describe the part in everyday words",
-          "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -40, "costUsdPer1k": 0 },
+          "label": "Expand semantic retrieval and expect a larger candidate set to surface the exact identifier.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -40,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Keyword list",
-                "text": "No code was typed."
-              },
-              {
-                "label": "Meaning list",
-                "text": "Nearby adapters."
+                "label": "Expanded candidates",
+                "text": "AX-2407A and AX-2407C manuals"
               }
             ],
-            "consequence": "The part page never enters either list."
-          }
+            "consequence": "The exact catalog record may still be absent from semantic candidates."
+          },
+          "why": "Increasing candidate count does not guarantee exact code retrieval.",
+          "misconception": "dense-matches-exact-codes"
         },
         {
-          "label": "Delete the part number so meaning lookup can generalize",
-          "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": -0.1 },
+          "label": "Remove the model suffix before searching for similar devices.",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.1,
+            "latencyMs": -20,
+            "costUsdPer1k": -0.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Keyword list",
-                "text": "The code was deleted."
-              },
-              {
-                "label": "Meaning list",
-                "text": "Nearby adapters."
+                "label": "Normalized query",
+                "text": "AX-2407"
               }
             ],
-            "consequence": "Stripping the code removes the only exact hit."
-          }
+            "consequence": "Removing distinguishing characters can hide the requested model record."
+          },
+          "why": "Normalization erases the exact characters needed to identify this product.",
+          "misconception": "dense-matches-exact-codes"
         }
       ],
-      "explanation": "Exact codes live on the keyword list. Keep both lists, then merge.",
-      "xpBase": 20
+      "explanation": "Exact-term retrieval catches identifiers while meaning-based results retain useful related documents.",
+      "xpBase": 10
     },
     {
       "id": "hybrid-rrf.d1.s2",
       "worldId": "hybrid-rrf",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Keyword lookup misses the page that says the same thing in other words.",
-      "situation": "A traveler asks how to keep plants alive on vacation. The best guide is titled Holiday watering tips. Shared words are almost none, so it never arrives.",
+      "prompt": "The support article uses different wording from a paraphrased query.",
+      "situation": "A customer asks how to stop automatic renewal. The relevant article is titled “Suspend recurring charges.” This workload also contains invoice and product identifiers that require exact-term retrieval.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Question",
-        "inputText": "How do I keep plants alive on vacation?"
+        "inputLabel": "Customer query",
+        "inputText": "Stop automatic renewal"
       },
       "options": [
         {
-          "label": "Add meaning lookup beside keyword lookup so the paraphrase can surface",
-          "metrics": { "recallAtK": 0.28, "faithfulness": 0.15, "latencyMs": 70, "costUsdPer1k": 0.2 },
+          "label": "Add meaning-based retrieval and keep exact-term results available.",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.15,
+            "latencyMs": 70,
+            "costUsdPer1k": 0.2
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Keyword list",
-                "text": "Almost no shared words with the guide."
+                "label": "Meaning result",
+                "text": "Suspend recurring charges"
               },
               {
-                "label": "Meaning list",
-                "text": "Holiday watering tips."
-              },
-              {
-                "label": "Merged",
-                "text": "That guide leads."
+                "label": "Keyword result",
+                "text": "No matching phrase"
               }
             ],
-            "consequence": "The same idea arrives from the meaning list."
-          }
+            "consequence": "The relevant article becomes a candidate without removing exact-term coverage."
+          },
+          "why": "Related intent connects the paraphrase with the support article."
         },
         {
-          "label": "Force users to quote the guide title before they search",
-          "metrics": { "recallAtK": -0.1, "faithfulness": 0, "latencyMs": -30, "costUsdPer1k": 0 },
+          "label": "Require meaning-based candidates to share a query term.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": 0,
+            "latencyMs": -30,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Keyword list",
-                "text": "Only a pasted title would match."
-              },
-              {
-                "label": "Meaning list",
-                "text": "Unused."
+                "label": "Filtered result",
+                "text": "Suspend recurring charges removed: no shared term"
               }
             ],
-            "consequence": "The guide stays hidden unless the user quotes it."
-          }
+            "consequence": "The matching article is discarded by the additional keyword filter."
+          },
+          "why": "A shared-term requirement blocks valid paraphrase matches.",
+          "misconception": "embedding-needs-shared-words"
         },
         {
-          "label": "Pad every page with every synonym anyone might type",
-          "metrics": { "recallAtK": 0.05, "faithfulness": -0.1, "latencyMs": 180, "costUsdPer1k": 0.6 },
+          "label": "Replace exact-term retrieval because meaning search handles every query.",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 180,
+            "costUsdPer1k": 0.6
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pages",
-                "text": "Every page padded with extra synonyms."
-              },
-              {
-                "label": "Rank",
-                "text": "The guide is harder to see."
+                "label": "Identifier query",
+                "text": "No exact product-code result"
               }
             ],
-            "consequence": "Stuffing synonyms muddies the keyword list."
-          }
+            "consequence": "Exact identifiers lose the retrieval path that matches their characters."
+          },
+          "why": "Meaning similarity does not guarantee retrieval of exact identifiers.",
+          "misconception": "dense-matches-exact-codes"
         }
       ],
-      "explanation": "Rewording breaks keyword lookup. Meaning lookup catches the same idea.",
-      "xpBase": 20
+      "explanation": "Meaning-based retrieval can recover paraphrases while exact-term retrieval remains useful for identifiers.",
+      "xpBase": 10
     },
     {
       "id": "hybrid-rrf.d1.s3",
       "worldId": "hybrid-rrf",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "Both lookups run, but users see two stacked result lists.",
-      "situation": "Keyword hits sit on top. Meaning hits sit below. Duplicates repeat. A strong page hides at the bottom of list two, and people stop scrolling.",
+      "prompt": "Two retrieval methods return duplicate documents and separate ranked lists.",
+      "situation": "For the same query, both methods return the current refund policy. Their separate result panels repeat it, pushing a distinct eligibility document below the visible results.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Lookups",
-        "inputText": "Keyword hits and meaning hits, still in two piles."
+        "inputLabel": "Candidate lists",
+        "inputText": "Keyword: refund policy, eligibility. Meaning: refund policy, cancellation terms."
       },
       "options": [
         {
-          "label": "Merge both lists into one ranking before you show a page",
-          "metrics": { "recallAtK": 0.22, "faithfulness": 0.12, "latencyMs": 40, "costUsdPer1k": 0.15 },
+          "label": "Merge candidates by document ID into one ranked result list.",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.12,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.15
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Merged",
-                "text": "One ranking. The strong page is near the top."
+                "label": "Unified results",
+                "text": "Refund policy; eligibility; cancellation terms"
               }
             ],
-            "consequence": "The user sees one list."
-          }
+            "consequence": "Each document appears once in the combined ranking."
+          },
+          "why": "Deduplication preserves distinct candidates while presenting one result list."
         },
         {
-          "label": "Print every hit twice so neither list feels ignored",
-          "metrics": { "recallAtK": -0.05, "faithfulness": -0.1, "latencyMs": 120, "costUsdPer1k": 0.3 },
+          "label": "Keep the lists side by side without deduplicating the results.",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": 120,
+            "costUsdPer1k": 0.3
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Shown",
-                "text": "Keyword hits, then the same hits again."
-              },
-              {
-                "label": "Buried",
-                "text": "The strong meaning page stays at the bottom."
+                "label": "Repeated result",
+                "text": "Refund policy appears twice above eligibility"
               }
             ],
-            "consequence": "Printing twice does not merge the piles."
-          }
+            "consequence": "Duplicate entries push distinct evidence farther down the list."
+          },
+          "why": "Separate panels still repeat the policy and hide distinct eligibility evidence below the visible results.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Swap which list leads every midnight",
-          "metrics": { "recallAtK": 0.02, "faithfulness": -0.05, "latencyMs": 10, "costUsdPer1k": 0.05 },
+          "label": "Show only the semantic list because its top result looks closest.",
+          "metrics": {
+            "recallAtK": -0.18,
+            "faithfulness": -0.1,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Today",
-                "text": "Meaning list leads."
-              },
-              {
-                "label": "Tomorrow",
-                "text": "Keyword list leads."
+                "label": "Shown results",
+                "text": "Refund policy; cancellation terms. Eligibility is omitted."
               }
             ],
-            "consequence": "The strong page moves when the piles swap."
-          }
+            "consequence": "The semantic list alone omits a distinct document found by keyword retrieval."
+          },
+          "why": "One top semantic match does not make the other retrieval list unnecessary.",
+          "misconception": "cosine-equals-relevance"
         }
       ],
-      "explanation": "Hybrid means one ranking, not two piles the user has to reconcile.",
-      "xpBase": 20
+      "explanation": "Combine the candidate sets into one ranking and avoid duplicate entries crowding distinct evidence.",
+      "xpBase": 10
     },
     {
       "id": "hybrid-rrf.d1.q1",
@@ -231,11 +259,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Keyword lookup finds a page when…",
-      "choices": ["The page shares the typed words", "The page feels similar", "The filename is short"],
+      "prompt": "A search must find a document containing an exact equipment code. Which signal is most useful?",
+      "choices": [
+        "A keyword match for the exact code in the document.",
+        "A semantically similar manual for another device model.",
+        "A broad topic match from the product description."
+      ],
       "answerIndex": 0,
-      "explanation": "Keyword lookup checks overlapping terms, not the idea.",
-      "xpBase": 10
+      "explanation": "Exact-term retrieval can find identifiers that similarity search may overlook.",
+      "xpBase": 10,
+      "rationales": [
+        "This is correct because the code must match the indexed text.",
+        "Related equipment may not contain the requested identifier.",
+        "A broad topic match does not establish an exact code match."
+      ],
+      "misconceptions": [
+        null,
+        "dense-matches-exact-codes",
+        "dense-matches-exact-codes"
+      ]
     },
     {
       "id": "hybrid-rrf.d1.q2",
@@ -243,11 +285,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Meaning lookup finds a page when…",
-      "choices": ["The idea matches in other words", "The title is alphabetically first", "The page is the newest file"],
+      "prompt": "Which method can find a policy whose title paraphrases the query?",
+      "choices": [
+        "Meaning-based retrieval can match related intent.",
+        "Meaning-based retrieval requires identical query and title terms.",
+        "Any article with matching intent must answer the query."
+      ],
       "answerIndex": 0,
-      "explanation": "Meaning lookup survives rewording. Shared strings are optional.",
-      "xpBase": 10
+      "explanation": "Meaning-based retrieval can match related wording, but results still need review.",
+      "xpBase": 10,
+      "rationales": [
+        "This is correct because related intent can survive different wording.",
+        "Semantic retrieval can match meaning without identical terms.",
+        "Similarity ranks candidates but does not prove that an article answers the query."
+      ],
+      "misconceptions": [
+        null,
+        "embedding-needs-shared-words",
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "hybrid-rrf.d1.q3",
@@ -255,11 +311,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why run both lookups?",
-      "choices": ["Each list misses pages the other finds", "Two lists look more official", "Servers require a pair"],
+      "prompt": "Why combine exact-term and meaning-based retrieval?",
+      "choices": [
+        "Their misses differ, so candidates can cover more query types.",
+        "Meaning-based retrieval handles paraphrases and exact codes equally well.",
+        "Exclude meaning-based candidates whenever the wording differs."
+      ],
       "answerIndex": 0,
-      "explanation": "Codes and paraphrases fail on opposite lists. Together they cover more.",
-      "xpBase": 10
+      "explanation": "The methods find different evidence, so their candidates complement each other.",
+      "xpBase": 10,
+      "rationales": [
+        "This is correct because exact terms and paraphrases stress different signals.",
+        "Meaning similarity does not reliably find every exact identifier.",
+        "Different wording is precisely where meaning-based retrieval can help."
+      ],
+      "misconceptions": [
+        null,
+        "dense-matches-exact-codes",
+        "embedding-needs-shared-words"
+      ]
     },
     {
       "id": "hybrid-rrf.d1.q4",
@@ -267,11 +337,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A pasted error code is most like…",
-      "choices": ["A keyword-list job", "A mood-matching job", "A coin flip"],
+      "prompt": "A support query contains error code ERR-7812. Which retrieval signal should lead?",
+      "choices": [
+        "Exact-term retrieval for ERR-7812 in the source text.",
+        "Meaning-based retrieval for documents about similar errors.",
+        "Semantic similarity to a general troubleshooting article."
+      ],
       "answerIndex": 0,
-      "explanation": "Exact strings belong on the keyword list.",
-      "xpBase": 12
+      "explanation": "Exact codes depend on matching their characters in source text.",
+      "xpBase": 10,
+      "rationales": [
+        "This is correct because the exact identifier distinguishes the incident.",
+        "A related error may use a different code and describe another issue.",
+        "Topic similarity cannot verify the requested error identifier."
+      ],
+      "misconceptions": [
+        null,
+        "dense-matches-exact-codes",
+        "dense-matches-exact-codes"
+      ]
     },
     {
       "id": "hybrid-rrf.d1.q5",
@@ -279,15 +363,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What is hybrid search at this altitude?",
+      "prompt": "What does hybrid search do at this level?",
       "choices": [
-        "Both lookups, then one merged ranking",
-        "Deleting the keyword list",
-        "Showing two result pages forever"
+        "Combines exact-term and meaning-based candidates in one ranking.",
+        "Replaces exact-term retrieval because meaning search covers every query.",
+        "Keeps only exact-term results because paraphrases cannot be matched."
       ],
       "answerIndex": 0,
-      "explanation": "Hybrid keeps both doors open and shows one ranking.",
-      "xpBase": 12
+      "explanation": "Hybrid search combines complementary retrieval results into one ranking.",
+      "xpBase": 10,
+      "rationales": [
+        "This is correct because both methods contribute candidates.",
+        "Meaning-based retrieval does not reliably surface every exact identifier.",
+        "Different wording can still express the query’s intent."
+      ],
+      "misconceptions": [
+        null,
+        "dense-matches-exact-codes",
+        "embedding-needs-shared-words"
+      ]
     },
     {
       "id": "hybrid-rrf.d1.q6",
@@ -295,16 +389,31 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO asks where keyword lookup should lead.",
+      "prompt": "Select TWO queries where meaning-based retrieval can match relevant documents with different wording.",
       "choices": [
-        "ERR_SAVE_404",
-        "Something cozy like that cabin story",
-        "PS5 firmware 7.01 patch notes",
-        "Music that feels like late afternoon"
+        "How can I stop the next subscription charge?",
+        "Warranty status for part code AX-2407B",
+        "How do I regain access after changing phones?",
+        "Release notes for build ERR-7812"
       ],
-      "answerIndices": [0, 2],
-      "explanation": "Codes and version tags live and die by exact characters.",
-      "xpBase": 12
+      "answerIndices": [
+        0,
+        2
+      ],
+      "explanation": "Meaning-based retrieval helps when the query and source express the same intent differently.",
+      "xpBase": 10,
+      "rationales": [
+        "This is correct because the policy may use different billing terms.",
+        "Exact identifiers are a strong use for keyword retrieval.",
+        "This is correct because account-recovery wording varies across users.",
+        "A build or incident code depends on exact character matching."
+      ],
+      "misconceptions": [
+        null,
+        "dense-matches-exact-codes",
+        null,
+        "dense-matches-exact-codes"
+      ]
     },
     {
       "id": "hybrid-rrf.d1.q7",
@@ -312,16 +421,22 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put a hybrid lookup in order.",
+      "prompt": "Order one query through hybrid retrieval.",
       "steps": [
-        "Show one merged ranking",
-        "Run keyword lookup",
-        "Merge the two lists",
-        "Run meaning lookup"
+        "Present the combined ranking to the user.",
+        "Run keyword retrieval for the query.",
+        "Merge candidate documents into one ranking.",
+        "Run meaning-based retrieval for the query."
       ],
-      "correctOrder": [1, 3, 2, 0],
-      "explanation": "Both lists run, then merge, then one page renders.",
-      "xpBase": 14
+      "correctOrder": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "explanation": "Run both retrieval methods, merge their candidates, then present one ranking.",
+      "xpBase": 10,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d1.q8",
@@ -329,14 +444,24 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each list to its strength.",
+      "prompt": "Match each retrieval method to its strength.",
       "pairs": [
-        { "left": "Keyword list", "right": "Exact titles and codes" },
-        { "left": "Meaning list", "right": "The same idea in other words" },
-        { "left": "The pair", "right": "Covers both kinds of clue" }
+        {
+          "left": "Keyword retrieval",
+          "right": "Finds matching codes and terms"
+        },
+        {
+          "left": "Meaning-based retrieval",
+          "right": "Finds related intent across wording"
+        },
+        {
+          "left": "Hybrid retrieval",
+          "right": "Combines candidates into one ranking"
+        }
       ],
-      "explanation": "Two lists, two strengths. The pair catches what either alone drops.",
-      "xpBase": 12
+      "explanation": "Exact terms and paraphrases provide complementary retrieval signals.",
+      "xpBase": 10,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d1.q9",
@@ -344,11 +469,25 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Both lists rank the same page first. Treat it as…",
-      "choices": ["A strong candidate for the top slot", "A bug to hide", "A reason to restart"],
+      "prompt": "Both retrieval methods rank the same document first. How should you interpret that agreement?",
+      "choices": [
+        "Prioritize it for source review because both methods ranked it first.",
+        "It is verified as the final answer without source review.",
+        "Stop running keyword lookup on future queries because meaning search also found this one."
+      ],
       "answerIndex": 0,
-      "explanation": "Agreement from both kinds of lookup is useful evidence.",
-      "xpBase": 10
+      "explanation": "Agreement raises confidence in a candidate but does not replace source review.",
+      "xpBase": 10,
+      "rationales": [
+        "Matching ranks justify reviewing this candidate first, not trusting its factual claims.",
+        "Retrieval agreement does not prove that the document answers the query.",
+        "Agreement on one document does not show that keyword lookup is unnecessary for other queries."
+      ],
+      "misconceptions": [
+        null,
+        "cosine-equals-relevance",
+        "dense-matches-exact-codes"
+      ]
     },
     {
       "id": "hybrid-rrf.d1.q10",
@@ -356,212 +495,262 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Meaning lookup likes a page whose words do not match. Best move?",
-      "choices": ["Keep it in the running and merge the lists", "Trash it unseen", "Ban meaning lookup"],
+      "prompt": "A meaning-based candidate uses different wording from the query. What is the sound next step?",
+      "choices": [
+        "Keep it as a candidate and review it in the combined ranking.",
+        "Discard it unless the document repeats at least one query term before ranking.",
+        "Treat it as the answer before checking the source text."
+      ],
       "answerIndex": 0,
-      "explanation": "Different wording can still hide the right page. Merge, then read.",
-      "xpBase": 10
+      "explanation": "Different wording can still match intent, but the source must support the answer.",
+      "xpBase": 10,
+      "rationales": [
+        "This is correct because paraphrases can be useful candidates for review.",
+        "A shared-term requirement can remove relevant paraphrases.",
+        "Similarity alone does not verify that the source answers the query."
+      ],
+      "misconceptions": [
+        null,
+        "embedding-needs-shared-words",
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "hybrid-rrf.d2.s1",
       "worldId": "hybrid-rrf",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The team adds keyword scores to meaning scores and the ranking flips daily.",
-      "situation": "Keyword scores sit near 12. Meaning scores sit near 0.8. Yesterday’s top page is gone. The scales never matched, so the sum is noise.",
+      "prompt": "Adding raw keyword and vector scores lets one scale dominate.",
+      "situation": "The policy scores 12 in keyword search and 0.8 in vector search, ranking second and third. A less relevant document scores 14 by keyword but is absent from vector results. Only the top fused result is kept; raw addition favors the keyword scale.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Scores",
-        "inputText": "Keyword scores near 12. Meaning scores near 0.8."
+        "inputLabel": "Raw scores",
+        "inputText": "Policy: keyword 12/rank 2, vector 0.8/rank 3. Other: keyword 14/rank 1, absent from vector results."
       },
       "options": [
         {
-          "label": "Fuse by each page’s place on each list, not by adding the raw scores",
-          "metrics": { "recallAtK": 0.26, "faithfulness": 0.1, "latencyMs": 20, "costUsdPer1k": 0.05 },
+          "label": "Fuse documents by rank instead of adding scores with different scales.",
+          "metrics": {
+            "recallAtK": 0.26,
+            "faithfulness": 0.1,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.05
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Vote",
-                "text": "Each page’s place on each list."
-              },
-              {
-                "label": "RRF",
-                "text": "Those places are added. Raw scores are not."
+                "label": "Rank positions",
+                "text": "Policy: 2nd by keyword, 3rd by meaning"
               }
             ],
-            "consequence": "The ranking stops flipping with the louder scale."
-          }
+            "consequence": "List positions contribute consistently despite different raw score scales."
+          },
+          "why": "Rank positions provide a common basis when source scores use different scales."
         },
         {
-          "label": "Multiply the two scores so the bigger number wins harder",
-          "metrics": { "recallAtK": -0.1, "faithfulness": -0.08, "latencyMs": 10, "costUsdPer1k": 0 },
+          "label": "Average the raw scores and retain the previous numeric cutoff.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.08,
+            "latencyMs": 10,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Mix",
-                "text": "12 times 0.8. The keyword number still dominates."
+                "label": "Averaged scores",
+                "text": "Keyword and meaning values remain differently distributed"
               }
             ],
-            "consequence": "Multiplication keeps the mismatched units."
-          }
+            "consequence": "Averaging does not calibrate the underlying score distributions."
+          },
+          "why": "A raw-score average still combines values without a shared scale.",
+          "misconception": "hybrid-means-score-average"
         },
         {
-          "label": "Keep only the meaning list and raise its cutoff",
-          "metrics": { "recallAtK": -0.15, "faithfulness": -0.05, "latencyMs": -40, "costUsdPer1k": -0.1 },
+          "label": "Trust the numerically larger retrieval score as the stronger signal on every query.",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.05,
+            "latencyMs": -40,
+            "costUsdPer1k": -0.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Kept",
-                "text": "Meaning list only."
-              },
-              {
-                "label": "Dropped",
-                "text": "The keyword place, including an exact code."
+                "label": "Score comparison",
+                "text": "Keyword value is larger because its scale is larger"
               }
             ],
-            "consequence": "Raising a cutoff does not replace the missing list."
-          }
+            "consequence": "The larger number reflects its scale, not necessarily better retrieval evidence."
+          },
+          "why": "Score magnitude cannot identify the more reliable retrieval source.",
+          "misconception": "hybrid-means-score-average"
         }
       ],
-      "explanation": "The two scores do not share units. Place on each list is the fair vote.",
-      "xpBase": 36
+      "explanation": "Reciprocal rank fusion uses comparable list positions rather than uncalibrated score magnitudes.",
+      "xpBase": 18
     },
     {
       "id": "hybrid-rrf.d2.s2",
       "worldId": "hybrid-rrf",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "A page is first on one list and missing on the other. The fuse invents a win.",
-      "situation": "Keyword lookup never returned the page. The merge treats the gap as rank 1 and the page jumps the queue. On-call sees junk at the top.",
+      "prompt": "A document appears near the top of one list and is absent from the other.",
+      "situation": "The exact policy appears at rank 1 in keyword results and is absent from meaning-based results. The current fusion code inserts an artificial first-place contribution for the missing list.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Page",
-        "inputText": "First on the keyword list. Missing on the meaning list."
+        "inputLabel": "Candidate status",
+        "inputText": "Keyword rank: 1. Meaning-based list: absent."
       },
       "options": [
         {
-          "label": "A missing list adds nothing. Only real places vote.",
-          "metrics": { "recallAtK": 0.2, "faithfulness": 0.08, "latencyMs": 10, "costUsdPer1k": 0 },
+          "label": "Give the document a contribution only from the list that returned it.",
+          "metrics": {
+            "recallAtK": 0.2,
+            "faithfulness": 0.08,
+            "latencyMs": 10,
+            "costUsdPer1k": 0
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Keyword vote",
-                "text": "Its real place."
-              },
-              {
-                "label": "Meaning vote",
-                "text": "Zero. The gap is not a rank."
+                "label": "RRF contributions",
+                "text": "Keyword: rank 1. Meaning-based: no result."
               }
             ],
-            "consequence": "Only a list that returned the page gets a vote."
-          }
+            "consequence": "The fused score reflects the actual keyword result without inventing evidence."
+          },
+          "why": "An absent document has no position and contributes nothing from that list."
         },
         {
-          "label": "Fill every gap with rank 1 so no page feels left out",
-          "metrics": { "recallAtK": -0.15, "faithfulness": -0.1, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Assign absent results rank 1 so both retrieval methods contribute to every fused candidate.",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Meaning vote",
-                "text": "Filled in as first place."
-              },
-              {
-                "label": "Result",
-                "text": "The missing page jumps the queue."
+                "label": "Imputed rank",
+                "text": "Keyword: rank 1. Meaning-based: artificial rank 1."
               }
             ],
-            "consequence": "A made-up first place is not a real hit."
-          }
+            "consequence": "The fabricated rank creates support that the retrieval method did not return."
+          },
+          "why": "A missing result cannot supply a genuine first-place vote.",
+          "misconception": "hybrid-means-score-average"
         },
         {
-          "label": "Drop any page that is missing from either list",
-          "metrics": { "recallAtK": -0.2, "faithfulness": -0.05, "latencyMs": -20, "costUsdPer1k": -0.05 },
+          "label": "Assign absent results the final rank in the other list.",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.05,
+            "latencyMs": -20,
+            "costUsdPer1k": -0.05
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Result",
-                "text": "The page is removed because one list lacked it."
+                "label": "Imputed rank",
+                "text": "Meaning-based: artificial last-place position."
               }
             ],
-            "consequence": "Requiring both lists drops a real keyword hit."
-          }
+            "consequence": "An invented position adds a vote that was never observed."
+          },
+          "why": "A document absent from a list should not receive an imputed rank.",
+          "misconception": "hybrid-means-score-average"
         }
       ],
-      "explanation": "Reciprocal rank fusion adds a vote only when the page appears. Absence is zero.",
-      "xpBase": 36
+      "explanation": "A missing result has no rank contribution; only lists that returned the document vote.",
+      "xpBase": 18
     },
     {
       "id": "hybrid-rrf.d2.s3",
       "worldId": "hybrid-rrf",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Both lists like the same page, but a raw-score mix still buries it.",
-      "situation": "The refund page is second on keywords and third on meaning. A one-list first place with a huge keyword score still wins the sum.",
+      "prompt": "Raw score fusion buries a document that both retrieval methods rank highly.",
+      "situation": "The requested policy ranks second in keyword results and third in meaning-based results. A different document wins the raw-score sum because its keyword score is on a larger scale.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Refund page",
-        "inputText": "Second on keywords. Third on meaning."
+        "inputLabel": "Policy position",
+        "inputText": "Keyword rank: 2. Meaning rank: 3."
       },
       "options": [
         {
-          "label": "Sum reciprocal ranks so agreement from both lists can beat one lucky first place",
-          "metrics": { "recallAtK": 0.24, "faithfulness": 0.1, "latencyMs": 15, "costUsdPer1k": 0.05 },
+          "label": "Sum reciprocal-rank contributions from both lists for each document.",
+          "metrics": {
+            "recallAtK": 0.24,
+            "faithfulness": 0.1,
+            "latencyMs": 15,
+            "costUsdPer1k": 0.05
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "RRF",
-                "text": "Both places vote."
-              },
-              {
-                "label": "Head",
-                "text": "Agreement beats one loud first place."
+                "label": "Fused candidate",
+                "text": "The policy receives a contribution from both ranks."
               }
             ],
-            "consequence": "A page both lists liked can lead."
-          }
+            "consequence": "Agreement can outweigh one large score from a single retrieval method."
+          },
+          "why": "Both strong positions contribute evidence to the combined ranking."
         },
         {
-          "label": "Always keep the page with the single biggest raw score",
-          "metrics": { "recallAtK": -0.08, "faithfulness": -0.05, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Average the policy’s raw keyword and meaning scores.",
+          "metrics": {
+            "recallAtK": -0.08,
+            "faithfulness": -0.05,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Head",
-                "text": "The single biggest raw score, from one list."
+                "label": "Raw score average",
+                "text": "Keyword score dominates after scale shifts."
               }
             ],
-            "consequence": "One huge keyword score still buries the refund page."
-          }
+            "consequence": "The average still reflects incompatible scales rather than list agreement."
+          },
+          "why": "Arithmetic averaging does not calibrate different source scores.",
+          "misconception": "hybrid-means-score-average"
         },
         {
-          "label": "Show the two lists side by side and hope users pick",
-          "metrics": { "recallAtK": 0.02, "faithfulness": -0.08, "latencyMs": 40, "costUsdPer1k": 0.1 },
+          "label": "Use only the numerically largest raw score and ignore the other list’s rank evidence.",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.08,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Shown",
-                "text": "Two lists, side by side."
-              },
-              {
-                "label": "Refund page",
-                "text": "Still third on the meaning pile."
+                "label": "Chosen signal",
+                "text": "The keyword score wins because its scale is larger."
               }
             ],
-            "consequence": "The user is left to merge the piles."
-          }
+            "consequence": "The scale advantage hides the document supported by both lists."
+          },
+          "why": "Raw score magnitude does not measure cross-list agreement.",
+          "misconception": "hybrid-means-score-average"
         }
       ],
-      "explanation": "Reciprocal rank fusion rewards pages both lists liked, not the loudest single score.",
-      "xpBase": 36
+      "explanation": "Reciprocal rank fusion rewards agreement across ranked lists without comparing raw score scales.",
+      "xpBase": 18
     },
     {
       "id": "hybrid-rrf.d2.q1",
@@ -569,11 +758,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why not add a keyword score of 12 to a meaning score of 0.8?",
-      "choices": ["The scales do not share units", "Addition is illegal in search", "Floats expire overnight"],
+      "prompt": "Why should you avoid adding raw keyword and meaning scores directly?",
+      "choices": [
+        "Their numeric scales may not be comparable.",
+        "Averaging the raw values calibrates their different scales.",
+        "The larger value identifies the better document across the workload."
+      ],
       "answerIndex": 0,
-      "explanation": "Incomparable magnitudes make a raw sum meaningless.",
-      "xpBase": 18
+      "explanation": "Different score distributions make an uncalibrated sum misleading.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because each retrieval method produces its own scale.",
+        "A raw average does not calibrate separate score distributions.",
+        "A larger number may reflect scale rather than retrieval quality."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d2.q2",
@@ -581,11 +784,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Reciprocal rank fusion votes with…",
-      "choices": ["Each page’s place on each list", "The raw keyword score only", "How long the title is"],
+      "prompt": "Reciprocal rank fusion combines ranked lists by…",
+      "choices": [
+        "Summing a reciprocal-rank contribution from each returned list.",
+        "Averaging the raw keyword and meaning scores for each document.",
+        "Multiplying the two retrieval scores to favor larger values."
+      ],
       "answerIndex": 0,
-      "explanation": "Place is comparable across lists. Raw scores are not.",
-      "xpBase": 18
+      "explanation": "It converts each returned position into a contribution and sums them.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because each list contributes according to its rank.",
+        "Raw scores may use different scales and cannot be averaged safely.",
+        "Multiplying raw scores still treats their scales as comparable."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d2.q3",
@@ -593,11 +810,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A page missing from one list should add…",
-      "choices": ["Nothing from that list", "A fake first-place vote", "Half of the other list’s score"],
+      "prompt": "A document is absent from one input list. What should that list contribute?",
+      "choices": [
+        "No contribution because the document has no rank there.",
+        "A first-place contribution so the other list is balanced.",
+        "A last-place contribution to represent a weak match."
+      ],
       "answerIndex": 0,
-      "explanation": "Absence is zero. Do not invent a rank.",
-      "xpBase": 18
+      "explanation": "Only observed ranks contribute; an absent result adds nothing.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because the input list returned no position for that document.",
+        "An artificial first place invents evidence the list did not return.",
+        "An absent result has no ordinal position to score."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d2.q4",
@@ -605,11 +836,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The usual smoother in 1 / (smoother + rank) is…",
-      "choices": ["Sixty", "Zero", "One million"],
+      "prompt": "In the common formula 1 / (k + rank), what value is usually used for k?",
+      "choices": [
+        "Sixty, which reduces the effect of a one-position difference.",
+        "Zero, which should flatten first-place changes and stabilize the top ranks.",
+        "One, because every RRF contribution is a probability."
+      ],
       "answerIndex": 0,
-      "explanation": "Sixty flattens lucky first places so agreement can still win.",
-      "xpBase": 18
+      "explanation": "A constant near sixty softens rank gaps in this common setup.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because the conventional constant is sixty.",
+        "With zero, rank one contributes twice as much as rank two.",
+        "RRF contributions are ranking scores, not calibrated probabilities."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d2.q5",
@@ -617,16 +862,31 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO honest properties of rank fusion.",
+      "prompt": "Pick TWO properties of reciprocal rank fusion.",
       "choices": [
-        "Needs no shared score scale",
-        "Stays usable when the two scores clash",
-        "Guarantees a win over any other mix",
-        "Removes the need to read the pages"
+        "It does not require source scores to share a numeric scale.",
+        "A result returned by both lists can receive two contributions.",
+        "Its output is a calibrated probability of relevance.",
+        "It averages the original keyword and meaning scores."
       ],
-      "answerIndices": [0, 1],
-      "explanation": "Ranks dodge calibration. Promises of guaranteed superiority are myths.",
-      "xpBase": 20
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Rank fusion combines reciprocal-rank contributions while leaving raw score scales separate.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because RRF uses rank positions from each source.",
+        "This is correct because each returned list contributes its own rank.",
+        "RRF scores are not probabilities calibrated against relevance.",
+        "The method sums reciprocal-rank contributions instead of raw score averages."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d2.q6",
@@ -634,16 +894,22 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Assemble a rank fuse from click to screen.",
+      "prompt": "Order reciprocal rank fusion from retrieval through output.",
       "steps": [
-        "Cut the fused list to the pages you will read",
-        "Run both lookups",
-        "Turn each result into a place vote",
-        "Sum the place votes per page"
+        "Return the highest-ranked candidates for context.",
+        "Run keyword and meaning-based retrieval.",
+        "Record each document’s position in each list.",
+        "Sum reciprocal-rank contributions for each document."
       ],
-      "correctOrder": [1, 2, 3, 0],
-      "explanation": "Retrieve, convert to ranks, sum, then cut.",
-      "xpBase": 22
+      "correctOrder": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "explanation": "Retrieve documents, convert positions to contributions, sum, and trim.",
+      "xpBase": 18,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d2.q7",
@@ -651,14 +917,24 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each fuse idea to its meaning.",
+      "prompt": "Match each fusion input to its meaning.",
       "pairs": [
-        { "left": "Rank", "right": "Place on one list" },
-        { "left": "Raw score", "right": "A number that does not travel" },
-        { "left": "Missing list", "right": "Adds zero" }
+        {
+          "left": "Rank",
+          "right": "Document position in one result list"
+        },
+        {
+          "left": "Raw score",
+          "right": "Scale-specific value from one retrieval method"
+        },
+        {
+          "left": "Absent from a list",
+          "right": "No contribution from that list"
+        }
       ],
-      "explanation": "Fuse by place. Ignore raw magnitudes. Absence is not a win.",
-      "xpBase": 20
+      "explanation": "Fusion adds rank contributions while ignoring incomparable raw score scales.",
+      "xpBase": 18,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d2.q8",
@@ -666,11 +942,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A page appears on both lists. Fusion will…",
-      "choices": ["Add a contribution per list", "Keep only the louder score", "Flag it as spam"],
+      "prompt": "A document is rank 2 in one list and rank 5 in the other. What does fusion do?",
+      "choices": [
+        "Add one reciprocal-rank contribution from each list.",
+        "Average the document’s raw keyword and meaning scores.",
+        "Keep only the higher raw score and discard the other list."
+      ],
       "answerIndex": 0,
-      "explanation": "Evidence from both lists compounds.",
-      "xpBase": 18
+      "explanation": "The fused result receives a contribution from each list that returned it.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because both observed positions contribute to its ranking.",
+        "RRF avoids direct averages of uncalibrated source scores.",
+        "Selecting the largest score discards evidence from the other list."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d2.q9",
@@ -678,15 +968,25 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What does the 60 in 1 / (60 + rank) do?",
+      "prompt": "What effect does a positive constant k have in 1 / (k + rank)?",
       "choices": [
-        "Softens a single lucky first place",
-        "Turns off the weaker list",
-        "Converts ranks back into raw scores"
+        "It reduces how sharply nearby ranks differ in contribution.",
+        "It converts every list contribution into a calibrated relevance probability.",
+        "It assigns a synthetic rank to absent documents."
       ],
       "answerIndex": 0,
-      "explanation": "The smoother stops one first-place vote from dominating the fuse.",
-      "xpBase": 18
+      "explanation": "A positive constant softens the contribution gap between nearby ranks.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because the constant reduces rank differences.",
+        "The fused value is a ranking score, not a probability.",
+        "Absent results contribute nothing rather than receiving a synthetic rank."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d2.q10",
@@ -694,232 +994,262 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Rank fusion trades away…",
+      "prompt": "What trade-off comes from using ranks rather than raw retrieval scores?",
       "choices": [
-        "How confident each list was, in exchange for a fair merge",
-        "The ability to run two lookups",
-        "The need to store pages"
+        "It discards raw score magnitudes from each retrieval method.",
+        "It preserves raw magnitudes because both sources share score units.",
+        "It converts reciprocal-rank values into calibrated relevance probabilities."
       ],
       "answerIndex": 0,
-      "explanation": "Place votes ignore score magnitude. That is the point.",
-      "xpBase": 18
+      "explanation": "Rank fusion retains ordered positions while discarding source score magnitudes.",
+      "xpBase": 18,
+      "rationales": [
+        "This is correct because RRF uses positions rather than raw score sizes.",
+        "The raw scales remain incomparable, so rank fusion does not preserve their values.",
+        "Reciprocal-rank contributions are scores, not calibrated probabilities."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d3.s1",
       "worldId": "hybrid-rrf",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Equal votes let a noisy keyword list bury the paraphrase page.",
-      "situation": "Support asks are reworded. The keyword list is full of generic hits. Meaning lookup already had the right page in the top three. Equal fusion drops it.",
+      "prompt": "Equal RRF weights let a noisy keyword list bury paraphrased support matches.",
+      "situation": "On labeled support queries, meaning-based retrieval finds the correct article for reworded questions. BM25 returns generic documents; equal weights let that noise push correct chunks below the retrieval cutoff.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Ask",
-        "inputText": "A reworded support question."
+        "inputLabel": "Labeled support query",
+        "inputText": "Meaning rank: 2. BM25 rank: 19."
       },
       "options": [
         {
-          "label": "Give more weight to the meaning list on reworded support asks",
-          "metrics": { "recallAtK": 0.28, "faithfulness": 0.12, "latencyMs": 10, "costUsdPer1k": 0.05 },
+          "label": "Increase meaning weight for paraphrases while keeping BM25 available.",
+          "metrics": {
+            "recallAtK": 0.28,
+            "faithfulness": 0.12,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.05
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Meaning weight",
-                "text": "Higher."
-              },
-              {
-                "label": "Keyword weight",
-                "text": "Still on, smaller."
-              },
-              {
-                "label": "Result",
-                "text": "The paraphrase page stays in the top three."
+                "label": "Weighted ranking",
+                "text": "The relevant article moves into the top results; BM25 remains active."
               }
             ],
-            "consequence": "The useful list gets more vote. The other list stays open."
-          }
+            "consequence": "The ranked list reflects the retrieval method that performed better on these queries."
+          },
+          "why": "A higher meaning weight helps with wording variation without removing exact-term coverage."
         },
         {
-          "label": "Mute the meaning list so keywords can clean up",
-          "metrics": { "recallAtK": -0.15, "faithfulness": -0.08, "latencyMs": -20, "costUsdPer1k": -0.05 },
+          "label": "Keep equal weights because both retrieval methods deserve equal influence.",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.08,
+            "latencyMs": -20,
+            "costUsdPer1k": -0.05
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Meaning list",
-                "text": "Muted."
-              },
-              {
-                "label": "Result",
-                "text": "Generic keyword hits lead."
+                "label": "Equal-weight ranking",
+                "text": "Noisy BM25 results continue to displace the relevant article."
               }
             ],
-            "consequence": "The paraphrase page drops when its list is closed."
-          }
+            "consequence": "Equal weights preserve noise despite the labeled performance difference."
+          },
+          "why": "Fixed equal weights do not reflect the methods’ measured reliability.",
+          "misconception": "hybrid-equal-weights-generalize"
         },
         {
-          "label": "Hand-write a synonym into every support article",
-          "metrics": { "recallAtK": 0.06, "faithfulness": 0, "latencyMs": 300, "costUsdPer1k": 0.5 },
+          "label": "Remove BM25 from every query because this request is paraphrased.",
+          "metrics": {
+            "recallAtK": 0.06,
+            "faithfulness": 0,
+            "latencyMs": 300,
+            "costUsdPer1k": 0.5
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Articles",
-                "text": "A handwritten synonym on every support page."
+                "label": "Global keyword setting",
+                "text": "Exact product identifiers lose keyword coverage."
               }
             ],
-            "consequence": "The right page is still a meaning hit, now harder to read."
-          }
+            "consequence": "Removing keyword retrieval harms other query types in the same workload."
+          },
+          "why": "A paraphrase result does not make exact-term retrieval obsolete.",
+          "misconception": "dense-matches-exact-codes"
         }
       ],
-      "explanation": "Weight the list that fits the ask. Do not mute the other list.",
-      "xpBase": 40
+      "explanation": "Increase the useful meaning signal for these queries while retaining keyword coverage for exact terms.",
+      "xpBase": 26
     },
     {
       "id": "hybrid-rrf.d3.s2",
       "worldId": "hybrid-rrf",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "SKU queries still miss after an equal fuse with BM25 in the mix.",
-      "situation": "Catalog asks are exact codes. Meaning lookup returns look-alikes. BM25 had the part page first, but equal weight lets neighbors crowd it.",
+      "prompt": "Exact catalog codes still rank below similar products after an equal-weight fuse.",
+      "situation": "A catalog query asks for sensor AX-2407B. BM25 places its exact record first, but meaning-based retrieval returns nearby models, and equal weighting moves the requested record below the candidate cutoff.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Ask",
-        "inputText": "An exact catalog code."
+        "inputLabel": "Catalog query",
+        "inputText": "AX-2407B replacement sensor"
       },
       "options": [
         {
-          "label": "Raise the BM25 weight on code-shaped asks and keep meaning as a backup",
-          "metrics": { "recallAtK": 0.3, "faithfulness": 0.1, "latencyMs": 15, "costUsdPer1k": 0.05 },
+          "label": "Raise BM25 weight for SKU queries and retain meaning-based candidates.",
+          "metrics": {
+            "recallAtK": 0.3,
+            "faithfulness": 0.1,
+            "latencyMs": 15,
+            "costUsdPer1k": 0.05
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "BM25 weight",
-                "text": "Higher on the code."
-              },
-              {
-                "label": "Meaning list",
-                "text": "Still a backup."
-              },
-              {
-                "label": "Result",
-                "text": "The part page stays first."
+                "label": "Weighted result",
+                "text": "AX-2407B ranks above related models."
               }
             ],
-            "consequence": "The keyword ranker keeps the code. Meaning stays available."
-          }
+            "consequence": "The exact record gains influence without removing complementary results."
+          },
+          "why": "BM25 rewards the exact code while semantic results remain available."
         },
         {
-          "label": "Strip SKU fields so meaning lookup can generalize",
-          "metrics": { "recallAtK": -0.25, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": -0.1 },
+          "label": "Raise meaning weight because embeddings reliably find exact product codes.",
+          "metrics": {
+            "recallAtK": -0.25,
+            "faithfulness": -0.1,
+            "latencyMs": -20,
+            "costUsdPer1k": -0.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "BM25",
-                "text": "No code left to match."
-              },
-              {
-                "label": "Meaning list",
-                "text": "Look-alikes."
+                "label": "Similarity results",
+                "text": "AX-2407A and AX-2407C rank above AX-2407B."
               }
             ],
-            "consequence": "Stripping the code removes the exact hit."
-          }
+            "consequence": "Similar products remain candidates while the exact code is still missed."
+          },
+          "why": "Semantic similarity does not guarantee exact identifier retrieval.",
+          "misconception": "dense-matches-exact-codes"
         },
         {
-          "label": "Grow meaning top-k to 500 and hope the code appears",
-          "metrics": { "recallAtK": 0.04, "faithfulness": -0.05, "latencyMs": 280, "costUsdPer1k": 0.6 },
+          "label": "Remove punctuation from indexed SKUs to improve semantic matching.",
+          "metrics": {
+            "recallAtK": 0.04,
+            "faithfulness": -0.05,
+            "latencyMs": 280,
+            "costUsdPer1k": 0.6
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Meaning list",
-                "text": "500 look-alikes."
-              },
-              {
-                "label": "Part page",
-                "text": "Crowded off the top."
+                "label": "Normalized identifiers",
+                "text": "AX2407B no longer matches AX-2407B exactly."
               }
             ],
-            "consequence": "A longer meaning list does not restore the code match."
-          }
+            "consequence": "Normalization can erase characters that distinguish catalog records."
+          },
+          "why": "Exact identifiers depend on preserving their indexed characters.",
+          "misconception": "dense-matches-exact-codes"
         }
       ],
-      "explanation": "BM25 is the keyword ranker. Codes want more of its vote, not a muted meaning list.",
-      "xpBase": 40
+      "explanation": "Give BM25 more influence on identifier-shaped queries while preserving meaning-based candidates.",
+      "xpBase": 26
     },
     {
       "id": "hybrid-rrf.d3.s3",
       "worldId": "hybrid-rrf",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The fused list looks busy, but you cannot tell which job broke.",
-      "situation": "Some asks miss the page. Some find it and the write still invents. Leadership wants one blended score so the dashboard stays tidy.",
+      "prompt": "A single blended score hides whether retrieval missed or the answer went unsupported.",
+      "situation": "Across a support evaluation set, some queries miss the required document. Other queries retrieve it but produce unsupported answer claims. The dashboard combines both outcomes into one score.",
       "evidence": {
         "kind": "tradeoff",
-        "inputLabel": "Fused list",
-        "inputText": "Some asks miss the page. Some find it and the write still invents."
+        "inputLabel": "Evaluation results",
+        "inputText": "Some required documents missed; some answers unsupported."
       },
       "options": [
         {
-          "label": "Track Recall@k and Faithfulness separately after the fuse",
-          "metrics": { "recallAtK": 0.18, "faithfulness": 0.16, "latencyMs": 20, "costUsdPer1k": 0.1 },
+          "label": "Track Recall@k and Faithfulness as separate evaluation measures.",
+          "metrics": {
+            "recallAtK": 0.18,
+            "faithfulness": 0.16,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-              "label": "Recall@k",
-              "text": "The missed page is visible on its own."
-            },
-            {
-              "label": "Faithfulness",
-              "text": "The invented write is visible on its own."
+                "label": "Two measures",
+                "text": "Required-document coverage; claims supported by retrieved context."
               }
             ],
-            "consequence": "A miss and an invention stay separate jobs."
-          }
+            "consequence": "Separate results reveal whether retrieval or answer grounding needs work."
+          },
+          "why": "Recall@k measures retrieval coverage; Faithfulness measures answer support."
         },
         {
-          "label": "Publish one blended score and stop inspecting misses",
-          "metrics": { "recallAtK": -0.05, "faithfulness": -0.1, "latencyMs": -10, "costUsdPer1k": 0 },
+          "label": "Use high Recall@k as proof that generated answers stay supported.",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.1,
+            "latencyMs": -10,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "One blended number."
-              },
-              {
-                "label": "Misses",
-                "text": "Look the same as inventions."
+                "label": "Blended view",
+                "text": "Retrieval improves while unsupported claims continue."
               }
             ],
-            "consequence": "The tidy dashboard hides which job broke."
-          }
+            "consequence": "Better document coverage does not stop unsupported answer claims."
+          },
+          "why": "Retrieval coverage and grounded generation measure different outcomes.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Raise both weights until the dashboard turns green",
-          "metrics": { "recallAtK": 0.02, "faithfulness": -0.08, "latencyMs": 80, "costUsdPer1k": 0.3 },
+          "label": "Treat Faithfulness as word overlap and combine it with recall.",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.08,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.3
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Weights",
-                "text": "Both turned up."
-              },
-              {
-                "label": "Recall@k",
-                "text": "The missed page is still missed."
+                "label": "Combined score",
+                "text": "An answer can paraphrase evidence and still be supported."
               }
             ],
-            "consequence": "Greener weights are not a found page."
-          }
+            "consequence": "Word overlap would misclassify supported paraphrases and obscure misses."
+          },
+          "why": "Faithfulness checks support, not exact wording overlap.",
+          "misconception": "faithfulness-is-word-overlap"
         }
       ],
-      "explanation": "Recall@k asks if the page arrived. Faithfulness asks if the write stayed on it.",
-      "xpBase": 40
+      "explanation": "Measure retrieval coverage and answer support separately to locate the failing stage.",
+      "xpBase": 26
     },
     {
       "id": "hybrid-rrf.d3.q1",
@@ -927,11 +1257,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What is BM25 in this mix?",
-      "choices": ["The keyword ranker that loves rare exact terms", "A meaning map of every page", "A writer style guide"],
+      "prompt": "What does BM25, a keyword-ranking function, contribute to hybrid retrieval?",
+      "choices": [
+        "A term-match score that gives rare query terms more weight.",
+        "A semantic embedding score that makes keyword retrieval obsolete.",
+        "A reciprocal-rank score calibrated as the probability of a correct answer."
+      ],
       "answerIndex": 0,
-      "explanation": "BM25 scores overlapping terms, with rare tokens counting more.",
-      "xpBase": 24
+      "explanation": "BM25 ranks keyword matches and gives uncommon query terms stronger weight.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because BM25 scores term overlap with term-frequency weighting.",
+        "Meaning-based retrieval complements BM25 rather than making it obsolete.",
+        "BM25 is a keyword score, not a calibrated probability from rank fusion."
+      ],
+      "misconceptions": [
+        null,
+        "dense-matches-exact-codes",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d3.q2",
@@ -939,11 +1283,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Weighted rank fusion multiplies…",
-      "choices": ["Each list’s 1 / (60 + rank) by that list’s weight", "Raw BM25 by cosine", "Page length by recency"],
+      "prompt": "Weighted reciprocal rank fusion multiplies each rank contribution by…",
+      "choices": [
+        "The weight assigned to the list that returned the document.",
+        "The raw BM25 and semantic scores before adding them into one list.",
+        "A fixed 50/50 split that applies to every query."
+      ],
       "answerIndex": 0,
-      "explanation": "Weights scale place-votes. They do not make raw scores comparable.",
-      "xpBase": 24
+      "explanation": "Each list’s reciprocal-rank contribution is scaled by its configured weight.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because the source weight scales its rank contribution.",
+        "Weighted RRF still avoids direct comparison of raw source scores.",
+        "Weights should reflect measured retrieval quality rather than a universal split."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-equal-weights-generalize"
+      ]
     },
     {
       "id": "hybrid-rrf.d3.q3",
@@ -951,11 +1309,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Recall@k after a hybrid fuse asks…",
-      "choices": ["Whether the needed page made the cut", "Whether the write stayed on the pages", "Whether the bill dropped"],
+      "prompt": "After a hybrid merge, what does Recall@k measure?",
+      "choices": [
+        "Whether the required document appears among the top k results.",
+        "Whether generated claims are supported by retrieved documents.",
+        "Whether the retrieved text repeats the query’s exact wording."
+      ],
       "answerIndex": 0,
-      "explanation": "Recall@k is a find-it score. Faithfulness is a stuck-to-it score.",
-      "xpBase": 26
+      "explanation": "Recall@k measures whether the expected document reaches the result cutoff.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because it measures retrieval coverage at the selected cutoff.",
+        "That describes answer Faithfulness rather than document recall.",
+        "Shared words alone do not define retrieval coverage."
+      ],
+      "misconceptions": [
+        null,
+        "topk-fixes-faithfulness",
+        "cosine-equals-relevance"
+      ]
     },
     {
       "id": "hybrid-rrf.d3.q4",
@@ -963,11 +1335,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Faithfulness after a hybrid fuse asks…",
-      "choices": ["Whether the write stayed on the fused pages", "Whether BM25 found a code", "Whether wait went down"],
+      "prompt": "After a hybrid merge, what does Faithfulness measure?",
+      "choices": [
+        "Whether answer claims are supported by retrieved documents.",
+        "Whether the required document appears within the top k results.",
+        "Whether the answer repeats source wording exactly."
+      ],
       "answerIndex": 0,
-      "explanation": "A better mix can still fail if the writer invents.",
-      "xpBase": 26
+      "explanation": "Faithfulness checks support from retrieved evidence, not retrieval coverage alone.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because answer claims should follow the retrieved evidence.",
+        "That describes Recall@k, which measures whether retrieval found the document.",
+        "Supported answers can paraphrase source text without repeating its words."
+      ],
+      "misconceptions": [
+        null,
+        "topk-fixes-faithfulness",
+        "faithfulness-is-word-overlap"
+      ]
     },
     {
       "id": "hybrid-rrf.d3.q5",
@@ -975,16 +1361,31 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO honest weight moves.",
+      "prompt": "Pick TWO weight changes supported by the query-type evidence.",
       "choices": [
-        "Raise BM25 weight on SKU asks",
-        "Raise meaning weight on paraphrases",
-        "Mute the other list entirely",
-        "Copy a vendor default and stop measuring"
+        "Raise BM25 weight for exact SKU queries.",
+        "Raise meaning-based weight for paraphrased support queries.",
+        "Use equal weights for all query types without testing.",
+        "Disable BM25 after adding semantic retrieval."
       ],
-      "answerIndices": [0, 1],
-      "explanation": "Lean on the useful list. Keep the other list as a vote.",
-      "xpBase": 28
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Use labels to give more weight to the retrieval method that fits each query type.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because keyword matching helps preserve exact identifiers.",
+        "This is correct because meaning-based retrieval handles paraphrases.",
+        "A fixed split can ignore different performance across query types.",
+        "Semantic retrieval does not replace the exact-code signal from BM25."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "hybrid-equal-weights-generalize",
+        "dense-matches-exact-codes"
+      ]
     },
     {
       "id": "hybrid-rrf.d3.q6",
@@ -992,16 +1393,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a weighted fuse.",
+      "prompt": "Order weighted reciprocal rank fusion and its evaluation.",
       "steps": [
-        "Cut the fused ranking and score Recall@k",
-        "Run BM25 and meaning lookup",
-        "Turn each list into place votes",
-        "Multiply each vote by that list’s weight and sum"
+        "Measure Recall@k and Faithfulness separately.",
+        "Run BM25 and meaning-based retrieval.",
+        "Convert returned positions into reciprocal-rank contributions.",
+        "Apply each list’s weight and sum contributions."
       ],
-      "correctOrder": [1, 2, 3, 0],
-      "explanation": "Retrieve, rank, weight, then measure whether the page arrived.",
-      "xpBase": 28
+      "correctOrder": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "explanation": "Retrieve, rank, apply the source weights, and measure both outcomes.",
+      "xpBase": 26,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d3.q7",
@@ -1009,14 +1416,24 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each knob to its job.",
+      "prompt": "Match each setting or measure to its function.",
       "pairs": [
-        { "left": "BM25 weight", "right": "Helps codes and cites" },
-        { "left": "Meaning weight", "right": "Helps reworded asks" },
-        { "left": "Recall@k", "right": "Did the needed page arrive?" }
+        {
+          "left": "BM25 weight",
+          "right": "Adjusts exact-term influence"
+        },
+        {
+          "left": "Meaning weight",
+          "right": "Adjusts paraphrase influence"
+        },
+        {
+          "left": "Recall@k",
+          "right": "Checks required-document coverage"
+        }
       ],
-      "explanation": "Weights steer the fuse. Recall@k checks the cut.",
-      "xpBase": 26
+      "explanation": "Tune source weights to task evidence and measure retrieval and answer support separately.",
+      "xpBase": 26,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d3.q8",
@@ -1024,15 +1441,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Equal weights hurt when…",
+      "prompt": "When are equal retrieval weights likely to underperform?",
       "choices": [
-        "One list is much noisier on this kind of ask",
-        "Both lists are empty",
-        "The writer uses short sentences"
+        "When one method is much noisier for the evaluated query type.",
+        "When both methods agree, so equal weights suit the whole corpus.",
+        "When both methods return the same relevant document."
       ],
       "answerIndex": 0,
-      "explanation": "A noisy list’s first place gets the same vote as a sharp list’s first place.",
-      "xpBase": 24
+      "explanation": "Equal weights can overvalue a retrieval method that performs poorly on the workload.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because equal votes do not account for measured noise.",
+        "Agreement on one query does not establish one weight split for the corpus.",
+        "Agreement can strengthen a result when both signals are useful."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-equal-weights-generalize",
+        "hybrid-equal-weights-generalize"
+      ]
     },
     {
       "id": "hybrid-rrf.d3.q9",
@@ -1040,15 +1467,25 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A blended dashboard score hides…",
+      "prompt": "What should an evaluation dashboard show after hybrid retrieval?",
       "choices": [
-        "Whether lookup missed or the write invented",
-        "The color of the map",
-        "Whether filenames are short"
+        "Separate retrieval coverage from answer support.",
+        "Only Recall@k, because finding a document guarantees grounded claims.",
+        "Only Faithfulness, because support proves retrieval found every required document."
       ],
       "answerIndex": 0,
-      "explanation": "Track Recall@k and Faithfulness as two jobs.",
-      "xpBase": 24
+      "explanation": "Separate measures locate retrieval misses and unsupported generated claims.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because the measures track different failure modes.",
+        "Document coverage does not guarantee that answer claims are supported.",
+        "Supported claims do not prove that retrieval found every required document."
+      ],
+      "misconceptions": [
+        null,
+        "topk-fixes-faithfulness",
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "hybrid-rrf.d3.q10",
@@ -1056,245 +1493,275 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Weights on rank fusion are not the same as…",
+      "prompt": "What does task-specific weighting change in reciprocal rank fusion?",
       "choices": [
-        "Adding raw BM25 to cosine as if they share units",
-        "Leaning on the list that fits the ask",
-        "Keeping both lists in the mix"
+        "It scales each list’s rank contributions by a measured weight.",
+        "It adds raw BM25 and meaning scores as if their scales matched.",
+        "It applies the same equal split regardless of query-type results."
       ],
       "answerIndex": 0,
-      "explanation": "Weighted place-votes stay ranks. Raw-score sums stay invalid.",
-      "xpBase": 26
+      "explanation": "Source weights scale rank contributions according to measured task performance.",
+      "xpBase": 26,
+      "rationales": [
+        "This is correct because each source weight scales its reciprocal-rank contributions.",
+        "Raw score addition still assumes incompatible scales are comparable.",
+        "A fixed equal split can ignore measured differences between query types."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-equal-weights-generalize"
+      ]
     },
     {
       "id": "hybrid-rrf.d4.s1",
       "worldId": "hybrid-rrf",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "A missing keyword list is treated as rank 1, and the fuse buries the hit.",
-      "situation": "Keyword lookup timed out and returned nothing. The merge invents a first-place vote for every meaning hit. The needed page drops.",
+      "prompt": "A timed-out retrieval list is assigned artificial first-place ranks.",
+      "situation": "Keyword retrieval timed out and returned no documents. The fusion service assigns rank 1 to each document found by semantic retrieval, changing the ranking and hiding the policy that would otherwise remain in the list.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Keyword lookup",
-        "inputText": "Timed out. Returned nothing."
+        "inputLabel": "Keyword retrieval",
+        "inputText": "Timed out; no keyword results were returned."
       },
       "options": [
         {
-          "label": "A missing list must add zero. Do not invent a first-place vote.",
-          "metrics": { "recallAtK": 0.22, "faithfulness": 0.08, "latencyMs": -20, "costUsdPer1k": 0 },
+          "label": "Use observed semantic ranks only; record the keyword timeout.",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.08,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Keyword vote",
-                "text": "Zero."
-              },
-              {
-                "label": "Meaning vote",
-                "text": "Real places only."
-              },
-              {
-                "label": "Needed page",
-                "text": "Stays in the ranking."
+                "label": "RRF inputs",
+                "text": "Keyword: empty. Meaning-based: observed ranks."
               }
             ],
-            "consequence": "An empty list does not invent a first place."
-          }
+            "consequence": "The current merge uses observed candidates, while operations can retry or investigate the keyword timeout."
+          },
+          "why": "A timed-out list has no observed ranks for this response, and the failure must be recorded for recovery."
         },
         {
-          "label": "Fill the empty list with rank 1 for every page you still have",
-          "metrics": { "recallAtK": -0.18, "faithfulness": -0.1, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Assign every remaining document an artificial rank 1 in the empty list before fusion.",
+          "metrics": {
+            "recallAtK": -0.18,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Keyword vote",
-                "text": "First place, invented for every meaning hit."
-              },
-              {
-                "label": "Needed page",
-                "text": "Drops."
+                "label": "Imputed ranks",
+                "text": "Each meaning result receives a fake keyword rank of 1."
               }
             ],
-            "consequence": "A fake first place buries the hit."
-          }
+            "consequence": "Artificial ranks add evidence that the failed lookup never produced."
+          },
+          "why": "Missing documents should not receive fabricated positions.",
+          "misconception": "hybrid-means-score-average"
         },
         {
-          "label": "Add the last raw scores you cached and hope the units match",
-          "metrics": { "recallAtK": -0.1, "faithfulness": -0.08, "latencyMs": 10, "costUsdPer1k": 0.05 },
+          "label": "Assign each absent document its last observed rank from an earlier query.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.08,
+            "latencyMs": 10,
+            "costUsdPer1k": 0.05
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Mix",
-                "text": "Cached keyword scores added to meaning scores."
+                "label": "Imputed ranks",
+                "text": "Earlier query positions are copied into the current empty list."
               }
             ],
-            "consequence": "The old units still do not match."
-          }
+            "consequence": "Ranks from another request add unsupported evidence to this merge."
+          },
+          "why": "A previous query’s rank is not an observed position for this request.",
+          "misconception": "hybrid-means-score-average"
         }
       ],
-      "explanation": "An empty list is no vote. Invented ranks and raw-score patches hide the page.",
-      "hint1": "Timeout is not a first-place finish.",
-      "hint2": "Absence adds zero. Do not mint ranks or mix leftover scores.",
-      "reveal": "Treat the empty list as zero. Keep rank fusion. Do not invent winners.",
-      "xpBase": 46
+      "explanation": "A timed-out input contributes no invented ranks to this response; record the failure separately.",
+      "hint1": "A timeout produced no keyword result for this request.",
+      "hint2": "No returned document means no reciprocal-rank contribution.",
+      "reveal": "Use only observed ranks for this response and record the timed-out lookup.",
+      "xpBase": 36
     },
     {
       "id": "hybrid-rrf.d4.s2",
       "worldId": "hybrid-rrf",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The smoother is 0, so tomorrow’s top ten flips after a tiny crawl.",
-      "situation": "With 1 / (0 + rank), rank 1 is worth twice rank 2. A one-slot shuffle on one list swings the fused head between deploys.",
+      "prompt": "Setting the RRF constant to zero makes adjacent rank changes unusually influential.",
+      "situation": "With k = 0, rank 1 contributes 1.0 and rank 2 contributes 0.5. In a close fused ranking, a one-position change can swing the top results.",
       "evidence": {
         "kind": "ranked-matches",
-        "inputLabel": "Smoother",
-        "inputText": "Set to 0, so first place is worth twice second place."
+        "inputLabel": "RRF configuration",
+        "inputText": "k = 0; rank 1 contributes 1.0 and rank 2 contributes 0.5."
       },
       "options": [
         {
-          "label": "Restore a smoother near 60 and re-check on your labeled asks",
-          "metrics": { "recallAtK": 0.12, "faithfulness": 0.06, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Use a positive RRF constant near 60, then retest the rankings.",
+          "metrics": {
+            "recallAtK": 0.12,
+            "faithfulness": 0.06,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Smoother",
-                "text": "Near 60."
-              },
-              {
-                "label": "Head",
-                "text": "A one-slot shuffle no longer flips the top ten."
+                "label": "Retest result",
+                "text": "A one-position change produces a smaller contribution shift."
               }
             ],
-            "consequence": "The top ten stays put after a one-slot shuffle."
-          }
+            "consequence": "The less sensitive fuse should be checked against the target queries."
+          },
+          "why": "A positive constant reduces the impact of adjacent rank changes."
         },
         {
-          "label": "Push the smoother negative to punish top ranks",
-          "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Set k to 1, assuming a small positive constant smooths rank gaps.",
+          "metrics": {
+            "recallAtK": -0.2,
+            "faithfulness": -0.1,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Smoother",
-                "text": "Negative."
-              },
-              {
-                "label": "Head",
-                "text": "Top ranks are punished and the list flips."
+                "label": "RRF constant",
+                "text": "k = 1, so adjacent ranks still have a large contribution gap."
               }
             ],
-            "consequence": "Punishing the top is not a smoother."
-          }
+            "consequence": "A small constant leaves the fusion sensitive to one-position changes."
+          },
+          "why": "A small constant does not damp rank differences enough for this instability.",
+          "misconception": "hybrid-means-score-average"
         },
         {
-          "label": "Rotate which list leads on odd days",
-          "metrics": { "recallAtK": -0.05, "faithfulness": -0.08, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Keep k at zero because first place should dominate every list.",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.08,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Odd days",
-                "text": "Keyword list leads."
-              },
-              {
-                "label": "Even days",
-                "text": "Meaning list leads."
+                "label": "Rank contributions",
+                "text": "Rank 1 remains twice the value of rank 2."
               }
             ],
-            "consequence": "Rotating the lead is not a stable fuse."
-          }
+            "consequence": "A zero constant preserves the sharp ranking change seen in the incident."
+          },
+          "why": "A zero constant increases sensitivity to a small rank movement.",
+          "misconception": "hybrid-means-score-average"
         }
       ],
-      "explanation": "A smoother near 60 stops one lucky first place from dominating.",
-      "hint1": "Zero smoother makes rank 1 twice rank 2.",
-      "hint2": "The usual default is near 60, then measure.",
-      "reveal": "Put the smoother near 60. Re-score your labeled asks. Do not go negative.",
-      "xpBase": 46
+      "explanation": "A positive constant near the common value of sixty softens rank gaps; evaluate the setting on labeled queries.",
+      "hint1": "At k = 0, rank-one influence doubles rank two.",
+      "hint2": "Compare nearby ranks under a positive constant near sixty.",
+      "reveal": "Use a positive RRF constant, then retest labeled-query ranking stability.",
+      "xpBase": 36
     },
     {
       "id": "hybrid-rrf.d4.s3",
       "worldId": "hybrid-rrf",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Two lookups now run, and the first word is late and the bill jumped.",
-      "situation": "Hybrid is live. Wait to first word rose. Cost rose. The write did not get more honest. Leadership asks if the second lookup is free.",
+      "prompt": "Two retrieval calls improve coverage but affect response wait and serving cost.",
+      "situation": "In this illustrative release case, a baseline on 500 labeled queries finds the required document in 64%, waits 0.90s, and costs $1.00 per 1,000 requests. A hybrid trial reaches 70%, 0.98s, and $1.20. Targets: at least 70%, at most 1.0s, and $1.25.",
       "evidence": {
         "kind": "tradeoff",
-        "inputLabel": "Lookups",
-        "inputText": "Keyword lookup and meaning lookup, both before the first word."
+        "inputLabel": "Bot performance now",
+        "inputText": "Recall@k: 64%. Wait: 0.9s. Cost: $1.00 per 1,000 requests."
       },
       "options": [
         {
-          "label": "Keep both lookups if Recall@k moved. Treat wait and bill as the price.",
-          "metrics": { "recallAtK": 0.1, "faithfulness": 0.04, "latencyMs": -40, "costUsdPer1k": -0.1 },
+          "label": "Keep both calls because the measured trial meets quality, wait, and cost targets.",
+          "metrics": {
+            "recallAtK": 0.1,
+            "faithfulness": 0.04,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Recall@k",
-                "text": "More needed pages arrive."
+                "label": "Hybrid trial",
+                "text": "Recall@k 70%; wait 0.98s; cost $1.20 per 1,000."
               },
               {
-                "label": "Wait",
-                "text": "Lower. The slower lookup still sets the floor."
-              },
-              {
-                "label": "Bill",
-                "text": "Lower than stuffing pages to hide the wait."
+                "label": "Targets",
+                "text": "Recall at least 70%; wait at most 1.0s; cost at most $1.25."
               }
             ],
-            "consequence": "Both lookups stay, and this path is faster and cheaper."
-          }
+            "consequence": "The trial meets the stated quality, response-time, and cost targets."
+          },
+          "why": "The labeled trial clears all three targets despite higher wait and cost."
         },
         {
-          "label": "Assume the second lookup is free because it runs in parallel",
-          "metrics": { "recallAtK": 0, "faithfulness": 0, "latencyMs": 80, "costUsdPer1k": 0.2 },
+          "label": "Assume parallel execution makes the second retrieval call free.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 80,
+            "costUsdPer1k": 0.2
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Wait",
-                "text": "Higher. The second lookup is still on the clock."
-              },
-              {
-                "label": "Bill",
-                "text": "Higher. Parallel does not make it free."
+                "label": "Cost report",
+                "text": "The trial uses both indexes and costs $1.20 per 1,000."
               }
             ],
-            "consequence": "Calling the second lookup free makes the wait and the bill worse."
-          }
+            "consequence": "Omitting one index from accounting understates the trial cost."
+          },
+          "why": "Parallel retrieval overlaps work but does not remove serving cost.",
+          "misconception": "hybrid-parallel-is-free"
         },
         {
-          "label": "Stuff twenty extra pages so the wait feels earned",
-          "metrics": { "recallAtK": 0.02, "faithfulness": -0.12, "latencyMs": 220, "costUsdPer1k": 0.8 },
+          "label": "Exclude retrieval from first-word wait and count generation time only.",
+          "metrics": {
+            "recallAtK": 0.02,
+            "faithfulness": -0.12,
+            "latencyMs": 220,
+            "costUsdPer1k": 0.8
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pages",
-                "text": "Twenty extra pages in the prompt."
-              },
-              {
-                "label": "Wait",
-                "text": "Much later."
-              },
-              {
-                "label": "Bill",
-                "text": "Much higher."
+                "label": "Latency report",
+                "text": "The recorded 0.98s begins after both lookups finish."
               }
             ],
-            "consequence": "Extra pages buy a slower reply and a larger bill."
-          }
+            "consequence": "The reported wait omits retrieval time before generation."
+          },
+          "why": "End-to-end first-word wait includes retrieval before generation starts.",
+          "misconception": "hybrid-parallel-is-free"
         }
       ],
-      "explanation": "Two lookups raise wait and cost. Parallel helps; the slower list still sets the floor.",
-      "hint1": "Lower is better on wait and bill.",
-      "hint2": "Parallel is not free. You still pay both indexes.",
-      "reveal": "Keep the mix if the page arrives more often. Speed and cost are the bill for two lookups.",
-      "xpBase": 46
+      "explanation": "Keep both methods when measured coverage justifies their cost, and report wait and cost separately.",
+      "hint1": "Lower response wait and serving cost are preferable.",
+      "hint2": "Parallel calls overlap in time but both consume resources.",
+      "reveal": "Keep both methods when coverage gains justify the added wait and serving cost.",
+      "xpBase": 36
     },
     {
       "id": "hybrid-rrf.d4.q1",
@@ -1302,14 +1769,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An empty list should contribute…",
-      "choices": ["Zero", "Rank 1 for every leftover page", "Yesterday’s raw scores"],
+      "prompt": "How should an empty RRF input list affect a document absent from it?",
+      "choices": [
+        "It should add zero because the list returned no rank.",
+        "It should assign rank 1 to every remaining document.",
+        "It should assign a low rank so absence contributes weak negative evidence."
+      ],
       "answerIndex": 0,
-      "explanation": "No results means no vote. Invented ranks bury the hit.",
-      "hint1": "Missing is not first place.",
-      "hint2": "Do not recycle raw scores to fill a hole.",
-      "reveal": "Empty list = 0. That is the honest fuse.",
-      "xpBase": 30
+      "explanation": "An empty list has no observed document positions to contribute.",
+      "hint1": "Check whether the retrieval method returned any documents.",
+      "hint2": "No observed position means no reciprocal-rank contribution.",
+      "reveal": "An empty input contributes zero; do not invent ranks for missing documents.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because absence supplies no reciprocal-rank term.",
+        "A fabricated rank introduces evidence the search did not return.",
+        "An absent document has no observed position to contribute."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d4.q2",
@@ -1317,18 +1798,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A smoother of 0 in 1 / (smoother + rank)…",
+      "prompt": "What goes wrong when the RRF constant k is zero?",
       "choices": [
-        "Lets one lucky first place dominate",
-        "Turns off both lookups",
-        "Makes raw scores comparable"
+        "A one-position rank change has an unusually large effect.",
+        "Every document absent from a list receives rank zero instead of having no rank.",
+        "Each fused score becomes a calibrated probability."
       ],
       "answerIndex": 0,
-      "explanation": "Rank 1 becomes twice rank 2. Small shuffles swing the head.",
-      "hint1": "Think 1/1 versus 1/2.",
-      "hint2": "Sixty flattens that cliff.",
-      "reveal": "Zero smoother over-rewards rank 1. Restore a smoother near 60.",
-      "xpBase": 32
+      "explanation": "A zero constant gives leading ranks much larger relative contributions.",
+      "hint1": "Compare the contribution from rank one with rank two.",
+      "hint2": "A zero offset makes the first two terms differ by half.",
+      "reveal": "With k at zero, small rank changes can move the fused head sharply.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because adjacent ranks differ sharply when k is zero.",
+        "Missing documents have no rank and add no contribution.",
+        "RRF scores are not calibrated probabilities of relevance."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d4.q3",
@@ -1336,18 +1827,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Speed in this altitude tracks…",
+      "prompt": "At this level, what does response speed measure?",
       "choices": [
-        "Wait before the first word, raised by two lookups",
-        "How colorful the ranking looks",
-        "Whether the filename is short"
+        "Wait from the request until the first generated word.",
+        "Time spent generating after retrieval, excluding all search work.",
+        "Time of the fastest lookup because parallel calls finish together."
       ],
       "answerIndex": 0,
-      "explanation": "The slower list sets the floor even when both run together.",
-      "hint1": "Lower is better.",
-      "hint2": "Think first-word wait, not decoration.",
-      "reveal": "Speed is wait. Two lookups raise it. Parallel does not erase the slower list.",
-      "xpBase": 32
+      "explanation": "First-word wait includes retrieval work that happens before generation.",
+      "hint1": "Include the work that happens before the generator starts.",
+      "hint2": "The timer ends when the first answer word appears.",
+      "reveal": "Measure request-to-first-word wait, including both retrieval calls.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because the metric covers the request through first output.",
+        "Retrieval latency is part of end-to-end first-word wait.",
+        "The slowest parallel call still gates the next stage."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-parallel-is-free",
+        "hybrid-parallel-is-free"
+      ]
     },
     {
       "id": "hybrid-rrf.d4.q4",
@@ -1355,18 +1856,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Cost in this altitude tracks…",
+      "prompt": "What should the hybrid-search cost measure include?",
       "choices": [
-        "What you paid to query both indexes and read the merged pages",
-        "How many synonyms you invented",
-        "Whether the map uses gold ink"
+        "Both retrieval calls and the documents passed to generation.",
+        "Only the slower retrieval call because the requests run together.",
+        "Only the faster retrieval call, because overlapping calls share one serving bill."
       ],
       "answerIndex": 0,
-      "explanation": "You pay for both lookups and for the pages the writer reads.",
-      "hint1": "Lower is better.",
-      "hint2": "Two indexes are not a free extra.",
-      "reveal": "Cost is both lookups plus the merged pages. Lower is better.",
-      "xpBase": 32
+      "explanation": "A production cost read includes both searches and downstream context use.",
+      "hint1": "Count every retrieval call in the request path.",
+      "hint2": "Parallel execution changes wait, not the number of calls billed.",
+      "reveal": "Account for both retrieval calls and the documents used by generation.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because each search and selected document uses resources.",
+        "Parallel calls still incur the resource cost of both retrieval methods.",
+        "Parallel execution does not remove the resources used by either call."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-parallel-is-free",
+        "hybrid-parallel-is-free"
+      ]
     },
     {
       "id": "hybrid-rrf.d4.q5",
@@ -1374,19 +1885,34 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO fuse failures that hide the needed page.",
+      "prompt": "Pick TWO configuration errors that can hide relevant documents.",
       "choices": [
-        "Adding raw keyword scores to meaning scores",
-        "Inventing rank 1 for an empty list",
-        "Labeling your own asks",
-        "Keeping a smoother near 60"
+        "Adding raw keyword and meaning scores without calibration.",
+        "Assigning an artificial rank to results missing from a list.",
+        "Using a positive RRF constant and checking labeled queries.",
+        "Measuring first-word wait and retrieval cost."
       ],
-      "answerIndices": [0, 1],
-      "explanation": "Raw sums and fake first places bury hits. A normal smoother does not.",
-      "hint1": "Think units and empty lists.",
-      "hint2": "Sixty is the usual fix, not the bug.",
-      "reveal": "Raw-score add and invented ranks fail. A smoother near 60 is the default.",
-      "xpBase": 34
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Uncalibrated score sums and fabricated ranks can distort the fused order.",
+      "hint1": "Check whether raw scales or absent results changed the ranking.",
+      "hint2": "A positive constant and measurement are controls, not failures.",
+      "reveal": "Avoid uncalibrated raw-score sums and fabricated ranks in RRF.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because the raw source scales may differ.",
+        "This is correct because a missing result has no observed rank.",
+        "A positive constant and evaluation help diagnose the configuration.",
+        "Tracking wait and cost does not itself corrupt the ranking."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "hybrid-means-score-average",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d4.q6",
@@ -1394,19 +1920,25 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a fuse-failure debug.",
+      "prompt": "Order a repeatable investigation of a retrieval regression.",
       "steps": [
-        "Re-score Recall@k, wait, and bill",
-        "Check whether a list was empty or scores were added raw",
-        "Restore rank votes and a smoother near 60",
-        "Reproduce the buried page"
+        "Measure Recall@k, first-word wait, and serving cost again.",
+        "Inspect empty inputs, raw-score fusion, and constant k.",
+        "Restore observed-rank fusion with a positive constant.",
+        "Reproduce the same query and inspect its candidates."
       ],
-      "correctOrder": [3, 1, 2, 0],
-      "explanation": "See the miss, find the bad mix, restore an honest fuse, then measure.",
-      "hint1": "Start from the buried page, not from a new model.",
-      "hint2": "Empty list and raw add are the usual culprits.",
-      "reveal": "Reproduce, diagnose empty/raw, restore ranks plus 60, then re-score.",
-      "xpBase": 36
+      "correctOrder": [
+        3,
+        1,
+        2,
+        0
+      ],
+      "explanation": "Reproduce the miss, inspect fusion inputs, correct the configuration, and remeasure.",
+      "hint1": "Start with a query that reliably reproduces the regression.",
+      "hint2": "Inspect missing inputs, raw-score mixing, and the constant.",
+      "reveal": "Reproduce, diagnose, repair the fuse, and measure the same workload.",
+      "xpBase": 36,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d4.q7",
@@ -1414,17 +1946,27 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each failure to its fix.",
+      "prompt": "Match each RRF failure to its corrective action.",
       "pairs": [
-        { "left": "Empty list", "right": "Add zero, not rank 1" },
-        { "left": "Raw score sum", "right": "Fuse by place instead" },
-        { "left": "Smoother of 0", "right": "Restore a value near 60" }
+        {
+          "left": "Empty retrieval list",
+          "right": "Add zero without inventing a rank"
+        },
+        {
+          "left": "Raw source scores added",
+          "right": "Fuse by reciprocal-rank contributions"
+        },
+        {
+          "left": "Constant k equals zero",
+          "right": "Use a positive value and retest"
+        }
       ],
-      "explanation": "Three common wrecks, three honest repairs.",
-      "hint1": "Each symptom has a matching repair.",
-      "hint2": "Zero, raw add, and no smoother are the trio.",
-      "reveal": "Empty → 0. Raw → ranks. Smoother 0 → near 60.",
-      "xpBase": 34
+      "explanation": "Handle absent results, raw score scales, and the RRF constant separately.",
+      "hint1": "Each failure has a separate configuration fix.",
+      "hint2": "Use zero for absence, ranks for fusion, and positive k.",
+      "reveal": "Treat list absence, source scales, and constant k as separate issues.",
+      "xpBase": 36,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d4.q8",
@@ -1432,18 +1974,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Parallel lookups do not make the second list free because…",
+      "prompt": "Why do parallel retrieval calls still affect both wait and cost?",
       "choices": [
-        "You still wait for the slower list and pay both indexes",
-        "Parallelism is banned in search",
-        "Meaning lookup cannot run beside keywords"
+        "Wait follows the slower call, while both calls consume resources.",
+        "The faster call has no separate wait and no serving cost after requests run in parallel.",
+        "Retrieval time is excluded from the first generated word."
       ],
       "answerIndex": 0,
-      "explanation": "The floor is the slower list. The bill is both queries plus the pages you read.",
-      "hint1": "Floor, not sum of waits, plus two bills.",
-      "hint2": "Lower wait and lower cost are the goals.",
-      "reveal": "You wait for the slower lookup and pay both. Parallel is not free.",
-      "xpBase": 32
+      "explanation": "Parallel execution can reduce combined wait but does not remove either call’s cost.",
+      "hint1": "The slower call still gates the next stage.",
+      "hint2": "Both retrieval systems still execute and consume resources.",
+      "reveal": "Parallel calls overlap in time, but both remain part of wait and cost.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because the slower call still gates generation and both calls use resources.",
+        "Parallel execution does not make retrieval latency or serving cost disappear.",
+        "End-to-end first-word wait includes retrieval before generation begins."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-parallel-is-free",
+        "hybrid-parallel-is-free"
+      ]
     },
     {
       "id": "hybrid-rrf.d4.q9",
@@ -1451,14 +2003,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A fuse that does not move Recall@k but raises wait is…",
-      "choices": ["A bill you can measure and drop", "Required for Faithfulness", "Proof one list is broken"],
+      "prompt": "A second retrieval call leaves Recall@k unchanged but raises wait. What follows?",
+      "choices": [
+        "Drop the call unless another measured quality gain justifies its extra wait.",
+        "Keep the call because higher RRF scores prove better answers across the target set.",
+        "Keep the call because more retrieved documents will prevent unsupported answer claims."
+      ],
       "answerIndex": 0,
-      "explanation": "If the page does not arrive more often, extra wait is waste.",
-      "hint1": "Unmoved find-it bar plus slower first word is the tell.",
-      "hint2": "Faithfulness is not a gift of a second index.",
-      "reveal": "Keep the cheaper mix that still finds the page.",
-      "xpBase": 32
+      "explanation": "Unchanged coverage does not justify extra wait without another measured quality gain.",
+      "hint1": "Look for a measured retrieval benefit on the same queries.",
+      "hint2": "Higher ranking scores are not the same as better coverage.",
+      "reveal": "Keep extra retrieval only when measured quality gains justify the added wait.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because extra wait needs a demonstrated quality benefit.",
+        "An RRF score is not a probability or proof of answer quality.",
+        "More retrieved documents do not guarantee that answer claims stay supported."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "hybrid-rrf.d4.q10",
@@ -1466,248 +2032,274 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which way is good on the new dials?",
+      "prompt": "Which directions are desirable for the four production measures?",
       "choices": [
-        "Higher Recall@k and Faithfulness. Lower wait and cost.",
-        "Higher wait proves the mix is serious",
-        "Higher cost means the writer will stay honest"
+        "Higher Recall@k and Faithfulness; lower wait and cost.",
+        "Higher wait because two searches guarantee grounded answers.",
+        "Higher RRF scores because they certify relevance and budget fit."
       ],
       "answerIndex": 0,
-      "explanation": "The two percent bars want up. Speed and cost want down.",
-      "hint1": "Percent bars up. Wait and bill down.",
-      "hint2": "These are the bot, not your grade.",
-      "reveal": "Find-it and stuck-to-it go up. Wait and bill go down.",
-      "xpBase": 34
+      "explanation": "Retrieval coverage and answer support should rise while wait and cost fall.",
+      "hint1": "Quality measures should rise; operational measures should fall.",
+      "hint2": "These values describe the bot’s current performance, not your grade.",
+      "reveal": "Aim for higher retrieval quality and lower response wait and serving cost.",
+      "xpBase": 36,
+      "rationales": [
+        "This is correct because the quality measures rise and operational measures fall.",
+        "More retrieval wait does not guarantee supported answers.",
+        "RRF scores do not certify relevance or operating cost."
+      ],
+      "misconceptions": [
+        null,
+        "topk-fixes-faithfulness",
+        "hybrid-means-score-average"
+      ]
     },
     {
       "id": "hybrid-rrf.d5.s1",
       "worldId": "hybrid-rrf",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "A vendor’s default mix flopped on your catalog and support corpus.",
-      "situation": "You shipped the blog’s 50/50 weights. On 200 labeled internal queries the mix loses to keyword-only on SKUs and to meaning-only on paraphrases. Leadership wants to know why the default lied.",
+      "prompt": "A vendor’s default weights underperform on labeled catalog and support queries.",
+      "situation": "On 200 labeled queries, a 50/50 default loses to keyword-only for product codes and to meaning-only for paraphrased support requests. The team needs evidence for a production mix.",
       "evidence": {
         "kind": "tradeoff",
-        "inputLabel": "Labeled asks",
-        "inputText": "200 internal queries. Vendor weights are half and half."
+        "inputLabel": "Evaluation set",
+        "inputText": "200 labeled queries: product codes and support paraphrases."
       },
       "options": [
         {
-          "label": "Score keyword-only, meaning-only, and the fused mix on your labeled asks",
-          "metrics": { "recallAtK": 0.24, "faithfulness": 0.12, "latencyMs": 40, "costUsdPer1k": 0.2 },
+          "label": "Score keyword-only, meaning-only, and hybrid on the same labeled set.",
+          "metrics": {
+            "recallAtK": 0.24,
+            "faithfulness": 0.12,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.2
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Keyword-only",
-                "text": "Holds on codes."
-              },
-              {
-                "label": "Meaning-only",
-                "text": "Holds on reworded asks."
-              },
-              {
-                "label": "Vendor mix",
-                "text": "Loses both on your asks."
+                "label": "Comparison",
+                "text": "Three retrieval settings evaluated on the same 200 queries."
               }
             ],
-            "consequence": "Your labels show the miss. Measuring three mixes raises wait and the bill."
-          }
+            "consequence": "The results show which setting meets retrieval goals across both query types."
+          },
+          "why": "A shared labeled set supports a fair comparison of the candidate mixes."
         },
         {
-          "label": "Trust the vendor average and ship anyway",
-          "metrics": { "recallAtK": -0.1, "faithfulness": -0.05, "latencyMs": -10, "costUsdPer1k": 0 },
+          "label": "Ship the vendor default because its 50/50 weights are widely used across production systems.",
+          "metrics": {
+            "recallAtK": -0.1,
+            "faithfulness": -0.05,
+            "latencyMs": -10,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Vendor mix",
-                "text": "Shipped."
-              },
-              {
-                "label": "Your asks",
-                "text": "Codes and rewords both lose."
+                "label": "Current setting",
+                "text": "50/50 default loses on codes and paraphrases."
               }
             ],
-            "consequence": "The average ships over your own score."
-          }
+            "consequence": "Popularity does not resolve the measured misses in this corpus."
+          },
+          "why": "A vendor default is a starting point, not target-corpus evidence.",
+          "misconception": "hybrid-equal-weights-generalize"
         },
         {
-          "label": "Retune from one complaint and skip a hold-out",
-          "metrics": { "recallAtK": -0.05, "faithfulness": -0.08, "latencyMs": 20, "costUsdPer1k": 0.1 },
+          "label": "Evaluate only generated queries copied from document titles.",
+          "metrics": {
+            "recallAtK": -0.05,
+            "faithfulness": -0.08,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Weights",
-                "text": "Moved after one ticket."
-              },
-              {
-                "label": "Hold-out",
-                "text": "None."
+                "label": "Evaluation inputs",
+                "text": "Synthetic queries repeat wording from indexed records."
               }
             ],
-            "consequence": "One complaint is not a measured mix."
-          }
+            "consequence": "Matching evaluation wording can overstate performance on real queries."
+          },
+          "why": "Evaluation should reflect actual query phrasing and the target workload.",
+          "misconception": "eval-queries-match-docs"
         }
       ],
-      "explanation": "Someone else’s weights are a guess. Your labeled asks pick the mix.",
-      "hint1": "The blog used other people’s traffic.",
-      "hint2": "Do not ship a default, and do not tune on one ticket.",
-      "reveal": "Build a labeled set. Score all three systems there. That score is the decision.",
-      "xpBase": 52
+      "explanation": "Compare keyword-only, meaning-only, and hybrid candidates on the same labeled workload.",
+      "hint1": "Use queries drawn from your target workload.",
+      "hint2": "Compare the single-method baselines with the hybrid mix.",
+      "reveal": "Choose from labeled results across all three retrieval settings.",
+      "xpBase": 50
     },
     {
       "id": "hybrid-rrf.d5.s2",
       "worldId": "hybrid-rrf",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Catalog traffic wants codes. Support traffic wants paraphrases. One static mix is losing both.",
-      "situation": "You can lean keyword on SKU-shaped asks and meaning on reworded tickets. Product wants one frozen number for the year.",
+      "prompt": "One static mix struggles with exact product codes and support paraphrases.",
+      "situation": "Catalog queries depend on exact SKU matches, while support users describe policies in varied language. Product asks for a single production setting and a reason for the chosen weights.",
       "evidence": {
         "kind": "tradeoff",
-        "inputLabel": "Traffic",
-        "inputText": "Catalog codes and support paraphrases."
+        "inputLabel": "Query workload",
+        "inputText": "Labeled SKUs and paraphrased support requests."
       },
       "options": [
         {
-          "label": "Lean keyword on codes and meaning on rewords, then freeze until the next measured change",
-          "metrics": { "recallAtK": 0.26, "faithfulness": 0.1, "latencyMs": 20, "costUsdPer1k": 0.1 },
+          "label": "Evaluate weight candidates across both query types, then freeze the winner.",
+          "metrics": {
+            "recallAtK": 0.26,
+            "faithfulness": 0.1,
+            "latencyMs": 20,
+            "costUsdPer1k": 0.1
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Codes",
-                "text": "More keyword weight."
-              },
-              {
-                "label": "Rewords",
-                "text": "More meaning weight."
-              },
-              {
-                "label": "Mix",
-                "text": "Frozen until the next measure."
+                "label": "Selected mix",
+                "text": "The same labeled set covers SKUs and support paraphrases."
               }
             ],
-            "consequence": "Each ask shape leans on purpose, then stays put."
-          }
+            "consequence": "The selected setting balances the measured workload and stays stable."
+          },
+          "why": "A shared evaluation shows whether one mix serves both query types."
         },
         {
-          "label": "Pick one global weight and ignore query shape",
-          "metrics": { "recallAtK": -0.08, "faithfulness": -0.04, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Use equal weights because two retrieval methods should vote equally across this mixed workload.",
+          "metrics": {
+            "recallAtK": -0.08,
+            "faithfulness": -0.04,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Weight",
-                "text": "One number for codes and rewords."
-              },
-              {
-                "label": "Result",
-                "text": "One of the two shapes loses."
+                "label": "Default mix",
+                "text": "Both lists receive half the weight without evaluation."
               }
             ],
-            "consequence": "A single weight cannot serve both asks."
-          }
+            "consequence": "Equal weighting can underperform when query types favor different signals."
+          },
+          "why": "Weights should reflect measured performance on the target workload.",
+          "misconception": "hybrid-equal-weights-generalize"
         },
         {
-          "label": "Retune the mix after every ticket",
-          "metrics": { "recallAtK": -0.06, "faithfulness": -0.06, "latencyMs": 40, "costUsdPer1k": 0.15 },
+          "label": "Use only semantic retrieval because it handles both query types.",
+          "metrics": {
+            "recallAtK": -0.06,
+            "faithfulness": -0.06,
+            "latencyMs": 40,
+            "costUsdPer1k": 0.15
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Mix",
-                "text": "Moves after every ticket."
-              },
-              {
-                "label": "Frozen",
-                "text": "Nothing."
+                "label": "Semantic-only results",
+                "text": "Similar products rank, but exact identifiers remain uncertain."
               }
             ],
-            "consequence": "The mix moves after every ticket, with nothing frozen."
-          }
+            "consequence": "Semantic similarity cannot guarantee exact SKU retrieval."
+          },
+          "why": "Exact identifiers still need keyword matching in the hybrid system.",
+          "misconception": "dense-matches-exact-codes"
         }
       ],
-      "explanation": "Lean on purpose, then freeze. One complaint is not a new eval.",
-      "hint1": "Codes and paraphrases want different leans.",
-      "hint2": "Freeze after you measure. Do not chase tickets.",
-      "reveal": "Route the lean by ask shape. Freeze the mix until the next labeled check.",
-      "xpBase": 52
+      "explanation": "Compare candidate weights across both query types and freeze a measured mix that meets the target.",
+      "hint1": "Exact codes favor keyword retrieval; paraphrases favor meaning search.",
+      "hint2": "Evaluate both query types before freezing the selected weights.",
+      "reveal": "Tune against the workload, then freeze until evidence supports a change.",
+      "xpBase": 50
     },
     {
       "id": "hybrid-rrf.d5.s3",
       "worldId": "hybrid-rrf",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "The corpus grew a new product line and last quarter’s weights quietly rotted.",
-      "situation": "New SKUs and new help articles landed. Recall@k sagged. Wait and cost held. Someone proposes pinning the old weights forever so the dashboard stays calm.",
+      "prompt": "A new product line changes query traffic and last quarter’s weights lose recall.",
+      "situation": "New SKUs and help documents have entered the corpus. Recall@k declines while wait and cost stay stable. Operations proposes freezing the old mix to keep the dashboard unchanged.",
       "evidence": {
         "kind": "tradeoff",
-        "inputLabel": "Corpus",
-        "inputText": "New product line. Recall@k sagged. Wait and cost held."
+        "inputLabel": "Current evaluation",
+        "inputText": "New catalog line; lower Recall@k; unchanged wait and cost."
       },
       "options": [
         {
-          "label": "Re-label fresh traffic and re-score the mix before you change weights",
-          "metrics": { "recallAtK": 0.2, "faithfulness": 0.08, "latencyMs": 30, "costUsdPer1k": 0.15 },
+          "label": "Label fresh queries and re-evaluate the mix before changing weights.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Fresh labels",
-                "text": "New traffic scored."
-              },
-              {
-                "label": "Mix",
-                "text": "Unchanged until that score lands."
+                "label": "Updated evaluation",
+                "text": "New SKUs and support queries are represented."
               }
             ],
-            "consequence": "The new line is measured before the weights move."
-          }
+            "consequence": "The new workload is measured before the production mix changes."
+          },
+          "why": "Current labels should represent the changed corpus and query traffic."
         },
         {
-          "label": "Pin last quarter’s weights on principle",
-          "metrics": { "recallAtK": -0.12, "faithfulness": -0.04, "latencyMs": 0, "costUsdPer1k": 0 },
+          "label": "Retain the previous equal-weight mix because it worked last quarter.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Weights",
-                "text": "Last quarter, pinned."
-              },
-              {
-                "label": "Recall@k",
-                "text": "Still sagging on the new line."
+                "label": "Retained mix",
+                "text": "Previous weights remain after the corpus changes."
               }
             ],
-            "consequence": "A calm dashboard keeps the rotten mix."
-          }
+            "consequence": "A prior result does not establish performance on the expanded workload."
+          },
+          "why": "Weight performance can change when query types and documents change.",
+          "misconception": "hybrid-equal-weights-generalize"
         },
         {
-          "label": "Delete the new pages so the old mix looks fine",
-          "metrics": { "recallAtK": -0.2, "faithfulness": -0.1, "latencyMs": -20, "costUsdPer1k": -0.1 },
+          "label": "Evaluate only queries copied from the new document titles.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
+          },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Corpus",
-                "text": "New pages deleted."
-              },
-              {
-                "label": "Old mix",
-                "text": "Looks fine again."
+                "label": "Evaluation inputs",
+                "text": "Test wording matches the new indexed text exactly."
               }
             ],
-            "consequence": "The score recovers because the new line is gone, so wait and the bill fall too."
-          }
+            "consequence": "Exact wording can hide failures on real customer queries."
+          },
+          "why": "Evaluation queries should represent production phrasing, not copy document text.",
+          "misconception": "eval-queries-match-docs"
         }
       ],
-      "explanation": "Weights are living config. Fresh labels come before a new mix.",
-      "hint1": "The corpus moved. The old mix did not.",
-      "hint2": "Measure first. Do not hide new pages.",
-      "reveal": "Label new traffic, re-score, then change weights. Do not freeze a rotting mix.",
-      "xpBase": 52
+      "explanation": "Label representative queries for the expanded corpus and measure candidate mixes before changing weights.",
+      "hint1": "The corpus and query distribution have changed.",
+      "hint2": "Refresh representative labels before comparing candidate mixes.",
+      "reveal": "Reevaluate current queries before changing weights or freezing the prior mix.",
+      "xpBase": 50
     },
     {
       "id": "hybrid-rrf.d5.q1",
@@ -1715,14 +2307,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A vendor default mix is…",
-      "choices": ["A starting guess on other people’s traffic", "Proof your corpus is solved", "Required by rank fusion"],
+      "prompt": "How should you treat a vendor’s default hybrid weights?",
+      "choices": [
+        "Use them as a starting point, then evaluate labeled target queries.",
+        "Ship them as proof that the corpus is already optimized for every query type.",
+        "Keep them because two retrieval methods require equal weights."
+      ],
       "answerIndex": 0,
-      "explanation": "Defaults shortlist. Your labeled asks decide.",
-      "hint1": "Other people’s queries are not yours.",
-      "hint2": "Rank fusion does not lock a 50/50 mix.",
-      "reveal": "Use a default to start. Score it on your questions before you ship.",
-      "xpBase": 36
+      "explanation": "Defaults can start an experiment, but target queries determine the choice.",
+      "hint1": "A default is an initial setting, not an evaluation result.",
+      "hint2": "Compare it with keyword-only and meaning-only retrieval.",
+      "reveal": "Start with the default, then compare candidate mixes on labeled queries.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because the target corpus must decide the production mix.",
+        "A default does not establish quality on a different workload.",
+        "Complementary methods do not require an equal weighting."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-equal-weights-generalize",
+        "hybrid-equal-weights-generalize"
+      ]
     },
     {
       "id": "hybrid-rrf.d5.q2",
@@ -1730,18 +2336,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Before you change weights you should…",
+      "prompt": "What should you compare before changing hybrid weights?",
       "choices": [
-        "Score keyword-only, meaning-only, and the fused mix on the same labeled set",
-        "Copy the loudest blog post",
-        "Mute a list so the dashboard moves"
+        "Keyword-only, meaning-only, and fused retrieval on one labeled set.",
+        "Use the vendor 50/50 default without comparing labeled target queries.",
+        "A fused mix against synthetic queries copied from documents."
       ],
       "answerIndex": 0,
-      "explanation": "Three systems, one question set. That comparison is the decision.",
-      "hint1": "You need a baseline for each lane.",
-      "hint2": "Same asks, three rankings.",
-      "reveal": "Label, score all three, then pick. Do not mute a list to chase a chart.",
-      "xpBase": 38
+      "explanation": "A shared labeled workload makes the three retrieval settings comparable.",
+      "hint1": "Use the same labeled query set for each candidate.",
+      "hint2": "Compare both single-method baselines with the fused setting.",
+      "reveal": "Score keyword-only, meaning-only, and hybrid retrieval on identical labeled queries.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because every setting is evaluated against the same targets.",
+        "A vendor setting does not establish quality on the target workload.",
+        "Copied document wording can overstate performance on real requests."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-equal-weights-generalize",
+        "eval-queries-match-docs"
+      ]
     },
     {
       "id": "hybrid-rrf.d5.q3",
@@ -1749,14 +2365,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Catalog codes should lean…",
-      "choices": ["More keyword weight, with meaning still voting", "Meaning only", "A weekly random mix"],
+      "prompt": "Labeled product-code queries show BM25 outperforming semantic retrieval. What weight change fits?",
+      "choices": [
+        "Increase BM25 weight while retaining meaning-based candidates.",
+        "Increase semantic weight because embeddings guarantee exact code matches.",
+        "Set equal weights because both methods need identical influence."
+      ],
       "answerIndex": 0,
-      "explanation": "Codes want BM25. Keep a meaning vote so paraphrases still land.",
-      "hint1": "Lean, do not mute.",
-      "hint2": "SKUs are keyword-shaped.",
-      "reveal": "Raise keyword weight on codes. Keep meaning in the mix.",
-      "xpBase": 36
+      "explanation": "More BM25 influence supports exact codes without removing useful semantic results.",
+      "hint1": "The measured winner for SKU queries is the keyword method.",
+      "hint2": "Increase its influence without removing the other retrieval path.",
+      "reveal": "Raise BM25 weight for codes and keep meaning-based retrieval available.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because the evaluation favors keyword matches for codes.",
+        "Semantic similarity does not guarantee exact identifier retrieval.",
+        "Equal influence ignores the measured difference on this query type."
+      ],
+      "misconceptions": [
+        null,
+        "dense-matches-exact-codes",
+        "hybrid-equal-weights-generalize"
+      ]
     },
     {
       "id": "hybrid-rrf.d5.q4",
@@ -1764,14 +2394,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Reworded support asks should lean…",
-      "choices": ["More meaning weight, with keywords still voting", "Keyword only", "Whatever the last ticket demanded"],
+      "prompt": "Labeled support queries show meaning retrieval outperforming BM25 on paraphrases. What fits?",
+      "choices": [
+        "Increase meaning weight while preserving keyword coverage.",
+        "Increase BM25 weight because paraphrases must repeat source terms.",
+        "Set equal weights because query-specific differences average out."
+      ],
       "answerIndex": 0,
-      "explanation": "Paraphrases want meaning. Keep keywords for the code hiding in the ticket.",
-      "hint1": "Lean, do not mute.",
-      "hint2": "One ticket is not an eval.",
-      "reveal": "Raise meaning weight on paraphrases. Freeze after you measure.",
-      "xpBase": 36
+      "explanation": "Meaning weight can rise on paraphrases while keyword retrieval remains useful for codes.",
+      "hint1": "Use the retrieval method that performed better on paraphrases.",
+      "hint2": "Keep keyword retrieval available for exact identifiers.",
+      "reveal": "Increase meaning weight on paraphrases and preserve the keyword signal.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because the labeled paraphrases favor semantic matches.",
+        "Paraphrases can express the same intent with different terms.",
+        "Averages can hide the measured difference between query types."
+      ],
+      "misconceptions": [
+        null,
+        "embedding-needs-shared-words",
+        "hybrid-equal-weights-generalize"
+      ]
     },
     {
       "id": "hybrid-rrf.d5.q5",
@@ -1779,19 +2423,34 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO production-mix habits.",
+      "prompt": "Pick TWO sound operating habits for a production retrieval mix.",
       "choices": [
-        "Freeze the mix until the next measured change",
-        "Re-label when the corpus shifts",
-        "Retune from a single complaint",
-        "Ship a vendor 50/50 with no hold-out"
+        "Freeze weights until a measured change justifies retuning.",
+        "Refresh labels when the corpus or query distribution changes.",
+        "Tune weights on queries copied verbatim from indexed documents.",
+        "Keep the vendor 50/50 mix after labeled results decline."
       ],
-      "answerIndices": [0, 1],
-      "explanation": "Measure, then freeze. Fresh labels when the corpus moves.",
-      "hint1": "Tickets are not a golden set.",
-      "hint2": "Defaults need your questions.",
-      "reveal": "Freeze after a labeled check. Relabel when the corpus moves.",
-      "xpBase": 40
+      "answerIndices": [
+        0,
+        1
+      ],
+      "explanation": "Measure changes on representative labels, then keep the selected mix stable.",
+      "hint1": "Use representative evidence rather than isolated incidents.",
+      "hint2": "Changes in corpus and query mix can justify a fresh evaluation.",
+      "reveal": "Refresh labels when traffic changes, then freeze the measured settings.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because measured changes should guide retuning.",
+        "This is correct because changed traffic may alter retrieval performance.",
+        "Copied wording can overstate performance on real user queries.",
+        "A default should not override evidence from the target workload."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "eval-queries-match-docs",
+        "hybrid-equal-weights-generalize"
+      ]
     },
     {
       "id": "hybrid-rrf.d5.q6",
@@ -1799,19 +2458,25 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a production mix change.",
+      "prompt": "Order a measured production weight change.",
       "steps": [
-        "Ship the winning mix and freeze it",
-        "Label a fresh hold-out of real asks",
-        "Score keyword-only, meaning-only, and the fuse",
-        "Compare Recall@k, wait, and bill"
+        "Deploy the selected mix and freeze its version.",
+        "Label representative queries from the target workload.",
+        "Score keyword-only, meaning-only, and candidate fused settings.",
+        "Compare retrieval quality, first-word wait, and serving cost."
       ],
-      "correctOrder": [1, 2, 3, 0],
-      "explanation": "Labels, three-way score, trade-off read, then a frozen ship.",
-      "hint1": "You cannot compare without labels.",
-      "hint2": "Wait and bill sit beside Recall@k.",
-      "reveal": "Label, score three ways, read the bars, ship and freeze.",
-      "xpBase": 40
+      "correctOrder": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "explanation": "Label the workload, compare candidates, assess tradeoffs, then freeze.",
+      "hint1": "Build representative labels before comparing retrieval settings.",
+      "hint2": "Evaluate single-method baselines and the fused candidates together.",
+      "reveal": "Label, compare retrieval settings, assess costs, then freeze the selected mix.",
+      "xpBase": 50,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d5.q7",
@@ -1819,17 +2484,27 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each production move to its result.",
+      "prompt": "Match each production decision to its role.",
       "pairs": [
-        { "left": "Copied default", "right": "A guess on someone else’s traffic" },
-        { "left": "Labeled three-way score", "right": "Your mix, with a reason" },
-        { "left": "Ticket chasing", "right": "A rotting, noisy weight" }
+        {
+          "left": "Vendor default",
+          "right": "Starting hypothesis for local evaluation"
+        },
+        {
+          "left": "Labeled target queries",
+          "right": "Evidence about this workload’s retrieval quality"
+        },
+        {
+          "left": "Weight freeze",
+          "right": "Stable behavior until measured retuning"
+        }
       ],
-      "explanation": "Measure on your asks. Defaults and tickets are not evals.",
-      "hint1": "Only one of these is evidence.",
-      "hint2": "Ticket chasing overfits.",
-      "reveal": "Defaults guess. Labels decide. Tickets rot the mix.",
-      "xpBase": 38
+      "explanation": "Defaults suggest candidates; local evidence supports a deployment choice.",
+      "hint1": "Separate a starting configuration from local evaluation.",
+      "hint2": "Freeze after labeled results support the chosen mix.",
+      "reveal": "Defaults start the test, labels choose, and a freeze stabilizes deployment.",
+      "xpBase": 50,
+      "choices": []
     },
     {
       "id": "hybrid-rrf.d5.q8",
@@ -1837,18 +2512,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When the corpus shifts, first response is…",
+      "prompt": "The corpus and query mix change. What should happen before retuning weights?",
       "choices": [
-        "Re-label fresh traffic, then consider new weights",
-        "Pin the old mix so charts stay calm",
-        "Delete the new pages"
+        "Label fresh representative queries and evaluate the candidate mixes.",
+        "Keep the prior equal-weight mix because last quarter was stable.",
+        "Test only queries copied from the new document titles, then keep the current mix."
       ],
       "answerIndex": 0,
-      "explanation": "Fresh labels come before a new mix. Hiding pages is not a fix.",
-      "hint1": "The documents moved.",
-      "hint2": "Calm charts are not the goal.",
-      "reveal": "Relabel, re-score, then change weights if the bars say so.",
-      "xpBase": 36
+      "explanation": "New content and traffic require evidence from queries that represent the change.",
+      "hint1": "The target workload changed, so refresh the evaluation inputs.",
+      "hint2": "Include real query wording for the new product line.",
+      "reveal": "Label current traffic, compare mixes, then change weights if evidence supports it.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because current labels must cover the changed workload.",
+        "Prior performance does not establish quality on new traffic.",
+        "Copied titles do not represent the wording of actual user queries."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-equal-weights-generalize",
+        "eval-queries-match-docs"
+      ]
     },
     {
       "id": "hybrid-rrf.d5.q9",
@@ -1856,18 +2541,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Wait and cost belong in the production read because…",
+      "prompt": "Why include wait and cost when evaluating a hybrid mix?",
       "choices": [
-        "Two lookups are a bill, even when Recall@k rises",
-        "Lower bars prove the writer is honest",
-        "Vendors invoice only for meaning lookup"
+        "Two retrieval calls can improve coverage while increasing resource use.",
+        "A high fused score proves the answer is supported without checking its cited text.",
+        "Only the slower retrieval call contributes to serving cost."
       ],
       "answerIndex": 0,
-      "explanation": "A mix that finds the page can still miss an SLO. Read all four dials.",
-      "hint1": "Higher find-it is not a blank check.",
-      "hint2": "Lower wait and bill still matter.",
-      "reveal": "Score Recall@k beside wait and cost. Ship the mix that holds the budget.",
-      "xpBase": 38
+      "explanation": "A quality gain can still exceed the response-time or operating budget.",
+      "hint1": "Read quality and operations measures together.",
+      "hint2": "Parallel execution can overlap wait but still incurs both costs.",
+      "reveal": "Compare retrieval quality with end-to-end wait and serving cost.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because every retrieval path has a latency and cost.",
+        "RRF scores do not prove that answer claims are supported.",
+        "Both retrieval calls consume resources even when run in parallel."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-means-score-average",
+        "hybrid-parallel-is-free"
+      ]
     },
     {
       "id": "hybrid-rrf.d5.q10",
@@ -1875,18 +2570,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Hybrid is often better than one list, but you still measure because…",
+      "prompt": "Why measure a hybrid mix even when both retrieval methods are complementary?",
       "choices": [
-        "A bad fuse or bad weight can hide the page",
-        "Rank fusion is illegal without a vendor stamp",
-        "Meaning lookup cannot run in production"
+        "Poor weights or fusion settings can still hide relevant documents.",
+        "Combining two methods guarantees higher recall on every workload without evaluation.",
+        "The highest RRF score certifies relevance and answer support."
       ],
       "answerIndex": 0,
-      "explanation": "Complementary lists help until the mix is wrong. Your asks are the proof.",
-      "hint1": "Often is not always.",
-      "hint2": "Failures from the last altitude still apply.",
-      "reveal": "Measure. Hybrid is a tool, not a guarantee.",
-      "xpBase": 38
+      "explanation": "Complementary methods help only when the fusion fits the target workload.",
+      "hint1": "Complementary signals still depend on the chosen configuration.",
+      "hint2": "Evaluate actual query types instead of assuming the merge succeeds.",
+      "reveal": "Evaluate the fused ranking because complementary methods do not guarantee quality.",
+      "xpBase": 50,
+      "rationales": [
+        "This is correct because weighting and data shifts can alter retrieval quality.",
+        "A combination can still underperform on a particular corpus or query set.",
+        "RRF scores are not calibrated proofs of relevance or answer support."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-equal-weights-generalize",
+        "hybrid-means-score-average"
+      ]
     }
   ]
 }

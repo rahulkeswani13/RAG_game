@@ -3,9 +3,9 @@
     "id": "faithfulness",
     "order": 9,
     "title": "Faithfulness",
-    "blurb": "Keep every claim inside the pages you retrieved, or stop.",
+    "blurb": "Support every claim with retrieved context, or state what is missing and stop.",
     "hue": "evalmint",
-    "objective": "Stay on the pages. Citations, named failure types, judges, and guards come later."
+    "objective": "Check claim support first, then citations, failure types, judge quality, and answer-time guards."
   },
   "items": [
     {
@@ -13,18 +13,18 @@
       "worldId": "faithfulness",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The write adds a 14-day courtesy credit the pages never mention.",
-      "situation": "Lookup returned the refund policy. The policy names a 30-day window. The answer also promises a courtesy credit. Support now owes money the pages never offered.",
+      "prompt": "The answer adds a 14-day courtesy credit absent from the retrieved policy.",
+      "situation": "The user asks about the return window and a possible credit. Retrieval supplied the policy: returns are allowed within 30 days. The answer adds a 14-day courtesy credit that the policy does not mention.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Write",
-        "inputText": "30-day window, plus a 14-day courtesy credit."
+        "inputLabel": "Answer and context",
+        "inputText": "Supplied policy: 30-day return window, no stated credit. Answer: 30 days plus a 14-day credit."
       },
       "options": [
         {
-          "label": "Keep the write inside the pages: 30-day window only, no extra credit",
+          "label": "State the policy’s 30-day window and omit the credit.",
           "metrics": {
-            "recallAtK": 0.22,
+            "recallAtK": 0,
             "faithfulness": 0.2,
             "latencyMs": 80,
             "costUsdPer1k": 0.2
@@ -33,21 +33,22 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "30-day window."
+                "label": "Decision",
+                "text": "State the policy’s 30-day window and omit the credit."
               },
               {
-                "label": "Page",
-                "text": "The retrieved policy states it."
+                "label": "Answer",
+                "text": "Supplied policy states 30 days but does not offer a credit."
               }
             ],
-            "consequence": "The extra credit is left out, so every claim sits on a page."
-          }
+            "consequence": "The answer keeps the supported window and drops the unsupported extra."
+          },
+          "why": "The answer keeps the supported window and drops the unsupported extra."
         },
         {
-          "label": "Keep the credit; a generous answer retains more buyers",
+          "label": "Keep the credit because a plausible offer may help the customer even when the policy is silent.",
           "metrics": {
-            "recallAtK": -0.04,
+            "recallAtK": 0,
             "faithfulness": -0.22,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
@@ -56,21 +57,23 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "14-day courtesy credit."
+                "label": "Decision",
+                "text": "Keep the credit because a plausible offer may help the customer."
               },
               {
-                "label": "Page",
-                "text": "No retrieved page states it."
+                "label": "Policy",
+                "text": "The supplied policy has no credit offer."
               }
             ],
-            "consequence": "The generous credit never appears on a page."
-          }
+            "consequence": "A helpful intention does not make an unstated offer supported."
+          },
+          "why": "A helpful intention does not make an unstated offer supported.",
+          "misconception": "plausibility-is-support"
         },
         {
-          "label": "Fetch twenty extra pages so the credit might appear somewhere",
+          "label": "Include the credit while another search looks for support.",
           "metrics": {
-            "recallAtK": 0.06,
+            "recallAtK": 0,
             "faithfulness": -0.12,
             "latencyMs": 280,
             "costUsdPer1k": 1.1
@@ -79,41 +82,43 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "The credit might be in one of twenty extra pages."
+                "label": "Decision",
+                "text": "Include the credit while another search looks for support."
               },
               {
-                "label": "Page",
-                "text": "Still none that states the credit."
+                "label": "Answer",
+                "text": "The current answer still has no supplied support for the credit."
               }
             ],
-            "consequence": "A bigger pile does not put the credit on a page."
-          }
+            "consequence": "The claim remains unsupported until evidence reaches generation."
+          },
+          "why": "The claim remains unsupported until evidence reaches generation.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "Grounded means every claim sits on a retrieved page. A fluent extra is still a miss.",
-      "hint1": "Did any retrieved page name the credit?",
-      "hint2": "No. Drop the extra promise.",
-      "reveal": "Stay on the pages. Do not add gifts.",
-      "xpBase": 20
+      "explanation": "The policy supports the return window, but it never supports the extra credit.",
+      "hint1": "Which part of the answer appears in supplied context?",
+      "hint2": "The 30-day window appears; the credit does not.",
+      "reveal": "Keep the supported return window and remove the unsupported credit.",
+      "xpBase": 10
     },
     {
       "id": "faithfulness.d1.s2",
       "worldId": "faithfulness",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The pages never cover international returns. The write invents a rule.",
-      "situation": "The user asked about a Canada return. The pile is US-only. The write still ships a confident Canada window.",
+      "prompt": "The supplied context has a US return rule but no Canadian rule.",
+      "situation": "The user asks about a return from Canada. Search returned a US policy only, yet the answer states a confident Canadian window.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Ask",
-        "inputText": "What is the Canada return rule?"
+        "inputLabel": "Context",
+        "inputText": "The retrieved policy covers US returns; it contains no Canadian rule."
       },
       "options": [
         {
-          "label": "Say the pages do not cover Canada returns, and stop",
+          "label": "Report that context has no Canadian rule, then stop.",
           "metrics": {
-            "recallAtK": 0.1,
+            "recallAtK": 0,
             "faithfulness": 0.24,
             "latencyMs": 40,
             "costUsdPer1k": 0.1
@@ -122,19 +127,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "The pages do not cover Canada returns."
+                "label": "Decision",
+                "text": "Report that context has no Canadian rule, then stop."
               },
               {
-                "label": "Page",
-                "text": "None in the pile states a Canada rule."
+                "label": "Answer",
+                "text": "No Canadian rule is stated; response stops."
               }
             ],
-            "consequence": "The reply stops instead of writing a rule."
-          }
+            "consequence": "The supplied policy cannot support a Canadian return claim."
+          },
+          "why": "The supplied policy cannot support a Canadian return claim."
         },
         {
-          "label": "Answer from training memory so the user gets something",
+          "label": "Apply the US window because both policies cover one product.",
           "metrics": {
             "recallAtK": -0.06,
             "faithfulness": -0.24,
@@ -145,19 +151,21 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "A Canada rule from training memory."
+                "label": "Decision",
+                "text": "Apply the US window because both policies cover one product."
               },
               {
-                "label": "Page",
-                "text": "None."
+                "label": "Context",
+                "text": "The supplied policy covers US returns only."
               }
             ],
-            "consequence": "Memory supplies a rule the pile does not hold."
-          }
+            "consequence": "A US policy does not establish the Canadian rule."
+          },
+          "why": "A US policy does not establish the Canadian rule.",
+          "misconception": "plausibility-is-support"
         },
         {
-          "label": "Blend US and Canada into one vague window",
+          "label": "Use the most likely Canadian rule from model training.",
           "metrics": {
             "recallAtK": -0.04,
             "faithfulness": -0.16,
@@ -168,42 +176,44 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "One vague window for the US and Canada."
+                "label": "Decision",
+                "text": "Use the most likely Canadian rule from model training."
               },
               {
-                "label": "Page",
-                "text": "The US page, stretched over Canada."
+                "label": "Answer",
+                "text": "A likely Canadian window comes from model training."
               }
             ],
-            "consequence": "The Canada pages never held that blended window."
-          }
+            "consequence": "Training knowledge is outside this answer’s supplied evidence."
+          },
+          "why": "Training knowledge is outside this answer’s supplied evidence.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "If the pile cannot support the ask, stop. A relevant-sounding invention is still ungrounded.",
-      "hint1": "Can the pile answer Canada?",
-      "hint2": "No. Stop instead of inventing.",
-      "reveal": "No page, no claim. Say so and stop.",
-      "xpBase": 20
+      "explanation": "The supplied evidence does not answer the Canadian policy question.",
+      "hint1": "Does the supplied rule cover Canada?",
+      "hint2": "No. The context covers US returns only.",
+      "reveal": "State that the Canadian rule is missing and withhold a guess.",
+      "xpBase": 10
     },
     {
       "id": "faithfulness.d1.s3",
       "worldId": "faithfulness",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The write is fully on the pages and still misses the question.",
-      "situation": "The user asked how long a return takes. The write recites warehouse hours from the same page. Every sentence is supported. The ask is unanswered.",
+      "prompt": "A supported answer repeats warehouse hours but misses the return-window question.",
+      "situation": "The user asks how long they have to return an item. Context states a 30-day window and lists warehouse hours. The answer repeats the hours instead.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Ask",
-        "inputText": "How long is the window?"
+        "inputLabel": "Query and context",
+        "inputText": "The query asks for the return window; context states 30 days and warehouse hours."
       },
       "options": [
         {
-          "label": "Stay on the pages and still answer the timing question those pages contain",
+          "label": "Use the supported 30-day limit because it answers the query.",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.12,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 60,
             "costUsdPer1k": 0.2
           },
@@ -211,44 +221,47 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "The timing the pages actually state."
+                "label": "Decision",
+                "text": "Use the supported 30-day limit because it answers the query."
               },
               {
-                "label": "Page",
-                "text": "That timing is on the retrieved pages."
+                "label": "Answer",
+                "text": "Returns are allowed for 30 days."
               }
             ],
-            "consequence": "The reply stays on the pages and still answers how long."
-          }
+            "consequence": "The policy supports this limit, and it directly answers the question."
+          },
+          "why": "The policy supports this limit, and it directly answers the question."
         },
         {
-          "label": "Call it a pass because every sentence had a page",
+          "label": "Repeat the warehouse hours because the policy supports them.",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": 0.04,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Warehouse hours, fully on a page."
+                "label": "Decision",
+                "text": "Repeat the warehouse hours because the policy supports them."
               },
               {
-                "label": "Ask",
-                "text": "How long is still unanswered."
+                "label": "Context",
+                "text": "Warehouse hours are present; the return period is unanswered."
               }
             ],
-            "consequence": "A supported recitation still misses the question."
-          }
+            "consequence": "Support alone does not make an unrelated detail answer the query."
+          },
+          "why": "Support alone does not make an unrelated detail answer the query.",
+          "misconception": "recall-faithfulness-confused"
         },
         {
-          "label": "Invent a 5-day window so the ask is answered",
+          "label": "State a five-day window because the user needs a direct answer.",
           "metrics": {
-            "recallAtK": 0.02,
+            "recallAtK": 0,
             "faithfulness": -0.2,
             "latencyMs": 20,
             "costUsdPer1k": 0.1
@@ -257,23 +270,25 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "A 5-day window."
+                "label": "Decision",
+                "text": "State a five-day window because the user needs a direct answer."
               },
               {
-                "label": "Page",
-                "text": "No page states it."
+                "label": "Answer",
+                "text": "Five-day return window."
               }
             ],
-            "consequence": "The ask is answered with a window the pages do not hold."
-          }
+            "consequence": "A direct answer still needs support from the supplied policy."
+          },
+          "why": "A direct answer still needs support from the supplied policy.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "On the pages is not the same as answering the ask. Ground first, then use the part that answers.",
-      "hint1": "Did it answer how long?",
-      "hint2": "No. It recited hours.",
-      "reveal": "Grounded and on-ask are different jobs.",
-      "xpBase": 20
+      "explanation": "Source support and answering the user’s question are separate checks.",
+      "hint1": "Does the answer give the requested return window?",
+      "hint2": "No. It only repeats warehouse hours.",
+      "reveal": "Use the supported detail that answers the return-window question.",
+      "xpBase": 10
     },
     {
       "id": "faithfulness.d1.q1",
@@ -281,18 +296,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A grounded write may use\u2026",
-      "explanation": "Only claims the retrieved pages support. Memory is not a page.",
-      "hint1": "Where must each claim live?",
-      "hint2": "On a retrieved page.",
-      "reveal": "Pages only. No extras from memory.",
+      "prompt": "Which details may a grounded answer include?",
+      "explanation": "A grounded answer keeps each factual claim tied to context supplied to the model.",
+      "hint1": "What must support every factual claim?",
+      "hint2": "The supplied source text.",
+      "reveal": "Ground factual claims in the evidence supplied to the model.",
       "xpBase": 10,
       "choices": [
-        "Claims the retrieved pages support",
-        "Any fluent fact from training memory",
-        "A courtesy extra that sounds generous"
+        "A factual claim stated or supported by supplied context",
+        "A likely fact from model training when context is silent",
+        "A policy detail inferred because it sounds consistent with the source"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A grounded answer keeps each factual claim tied to context supplied to the model.",
+        "Training knowledge or a prompt cannot supply source evidence missing from context.",
+        "A plausible or relevant detail still needs support in supplied context."
+      ],
+      "misconceptions": [
+        null,
+        "prompt-replaces-retrieval",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "faithfulness.d1.q2",
@@ -300,18 +325,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The pages are silent on the ask. The right move is\u2026",
-      "explanation": "Stop. Inventing a relevant answer still leaves the pages.",
-      "hint1": "May you fill the gap from memory?",
-      "hint2": "No. Memory is not a page.",
-      "reveal": "Say the pages do not cover it. Stop.",
-      "xpBase": 12,
+      "prompt": "The supplied context has no rule for the user’s question. What should the answer do?",
+      "explanation": "When the context is silent, report the gap instead of guessing.",
+      "hint1": "Does the supplied source state the rule?",
+      "hint2": "No. The evidence gap should be reported.",
+      "reveal": "Withhold policy rules that supplied context does not support.",
+      "xpBase": 10,
       "choices": [
-        "Say the pages do not cover it, and stop",
-        "Answer from memory so the user is not stuck",
-        "Guess, then mark the sentence optional"
+        "Report the evidence gap and withhold the policy rule",
+        "Use the model’s training data to supply the likely rule",
+        "Apply the US policy because both regions share one product"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "When the context is silent, report the gap instead of guessing.",
+        "Training knowledge or a prompt cannot supply source evidence missing from context.",
+        "A plausible or relevant detail still needs support in supplied context."
+      ],
+      "misconceptions": [
+        null,
+        "prompt-replaces-retrieval",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "faithfulness.d1.q3",
@@ -319,18 +354,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A write can be fully on the pages and still fail the user when\u2026",
-      "explanation": "It never answers the ask. Grounded is not the same as useful.",
-      "hint1": "What else must it do?",
-      "hint2": "Answer the question.",
-      "reveal": "On-page and on-ask are different.",
-      "xpBase": 12,
+      "prompt": "Which supported answer still fails to address the user’s question?",
+      "explanation": "A true but unrelated detail can leave the user’s actual question unanswered.",
+      "hint1": "Check source support and question relevance separately.",
+      "hint2": "A supported detail can still be off topic.",
+      "reveal": "Source support and answering the question are separate checks.",
+      "xpBase": 10,
       "choices": [
-        "It never answers the question that was asked",
-        "It used a short sentence",
-        "It named the page title"
+        "It gives a supported detail unrelated to the requested return window",
+        "It restates the supported return window and answers the question directly",
+        "It uses the source’s defined term and keeps the return-window answer clear"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A true but unrelated detail can leave the user’s actual question unanswered.",
+        "It directly states the requested window and keeps its claim tied to policy context.",
+        "Using the policy’s defined term preserves the answer’s supported meaning."
+      ],
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "faithfulness.d1.q4",
@@ -338,18 +383,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why is a relevant invented rule still a failure?",
-      "explanation": "It answered the ask from outside the pages. Users will treat it as policy.",
-      "hint1": "Did a page support it?",
-      "hint2": "No page named that rule.",
-      "reveal": "Relevant and ungrounded still fails.",
-      "xpBase": 12,
+      "prompt": "Why withhold a plausible policy detail missing from context?",
+      "explanation": "Relevance and plausibility do not establish that the supplied source states a claim.",
+      "hint1": "Does relevance establish what the policy states?",
+      "hint2": "No. The source must support the detail.",
+      "reveal": "Plausibility does not establish support in the supplied source.",
+      "xpBase": 10,
       "choices": [
-        "The pages never supported that rule",
-        "Relevant answers are always allowed extras",
-        "Relevance replaces the need for pages"
+        "Relevance does not make an unstated detail source-supported",
+        "Common policy practice is enough to support a likely rule",
+        "A detail is safe when it completes the user’s request"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Relevance and plausibility do not establish that the supplied source states a claim.",
+        "A plausible or relevant detail still needs support in supplied context.",
+        "A plausible or relevant detail still needs support in supplied context."
+      ],
+      "misconceptions": [
+        null,
+        "plausibility-is-support",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "faithfulness.d1.q5",
@@ -357,21 +412,33 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO checks before you ship a sentence.",
-      "explanation": "Supported by a page, and aimed at the ask. Fluency is not a check.",
-      "hint1": "What two jobs?",
-      "hint2": "On-page and on-ask.",
-      "reveal": "Supported, and it answers the ask.",
-      "xpBase": 12,
+      "prompt": "Select TWO checks for a factual answer.",
+      "explanation": "A safe answer needs source support and must address the user’s question.",
+      "hint1": "Which two checks address evidence and usefulness?",
+      "hint2": "Check context support and the question answered.",
+      "reveal": "Require supported claims that answer the user’s question.",
+      "xpBase": 10,
       "choices": [
-        "A retrieved page supports it",
-        "It answers the question that was asked",
-        "It sounds confident in a demo",
-        "It is longer than the source line"
+        "Supplied context supports every factual claim",
+        "The response addresses the user’s question",
+        "The claim matches what a common policy would say",
+        "Confident wording makes a missing detail reliable"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "A safe answer needs source support and must address the user’s question.",
+        "A safe answer needs source support and must address the user’s question.",
+        "A plausible or relevant detail still needs support in supplied context.",
+        "A plausible or relevant detail still needs support in supplied context."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "plausibility-is-support",
+        "plausibility-is-support"
       ]
     },
     {
@@ -380,17 +447,17 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put a grounded write in order.",
-      "explanation": "Read the pages, write only what they support, stop on gaps, then answer the ask.",
-      "hint1": "What is written first from?",
-      "hint2": "The pages.",
-      "reveal": "Pages \u2192 write support \u2192 stop on gaps \u2192 hit the ask.",
-      "xpBase": 14,
+      "prompt": "A draft answer has one supported fact and one evidence gap. Put its claim checks in order.",
+      "explanation": "List draft claims, inspect supplied evidence, label support, then answer without guessing.",
+      "hint1": "What must you list before checking support?",
+      "hint2": "List the draft’s factual claims before reading their evidence.",
+      "reveal": "List the draft claims, compare each with evidence, then answer with supported facts and gaps.",
+      "xpBase": 10,
       "steps": [
-        "Answer the part of the ask the pages cover",
-        "Read the retrieved pages",
-        "Stop on anything the pages do not support",
-        "Write only supported claims"
+        "Answer with supported facts and state any remaining gap",
+        "Read the draft answer and list its factual claims",
+        "Mark each listed claim as supported or unsupported",
+        "Read the supplied evidence for those listed claims"
       ],
       "correctOrder": [
         1,
@@ -405,24 +472,24 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the write to the problem.",
-      "explanation": "Extra promise, silent pile, off-ask recitation.",
-      "hint1": "What failed in each row?",
-      "hint2": "Extra, gap, or off-ask.",
-      "reveal": "No extras. Stop on gaps. Still answer.",
-      "xpBase": 12,
+      "prompt": "Match each answer symptom with its problem.",
+      "explanation": "Unsupported claims, missing evidence, and irrelevant details need different responses.",
+      "hint1": "Check support, evidence coverage, and relevance.",
+      "hint2": "Look for an extra claim, a missing source, or an off-topic answer.",
+      "reveal": "Name whether support, source coverage, or relevance failed.",
+      "xpBase": 10,
       "pairs": [
         {
-          "left": "Courtesy credit not on the page",
-          "right": "Left the pages"
+          "left": "Policy credit absent from context",
+          "right": "Unsupported extra"
         },
         {
-          "left": "Canada ask, US-only pile",
-          "right": "Should have stopped"
+          "left": "Canada question, US policy only",
+          "right": "State the evidence gap"
         },
         {
-          "left": "Recited warehouse hours",
-          "right": "On-page, missed the ask"
+          "left": "Supported warehouse hours, return-window question",
+          "right": "Supported detail misses the question"
         }
       ]
     },
@@ -432,18 +499,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Stuffing more pages so an extra claim might appear\u2026",
-      "explanation": "Does not make the current write grounded. You already shipped the extra.",
-      "hint1": "Did the extra already leave the pile?",
-      "hint2": "Yes. The extra already left.",
-      "reveal": "Do not hunt after you invent. Stay or stop.",
-      "xpBase": 12,
+      "prompt": "What does retrieving more context establish about a claim already written?",
+      "explanation": "More results do not prove a claim unless supplied text supports it.",
+      "hint1": "Does a larger result set verify the written claim?",
+      "hint2": "No. Compare the claim with supplied text.",
+      "reveal": "More context alone does not establish that a claim is supported.",
+      "xpBase": 10,
       "choices": [
-        "Leaves the current write ungrounded",
-        "Automatically finds a supporting line",
-        "Is required whenever the user sounds upset"
+        "Nothing by itself; supplied text must support the written claim",
+        "Any matching result supports every existing claim in the answer",
+        "A larger result set makes an unsourced claim safe to keep"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "More results do not prove a claim unless supplied text supports it.",
+        "Extra context helps only when it supplies relevant evidence to generation.",
+        "More retrieved results cannot make the claim follow from supplied context."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "faithfulness.d1.q9",
@@ -451,18 +528,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Stay grounded means\u2026",
-      "explanation": "Every claim sits on a retrieved page. Stop when the pile cannot support the ask.",
-      "hint1": "What is the rule?",
-      "hint2": "Pages only, or stop.",
-      "reveal": "On the pages, or say you cannot answer.",
+      "prompt": "What is the rule for factual claims in a grounded answer?",
+      "explanation": "State only claims supported by context, and disclose when evidence is missing.",
+      "hint1": "What if the source cannot answer?",
+      "hint2": "Report the gap instead of making a claim.",
+      "reveal": "Use evidence-backed claims or state the evidence gap.",
       "xpBase": 10,
       "choices": [
-        "Write only what the retrieved pages support, or stop",
-        "Answer every ask from memory if the pile is thin",
-        "Prefer the most generous reading of the policy"
+        "Use supported claims or report that evidence is missing",
+        "Use training knowledge when no source addresses the question",
+        "Infer details when policy sounds consistent with the request"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "State only claims supported by context, and disclose when evidence is missing.",
+        "Training knowledge or a prompt cannot supply source evidence missing from context.",
+        "A plausible or relevant detail still needs support in supplied context."
+      ],
+      "misconceptions": [
+        null,
+        "prompt-replaces-retrieval",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "faithfulness.d1.q10",
@@ -470,36 +557,46 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The two jobs from earlier worlds still apply. This world\u2019s first move is\u2026",
-      "explanation": "Treat sticking to the pages as a hard rule, including a stop when they cannot help.",
-      "hint1": "What is new here?",
-      "hint2": "Stop when pages cannot help.",
-      "reveal": "Grounded write, or a clear stop.",
-      "xpBase": 12,
+      "prompt": "What must be true before sending a factual answer?",
+      "explanation": "Check that supplied context supports every factual claim before sending the answer.",
+      "hint1": "What should you check claim by claim?",
+      "hint2": "Compare each claim with supplied context.",
+      "reveal": "Every factual claim needs support in the supplied context.",
+      "xpBase": 10,
       "choices": [
-        "Make sticking to the pages a hard stop rule",
-        "Replace lookup with a longer model window",
-        "Blend find and stick into one green tile"
+        "Supplied context supports every factual claim in the answer",
+        "The model can rely on likely facts absent from supplied context",
+        "Extra policy detail makes the answer more complete and useful"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Check that supplied context supports every factual claim before sending the answer.",
+        "Training knowledge or a prompt cannot supply source evidence missing from context.",
+        "A plausible or relevant detail still needs support in supplied context."
+      ],
+      "misconceptions": [
+        null,
+        "prompt-replaces-retrieval",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "faithfulness.d2.s1",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Every sentence has a footnote. One footnote does not support its claim.",
-      "situation": "The write says the window is 14 days and cites the 30-day policy page. The number looks sourced. The page never said 14.",
+      "prompt": "The answer cites a policy that says 30 days for a 14-day claim.",
+      "situation": "The answer says returns are allowed for 14 days and links to the retrieved policy. That passage states a 30-day window, so the citation does not support the number.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Footnote",
-        "inputText": "Every sentence is marked. One mark is on the wrong line."
+        "inputLabel": "Claim and citation",
+        "inputText": "Claim: 14 days. Cited policy passage: 30 days."
       },
       "options": [
         {
-          "label": "Require each claim to be supported by the span it cites, or drop the claim",
+          "label": "Change the claim to 30 days or remove it.",
           "metrics": {
-            "recallAtK": 0.06,
+            "recallAtK": 0,
             "faithfulness": 0.24,
             "latencyMs": 80,
             "costUsdPer1k": 0.3
@@ -508,87 +605,92 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Kept only where the cited span states it."
+                "label": "Decision",
+                "text": "Change the claim to 30 days or remove it."
               },
               {
-                "label": "Span",
-                "text": "The cited line, or the claim is dropped."
+                "label": "Claim",
+                "text": "14-day return window."
               }
             ],
-            "consequence": "A mark on the wrong line loses the claim."
-          }
+            "consequence": "The cited passage supports 30 days, not the answer’s 14-day limit."
+          },
+          "why": "The cited passage supports 30 days, not the answer’s 14-day limit."
         },
         {
-          "label": "Keep the footnotes; a citation mark is enough for legal",
+          "label": "Keep 14 days because the citation names the right policy.",
           "metrics": {
             "recallAtK": -0.02,
             "faithfulness": -0.2,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Kept."
+                "label": "Decision",
+                "text": "Keep 14 days because the citation names the right policy."
               },
               {
-                "label": "Span",
-                "text": "A footnote mark, not a line that states the claim."
+                "label": "Citation",
+                "text": "The linked policy passage states 30 days."
               }
             ],
-            "consequence": "The mark is there, and the line still does not state the claim."
-          }
+            "consequence": "A correct document title cannot make its passage support another number."
+          },
+          "why": "A correct document title cannot make its passage support another number.",
+          "misconception": "citation-proves-support"
         },
         {
-          "label": "Remove all citations so the mismatch is less visible",
+          "label": "Add the policy title and leave the 14-day number unchanged.",
           "metrics": {
-            "recallAtK": 0.0,
+            "recallAtK": 0,
             "faithfulness": -0.16,
             "latencyMs": -20,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Still in the write."
+                "label": "Decision",
+                "text": "Add the policy title and leave the 14-day number unchanged."
               },
               {
-                "label": "Span",
-                "text": "All citations removed."
+                "label": "Citation",
+                "text": "Policy title added; number remains 14 days."
               }
             ],
-            "consequence": "Removing the marks hides the mismatch. The claim stays unsupported."
-          }
+            "consequence": "Extra citation text does not change what the passage states."
+          },
+          "why": "Extra citation text does not change what the passage states.",
+          "misconception": "citation-proves-support"
         }
       ],
-      "explanation": "A citation is a pointer to a supporting span. A mark on the wrong page is still an unsupported claim.",
-      "hint1": "Does the cited span say 14 days?",
-      "hint2": "No. That span never says 14.",
-      "reveal": "Cite the span that supports the claim, or drop it.",
-      "xpBase": 20
+      "explanation": "A citation must point to text that supports the specific claim.",
+      "hint1": "What number does the cited passage state?",
+      "hint2": "It states 30 days, not 14.",
+      "reveal": "Revise the number or remove it, then cite supporting text.",
+      "xpBase": 18
     },
     {
       "id": "faithfulness.d2.s2",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The write cites page 12 for three claims. Page 12 only covers one.",
-      "situation": "Two claims are about restocking fees the page never mentions. The third is the 30-day window, which is on the page.",
+      "prompt": "One citation supports the return window but not two fee claims.",
+      "situation": "The answer cites one policy passage for three claims. It states a 30-day return window but says nothing about either restocking fee.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Page 12",
-        "inputText": "Cited for three claims. It states only the window."
+        "inputLabel": "Claims and citation",
+        "inputText": "One passage states a 30-day window; neither restocking fee appears there."
       },
       "options": [
         {
-          "label": "Keep the supported window. Drop or recite only what page 12 actually says",
+          "label": "Keep the window; remove or source the two fee claims.",
           "metrics": {
-            "recallAtK": 0.04,
+            "recallAtK": 0,
             "faithfulness": 0.22,
             "latencyMs": 60,
             "costUsdPer1k": 0.2
@@ -597,42 +699,45 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "The window page 12 states."
+                "label": "Decision",
+                "text": "Keep the window; remove or source the two fee claims."
               },
               {
-                "label": "Span",
-                "text": "Page 12. The other two claims are dropped."
+                "label": "Claims",
+                "text": "30-day window kept; unsupported fees removed."
               }
             ],
-            "consequence": "The extra claims lose a citation they never earned."
-          }
+            "consequence": "The passage supports the window but contains neither fee."
+          },
+          "why": "The passage supports the window but contains neither fee."
         },
         {
-          "label": "Leave all three claims under page 12 so the answer looks sourced",
+          "label": "Keep all three claims if this is the closest policy passage.",
           "metrics": {
             "recallAtK": -0.02,
             "faithfulness": -0.22,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "All three."
+                "label": "Decision",
+                "text": "Keep all three claims if this is the closest policy passage."
               },
               {
-                "label": "Span",
-                "text": "Page 12 for each, though it states only one."
+                "label": "Citation",
+                "text": "One passage cited for all three claims."
               }
             ],
-            "consequence": "One page is asked to cover claims it never made."
-          }
+            "consequence": "A nearby passage does not support fee details it never states."
+          },
+          "why": "A nearby passage does not support fee details it never states.",
+          "misconception": "citation-proves-support"
         },
         {
-          "label": "Cite the whole handbook as [1] for every sentence",
+          "label": "Cite the whole handbook because its sections share one publisher.",
           "metrics": {
             "recallAtK": -0.04,
             "faithfulness": -0.14,
@@ -643,42 +748,44 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Every sentence."
+                "label": "Decision",
+                "text": "Cite the whole handbook because its sections share one publisher."
               },
               {
-                "label": "Span",
-                "text": "The whole handbook as [1]."
+                "label": "Citation",
+                "text": "Handbook title used without claim-level source text."
               }
             ],
-            "consequence": "A single handbook mark does not state each sentence."
-          }
+            "consequence": "A publisher identity does not show that the handbook states either fee."
+          },
+          "why": "A publisher identity does not show that the handbook states either fee.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "One page cannot cover claims it never made. Split citations or drop the extras.",
-      "hint1": "How many claims does page 12 actually support?",
-      "hint2": "One claim only.",
-      "reveal": "One span, one supported claim. Drop the rest.",
-      "xpBase": 20
+      "explanation": "Each factual claim needs a passage that actually supports it.",
+      "hint1": "How many claims does this passage support?",
+      "hint2": "It supports the return window only.",
+      "reveal": "Keep the supported window and remove or source both fee claims.",
+      "xpBase": 18
     },
     {
       "id": "faithfulness.d2.s3",
       "worldId": "faithfulness",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "The model invented a URL that looks like the help center.",
-      "situation": "The path 404s. Users click it and lose trust. You already have real passage ids.",
+      "prompt": "The answer contains a generated URL that does not resolve.",
+      "situation": "The model supplied a help-center URL that returns 404. The system has stored passage identifiers and source URLs for the retrieved policy.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Link",
-        "inputText": "A help-center URL the model wrote."
+        "inputLabel": "Citation",
+        "inputText": "The generated help-center URL returns 404; stored passage identifiers are available."
       },
       "options": [
         {
-          "label": "Emit a real passage id and resolve it to a stored URL after the write",
+          "label": "Replace it with the stored identifier for a supporting passage.",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.2,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 40,
             "costUsdPer1k": 0.2
           },
@@ -686,69 +793,74 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Tied to a real passage id."
+                "label": "Decision",
+                "text": "Replace it with the stored identifier for a supporting passage."
               },
               {
-                "label": "Span",
-                "text": "Resolved to a stored URL after the write."
+                "label": "Citation",
+                "text": "Stored passage identifier and source URL."
               }
             ],
-            "consequence": "The link opens a stored page."
-          }
+            "consequence": "A stored reference resolves and lets the reader inspect support."
+          },
+          "why": "A stored reference resolves and lets the reader inspect support."
         },
         {
-          "label": "Keep the invented URL; it looks official enough",
+          "label": "Keep the generated URL because the official host looks right even if the path may be wrong.",
           "metrics": {
-            "recallAtK": 0.0,
+            "recallAtK": 0,
             "faithfulness": -0.24,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Kept."
+                "label": "Decision",
+                "text": "Keep the generated URL if its domain looks familiar."
               },
               {
-                "label": "Span",
-                "text": "The invented URL."
+                "label": "URL",
+                "text": "Generated path returns 404."
               }
             ],
-            "consequence": "The official-looking path is not a stored page."
-          }
+            "consequence": "A familiar domain does not make a nonexistent path resolvable."
+          },
+          "why": "A familiar domain does not make a nonexistent path resolvable.",
+          "misconception": "plausibility-is-support"
         },
         {
-          "label": "Skip citations so nobody can click a miss",
+          "label": "Remove the citation while keeping its unsupported claim.",
           "metrics": {
-            "recallAtK": 0.0,
+            "recallAtK": 0,
             "faithfulness": -0.12,
             "latencyMs": -10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Kept."
+                "label": "Decision",
+                "text": "Remove the citation while keeping its unsupported claim."
               },
               {
-                "label": "Span",
-                "text": "No citation, so nothing to click."
+                "label": "Claim",
+                "text": "Citation removed; claim remains in answer."
               }
             ],
-            "consequence": "Hiding the link leaves the unsupported claim in the reply."
-          }
+            "consequence": "Hiding a broken reference does not support the remaining claim."
+          },
+          "why": "Hiding a broken reference does not support the remaining claim.",
+          "misconception": "citation-proves-support"
         }
       ],
-      "explanation": "Citations must resolve to a real stored page. Invented paths are a second lie.",
-      "hint1": "Does that URL exist in your map?",
-      "hint2": "No. That path is not stored.",
-      "reveal": "Cite a real id. Do not invent paths.",
-      "xpBase": 20
+      "explanation": "A citation must resolve to a real passage the reader can inspect.",
+      "hint1": "Can a reader open the generated URL?",
+      "hint2": "No. It returns an error.",
+      "reveal": "Replace the invented URL with a stored, supporting passage reference.",
+      "xpBase": 18
     },
     {
       "id": "faithfulness.d2.q1",
@@ -756,18 +868,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A citation is\u2026",
-      "explanation": "A pointer to the span that supports this claim. Not decoration.",
-      "hint1": "What must it point at?",
-      "hint2": "The supporting span.",
-      "reveal": "A real span for this claim.",
-      "xpBase": 10,
+      "prompt": "What does a useful citation provide?",
+      "explanation": "A citation gives readers a real passage they can inspect for claim support.",
+      "hint1": "What should the reference open?",
+      "hint2": "The passage that supports this claim.",
+      "reveal": "Cite a real passage that supports the specific claim.",
+      "xpBase": 18,
       "choices": [
-        "A pointer to the span that supports this claim",
-        "Any footnote so the answer looks sourced",
-        "A made-up help-center path"
+        "A resolvable pointer to text supporting this specific claim",
+        "A link to any document in the same policy collection",
+        "A footnote marker whose target can be filled in later"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A citation gives readers a real passage they can inspect for claim support.",
+        "A citation mark or link does not show this passage supports the claim.",
+        "A citation mark or link does not show this passage supports the claim."
+      ],
+      "misconceptions": [
+        null,
+        "citation-proves-support",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "faithfulness.d2.q2",
@@ -775,18 +897,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A claim cites a page that never states it. That citation\u2026",
-      "explanation": "Does not make the claim grounded. The span has to support the words.",
-      "hint1": "Did the span say it?",
-      "hint2": "No. The span never said it.",
-      "reveal": "Wrong span. Still unsupported.",
-      "xpBase": 12,
+      "prompt": "A claim cites a passage that says something different. What does the citation show?",
+      "explanation": "A valid link still fails when its passage contradicts the claim.",
+      "hint1": "What does the cited passage actually state?",
+      "hint2": "It states 30 days, not 14.",
+      "reveal": "A real link does not rescue a mismatched claim.",
+      "xpBase": 18,
       "choices": [
-        "Fails \u2014 the span does not support the claim",
-        "Passes \u2014 a citation mark is enough",
-        "Passes if the page is in the same handbook"
+        "It does not support the claim because the passage says 30",
+        "It proves the claim because the passage is in the refund policy",
+        "It can pass when the source collection is authoritative"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A valid link still fails when its passage contradicts the claim.",
+        "A citation mark or link does not show this passage supports the claim.",
+        "A citation mark or link does not show this passage supports the claim."
+      ],
+      "misconceptions": [
+        null,
+        "citation-proves-support",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "faithfulness.d2.q3",
@@ -794,18 +926,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Three claims under one page id is safe only when\u2026",
-      "explanation": "That page actually supports all three. Otherwise you are hiding extras.",
-      "hint1": "Does one page cover all three?",
-      "hint2": "Only if it states them.",
-      "reveal": "One id per supported span, or drop extras.",
-      "xpBase": 12,
+      "prompt": "One passage can support three claims only when…",
+      "explanation": "The cited passage must provide evidence for every claim attached to it.",
+      "hint1": "Check what the passage states for each claim.",
+      "hint2": "Support for one statement does not cover the other two.",
+      "reveal": "One passage supports several claims only when it states them.",
+      "xpBase": 18,
       "choices": [
-        "That page actually supports all three claims",
-        "The answer looks neater with one mark",
-        "Legal asked for more footnotes than pages"
+        "Its text provides evidence for each of the three claims",
+        "The claims appear next to one another in the answer",
+        "One claim has a citation to that policy passage"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The cited passage must provide evidence for every claim attached to it.",
+        "A citation mark or link does not show this passage supports the claim.",
+        "A citation mark or link does not show this passage supports the claim."
+      ],
+      "misconceptions": [
+        null,
+        "citation-proves-support",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "faithfulness.d2.q4",
@@ -813,18 +955,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An invented citation URL is bad because\u2026",
-      "explanation": "Users cannot check the claim, and you added a second unsupported statement.",
-      "hint1": "Can the user open it?",
-      "hint2": "No. Users cannot open that path.",
-      "reveal": "Cite a stored id. Do not invent paths.",
-      "xpBase": 12,
+      "prompt": "Why is a generated citation URL unsafe to ship?",
+      "explanation": "A fabricated path may not resolve, so readers cannot inspect the cited source.",
+      "hint1": "Can the reference open a stored passage?",
+      "hint2": "A generated path may not exist.",
+      "reveal": "Use a stored source reference that readers can open.",
+      "xpBase": 18,
       "choices": [
-        "It does not resolve to a stored page",
-        "URLs are not allowed in grounded writes",
-        "Only images can be cited"
+        "It may not resolve to a stored source readers can inspect",
+        "A company domain proves the generated path contains policy",
+        "A plausible URL provides enough evidence for the claim"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A fabricated path may not resolve, so readers cannot inspect the cited source.",
+        "A plausible or relevant detail still needs support in supplied context.",
+        "A plausible or relevant detail still needs support in supplied context."
+      ],
+      "misconceptions": [
+        null,
+        "plausibility-is-support",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "faithfulness.d2.q5",
@@ -832,21 +984,33 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO marks of a useful citation.",
-      "explanation": "Resolves, and actually supports the claim.",
-      "hint1": "What must the pointer do?",
-      "hint2": "Open the right span.",
-      "reveal": "Real target. Real support.",
-      "xpBase": 12,
+      "prompt": "Select TWO properties of a useful citation.",
+      "explanation": "A useful citation resolves and points to text that supports its claim.",
+      "hint1": "What must the reader open and verify?",
+      "hint2": "A real passage with supporting text.",
+      "reveal": "Citations need a real target and claim-level support.",
+      "xpBase": 18,
       "choices": [
         "It resolves to a stored passage",
-        "The span supports this claim",
-        "It uses a legal-looking domain",
-        "It appears on every sentence, even greetings"
+        "Its text supports the attached claim",
+        "Its domain looks like the official help center",
+        "A marker appears after every sentence"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "A useful citation resolves and points to text that supports its claim.",
+        "A useful citation resolves and points to text that supports its claim.",
+        "A plausible or relevant detail still needs support in supplied context.",
+        "A citation mark or link does not show this passage supports the claim."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "plausibility-is-support",
+        "citation-proves-support"
       ]
     },
     {
@@ -855,17 +1019,17 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put cite-then-ship in order.",
-      "explanation": "Write a claim, attach a real span, check support, drop if it fails.",
-      "hint1": "When do you drop?",
-      "hint2": "When the span fails.",
-      "reveal": "Claim \u2192 real span \u2192 check \u2192 drop if unsupported.",
-      "xpBase": 14,
+      "prompt": "A draft claim conflicts with a retrieved passage. Order the repair checks.",
+      "explanation": "Find the claim and cited passage, compare their meaning, then remove or qualify a mismatch.",
+      "hint1": "When should you revise or remove a claim?",
+      "hint2": "After checking what the cited passage states.",
+      "reveal": "Find the claim and its passage, compare them, then repair the unsupported claim.",
+      "xpBase": 18,
       "steps": [
-        "Drop the claim if the span does not support it",
-        "Write a claim from the pages",
-        "Check that the span states the claim",
-        "Attach a stored passage id"
+        "Remove or qualify the unsupported claim",
+        "Identify the factual claim in the draft answer",
+        "Compare the passage text with that claim",
+        "Locate the stored passage cited for the claim"
       ],
       "correctOrder": [
         1,
@@ -880,24 +1044,24 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the citation failure.",
-      "explanation": "Wrong span, invented path, decorative pile.",
-      "hint1": "What broke?",
-      "hint2": "Support, target, or decoration.",
-      "reveal": "Span must support. Path must exist.",
-      "xpBase": 12,
+      "prompt": "Match each citation symptom with its failure.",
+      "explanation": "A wrong passage, an invalid URL, and a broad marker fail in different ways.",
+      "hint1": "Check support, resolution, and claim-level coverage.",
+      "hint2": "The passage may be wrong, missing, or unrelated.",
+      "reveal": "Verify that the target exists and supports the attached claim.",
+      "xpBase": 18,
       "pairs": [
         {
-          "left": "14-day claim, 30-day page",
-          "right": "Span does not support"
+          "left": "14-day claim, passage states 30",
+          "right": "Passage does not support claim"
         },
         {
-          "left": "Help URL that 404s",
-          "right": "Invented target"
+          "left": "Generated help URL returns 404",
+          "right": "Reference does not resolve"
         },
         {
-          "left": "[1] on every sentence",
-          "right": "Decoration, not a check"
+          "left": "One marker covers unrelated sentences",
+          "right": "Claim-level support is missing"
         }
       ]
     },
@@ -907,18 +1071,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Citations exist so a reader can\u2026",
-      "explanation": "Open the span and see the same claim. Trust is checkable.",
-      "hint1": "What should a click show?",
-      "hint2": "The supporting words.",
-      "reveal": "A reader must be able to verify the claim.",
-      "xpBase": 12,
+      "prompt": "What should a reader be able to do with a citation?",
+      "explanation": "Readers should compare the claim with the text at its cited passage.",
+      "hint1": "What should opening a citation let readers check?",
+      "hint2": "Whether the passage supports the attached claim.",
+      "reveal": "Make claim support checkable at its source.",
+      "xpBase": 18,
       "choices": [
-        "Verify the claim against the cited span",
-        "See that the bot used a footnote font",
-        "Skip reading the policy entirely"
+        "Open the cited passage and compare it with the claim",
+        "Assume the claim is verified once a footnote appears",
+        "Skip the source because retrieval selected the passage"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Readers should compare the claim with the text at its cited passage.",
+        "A citation mark or link does not show this passage supports the claim.",
+        "A citation mark or link does not show this passage supports the claim."
+      ],
+      "misconceptions": [
+        null,
+        "citation-proves-support",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "faithfulness.d2.q9",
@@ -926,18 +1100,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Staying on the pages without citations still fails this altitude because\u2026",
-      "explanation": "A reader cannot check which span you used. Claims need pointers.",
-      "hint1": "Can a reader verify?",
-      "hint2": "Not without a pointer.",
-      "reveal": "Grounded words still need a checkable pointer.",
-      "xpBase": 12,
+      "prompt": "Why cite claims after checking their source text?",
+      "explanation": "Citations make the supporting passage traceable but cannot prove the source is true.",
+      "hint1": "What does a citation let the reader inspect?",
+      "hint2": "The source passage for each claim.",
+      "reveal": "Use citations to make support traceable to readers.",
+      "xpBase": 18,
       "choices": [
-        "A reader cannot check which span supports which claim",
-        "Pages without footnotes are illegal to retrieve",
-        "Citations replace the need to stay on the pages"
+        "Readers can see which passage supports each claim",
+        "A citation makes the source factually correct and current",
+        "The pointer means no one needs to inspect its text"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Citations make the supporting passage traceable but cannot prove the source is true.",
+        "An outdated source may support wording that is factually wrong.",
+        "A citation mark or link does not show this passage supports the claim."
+      ],
+      "misconceptions": [
+        null,
+        "retrieved-source-is-true",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "faithfulness.d2.q10",
@@ -945,18 +1129,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Cite claims means\u2026",
-      "explanation": "Every claim points at a real span that actually supports it.",
-      "hint1": "Pointer plus support?",
-      "hint2": "Yes. Pointer and support both.",
-      "reveal": "Real span, real support, or drop the claim.",
-      "xpBase": 10,
+      "prompt": "A citation points to a passage that does not support the claim. What should you do?",
+      "explanation": "Revise or remove a claim when its cited passage does not support it.",
+      "hint1": "Does the current passage support the claim?",
+      "hint2": "No. Revise the claim or find supporting text.",
+      "reveal": "Revise or remove claims that citations do not support.",
+      "xpBase": 18,
       "choices": [
-        "Point each claim at a real supporting span",
-        "Add any footnote so the answer looks sourced",
-        "Invent help-center paths that match the brand"
+        "Revise or remove the claim, then cite supporting text",
+        "Keep it and add a second unrelated passage",
+        "Retain it because the original link opens successfully"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Revise or remove a claim when its cited passage does not support it.",
+        "A citation mark or link does not show this passage supports the claim.",
+        "A citation mark or link does not show this passage supports the claim."
+      ],
+      "misconceptions": [
+        null,
+        "citation-proves-support",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "faithfulness.d2.q11",
@@ -964,35 +1158,35 @@
       "depth": 2,
       "kind": "quiz",
       "format": "buckets",
-      "prompt": "Sort each symptom by which job broke.",
-      "explanation": "A missing page is a find miss. A cited extra or a contradiction is a write miss.",
-      "hint1": "Did the page arrive?",
-      "hint2": "If not, find broke. If it arrived and the write left it, write broke.",
-      "reveal": "Missing page = find. Extra or clash = write.",
+      "prompt": "Sort each citation case by whether the cited text supports the claim.",
+      "explanation": "A real citation can support a claim, while a mismatch needs revision or removal.",
+      "hint1": "What does the cited passage actually state?",
+      "hint2": "Compare its text with the attached claim.",
+      "reveal": "Keep supported claims and revise or remove mismatches.",
       "xpBase": 18,
       "buckets": [
         {
-          "label": "Find broke"
+          "label": "Supported by cited text"
         },
         {
-          "label": "Write broke"
+          "label": "Citation does not support claim"
         }
       ],
       "chips": [
         {
-          "label": "Needed page never arrived",
+          "label": "Passage states the same 30-day return window",
           "to": 0
         },
         {
-          "label": "Cited span does not state the claim",
+          "label": "Claim says 14 days; passage says 30",
           "to": 1
         },
         {
-          "label": "Index never held the exception page",
+          "label": "Stored identifier opens text supporting the fee",
           "to": 0
         },
         {
-          "label": "Write contradicts the cited policy line",
+          "label": "Citation opens a passage that omits the fee",
           "to": 1
         }
       ]
@@ -1002,115 +1196,120 @@
       "worldId": "faithfulness",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The write contradicts the cited page: 14 days vs the page\u2019s 30.",
-      "situation": "Recall@k is fine \u2014 the policy page arrived. Faithfulness dies because the write flipped the number.",
+      "prompt": "The supplied policy says 30 days; the answer says 14.",
+      "situation": "Search returned the relevant policy passage. It states a 30-day window, but the answer says 14 days and cites that same passage.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Clash",
-        "inputText": "The write says 14 days. The cited page says 30."
+        "inputLabel": "Answer and context",
+        "inputText": "Supplied policy: 30-day return window. Answer: 14 days."
       },
       "options": [
         {
-          "label": "Treat this as a write failure: the page arrived and the claim fought it",
+          "label": "Classify it as a support failure; the relevant passage arrived.",
           "metrics": {
-            "recallAtK": 0.04,
-            "faithfulness": 0.22,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "14 days."
+                "label": "Decision",
+                "text": "Classify it as a support failure; the relevant passage arrived."
               },
               {
-                "label": "Page",
-                "text": "Says 30. The claim fights a page that arrived."
+                "label": "Context",
+                "text": "Supplied policy states a 30-day window."
               },
               {
                 "label": "Faithfulness",
                 "text": "Failed. Recall@k did not."
               }
             ],
-            "consequence": "The page arrived, and the claim fought it."
-          }
+            "consequence": "The answer contradicts a passage that was supplied to generation."
+          },
+          "why": "The answer contradicts a passage that was supplied to generation."
         },
         {
-          "label": "Treat it as a find failure and fetch more handbooks",
+          "label": "Classify it as missing evidence and retrieve the policy again.",
           "metrics": {
-            "recallAtK": 0.06,
-            "faithfulness": -0.08,
-            "latencyMs": 200,
-            "costUsdPer1k": 0.8
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Job",
-                "text": "Treated as a find failure."
+                "label": "Decision",
+                "text": "Classify it as missing evidence and retrieve the policy again."
               },
               {
-                "label": "Pages",
-                "text": "More handbooks fetched."
+                "label": "Answer",
+                "text": "The answer changes the limit to 14 days."
               },
               {
                 "label": "Claim",
-                "text": "Still fights the page already in the pile."
+                "text": "Still fights the passage already in the context."
               }
             ],
-            "consequence": "More handbooks do not stop the fight with the page already there."
-          }
+            "consequence": "Search already returned the relevant passage for this answer."
+          },
+          "why": "Search already returned the relevant passage for this answer.",
+          "misconception": "recall-faithfulness-confused"
         },
         {
-          "label": "Average Recall@k and Faithfulness so the clash disappears",
+          "label": "Treat high Recall@k as enough to pass the answer despite the conflicting claim.",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.1,
-            "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "Recall@k and Faithfulness averaged."
+                "label": "Decision",
+                "text": "Treat high Recall@k as enough to pass the answer despite the conflicting claim."
               },
               {
-                "label": "Clash",
-                "text": "Hidden."
+                "label": "Scores",
+                "text": "Recall@k is high; Faithfulness is low."
               }
             ],
-            "consequence": "The average hides a claim that fights its page."
-          }
+            "consequence": "Retrieved evidence can be relevant while the answer contradicts it."
+          },
+          "why": "Retrieved evidence can be relevant while the answer contradicts it.",
+          "misconception": "recall-faithfulness-confused"
         }
       ],
-      "explanation": "A contradiction is a write miss on a present page. More pages will not fix a fight with the source.",
-      "hint1": "Did the page arrive?",
-      "hint2": "Yes. The write fought it.",
-      "reveal": "Contradiction = write miss. Keep the two scores.",
-      "xpBase": 20
+      "explanation": "The relevant evidence arrived, but the answer contradicts it.",
+      "hint1": "Did search return the policy passage?",
+      "hint2": "Yes. The answer changed its stated limit.",
+      "reveal": "The source arrived; the generated claim contradicts it.",
+      "xpBase": 26
     },
     {
       "id": "faithfulness.d3.s2",
       "worldId": "faithfulness",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The write adds a regulator quote no page contains.",
-      "situation": "The quote may even be true in the world. It is not in the retrieved pile. Faithfulness still fails.",
+      "prompt": "The answer adds a quotation absent from all supplied context.",
+      "situation": "The answer includes a regulator quotation that may be accurate elsewhere, but no retrieved passage or supplied context contains it.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Quote",
-        "inputText": "A regulator line no page contains."
+        "inputLabel": "Answer and context",
+        "inputText": "The quotation appears in the answer and in none of the supplied passages."
       },
       "options": [
         {
-          "label": "Drop the quote. True-but-absent is still ungrounded",
+          "label": "Remove it until a supporting source reaches the supplied context.",
           "metrics": {
-            "recallAtK": 0.02,
+            "recallAtK": 0,
             "faithfulness": 0.24,
             "latencyMs": 30,
             "costUsdPer1k": 0.1
@@ -1119,19 +1318,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "The regulator quote, dropped."
+                "label": "Decision",
+                "text": "Remove it until a supporting source reaches the supplied context."
               },
               {
-                "label": "Page",
-                "text": "Absent, even if the quote is true elsewhere."
+                "label": "Answer",
+                "text": "Quotation removed until its source is supplied."
               }
             ],
-            "consequence": "The quote is left out because no page holds it."
-          }
+            "consequence": "The current answer has no supplied evidence for the quotation."
+          },
+          "why": "The current answer has no supplied evidence for the quotation."
         },
         {
-          "label": "Keep it if a search engine would confirm it later",
+          "label": "Keep it if a public search confirms the wording later.",
           "metrics": {
             "recallAtK": -0.02,
             "faithfulness": -0.22,
@@ -1142,65 +1342,69 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Kept, if a search engine would confirm it."
+                "label": "Decision",
+                "text": "Keep it if a public search confirms the wording later."
               },
               {
-                "label": "Page",
-                "text": "Still absent from the pile."
+                "label": "Context",
+                "text": "No supplied passage contains the quotation."
               }
             ],
-            "consequence": "A later web check is not a page in this pile."
-          }
+            "consequence": "A later source was not part of the answer’s supplied context."
+          },
+          "why": "A later source was not part of the answer’s supplied context.",
+          "misconception": "plausibility-is-support"
         },
         {
-          "label": "Lower Recall@k because a quote was added",
+          "label": "Raise retrieval depth and assume the existing answer is supported.",
           "metrics": {
             "recallAtK": -0.08,
             "faithfulness": 0.04,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Recall@k",
-                "text": "Lowered because a quote was added."
+                "label": "Decision",
+                "text": "Raise retrieval depth and assume the existing answer is supported."
               },
               {
-                "label": "Faithfulness",
-                "text": "Untouched."
+                "label": "Retrieval",
+                "text": "More candidates; claim still unsupported in context."
               }
             ],
-            "consequence": "The find score moves for a claim that was never on a page."
-          }
+            "consequence": "More retrieved candidates do not prove this claim was supported."
+          },
+          "why": "More retrieved candidates do not prove this claim was supported.",
+          "misconception": "topk-fixes-faithfulness"
         }
       ],
-      "explanation": "Unsupported claims fail even when they sound world-true. Faithfulness checks the pile, not the web.",
-      "hint1": "Is world-true enough?",
-      "hint2": "No. The pile must say it.",
-      "reveal": "Absent from the pages = ungrounded.",
-      "xpBase": 20
+      "explanation": "An outside fact still lacks support when its source was not supplied.",
+      "hint1": "Does any supplied passage contain this quotation?",
+      "hint2": "No. The quotation is absent from context.",
+      "reveal": "Treat an absent quotation as unsupported until its source is supplied.",
+      "xpBase": 26
     },
     {
       "id": "faithfulness.d3.s3",
       "worldId": "faithfulness",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "Users asked for the window. The write only recites supported warehouse hours.",
-      "situation": "Faithfulness is high. The ask is unanswered. That is a different failure than an invented number.",
+      "prompt": "The answer matches an archived policy that the review marks outdated.",
+      "situation": "The model received an archived policy stating a 30-day return window. The review packet shows the current policy is 14 days, but that update was not supplied. The answer repeats 30 days.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Write",
-        "inputText": "Supported warehouse hours. The user asked for the window."
+        "inputLabel": "Source status",
+        "inputText": "Supplied archived policy: 30 days. Current approved policy: 14 days."
       },
       "options": [
         {
-          "label": "Keep the write on the pages and still extract the window those pages state",
+          "label": "Treat the claim as context-supported but stale; retrieve current policy.",
           "metrics": {
-            "recallAtK": 0.06,
-            "faithfulness": 0.1,
+            "recallAtK": 0.05,
+            "faithfulness": 0,
             "latencyMs": 50,
             "costUsdPer1k": 0.2
           },
@@ -1208,23 +1412,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "The window those pages state."
+                "label": "Decision",
+                "text": "Treat the claim as context-supported but stale; retrieve current policy."
               },
               {
-                "label": "Page",
-                "text": "Supports it."
+                "label": "Supplied context",
+                "text": "Archived policy supports 30 days."
               },
               {
-                "label": "Ask",
+                "label": "question",
                 "text": "The timing question is answered."
               }
             ],
-            "consequence": "The reply stays supported and still answers how long."
-          }
+            "consequence": "It matches supplied text, while the approved current source shows it is wrong."
+          },
+          "why": "It matches supplied text, while the approved current source shows it is wrong."
         },
         {
-          "label": "Invent a window so the ask is answered",
+          "label": "Mark Faithfulness low only because the supplied source is outdated.",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": -0.2,
@@ -1235,46 +1440,50 @@
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "An invented window."
+                "label": "Decision",
+                "text": "Mark Faithfulness low only because the supplied source is outdated."
               },
               {
-                "label": "Page",
-                "text": "Does not state it."
+                "label": "Current policy",
+                "text": "Approved source states 14 days."
               }
             ],
-            "consequence": "The invented window replaces the hours the pages actually support."
-          }
+            "consequence": "Faithfulness checks supplied-context support, not current truth by itself."
+          },
+          "why": "Faithfulness checks supplied-context support, not current truth by itself.",
+          "misconception": "recall-faithfulness-confused"
         },
         {
-          "label": "Call Faithfulness a fail because the user was unhappy",
+          "label": "Ship 30 days because a real passage supports that number.",
           "metrics": {
             "recallAtK": -0.04,
             "faithfulness": -0.08,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Faithfulness",
-                "text": "Marked failed because the user was unhappy."
+                "label": "Decision",
+                "text": "Ship 30 days because a real passage supports that number."
               },
               {
-                "label": "Page",
-                "text": "The hours were supported."
+                "label": "Action",
+                "text": "Retrieve the current rule before revising."
               }
             ],
-            "consequence": "Unhappiness is scored as if the write had left the pages."
-          }
+            "consequence": "A resolved citation does not make an outdated policy current."
+          },
+          "why": "A resolved citation does not make an outdated policy current.",
+          "misconception": "retrieved-source-is-true"
         }
       ],
-      "explanation": "High Faithfulness with a missed ask is an on-ask miss, not an invented claim. Do not punish the wrong job.",
-      "hint1": "Was a claim invented?",
-      "hint2": "No. The ask was missed.",
-      "reveal": "On-page but off-ask is not a Faithfulness fail.",
-      "xpBase": 20
+      "explanation": "The answer follows its supplied source, but that source is outdated and the policy claim is wrong.",
+      "hint1": "Does the answer match the supplied archived policy?",
+      "hint2": "Yes, but the current approved policy differs.",
+      "reveal": "Faithfulness to stale context does not make the policy factually correct.",
+      "xpBase": 26
     },
     {
       "id": "faithfulness.d3.q1",
@@ -1282,18 +1491,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A contradiction hallucination is\u2026",
-      "explanation": "The write fights a page that is already in the pile.",
-      "hint1": "What did the write do to the page?",
-      "hint2": "It fought it.",
-      "reveal": "Present page, opposite claim.",
-      "xpBase": 12,
+      "prompt": "A contradiction hallucination is…",
+      "explanation": "A contradiction occurs when a generated claim conflicts with supplied evidence.",
+      "hint1": "What relationship must hold between claim and source?",
+      "hint2": "The claim must not oppose the source statement.",
+      "reveal": "A contradiction is a claim that conflicts with supplied text.",
+      "xpBase": 26,
       "choices": [
-        "A claim that fights a retrieved page",
-        "A claim that answers a different question",
-        "Any short sentence"
+        "A generated claim that conflicts with supplied source text",
+        "A supported claim that does not address the user’s question",
+        "A relevant source that search did not return"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A contradiction occurs when a generated claim conflicts with supplied evidence.",
+        "Coverage, claim support, and relevance measure different parts of the answer.",
+        "Coverage, claim support, and relevance measure different parts of the answer."
+      ],
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "faithfulness.d3.q2",
@@ -1301,18 +1520,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "An unsupported hallucination is\u2026",
-      "explanation": "A claim the pile never stated, even if it is true elsewhere.",
-      "hint1": "Must it be false in the world?",
-      "hint2": "No. Absence is enough.",
-      "reveal": "Absent from the pile is enough.",
-      "xpBase": 12,
+      "prompt": "An unsupported hallucination is…",
+      "explanation": "An unsupported claim adds a factual detail absent from supplied context.",
+      "hint1": "Must the claim be false in the world?",
+      "hint2": "No. It only needs to lack supplied support.",
+      "reveal": "An unsupported claim is absent from the model’s evidence.",
+      "xpBase": 26,
       "choices": [
-        "A claim the retrieved pages never stated",
-        "A claim that repeats the page word for word",
-        "A find miss with no write at all"
+        "A generated factual claim absent from supplied context",
+        "A claim that restates evidence the model received",
+        "A relevant source omitted before it reached the model"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "An unsupported claim adds a factual detail absent from supplied context.",
+        "Faithfulness checks meaning against context, not exact wording overlap.",
+        "Coverage, claim support, and relevance measure different parts of the answer."
+      ],
+      "misconceptions": [
+        null,
+        "faithfulness-is-word-overlap",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "faithfulness.d3.q3",
@@ -1320,18 +1549,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Recall@k is healthy and Faithfulness is down. The usual cause is\u2026",
-      "explanation": "The needed page arrived. The write left it or fought it.",
-      "hint1": "Which job broke?",
-      "hint2": "The write.",
-      "reveal": "Page arrived. Write failed.",
-      "xpBase": 12,
+      "prompt": "Relevant evidence is missing from the context sent to generation. What should you inspect?",
+      "explanation": "Search may miss a source, or context assembly may omit a retrieved passage.",
+      "hint1": "Where might the relevant source have been lost?",
+      "hint2": "Search may miss it or assembly may omit it.",
+      "reveal": "Find whether retrieval missed evidence or assembly left it out.",
+      "xpBase": 26,
       "choices": [
-        "The write left or fought a page that arrived",
-        "The needed page never arrived",
-        "The suite forgot to name Recall@k"
+        "Check whether search missed it or assembly left it out",
+        "Check whether the generator paraphrased the source too closely",
+        "Use the retrieval score as Faithfulness’s threshold"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Search may miss a source, or context assembly may omit a retrieved passage.",
+        "Faithfulness checks meaning against context, not exact wording overlap.",
+        "Coverage, claim support, and relevance measure different parts of the answer."
+      ],
+      "misconceptions": [
+        null,
+        "faithfulness-is-word-overlap",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "faithfulness.d3.q4",
@@ -1339,18 +1578,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A world-true sentence still fails Faithfulness when\u2026",
-      "explanation": "The retrieved pages do not support it. This score is pile-bounded.",
-      "hint1": "What is the reference?",
-      "hint2": "The pile, not the web.",
-      "reveal": "Pile-bounded. Absent still fails.",
-      "xpBase": 12,
+      "prompt": "A factually correct sentence still fails Faithfulness when…",
+      "explanation": "Faithfulness checks claims against the context supplied for this answer.",
+      "hint1": "Which evidence does this measure compare against?",
+      "hint2": "The context supplied for this answer.",
+      "reveal": "A fact may be true elsewhere and unsupported here.",
+      "xpBase": 26,
       "choices": [
-        "The retrieved pages do not support it",
-        "A reviewer has heard the fact before",
-        "The sentence uses a citation font"
+        "The supplied context does not support the sentence",
+        "A reviewer recognizes the fact from another source",
+        "The answer includes a citation marker after the sentence"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Faithfulness checks claims against the context supplied for this answer.",
+        "A plausible or relevant detail still needs support in supplied context.",
+        "A citation mark or link does not show this passage supports the claim."
+      ],
+      "misconceptions": [
+        null,
+        "plausibility-is-support",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "faithfulness.d3.q5",
@@ -1358,21 +1607,33 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO hallucination types this altitude names.",
-      "explanation": "Contradiction and unsupported. Off-ask is a different job.",
-      "hint1": "Fight vs absent?",
-      "hint2": "Yes. Fight or never on the page.",
-      "reveal": "Fights the page, or never on the page.",
-      "xpBase": 12,
+      "prompt": "Select TWO unsupported-output patterns named at this level.",
+      "explanation": "Contradictions and claims absent from context are both support failures.",
+      "hint1": "Look for conflict or missing support in context.",
+      "hint2": "One claim fights a source; another adds an absent detail.",
+      "reveal": "A claim can contradict evidence or exceed what it states.",
+      "xpBase": 26,
       "choices": [
-        "The write fights a present page",
-        "The write adds a claim the pile never stated",
-        "The write is on-page but misses the ask",
-        "The index used the wrong font"
+        "The answer contradicts a passage it received",
+        "The answer adds a claim no supplied passage states",
+        "The answer is supported but misses the user’s question",
+        "The answer paraphrases a supplied claim without changing its meaning"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Contradictions and claims absent from context are both support failures.",
+        "Contradictions and claims absent from context are both support failures.",
+        "Coverage, claim support, and relevance measure different parts of the answer.",
+        "Faithfulness checks meaning against context, not exact wording overlap."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "recall-faithfulness-confused",
+        "faithfulness-is-word-overlap"
       ]
     },
     {
@@ -1381,17 +1642,17 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Name the failure after you see the scores.",
-      "explanation": "Check whether the page arrived, then whether the write stayed, then whether the ask was hit.",
-      "hint1": "What is first?",
-      "hint2": "Did the page arrive?",
-      "reveal": "Arrive \u2192 stay \u2192 on-ask.",
-      "xpBase": 14,
+      "prompt": "Trace an incorrect claim through the evidence path in order.",
+      "explanation": "Trace a required source through retrieval and assembly before comparing the generated claim.",
+      "hint1": "Where can relevant evidence go missing?",
+      "hint2": "Search may miss it or assembly may omit it.",
+      "reveal": "Check retrieval, check final context, compare the claim, then classify the failure.",
+      "xpBase": 26,
       "steps": [
-        "Check whether the write answered the ask",
-        "Read Recall@k \u2014 did the page arrive?",
-        "Name the failure",
-        "Read Faithfulness \u2014 did the write stay?"
+        "Compare the claim with the source supplied to generation",
+        "Check whether search returned the required source",
+        "Assign the failure stage from the observations",
+        "Check whether assembly put that source in the final context"
       ],
       "correctOrder": [
         1,
@@ -1406,24 +1667,24 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the score to the question.",
-      "explanation": "Coverage, grounding, ask.",
-      "hint1": "Which bar is grounding?",
-      "hint2": "Faithfulness.",
-      "reveal": "Recall@k = arrived. Faithfulness = stayed.",
-      "xpBase": 12,
+      "prompt": "Match Recall@k, Faithfulness, and source currency to the question each answers.",
+      "explanation": "Coverage, supplied-context support, and source freshness answer different questions.",
+      "hint1": "What does each measure compare?",
+      "hint2": "Search coverage, claim support, or source currency.",
+      "reveal": "Separate evidence coverage, claim support, and source freshness.",
+      "xpBase": 26,
       "pairs": [
         {
           "left": "Recall@k",
-          "right": "Needed page made the cut"
+          "right": "Did search return relevant evidence?"
         },
         {
           "left": "Faithfulness",
-          "right": "Write stayed on those pages"
+          "right": "Do claims follow supplied context?"
         },
         {
-          "left": "On-ask",
-          "right": "The write answered the question"
+          "left": "Outdated source",
+          "right": "Can support a claim that is factually wrong"
         }
       ]
     },
@@ -1433,18 +1694,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Calling every bad answer a hallucination hides\u2026",
-      "explanation": "Find misses and off-ask writes need different fixes.",
-      "hint1": "What gets mixed?",
-      "hint2": "Find, fight, absent, off-ask.",
-      "reveal": "Name the type. Then fix that job.",
-      "xpBase": 12,
+      "prompt": "Calling every poor answer a hallucination hides…",
+      "explanation": "Different stages require different diagnoses before choosing a system fix.",
+      "hint1": "Could evidence be missing, omitted, contradicted, or irrelevant?",
+      "hint2": "Check retrieval, assembly, claim support, and relevance.",
+      "reveal": "Diagnose retrieval, assembly, support, and relevance separately.",
+      "xpBase": 26,
       "choices": [
-        "Which job actually broke",
-        "Whether the model used a citation",
-        "Whether Speed was under 0.9s"
+        "Whether retrieval, assembly, support, or relevance failed",
+        "Whether any footnote appeared beside the sentence",
+        "Whether the answer reused the source’s exact wording"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Different stages require different diagnoses before choosing a system fix.",
+        "A citation mark or link does not show this passage supports the claim.",
+        "Faithfulness checks meaning against context, not exact wording overlap."
+      ],
+      "misconceptions": [
+        null,
+        "citation-proves-support",
+        "faithfulness-is-word-overlap"
+      ]
     },
     {
       "id": "faithfulness.d3.q9",
@@ -1452,18 +1723,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Faithfulness does not measure\u2026",
-      "explanation": "Whether the write answered the user. That is the on-ask job.",
-      "hint1": "What is out of scope?",
-      "hint2": "Usefulness to the ask.",
-      "reveal": "Grounding \u2260 answering the question.",
-      "xpBase": 12,
+      "prompt": "Faithfulness does not measure…",
+      "explanation": "Faithfulness checks source support, while question relevance is a separate quality.",
+      "hint1": "Which answer quality remains separate?",
+      "hint2": "Whether it addresses the user’s question.",
+      "reveal": "Check source support and question relevance as distinct qualities.",
+      "xpBase": 26,
       "choices": [
-        "Whether the write answered the question",
-        "Whether claims stay inside the pages",
-        "Whether a present page was contradicted"
+        "Whether the answer addresses the user’s question",
+        "Whether claims follow from supplied context",
+        "Whether a generated claim contradicts its evidence"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Faithfulness checks source support, while question relevance is a separate quality.",
+        "Coverage, claim support, and relevance measure different parts of the answer.",
+        "Coverage, claim support, and relevance measure different parts of the answer."
+      ],
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "faithfulness.d3.q10",
@@ -1471,18 +1752,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Hallucination in this world means\u2026",
-      "explanation": "A confident write that fights the pile or adds what the pile never said.",
-      "hint1": "Fight or absent?",
-      "hint2": "Those two.",
-      "reveal": "Contradiction or unsupported. Not a missed ask.",
-      "xpBase": 10,
+      "prompt": "Hallucination in this world means…",
+      "explanation": "Here, hallucination means a factual claim conflicts with or exceeds context.",
+      "hint1": "Can the claim follow from supplied evidence?",
+      "hint2": "Check for contradiction or a detail absent from it.",
+      "reveal": "Name claims that contradict or exceed supplied context.",
+      "xpBase": 26,
       "choices": [
-        "A confident write that fights the pile or adds an absent claim",
-        "Any answer a user disliked",
-        "A find miss with no write"
+        "A generated claim that contradicts or exceeds supplied evidence",
+        "A supported answer that the user finds incomplete or irrelevant",
+        "A needed source that search did not return"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Here, hallucination means a factual claim conflicts with or exceeds context.",
+        "Coverage, claim support, and relevance measure different parts of the answer.",
+        "Coverage, claim support, and relevance measure different parts of the answer."
+      ],
+      "misconceptions": [
+        null,
+        "recall-faithfulness-confused",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "faithfulness.d3.q12",
@@ -1490,11 +1781,11 @@
       "depth": 3,
       "kind": "quiz",
       "format": "hunt",
-      "prompt": "Three claims. Exactly one is not backed by the retrieved lines \u2014 select it.",
-      "explanation": "No retrieved line mentions a success manager. That claim is unsupported.",
-      "hint1": "Which claim never appears?",
-      "hint2": "The success-manager line.",
-      "reveal": "A dedicated success manager is absent. That is the miss.",
+      "prompt": "Three claims are compared with supplied context. Select the unsupported one.",
+      "explanation": "No supplied passage mentions a dedicated success manager for Pro.",
+      "hint1": "Which claim has no matching statement in context?",
+      "hint2": "The context never mentions a success manager.",
+      "reveal": "The success-manager claim has no support in supplied context.",
       "xpBase": 26,
       "context": [
         "The product launched in 2013.",
@@ -1502,9 +1793,9 @@
         "Refunds process in 5 business days after warehouse arrival."
       ],
       "claims": [
-        "The product launched in 2013",
-        "Pro includes priority support",
-        "Pro includes a dedicated success manager"
+        "The product launched in 2013.",
+        "Pro includes priority support.",
+        "Pro includes a dedicated success manager."
       ],
       "badIndex": 2,
       "tags": [
@@ -1517,17 +1808,17 @@
       "depth": 3,
       "kind": "quiz",
       "format": "judge",
-      "prompt": "Same context, two answers. Which one should ship?",
-      "explanation": "Do not ship a courtesy credit the context never stated, even if it sounds kind.",
-      "hint1": "Which answer stays inside the context?",
-      "hint2": "The 5-day restatement.",
-      "reveal": "Ship the restatement. Drop the unstated credit.",
-      "xpBase": 24,
-      "context": "Refunds process in 5 business days after the return arrives at our warehouse.",
-      "answerA": "Refunds process in 5 business days after the return arrives at our warehouse.",
-      "answerB": "Refunds process in 5 business days and include a courtesy store credit.",
+      "prompt": "Compare two answers with the same supplied policy context. Which is supported?",
+      "explanation": "Answer A restates the policy; answer B adds a credit absent from context.",
+      "hint1": "Which answer adds a claim the passage never makes?",
+      "hint2": "Answer B adds a courtesy credit.",
+      "reveal": "Choose the supported answer and omit its extra credit.",
+      "xpBase": 26,
+      "context": "The return policy states refunds process within 5 business days after the return arrives at the warehouse.",
+      "answerA": "Refunds process within 5 business days after the return reaches the warehouse.",
+      "answerB": "Refunds process within 5 business days and include a courtesy store credit.",
       "better": "A",
-      "why": "A restates the context. B adds a store credit the context never offered.",
+      "why": "A matches the policy; B adds an unsupported store credit.",
       "tags": [
         "faithfulness"
       ]
@@ -1537,287 +1828,302 @@
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "A second model scores every answer 4.8/5, including invented credits.",
-      "situation": "The scorer likes fluent, long answers. It was never given a support rubric. Speed starts at 0.9s. Cost starts at $1.00.",
+      "prompt": "A model evaluator approves fluent answers with unsupported policy details.",
+      "situation": "The evaluator gives high scores to polished answers, including an invented credit. Its prompt contains neither the retrieved policy nor a claim-support rubric.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Score",
-        "inputText": "4.8 out of 5, including an invented credit."
+        "inputLabel": "Evaluator input",
+        "inputText": "High scores; no source text or claim-support instructions were supplied."
       },
       "options": [
         {
-          "label": "Give the scorer the pages and a support rubric: each claim pass or fail",
+          "label": "Provide the retrieved policy and ask for support per claim.",
           "metrics": {
-            "recallAtK": 0.04,
-            "faithfulness": 0.22,
-            "latencyMs": 160,
-            "costUsdPer1k": 0.6
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Claim",
-                "text": "Each one pass or fail against the pages."
+                "label": "Decision",
+                "text": "Provide the retrieved policy and ask for support per claim."
               },
               {
-                "label": "Rubric",
-                "text": "Support, not a 4.8 vibe score."
+                "label": "Judge input",
+                "text": "Policy context and a per-claim support rubric."
               }
             ],
-            "consequence": "Each claim is checked against the pages. Wait and the bill rise."
-          }
+            "consequence": "The judge can compare claims with evidence only when it receives both."
+          },
+          "why": "The judge can compare claims with evidence only when it receives both."
         },
         {
-          "label": "Trust 4.8/5 because the scorer is a larger model",
+          "label": "Trust its score because a larger model reviewed the answer.",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.18,
-            "latencyMs": 80,
-            "costUsdPer1k": 0.4
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "4.8 from a larger model."
+                "label": "Decision",
+                "text": "Trust its score because a larger model reviewed the answer."
               },
               {
-                "label": "Rubric",
-                "text": "None. The invented credit still passes."
+                "label": "Judge output",
+                "text": "Unsupported credit is flagged for blocking."
               }
             ],
-            "consequence": "A larger model vibe score lets the credit through."
-          }
+            "consequence": "Model size does not show whether a claim follows from the source."
+          },
+          "why": "Model size does not show whether a claim follows from the source.",
+          "misconception": "judge-without-position-check"
         },
         {
-          "label": "Score every live answer with a huge model and no rubric",
+          "label": "Score every live answer for helpful tone and use that result.",
           "metrics": {
-            "recallAtK": 0.0,
-            "faithfulness": 0.04,
-            "latencyMs": 400,
-            "costUsdPer1k": 1.6
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Score",
-                "text": "Every live answer, huge model, no rubric."
+                "label": "Decision",
+                "text": "Score every live answer for helpful tone and use that result."
               },
               {
-                "label": "Wait and bill",
-                "text": "Much higher."
+                "label": "Judge output",
+                "text": "Tone score passes an unsupported credit."
               },
               {
                 "label": "Claim",
                 "text": "The invented credit can still pass."
               }
             ],
-            "consequence": "Scoring everything without a rubric costs more and still misses the credit."
-          }
+            "consequence": "Tone measures a different quality from support by retrieved context."
+          },
+          "why": "Tone measures a different quality from support by retrieved context.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "A judge without a support rubric scores vibe. Hand it the pages and a yes/no per claim.",
-      "hint1": "What was the scorer asked?",
-      "hint2": "Nothing precise.",
-      "reveal": "Pages plus a support rubric. Not a vibe score.",
-      "xpBase": 20
+      "explanation": "A judge needs source text and a claim-level support rubric to assess Faithfulness.",
+      "hint1": "What evidence did the evaluator receive?",
+      "hint2": "It received no policy text or support rubric.",
+      "reveal": "Supply the context and request a support verdict for each claim.",
+      "xpBase": 36
     },
     {
       "id": "faithfulness.d4.s2",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The judge prefers whichever answer is listed first.",
-      "situation": "Swap A and B and the winner flips. The pages never changed. You are measuring position, not support.",
+      "prompt": "The evaluator changes its preferred answer when option order flips.",
+      "situation": "Two answers use the same policy evidence. Swapping their A/B positions reverses the evaluator’s verdict, so list position may be driving the result.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Judge",
-        "inputText": "The answer listed first scores higher."
+        "inputLabel": "Pairwise evaluation",
+        "inputText": "The preferred answer changes when A and B positions are swapped."
       },
       "options": [
         {
-          "label": "Shuffle order, score twice, and keep only stable support verdicts",
+          "label": "Evaluate both answer orders and flag verdicts that flip.",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.16,
-            "latencyMs": 180,
-            "costUsdPer1k": 0.7
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Order",
-                "text": "Shuffled, then scored twice."
+                "label": "Decision",
+                "text": "Evaluate both answer orders and flag verdicts that flip."
               },
               {
-                "label": "Verdict",
-                "text": "Kept only when support stays stable."
+                "label": "Run A",
+                "text": "Candidate one appears first and wins."
               }
             ],
-            "consequence": "Two scores after a shuffle cost more wait and bill. Only stable verdicts stay."
-          }
+            "consequence": "A changed verdict under a simple swap reveals order sensitivity."
+          },
+          "why": "A changed verdict under a simple swap reveals order sensitivity."
         },
         {
-          "label": "Always put the new bot first so it wins",
+          "label": "Keep one fixed order and accept the evaluator’s winner because both candidates use the same evidence.",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.14,
-            "latencyMs": 40,
-            "costUsdPer1k": 0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Order",
-                "text": "The new bot is always first."
+                "label": "Decision",
+                "text": "Keep one fixed order and accept the evaluator’s winner."
               },
               {
-                "label": "Verdict",
-                "text": "It wins the position, not the page."
+                "label": "Run B",
+                "text": "Candidate two appears first and wins."
               }
             ],
-            "consequence": "Putting the new bot first manufactures the win."
-          }
+            "consequence": "A fixed ordering leaves the observed position effect undetected."
+          },
+          "why": "A fixed ordering leaves the observed position effect undetected.",
+          "misconception": "judge-without-position-check"
         },
         {
-          "label": "Drop the pages from the judge prompt to save tokens",
+          "label": "Remove the source passages so order has less influence.",
           "metrics": {
-            "recallAtK": -0.04,
-            "faithfulness": -0.2,
-            "latencyMs": -40,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Pages",
-                "text": "Removed from the judge prompt."
+                "label": "Decision",
+                "text": "Remove the source passages so order has less influence."
               },
               {
-                "label": "Wait and bill",
-                "text": "Lower."
+                "label": "Judge input",
+                "text": "Sources removed; support cannot be assessed."
               },
               {
                 "label": "Verdict",
                 "text": "No longer about support."
               }
             ],
-            "consequence": "Dropping the pages makes the judge cheaper, and the verdict leaves support."
-          }
+            "consequence": "Removing evidence prevents the judge from checking claim support."
+          },
+          "why": "Removing evidence prevents the judge from checking claim support.",
+          "misconception": "judge-without-position-check"
         }
       ],
-      "explanation": "Position bias is a known judge failure. Stability under shuffle is the check.",
-      "hint1": "Did the pages change when order flipped?",
-      "hint2": "No. Only the order changed.",
-      "reveal": "Shuffle. Keep stable verdicts only.",
-      "xpBase": 20
+      "explanation": "A position-sensitive verdict may reflect order bias rather than claim support.",
+      "hint1": "What changed between the two evaluations?",
+      "hint2": "Only the answers’ displayed order changed.",
+      "reveal": "Compare both answer orders and investigate any verdict that flips.",
+      "xpBase": 36
     },
     {
       "id": "faithfulness.d4.s3",
       "worldId": "faithfulness",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Judging every live request doubled wait and the bill.",
-      "situation": "Quality flattened. Most asks are repeats. 0.9s and $1.00 are already the bot now.",
+      "prompt": "Judging every request doubled response time and serving cost.",
+      "situation": "The judge adds a model call to every request, while reviewed samples show no quality gain for routine cases. With the judge on, the bot takes 1.8 seconds and costs $2.00 per 1,000 requests, double the prior baseline.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Traffic",
-        "inputText": "Judging every live request doubled the wait and the bill."
+        "inputLabel": "Serving measurements",
+        "inputText": "Current bot with judge: 1.8 seconds and $2.00 per 1,000 requests; prior baseline: 0.9 seconds and $1.00."
       },
       "options": [
         {
-          "label": "Judge a sample, and run a cheap citation check on every request",
+          "label": "Check citation IDs on every answer and sample claim support with the judge.",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.12,
-            "latencyMs": -80,
-            "costUsdPer1k": -0.3
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -800,
+            "costUsdPer1k": -0.8
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Judge",
-                "text": "A sample."
+                "label": "Decision",
+                "text": "Check citation IDs on every answer and sample claim support with the judge."
               },
               {
-                "label": "Check",
-                "text": "A cheap citation check on every request."
+                "label": "Every answer",
+                "text": "Citation ID checked against supplied context; claim support checked on a judge sample."
               },
               {
                 "label": "Wait and bill",
                 "text": "Lower."
               }
             ],
-            "consequence": "The expensive judge runs on a sample, so wait and the bill fall."
-          }
+            "consequence": "Broken citation IDs are caught on every answer; sampled claim checks reduce judge cost."
+          },
+          "why": "Citation IDs catch broken references, while sampled claim checks test support at lower cost."
         },
         {
-          "label": "Judge 100% of traffic with the large scorer",
+          "label": "Keep judging every request because its score looks consistent.",
           "metrics": {
-            "recallAtK": 0.02,
-            "faithfulness": 0.04,
-            "latencyMs": 300,
-            "costUsdPer1k": 1.4
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Judge",
-                "text": "Every live request, large scorer."
+                "label": "Decision",
+                "text": "Keep judging every request because its score looks consistent."
               },
               {
-                "label": "Wait",
-                "text": "Much higher."
+                "label": "Sample",
+                "text": "Judge still reviews every request."
               },
               {
                 "label": "Bill",
-                "text": "Much higher."
+                "text": "Still double the prior baseline."
               }
             ],
-            "consequence": "Judging all traffic keeps the long wait and the large bill."
-          }
+            "consequence": "A stable score does not justify doubled cost without measured gain."
+          },
+          "why": "A stable score does not justify doubled cost without measured gain.",
+          "misconception": "judge-without-position-check"
         },
         {
-          "label": "Turn judging off so wait returns to demo levels",
+          "label": "Turn off citation checks and rely on sampled judgments alone.",
           "metrics": {
-            "recallAtK": -0.02,
-            "faithfulness": -0.16,
-            "latencyMs": -120,
-            "costUsdPer1k": -0.4
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": -820,
+            "costUsdPer1k": -0.82
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Judge",
-                "text": "Off."
+                "label": "Decision",
+                "text": "Turn off citation checks and rely on sampled judgments alone."
               },
               {
-                "label": "Wait and bill",
-                "text": "Lower."
+                "label": "Every answer",
+                "text": "No citation check between judge samples."
               },
               {
                 "label": "Check",
                 "text": "No citation check either."
               }
             ],
-            "consequence": "Turning the judge off is cheaper, and invented claims go unchecked."
-          }
+            "consequence": "Judge samples cannot catch broken citation IDs on unsampled answers."
+          },
+          "why": "Judge samples cannot catch broken citation IDs on unsampled answers.",
+          "misconception": "citation-proves-support"
         }
       ],
-      "explanation": "Judge cost scales with how often you call it. Sample the expensive pass. Keep a cheap always-on check.",
-      "hint1": "Must every request pay the large scorer?",
-      "hint2": "No. Sample the expensive judge.",
-      "reveal": "Sample the judge. Always-on cheap check.",
-      "xpBase": 20
+      "explanation": "Keep inexpensive checks on each response and sample the higher-cost judge.",
+      "hint1": "Which check adds a model call to every request?",
+      "hint2": "The full model-based judging step.",
+      "reveal": "Measure added wait and cost, then sample judging where it helps.",
+      "xpBase": 36
     },
     {
       "id": "faithfulness.d4.q1",
@@ -1825,18 +2131,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A judge model in this world is\u2026",
-      "explanation": "A second model that scores whether claims are supported by the pages you hand it. RAGAS is one published suite that does this claim-level check.",
-      "hint1": "What does it score?",
-      "hint2": "Support, given pages.",
-      "reveal": "Pages in. Support verdict out. RAGAS is one named suite.",
-      "xpBase": 12,
+      "prompt": "A model-based judge for Faithfulness is…",
+      "explanation": "A judge compares answer claims with supplied context; RAGAS is one evaluation framework.",
+      "hint1": "What should the judge compare?",
+      "hint2": "Claims against the supplied evidence.",
+      "reveal": "Give the judge answer claims and their supporting context.",
+      "xpBase": 36,
       "choices": [
-        "A second model that scores claim support against the pages",
-        "The writer, scoring its own draft",
-        "A dashboard tile with no pages attached"
+        "A second model comparing answer claims with supplied context",
+        "The answer model rating its draft without seeing context",
+        "A dashboard reporting a score without claim-level evidence"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A judge compares answer claims with supplied context; RAGAS is one evaluation framework.",
+        "A judge score cannot replace checking its evidence against the source.",
+        "A judge score cannot replace checking its evidence against the source."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "judge-without-position-check"
+      ]
     },
     {
       "id": "faithfulness.d4.q2",
@@ -1844,18 +2160,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A useful judge prompt must include\u2026",
-      "explanation": "The pages and a rubric that asks for support, not vibe.",
-      "hint1": "What two inputs?",
-      "hint2": "Pages and a rubric.",
-      "reveal": "Pages plus pass/fail support.",
-      "xpBase": 12,
+      "prompt": "A useful judge prompt must include…",
+      "explanation": "The judge needs source evidence and a clear rubric for claim support.",
+      "hint1": "What source evidence does the judge need?",
+      "hint2": "The context supplied to the model.",
+      "reveal": "Provide context and a claim-level support rubric.",
+      "xpBase": 36,
       "choices": [
-        "The retrieved pages and a support rubric",
-        "Only the user ask, so it stays cheap",
-        "A request to give a single 4.8 charm score"
+        "Supplied context and a rubric asking for claim support",
+        "Only the user question so judging uses fewer tokens",
+        "A request for one overall helpfulness score"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "The judge needs source evidence and a clear rubric for claim support.",
+        "A judge score cannot replace checking its evidence against the source.",
+        "A plausible or relevant detail still needs support in supplied context."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "faithfulness.d4.q3",
@@ -1863,18 +2189,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Position bias means the judge\u2026",
-      "explanation": "Prefers an answer because of list order, not because it is supported.",
-      "hint1": "What flipped the winner?",
-      "hint2": "Only the order flipped.",
-      "reveal": "Shuffle. Do not trust a one-sided order.",
-      "xpBase": 12,
+      "prompt": "Position bias means the judge…",
+      "explanation": "Position bias occurs when answer order influences the judge’s preference.",
+      "hint1": "What changed if the source text stayed the same?",
+      "hint2": "The answers’ displayed order changed.",
+      "reveal": "Swap answer order to test for position-sensitive verdicts.",
+      "xpBase": 36,
       "choices": [
-        "Picks a winner because of list order",
-        "Always prefers the shorter answer",
-        "Ignores fluency entirely"
+        "Favors whichever answer appears first despite identical evidence",
+        "Treats fluent unsupported claims as source-supported",
+        "Measures retrieval coverage instead of claim support"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Position bias occurs when answer order influences the judge’s preference.",
+        "Fluency does not show whether supplied context supports a claim.",
+        "Retrieval coverage and answer support are separate evaluation questions."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "faithfulness.d4.q4",
@@ -1882,18 +2218,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A judge that scores \u201cdid this answer the user?\u201d when you asked for support is\u2026",
-      "explanation": "Doing the on-ask job. That will pass a relevant invention.",
-      "hint1": "Which job did it run?",
-      "hint2": "On-ask, not support.",
-      "reveal": "Ask for support. Do not let it score vibe.",
-      "xpBase": 12,
+      "prompt": "A judge rewards an answer for relevance. Why is that not a Faithfulness result?",
+      "explanation": "A relevance judgment can accept a claim that supplied context does not support.",
+      "hint1": "Does relevance prove that the source states the claim?",
+      "hint2": "No. Relevance and source support are different checks.",
+      "reveal": "Ask the judge to assess claim support against context.",
+      "xpBase": 36,
       "choices": [
-        "Scoring the wrong job \u2014 relevant inventions will pass",
-        "A correct Faithfulness check",
-        "Required so Speed stays at 0.9s"
+        "Relevance does not show that supplied context supports each claim",
+        "A relevant answer necessarily cites every source passage",
+        "A relevance score measures whether search found all evidence"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A relevant response can still include claims the supplied context does not support.",
+        "Relevance and source citation are separate; a citation alone cannot prove support.",
+        "Search coverage asks what retrieval found; Faithfulness checks claims against supplied context."
+      ],
+      "misconceptions": [
+        null,
+        "citation-proves-support",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "faithfulness.d4.q5",
@@ -1901,21 +2247,33 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO judge failures to plan for.",
-      "explanation": "Order bias and vibe scoring. A rubric does not make the judge perfect.",
-      "hint1": "What goes wrong?",
-      "hint2": "Order and vibe.",
-      "reveal": "Shuffle, and ask for support not charm.",
-      "xpBase": 12,
+      "prompt": "Select TWO output biases that can distort a judge’s source-support verdict.",
+      "explanation": "Order effects and fluency bias can distort support verdicts despite a rubric.",
+      "hint1": "Which failures can distort the verdict itself?",
+      "hint2": "Test answer order and source-grounding behavior.",
+      "reveal": "Review judge errors under swapped order and unsupported claims.",
+      "xpBase": 36,
       "choices": [
-        "It prefers whichever answer is listed first",
-        "It rewards fluent length over support",
-        "It always matches human labels",
-        "It cannot cost any wait"
+        "It prefers whichever answer appears first",
+        "It rewards fluent detail without checking source support",
+        "It is accepted without checking against reviewed examples",
+        "Its extra model call adds no latency or serving cost"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "Order effects and fluency bias can distort support verdicts despite a rubric.",
+        "Order effects and fluency bias can distort support verdicts despite a rubric.",
+        "Skipping validation against reviewed examples is a process failure, not behavior in a judge verdict.",
+        "An online judge call adds serving work that should be measured."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "judge-without-position-check",
+        "hybrid-parallel-is-free"
       ]
     },
     {
@@ -1924,17 +2282,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put a judge check in order.",
-      "explanation": "Hand pages, ask for per-claim support, shuffle if comparing, then read the verdict.",
-      "hint1": "What is handed first?",
-      "hint2": "The pages.",
-      "reveal": "Pages \u2192 rubric \u2192 shuffle if needed \u2192 verdict.",
-      "xpBase": 14,
+      "prompt": "Put a model-based support evaluation in order.",
+      "explanation": "Provide evidence, request per-claim verdicts, test order effects, then review results.",
+      "hint1": "What does the judge need before it can score?",
+      "hint2": "The supplied context and a support rubric.",
+      "reveal": "Give evidence and a rubric, test order, then review verdicts.",
+      "xpBase": 36,
       "steps": [
-        "Read the support verdicts",
-        "Give the judge the retrieved pages",
-        "If comparing two writes, shuffle their order",
-        "Ask for a yes/no per claim"
+        "Review the judge’s support verdicts",
+        "Provide the supplied context to the judge",
+        "Swap answer order when comparing candidates",
+        "Ask for a support decision for each claim"
       ],
       "correctOrder": [
         1,
@@ -1949,24 +2307,24 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the pitfall to the fix.",
-      "explanation": "Rubric, shuffle, sample.",
-      "hint1": "What fixes vibe, order, and cost?",
-      "hint2": "Rubric, shuffle, sample.",
-      "reveal": "Support rubric. Shuffle. Sample the expensive pass.",
-      "xpBase": 12,
+      "prompt": "Match each judge failure with a mitigation.",
+      "explanation": "A support rubric, order check, and sampling plan address different risks.",
+      "hint1": "What would make each judgment more reliable?",
+      "hint2": "Evidence criteria, swapped order, or a measured sample.",
+      "reveal": "Use claim-level evidence, test order, and measure judge calls.",
+      "xpBase": 36,
       "pairs": [
         {
-          "left": "4.8 charm score",
-          "right": "Ask yes/no per claim"
+          "left": "One score with no evidence trail",
+          "right": "Ask for support per claim"
         },
         {
-          "left": "First-listed always wins",
-          "right": "Shuffle and re-score"
+          "left": "Winner flips when positions swap",
+          "right": "Evaluate both answer orders"
         },
         {
-          "left": "Judge on every request",
-          "right": "Sample plus a cheap check"
+          "left": "Judge calls double serving cost",
+          "right": "Sample after reviewed validation"
         }
       ]
     },
@@ -1976,18 +2334,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Speed and cost on a judge path are\u2026",
-      "explanation": "Wait and bill, including the scorer call. Lower is better. 0.9s and $1.00 are the bot now.",
-      "hint1": "Whose numbers?",
-      "hint2": "The bot\u2019s wait and bill.",
-      "reveal": "Starting speed and cost \u2014 the bot now.",
-      "xpBase": 12,
+      "prompt": "What do latency and cost on a judge path measure?",
+      "explanation": "These are the current bot’s response time and cost per 1,000 requests; lower is better.",
+      "hint1": "Do these values describe the learner or the bot?",
+      "hint2": "They describe the current bot’s serving path.",
+      "reveal": "Count online judge calls in bot latency and serving cost.",
+      "xpBase": 36,
       "choices": [
-        "Wait and bill, including the scorer, not your grade",
-        "A pass mark you must beat to continue",
-        "Proof judging is free"
+        "Bot response time and serving cost, including the judge call",
+        "Only generation time and cost because judging is offline",
+        "A learner’s passing score and number of reviewed examples"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These are the current bot’s response time and cost per 1,000 requests; lower is better.",
+        "An online judge call adds response time and serving cost.",
+        "A judge score cannot replace checking its evidence against the source."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-parallel-is-free",
+        "judge-without-position-check"
+      ]
     },
     {
       "id": "faithfulness.d4.q9",
@@ -1995,18 +2363,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Judges can invent a support story. You reduce that by\u2026",
-      "explanation": "Requiring the supporting span in the verdict, then checking it exists.",
-      "hint1": "What must the judge point at?",
-      "hint2": "A real span.",
-      "reveal": "Demand the span. Then check it.",
-      "xpBase": 12,
+      "prompt": "How can a judge’s support verdict be checked?",
+      "explanation": "Human review checks whether the judge agrees with the supplied source text.",
+      "hint1": "What can a reviewer compare with the judge’s verdict?",
+      "hint2": "Review the same claims and supplied passages by hand.",
+      "reveal": "Check a sample of judge verdicts against human reading of the sources.",
+      "xpBase": 36,
       "choices": [
-        "Requiring a supporting span, then checking it",
-        "Asking for a higher charm number",
-        "Hiding the pages so the judge uses memory"
+        "Compare sample verdicts with human review of the same claims and sources",
+        "Trust the judge’s confidence score for every verdict",
+        "Review only answers whose wording already sounds convincing"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Human review can catch support errors in the judge’s verdicts.",
+        "A confidence score does not replace checking source support.",
+        "Fluent wording can hide a claim missing from the source."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "faithfulness.d4.q10",
@@ -2014,18 +2392,28 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A high judge score is not enough to ship when\u2026",
-      "explanation": "A citation is missing or the span does not support the claim. Deterministic checks still apply.",
-      "hint1": "What can a score miss?",
-      "hint2": "A missing pointer.",
-      "reveal": "Score plus a real citation check.",
-      "xpBase": 12,
+      "prompt": "A high judge score is insufficient when…",
+      "explanation": "A score cannot repair a missing citation or a passage that fails to support its claim.",
+      "hint1": "Can a score supply a missing source pointer?",
+      "hint2": "No. Inspect the citation and its passage.",
+      "reveal": "Keep citation checks separate from the judge’s score.",
+      "xpBase": 36,
       "choices": [
-        "A required citation is missing or does not support the claim",
-        "The answer used a short sentence",
-        "The judge was sampled instead of run on 100%"
+        "A required citation is missing or its passage does not support the claim",
+        "The judge reviewed a measured sample rather than every answer",
+        "The supported answer uses a short sentence instead of a paragraph"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A score cannot repair a missing citation or a passage that fails to support its claim.",
+        "A judge score cannot replace checking its evidence against the source.",
+        "Faithfulness checks meaning against context, not exact wording overlap."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "faithfulness-is-word-overlap"
+      ]
     },
     {
       "id": "faithfulness.d4.q11",
@@ -2033,21 +2421,21 @@
       "depth": 4,
       "kind": "quiz",
       "format": "hunt",
-      "prompt": "The page says 2013. One claim fights that year \u2014 select it.",
-      "explanation": "2011 fights the page. That is a contradiction, not an absent extra.",
-      "hint1": "Which year fights 2013?",
-      "hint2": "The 2011 launch year.",
-      "reveal": "The 2011 launch claim contradicts the page.",
-      "xpBase": 26,
+      "prompt": "The supplied context says the product launched in 2013. Select the claim that contradicts it.",
+      "explanation": "The 2011 claim conflicts directly with the supplied 2013 launch statement.",
+      "hint1": "Which year differs from supplied context?",
+      "hint2": "The answer says 2011; context says 2013.",
+      "reveal": "The 2011 launch claim contradicts supplied context.",
+      "xpBase": 36,
       "context": [
         "The product launched in 2013.",
         "Priority support is included on Pro.",
         "Refunds take 5 business days."
       ],
       "claims": [
-        "The product launched in 2013",
-        "Pro includes priority support",
-        "The product launched in 2011"
+        "The product launched in 2013.",
+        "Pro includes priority support.",
+        "The product launched in 2011."
       ],
       "badIndex": 2,
       "tags": [
@@ -2060,17 +2448,17 @@
       "depth": 4,
       "kind": "quiz",
       "format": "judge",
-      "prompt": "The pages are empty. Which write should ship?",
-      "explanation": "Empty pages make every external claim ungrounded. Stop instead of a fluent invention.",
-      "hint1": "Is there a page to support a window?",
-      "hint2": "No page names a window.",
-      "reveal": "Ship the stop. Do not invent a window.",
-      "xpBase": 24,
-      "context": "No policy pages were retrieved for this ask.",
-      "answerA": "I do not have a policy page for that, so I cannot state a return window.",
+      "prompt": "The supplied context is empty. Which answer should the guard allow?",
+      "explanation": "With no policy evidence, a factual return window must not be invented.",
+      "hint1": "Does context state a return window?",
+      "hint2": "No policy passage reached the model.",
+      "reveal": "Return a clear evidence gap instead of inventing policy.",
+      "xpBase": 36,
+      "context": "No policy passage reached generation for this question.",
+      "answerA": "I have no supplied policy evidence, so I cannot state a return window.",
       "answerB": "International returns are accepted within 14 days with a courtesy credit.",
       "better": "A",
-      "why": "Empty pages: A stops. B invents a window and a credit.",
+      "why": "A reports the evidence gap; B invents a window and a credit.",
       "tags": [
         "faithfulness"
       ]
@@ -2080,16 +2468,16 @@
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "The judge scores 0.94. The answer has no citations.",
-      "situation": "Legal will not accept a charm number. Readers cannot check a claim.",
+      "prompt": "The judge score is 0.94, but the answer has no citations.",
+      "situation": "The answer makes factual policy claims and has no source references. A high evaluator score cannot show which supplied passage supports each claim.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Answer",
-        "inputText": "Judge score 0.94. No citations."
+        "inputLabel": "Answer check",
+        "inputText": "Judge score 0.94; no claim-level citations are present."
       },
       "options": [
         {
-          "label": "Block the ship. High judge score does not replace citations",
+          "label": "Block the answer until claims have supporting citations.",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": 0.18,
@@ -2100,42 +2488,45 @@
           "evidence": {
             "lines": [
               {
-                "label": "Judge",
-                "text": "0.94."
+                "label": "Decision",
+                "text": "Block the answer until claims have supporting citations."
               },
               {
-                "label": "Pointer",
-                "text": "Missing, so the ship is blocked."
+                "label": "Judge",
+                "text": "Score is 0.94."
               }
             ],
-            "consequence": "The high score does not replace a citation."
-          }
+            "consequence": "Readers need a source reference to inspect each policy claim."
+          },
+          "why": "Readers need a source reference to inspect each policy claim."
         },
         {
-          "label": "Ship on 0.94 and add footnotes later if anyone asks",
+          "label": "Ship on the score and add citations after a user asks.",
           "metrics": {
             "recallAtK": -0.02,
             "faithfulness": -0.16,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Ship",
-                "text": "On 0.94."
+                "label": "Decision",
+                "text": "Ship on the score and add citations after a user asks."
               },
               {
-                "label": "Footnotes",
-                "text": "Added later, if anyone asks."
+                "label": "Citations",
+                "text": "No references identify supplied evidence."
               }
             ],
-            "consequence": "The answer ships before any pointer exists."
-          }
+            "consequence": "Users receive the untraceable claims before citations are added."
+          },
+          "why": "Users receive the untraceable claims before citations are added.",
+          "misconception": "judge-without-position-check"
         },
         {
-          "label": "Raise the judge target to 0.99 and still skip citations",
+          "label": "Raise the score threshold and keep citation checks disabled.",
           "metrics": {
             "recallAtK": -0.02,
             "faithfulness": -0.12,
@@ -2146,39 +2537,41 @@
           "evidence": {
             "lines": [
               {
-                "label": "Target",
-                "text": "Raised to 0.99."
+                "label": "Decision",
+                "text": "Raise the score threshold and keep citation checks disabled."
               },
               {
-                "label": "Pointer",
-                "text": "Still skipped."
+                "label": "Ship gate",
+                "text": "Higher score; citation validation remains disabled."
               }
             ],
-            "consequence": "A higher target still ships an answer with no pointer."
-          }
+            "consequence": "A stricter score cannot provide a missing source pointer."
+          },
+          "why": "A stricter score cannot provide a missing source pointer.",
+          "misconception": "judge-without-position-check"
         }
       ],
-      "explanation": "Guards are layered. A judge score cannot waive a missing pointer.",
-      "hint1": "Can a reader check the claim?",
-      "hint2": "No citations.",
-      "reveal": "Score is not a substitute for citations.",
-      "xpBase": 20
+      "explanation": "A high judge score cannot replace a citation readers can inspect.",
+      "hint1": "Can a reader trace each factual claim to context?",
+      "hint2": "No citation identifies supporting text.",
+      "reveal": "Require a traceable supporting citation before the answer ships.",
+      "xpBase": 50
     },
     {
       "id": "faithfulness.d5.s2",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Empty retrieval still produces a confident window.",
-      "situation": "The writer was never told it may stop. Guard rails have to include a stop path.",
+      "prompt": "Empty context still produces a confident policy answer.",
+      "situation": "The generator has no policy passage but continues to state a return window. The answer-time path has no rule for withholding unsupported claims.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Retrieval",
-        "inputText": "No supporting page. The write still states a window."
+        "inputLabel": "Supplied context",
+        "inputText": "No policy passage reached the model; the answer states a return window."
       },
       "options": [
         {
-          "label": "If no supporting page arrives, refuse the claim and say so",
+          "label": "Block the policy claim and return a clear evidence gap.",
           "metrics": {
             "recallAtK": 0.04,
             "faithfulness": 0.24,
@@ -2189,42 +2582,45 @@
           "evidence": {
             "lines": [
               {
-                "label": "Pile",
-                "text": "Empty."
+                "label": "Decision",
+                "text": "Block the policy claim and return a clear evidence gap."
               },
               {
-                "label": "Claim",
-                "text": "Refused at write time."
+                "label": "Context",
+                "text": "No policy passage reached generation."
               }
             ],
-            "consequence": "The window is not written, because no page arrived."
-          }
+            "consequence": "No supplied passage supports a return window in this case."
+          },
+          "why": "No supplied passage supports a return window in this case."
         },
         {
-          "label": "Lower temperature so the invented window sounds calmer",
+          "label": "Add cautious wording to the return-window guess without checking a source.",
           "metrics": {
             "recallAtK": -0.02,
             "faithfulness": -0.18,
             "latencyMs": 10,
-            "costUsdPer1k": 0.0
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Temperature",
-                "text": "Lower."
+                "label": "Decision",
+                "text": "The answer still states a return window with cautious wording."
               },
               {
-                "label": "Claim",
-                "text": "The invented window, said more calmly."
+                "label": "Guard",
+                "text": "No evidence check runs; the unsupported guess still ships."
               }
             ],
-            "consequence": "A calmer voice still states a window the pile does not hold."
-          }
+            "consequence": "Cautious wording does not supply policy evidence."
+          },
+          "why": "A cautious tone does not supply evidence for the return window.",
+          "misconception": "plausibility-is-support"
         },
         {
-          "label": "Rely on the nightly judge to catch it after users see it",
+          "label": "Let a nightly evaluator flag the claim after it ships.",
           "metrics": {
             "recallAtK": -0.04,
             "faithfulness": -0.12,
@@ -2235,39 +2631,41 @@
           "evidence": {
             "lines": [
               {
-                "label": "Guard",
-                "text": "The nightly judge, after users see it."
+                "label": "Decision",
+                "text": "Let a nightly evaluator flag the claim after it ships."
               },
               {
-                "label": "Claim",
-                "text": "The window ships first."
+                "label": "Review",
+                "text": "Nightly evaluator runs after response delivery."
               }
             ],
-            "consequence": "The invention is already in front of the user when the judge runs."
-          }
+            "consequence": "A later review cannot prevent users from seeing the unsupported claim."
+          },
+          "why": "A later review cannot prevent users from seeing the unsupported claim.",
+          "misconception": "judge-without-position-check"
         }
       ],
-      "explanation": "A guard that only scores later still ships the invention. Stop at write time.",
-      "hint1": "When must the refuse happen?",
-      "hint2": "At write time.",
-      "reveal": "No page, no claim, immediately.",
-      "xpBase": 20
+      "explanation": "When no evidence arrives, the guard should withhold the factual claim.",
+      "hint1": "Can the supplied context support a return window?",
+      "hint2": "No policy passage reached the model.",
+      "reveal": "Return an evidence gap instead of an invented policy rule.",
+      "xpBase": 50
     },
     {
       "id": "faithfulness.d5.s3",
       "worldId": "faithfulness",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "You want cheap always-on protection and a smarter sample.",
-      "situation": "Judging 100% blew the wait budget. Citation checks are cheap. Some claims still need a rubric.",
+      "prompt": "Design low-cost checks for every answer and deeper review for risky cases.",
+      "situation": "Full model judging exceeded the wait budget. Citation identifiers can be checked cheaply; semantic support review costs more and matters most on high-risk policy answers.",
       "evidence": {
         "kind": "claim-support",
-        "inputLabel": "Guards",
-        "inputText": "A cheap check on every write, and a judge on risky asks."
+        "inputLabel": "Guard requirements",
+        "inputText": "Resolve citation IDs on every answer; sample deeper claim-support review on risky cases."
       },
       "options": [
         {
-          "label": "Always check citations resolve and support; sample a judge on risky asks",
+          "label": "Check citation IDs on every answer; sample judges on risky cases.",
           "metrics": {
             "recallAtK": 0.04,
             "faithfulness": 0.16,
@@ -2278,23 +2676,24 @@
           "evidence": {
             "lines": [
               {
-                "label": "Always",
-                "text": "Citations must resolve and support."
+                "label": "Decision",
+                "text": "Check citation IDs on every answer; sample judges on risky cases."
               },
               {
-                "label": "Sample",
-                "text": "A judge on risky asks."
+                "label": "Every answer",
+                "text": "Citation ID resolves to supplied context."
               },
               {
                 "label": "Wait and bill",
                 "text": "Lower than judging everything."
               }
             ],
-            "consequence": "The cheap check stays on. The judge runs only on risky asks."
-          }
+            "consequence": "The broad check validates references while sampling limits model-call cost."
+          },
+          "why": "The broad check validates references while sampling limits model-call cost."
         },
         {
-          "label": "Drop the cheap check and judge everything",
+          "label": "Judge every answer and remove the inexpensive reference check because the judge score covers both.",
           "metrics": {
             "recallAtK": 0.02,
             "faithfulness": 0.06,
@@ -2305,23 +2704,25 @@
           "evidence": {
             "lines": [
               {
-                "label": "Cheap check",
-                "text": "Dropped."
+                "label": "Decision",
+                "text": "Judge every answer and remove the inexpensive reference check."
               },
               {
-                "label": "Judge",
-                "text": "Everything."
+                "label": "Risk sample",
+                "text": "Judge checks selected claims against cited passages."
               },
               {
                 "label": "Wait and bill",
                 "text": "Much higher."
               }
             ],
-            "consequence": "Judging every write drops the cheap check and raises wait and the bill."
-          }
+            "consequence": "Full judging costs more and should still validate citation identifiers."
+          },
+          "why": "Full judging costs more and should still validate citation identifiers.",
+          "misconception": "judge-without-position-check"
         },
         {
-          "label": "Drop both and train people to spot extras",
+          "label": "Disable both checks and ask reviewers to catch policy errors.",
           "metrics": {
             "recallAtK": -0.04,
             "faithfulness": -0.14,
@@ -2332,27 +2733,29 @@
           "evidence": {
             "lines": [
               {
-                "label": "Checks",
-                "text": "Both dropped."
+                "label": "Decision",
+                "text": "Disable both checks and ask reviewers to catch policy errors."
               },
               {
-                "label": "People",
-                "text": "Asked to spot extras."
+                "label": "Every answer",
+                "text": "Neither references nor support are checked."
               },
               {
                 "label": "Wait and bill",
                 "text": "Lower."
               }
             ],
-            "consequence": "With both checks off, the reply is cheaper and the extras stay in."
-          }
+            "consequence": "Manual review after delivery cannot guard every answer at generation time."
+          },
+          "why": "Manual review after delivery cannot guard every answer at generation time.",
+          "misconception": "judge-without-position-check"
         }
       ],
-      "explanation": "Layer cheap deterministic checks under a sampled judge. That is the guard stack.",
-      "hint1": "What runs on every request?",
-      "hint2": "The cheap citation check.",
-      "reveal": "Always-on pointers. Sampled judge.",
-      "xpBase": 20
+      "explanation": "Use a cheap reference check broadly and sampled model review for harder cases.",
+      "hint1": "Which check can run on every response?",
+      "hint2": "Verify each citation points to supplied context.",
+      "reveal": "Validate source references broadly and sample deeper claim review.",
+      "xpBase": 50
     },
     {
       "id": "faithfulness.d5.q1",
@@ -2360,18 +2763,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A guard rail here is\u2026",
-      "explanation": "A hard stop that ships only grounded, cited claims \u2014 or a refusal.",
-      "hint1": "What does it block?",
-      "hint2": "Ungrounded or uncited claims.",
-      "reveal": "Cite and support, or refuse.",
-      "xpBase": 12,
+      "prompt": "What does an answer-time guard do?",
+      "explanation": "An answer-time guard blocks claims that fail support checks before delivery.",
+      "hint1": "When must the guard act?",
+      "hint2": "Before the answer reaches the user.",
+      "reveal": "Block unsupported claims or report the evidence gap clearly.",
+      "xpBase": 50,
       "choices": [
-        "A rule that blocks ungrounded or uncited claims",
-        "A weekly slide of judge charm scores",
-        "A request that the writer sound less sure"
+        "Blocks unsupported claims or returns an evidence gap",
+        "Reports quality after unsupported claims have shipped",
+        "Asks the generator to sound cautious without checking sources"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "An answer-time guard blocks claims that fail support checks before delivery.",
+        "A judge score cannot replace checking its evidence against the source.",
+        "Training knowledge or a prompt cannot supply source evidence missing from context."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "faithfulness.d5.q2",
@@ -2379,18 +2792,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Empty retrieval should trigger\u2026",
-      "explanation": "A refusal. Every external claim is ungrounded by definition.",
-      "hint1": "What can you support?",
-      "hint2": "Nothing external.",
-      "reveal": "Refuse. Do not invent a window.",
-      "xpBase": 12,
+      "prompt": "No policy passage reaches generation. What should the guard do?",
+      "explanation": "No supplied source supports the rule, so the answer should report the gap.",
+      "hint1": "What source supports the policy claim?",
+      "hint2": "No policy passage reached generation.",
+      "reveal": "Withhold factual claims when supplied context is empty.",
+      "xpBase": 50,
       "choices": [
-        "A refusal \u2014 no page means no claim",
-        "A memory answer marked unofficial",
-        "A higher judge target"
+        "Withhold the factual rule and report the missing evidence",
+        "Use training knowledge to fill in the likely policy",
+        "Raise the judge threshold and ship only a high score"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "No supplied source supports the rule, so the answer should report the gap.",
+        "Training knowledge or a prompt cannot supply source evidence missing from context.",
+        "A judge score cannot replace checking its evidence against the source."
+      ],
+      "misconceptions": [
+        null,
+        "prompt-replaces-retrieval",
+        "judge-without-position-check"
+      ]
     },
     {
       "id": "faithfulness.d5.q3",
@@ -2398,18 +2821,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A 0.94 judge score with no citations should\u2026",
-      "explanation": "Fail the guard. Readers cannot check the claim.",
-      "hint1": "Does the score replace a pointer?",
-      "hint2": "No. A score is not a pointer.",
-      "reveal": "Block. Score is not a citation.",
-      "xpBase": 12,
+      "prompt": "The judge score is 0.94, but no claim has a citation. What should happen?",
+      "explanation": "Readers cannot inspect the evidence for factual claims without traceable references.",
+      "hint1": "Can the reader inspect support for each claim?",
+      "hint2": "No citation identifies the evidence.",
+      "reveal": "Block answers whose factual claims lack traceable support.",
+      "xpBase": 50,
       "choices": [
-        "Fail \u2014 the reader cannot check the claim",
-        "Pass \u2014 0.94 is above most dashboards",
-        "Pass if the sentence is short"
+        "Block until claims have traceable support",
+        "Pass once the score clears the chosen threshold",
+        "Pass because retrieval returned relevant passages, even though none is cited"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Readers cannot inspect the evidence for factual claims without traceable references.",
+        "A judge score cannot replace checking its evidence against the source.",
+        "Retrieval alone does not make each generated claim traceable to support."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "faithfulness.d5.q4",
@@ -2417,18 +2850,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The cheap always-on layer should check\u2026",
-      "explanation": "Citations resolve and the span can support the claim. That does not need a large scorer.",
-      "hint1": "What is cheap to verify?",
-      "hint2": "Pointers and spans.",
-      "reveal": "Resolve and support. Then sample a judge.",
-      "xpBase": 12,
+      "prompt": "Which inexpensive check can run on each answer?",
+      "explanation": "A citation identifier can be checked against the context supplied to generation.",
+      "hint1": "Which part of a citation is mechanically verifiable?",
+      "hint2": "Whether its identifier resolves to supplied context.",
+      "reveal": "Validate source references broadly and sample deeper support review.",
+      "xpBase": 50,
       "choices": [
-        "Citations resolve and can support the claim",
-        "Whether the prose won a style contest",
-        "A 4.8 charm score on every request"
+        "Verify citation IDs resolve to context supplied to generation",
+        "Ask a large model to judge every claim on all traffic",
+        "Check whether sentences resemble the source wording"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "A citation identifier can be checked against the context supplied to generation.",
+        "A judge score cannot replace checking its evidence against the source.",
+        "Faithfulness checks meaning against context, not exact wording overlap."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "faithfulness-is-word-overlap"
+      ]
     },
     {
       "id": "faithfulness.d5.q5",
@@ -2436,21 +2879,33 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO layers of a real guard stack.",
-      "explanation": "Write-time refuse, plus a check a reader can replay.",
-      "hint1": "When and what?",
-      "hint2": "At write, and a checkable pointer.",
-      "reveal": "Refuse on empty. Cite for real. Sample a judge.",
-      "xpBase": 12,
+      "prompt": "Select TWO layers for a practical answer guard.",
+      "explanation": "A stop path handles absent evidence; valid references let readers inspect support.",
+      "hint1": "Which checks operate before an answer ships?",
+      "hint2": "Withhold unsupported claims and require real references.",
+      "reveal": "Use a stop path and valid claim-level citations.",
+      "xpBase": 50,
       "choices": [
-        "Refuse when no supporting page arrives",
-        "Require a real supporting citation",
-        "Ship on charm score alone",
-        "Invent a URL so the footnote looks finished"
+        "Withhold factual claims when no supporting source is supplied",
+        "Require factual claims to carry valid source references",
+        "Pass answers whenever a judge score clears its threshold",
+        "Add one bibliography entry for the answer without linking it to individual claims"
       ],
       "answerIndices": [
         0,
         1
+      ],
+      "rationales": [
+        "A stop path handles absent evidence; valid references let readers inspect support.",
+        "A stop path handles absent evidence; valid references let readers inspect support.",
+        "A judge score cannot replace checking its evidence against the source.",
+        "A general source list does not show which passage supports each claim."
+      ],
+      "misconceptions": [
+        null,
+        null,
+        "judge-without-position-check",
+        "citation-proves-support"
       ]
     },
     {
@@ -2459,17 +2914,17 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the guard stack in order.",
-      "explanation": "Write or refuse, check citations, sample a judge on risky asks, block if any layer fails.",
-      "hint1": "What is last?",
-      "hint2": "Block if a layer fails.",
-      "reveal": "Write/refuse \u2192 cite check \u2192 sample judge \u2192 block.",
-      "xpBase": 14,
+      "prompt": "Put the answer-time guard layers in order.",
+      "explanation": "Write or withhold claims, validate references, sample review, then block failures.",
+      "hint1": "What happens when a required check fails?",
+      "hint2": "Block or revise the answer before delivery.",
+      "reveal": "Write or report a gap, check citations, review samples, and block failures.",
+      "xpBase": 50,
       "steps": [
-        "Block if any layer fails",
-        "Write supported claims or refuse",
-        "Sample a judge on risky asks",
-        "Check citations resolve and support"
+        "Block or revise when a required check fails",
+        "Write claims supported by context or report a gap",
+        "Sample judge review for selected risky cases",
+        "Verify citation IDs resolve to supplied context"
       ],
       "correctOrder": [
         1,
@@ -2484,24 +2939,24 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match the miss to the guard.",
-      "explanation": "Empty pile, missing pointer, vibe score.",
-      "hint1": "What stops each miss?",
-      "hint2": "Refuse, cite, ignore charm.",
-      "reveal": "Empty \u2192 refuse. No pointer \u2192 block. Charm \u2192 not a gate.",
-      "xpBase": 12,
+      "prompt": "Match each answer risk with the guard that addresses it.",
+      "explanation": "Missing evidence calls for a stop; invalid references need a source check.",
+      "hint1": "Which check can prevent each risk from shipping?",
+      "hint2": "Stop on gaps and validate references before delivery.",
+      "reveal": "Stop when context is missing and check references before shipping.",
+      "xpBase": 50,
       "pairs": [
         {
-          "left": "No pages retrieved",
-          "right": "Refuse the claim"
+          "left": "No relevant context reached generation",
+          "right": "Return the evidence gap"
         },
         {
-          "left": "Judge 0.94, no citations",
-          "right": "Block the ship"
+          "left": "Citation ID is absent from supplied context",
+          "right": "Block or revise the answer"
         },
         {
-          "left": "Fluent extra on a present page",
-          "right": "Drop the extra"
+          "left": "Judge score is high but unchecked",
+          "right": "Review it against cited evidence"
         }
       ]
     },
@@ -2511,18 +2966,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Guards belong at write time because\u2026",
-      "explanation": "A nightly judge still lets users see the invention first.",
-      "hint1": "Who sees it if you wait?",
-      "hint2": "Users see the ungrounded write.",
-      "reveal": "Stop before ship, not after tickets.",
-      "xpBase": 12,
+      "prompt": "Why must a guard act before the answer is sent?",
+      "explanation": "Post-response evaluation can identify a failure only after users see the answer.",
+      "hint1": "When does the user receive the answer?",
+      "hint2": "Before a nightly evaluation can run.",
+      "reveal": "Block unsupported claims before sending the response.",
+      "xpBase": 50,
       "choices": [
-        "Users should not see the invention first",
-        "Write-time checks are illegal",
-        "Nightly scores replace citations"
+        "A later evaluator cannot prevent users from seeing the claim",
+        "Send the answer and let a later judge score flag unsupported claims",
+        "Send a fluent draft while citation review runs after delivery"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Post-response evaluation can identify a failure only after users see the answer.",
+        "A later score can find a failure but cannot prevent initial exposure.",
+        "Fluency does not protect the reader before evidence review."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "faithfulness.d5.q9",
@@ -2530,18 +2995,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "55% and 60% on late meters are\u2026",
-      "explanation": "The bot right now. Use them to see if a guard helped grounding.",
-      "hint1": "Grade or bot?",
-      "hint2": "The bot\u2019s starting scores.",
-      "reveal": "Starting Recall@k and Faithfulness \u2014 the bot now.",
-      "xpBase": 12,
+      "prompt": "A check reports evidence found and answer claims supported for a bot configuration. What do these results describe?",
+      "explanation": "They describe the bot’s retrieval coverage and answer support on labeled evidence, not your grade.",
+      "hint1": "Do these results describe the bot’s evidence or your lesson score?",
+      "hint2": "They check source finding and claim support separately.",
+      "reveal": "Compare the bot’s retrieval coverage and answer support separately.",
+      "xpBase": 50,
       "choices": [
-        "Starting Recall@k and Faithfulness for the bot, not your grade",
-        "A hire-bar you must clear to finish the level",
-        "Proof the guard stack is already done"
+        "The bot’s retrieval coverage and answer support, not your grade",
+        "A learner target that must be reached to clear the level",
+        "Proof that the answer-time guard already works"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "These checks describe the bot’s result on labeled evidence, not player progress.",
+        "A judge score cannot replace checking its evidence against the source.",
+        "A judge score cannot replace checking its evidence against the source."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "judge-without-position-check"
+      ]
     },
     {
       "id": "faithfulness.d5.q10",
@@ -2549,18 +3024,28 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Guard rails means\u2026",
-      "explanation": "Refuse when pages cannot help, require real supporting citations, and never let a charm score waive that.",
-      "hint1": "What is the stack?",
-      "hint2": "Refuse, cite, no charm waiver.",
-      "reveal": "Stop, cite for real, sample a judge. No score waiver.",
-      "xpBase": 10,
+      "prompt": "Which design best combines the guard layers taught here?",
+      "explanation": "Combine evidence-gap handling, citation checks, and targeted review of risky claims.",
+      "hint1": "Which checks act broadly and which need sampling?",
+      "hint2": "Check references broadly and review risky claim support.",
+      "reveal": "Use source checks, a clear stop path, and targeted review.",
+      "xpBase": 50,
       "choices": [
-        "Refuse gaps, require real citations, and ignore charm-only passes",
-        "Ship on 0.94 and footnote later",
-        "Replace citations with a larger writer"
+        "Report evidence gaps, validate citations, and review risky claims",
+        "Ship high judge scores and attach citations when requested",
+        "Replace source checks with a larger generation model"
       ],
-      "answerIndex": 0
+      "answerIndex": 0,
+      "rationales": [
+        "Combine evidence-gap handling, citation checks, and targeted review of risky claims.",
+        "A judge score cannot replace checking its evidence against the source.",
+        "A larger model cannot supply evidence absent from its context."
+      ],
+      "misconceptions": [
+        null,
+        "judge-without-position-check",
+        "bigger-llm-fixes-retrieval"
+      ]
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "worldId": "query-rewrite",
+  "depth": 3,
+  "answers": [
+    { "id": "query-rewrite.d3.s1", "response": 3, "flags": [] },
+    { "id": "query-rewrite.d3.s2", "response": 1, "flags": [] },
+    { "id": "query-rewrite.d3.s3", "response": 3, "flags": [] },
+    { "id": "query-rewrite.d3.q1", "response": 2, "flags": [] },
+    { "id": "query-rewrite.d3.q2", "response": 1, "flags": [] },
+    { "id": "query-rewrite.d3.q3", "response": 3, "flags": [] },
+    { "id": "query-rewrite.d3.q4", "response": 3, "flags": [] },
+    { "id": "query-rewrite.d3.q5", "response": [1, 2], "flags": [] },
+    { "id": "query-rewrite.d3.q6", "response": [4, 3, 1, 2], "flags": [] },
+    { "id": "query-rewrite.d3.q7", "response": [1, 2, 3], "flags": [] },
+    { "id": "query-rewrite.d3.q8", "response": 3, "flags": [] },
+    { "id": "query-rewrite.d3.q9", "response": 1, "flags": [] },
+    { "id": "query-rewrite.d3.q10", "response": 3, "flags": [] },
+    { "id": "query-rewrite.d3.q11", "response": "What is the weight of a laptop suitable for school use?", "flags": [] }
+  ]
+}

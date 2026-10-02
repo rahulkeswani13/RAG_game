@@ -6,7 +6,7 @@ test('incident catalog lists eight classes and a graph advances', async ({ page 
   await expect(page.getByText('Stale index')).toBeVisible()
   await expect(page.getByText('ACL leak at retrieve')).toBeVisible()
   await expect(page.getByText('Cost / latency SLO')).toBeVisible()
-  await page.getByRole('link', { name: /saturday pricing page/i }).click()
+  await page.getByRole('link', { name: /saturday pricing/i }).click()
   await expect(page.getByText(/PagerDuty/i)).toBeVisible()
   await page.getByRole('button', { name: /Read three sample answers/ }).click()
   await expect(page.getByText(/Confirmed: the index still serves/i)).toBeVisible()

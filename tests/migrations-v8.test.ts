@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { migrateProgress, PROGRESS_VERSION } from '../src/game/progression/migrations'
 
 describe('migrateProgress v8', () => {
-  it('bumps PROGRESS_VERSION to 8 and defaults spellbook fields', () => {
-    expect(PROGRESS_VERSION).toBe(8)
+  it('migrates a v7 profile to the current version and defaults spellbook fields', () => {
     const out = migrateProgress(
       {
         version: 7,
@@ -13,7 +12,7 @@ describe('migrateProgress v8', () => {
       },
       7,
     )
-    expect(out.version).toBe(8)
+    expect(out.version).toBe(PROGRESS_VERSION)
     expect(out.spellbookUnlocked).toEqual([])
     expect(out.conceptMisses).toEqual({})
     expect(out.interviewBest).toBe(70)

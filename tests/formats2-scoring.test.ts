@@ -95,16 +95,18 @@ describe('scatter grading', () => {
   const placed = (over: Array<[number, number, number, number]>) =>
     Object.fromEntries(over.map(([chip, gx, gy]) => [chip, { gx, gy }]))
 
-  it('passes when every chip lands within tolerance', () => {
+  it('passes when the relative concept groups are right anywhere on the empty grid', () => {
     expect(isCorrect(scatter, placed([[0, 1, 1], [1, 6, 2], [2, 1, 3]]))).toBe(true)
-    expect(isCorrect(scatter, placed([[0, 2, 1], [1, 5, 3], [2, 0, 4]]))).toBe(true) // within ±1
+    expect(isCorrect(scatter, placed([[0, 2, 2], [1, 7, 3], [2, 2, 4]]))).toBe(true)
+    expect(isCorrect(scatter, placed([[0, 6, 4], [1, 0, 0], [2, 6, 2]]))).toBe(true)
   })
-  it('fails when a chip is too far away or missing', () => {
+  it('fails when related chips are split, unrelated chips are grouped, or a chip is missing', () => {
     expect(isCorrect(scatter, placed([[0, 5, 5], [1, 6, 2], [2, 1, 3]]))).toBe(false)
+    expect(isCorrect(scatter, placed([[0, 1, 1], [1, 2, 1], [2, 1, 3]]))).toBe(false)
     expect(isCorrect(scatter, {})).toBe(false)
     expect(isCorrect(scatter, undefined)).toBe(false)
   })
-  it('scores scatter as the fraction of chips inside tolerance', () => {
+  it('scores scatter as the fraction of correct pair relationships', () => {
     expect(grade(scatter, placed([[0, 1, 1], [1, 6, 2], [2, 1, 3]]))).toBe(1)
     expect(grade(scatter, placed([[0, 5, 5], [1, 6, 2], [2, 1, 3]]))).toBeCloseTo(2 / 3)
     expect(passed(scatter, placed([[0, 5, 5], [1, 6, 2], [2, 1, 3]]))).toBe(false)

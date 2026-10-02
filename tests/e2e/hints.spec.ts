@@ -17,6 +17,21 @@ test('play shows a sequential hint ladder with XP haircut labels', async ({ page
   await expect(page.getByTestId('hint-3')).toHaveText(/50% XP/)
 })
 
+test('holding H does not climb past the first hint rung', async ({ page }) => {
+  await page.goto('/world/rag-basics/play/4')
+  await advanceLearnToScenario(page, 'rag-basics', 4)
+  await expect(page.getByTestId('hint-ladder')).toBeVisible()
+  await page.keyboard.press('h')
+  await expect(page.getByTestId('hint-text')).toBeVisible()
+  await expect(page.getByTestId('hint-3')).toBeDisabled()
+  await page.evaluate(() => {
+    for (let i = 0; i < 4; i++) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', repeat: true, bubbles: true }))
+    }
+  })
+  await expect(page.getByTestId('hint-3')).toBeDisabled()
+})
+
 test('Screen hides the hint ladder', async ({ page }) => {
   await page.goto('/interview?mode=screen')
   await expect(page.getByText(/screen/i).first()).toBeVisible()

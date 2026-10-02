@@ -2,10 +2,10 @@
   "world": {
     "id": "rag-basics",
     "order": 1,
-    "title": "What is RAG?",
-    "blurb": "Look facts up, then answer only from what you found.",
+    "title": "Retrieval-Augmented Generation (RAG)",
+    "blurb": "Find relevant sources before generating factual answers.",
     "hue": "retrieval",
-    "objective": "Use lookup before you write. Inventing from memory is the failure this lab names."
+    "objective": "Retrieve supporting evidence before answering, and keep claims grounded in sources."
   },
   "items": [
     {
@@ -13,8 +13,8 @@
       "worldId": "rag-basics",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The assistant invented a policy that does not exist.",
-      "situation": "A customer asks about returns. The bot says “free returns for a year.” The handbook was never opened. The bot answered from memory.",
+      "prompt": "The assistant invents a return rule without a source.",
+      "situation": "A customer asks about returns. The assistant replies that they are free for a year, but no policy document was retrieved for this request.",
       "evidence": {
         "kind": "source-answer",
         "inputLabel": "Customer question",
@@ -22,30 +22,32 @@
       },
       "options": [
         {
-          "label": "Make the voice sound more confident",
+          "label": "Add an instruction to use the current returns policy.",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.05,
-            "latencyMs": -100,
-            "costUsdPer1k": 0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Handbook was not opened."
+                "label": "Source",
+                "text": "No policy document was returned."
               },
               {
-                "label": "Reply",
-                "text": "Free returns for a year."
+                "label": "Answer",
+                "text": "Free returns for one year."
               }
             ],
-            "consequence": "A surer voice does not add the policy."
-          }
+            "consequence": "The prompt does not add the missing policy text, so the unsupported year remains."
+          },
+          "why": "An instruction does not add the policy text needed to verify this answer.",
+          "misconception": "prompt-replaces-retrieval"
         },
         {
-          "label": "Look up the handbook, then answer from those pages",
+          "label": "Retrieve the returns policy and generate from its text.",
           "metrics": {
             "recallAtK": 0.25,
             "faithfulness": 0.3,
@@ -56,51 +58,54 @@
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Returns: 30 days, receipt required."
+                "label": "Source",
+                "text": "Returns are accepted for 30 days with a receipt."
               },
               {
-                "label": "Reply",
-                "text": "Returns are 30 days with a receipt."
+                "label": "Answer",
+                "text": "Returns are accepted for 30 days with a receipt."
               }
             ],
-            "consequence": "The reply quotes the page that was opened."
-          }
+            "consequence": "The retrieved policy supplies evidence for the answer."
+          },
+          "why": "The retrieved policy supplies evidence for the answer."
         },
         {
-          "label": "Answer even faster without looking",
+          "label": "Ask for cautious wording when the policy details are missing.",
           "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": -0.2,
-            "latencyMs": -300,
-            "costUsdPer1k": 0
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Handbook was not opened."
+                "label": "Source",
+                "text": "No policy document was returned."
               },
               {
-                "label": "Reply",
-                "text": "Free returns for a year."
+                "label": "Answer",
+                "text": "Free returns for one year, but confirm the period with support."
               }
             ],
-            "consequence": "A faster reply is still that invented policy."
-          }
+            "consequence": "A caveat softens the wording but does not verify the invented duration."
+          },
+          "why": "Cautious wording changes tone without supplying the missing policy facts.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "Look up first, then write.",
-      "xpBase": 20
+      "explanation": "The assistant needs retrieved policy evidence before generating a factual answer.",
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.s2",
       "worldId": "rag-basics",
       "depth": 1,
       "kind": "scenario",
-      "prompt": "The handbook is a month out of date. Answers come out wrong.",
-      "situation": "The published return window changed Monday. The assistant still quotes last month because it never opened the current page.",
+      "prompt": "A support answer states a policy detail that never reached the model.",
+      "situation": "The current returns handbook says 30 days. The assistant answers 90 days, but the request contains only the customer’s question and no source document.",
       "evidence": {
         "kind": "source-answer",
         "inputLabel": "Customer question",
@@ -108,7 +113,7 @@
       },
       "options": [
         {
-          "label": "Open the current handbook page and answer from it",
+          "label": "Retrieve the current handbook text before generating the answer.",
           "metrics": {
             "recallAtK": 0.2,
             "faithfulness": 0.25,
@@ -119,104 +124,23 @@
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Returns: 14 days. Updated Monday."
+                "label": "Source",
+                "text": "Returns: 30 days with a receipt."
               },
               {
-                "label": "Reply",
-                "text": "You have 14 days."
+                "label": "Answer",
+                "text": "You have 30 days with a receipt."
               }
             ],
-            "consequence": "The reply follows the page that is current."
-          }
+            "consequence": "The current source provides the policy detail the model lacks."
+          },
+          "why": "The current source provides the policy detail the model lacks."
         },
         {
-          "label": "Stop answering questions about returns",
+          "label": "Ask a larger model to answer from its learned knowledge.",
           "metrics": {
-            "recallAtK": -0.2,
+            "recallAtK": 0,
             "faithfulness": 0,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Page",
-                "text": "Current handbook page was not opened."
-              },
-              {
-                "label": "Reply",
-                "text": "I cannot help with returns."
-              }
-            ],
-            "consequence": "The customer gets no answer."
-          }
-        },
-        {
-          "label": "Guess harder from last month’s memory",
-          "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.25,
-            "latencyMs": -100,
-            "costUsdPer1k": 0
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Page",
-                "text": "Last month said 30 days. The current page was not opened."
-              },
-              {
-                "label": "Reply",
-                "text": "You have 30 days."
-              }
-            ],
-            "consequence": "Last month’s window is not this week’s page."
-          }
-        }
-      ],
-      "explanation": "Update the source you look at. Fresh pages, right answers.",
-      "xpBase": 20
-    },
-    {
-      "id": "rag-basics.d1.s3",
-      "worldId": "rag-basics",
-      "depth": 1,
-      "kind": "scenario",
-      "prompt": "You pasted the whole manual for one question.",
-      "situation": "To answer one returns question, you dump every policy PDF into the prompt. The answer is slow, muddy, and mixes unrelated pages.",
-      "evidence": {
-        "kind": "ranked-matches",
-        "inputLabel": "Question",
-        "inputText": "What is the return window?"
-      },
-      "options": [
-        {
-          "label": "Hand over just the few pages that mention returns",
-          "metrics": {
-            "recallAtK": 0.15,
-            "faithfulness": 0.2,
-            "latencyMs": -400,
-            "costUsdPer1k": -0.5
-          },
-          "best": true,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Handed over",
-                "text": "Returns: 30 days."
-              }
-            ],
-            "consequence": "One relevant page. The reply stays on returns."
-          }
-        },
-        {
-          "label": "Paste every PDF twice to be safe",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": -0.15,
             "latencyMs": 900,
             "costUsdPer1k": 1.5
           },
@@ -224,35 +148,138 @@
           "evidence": {
             "lines": [
               {
-                "label": "Handed over",
-                "text": "Returns, travel, dress code, then the same PDFs again."
+                "label": "Source",
+                "text": "No handbook text was included in the request."
+              },
+              {
+                "label": "Answer",
+                "text": "You have 90 days."
               }
             ],
-            "consequence": "The pile doubles. The reply mixes unrelated pages."
-          }
+            "consequence": "A larger model can still lack this current policy fact."
+          },
+          "why": "A larger model can still lack this current policy fact.",
+          "misconception": "bigger-llm-fixes-retrieval"
         },
         {
-          "label": "Delete random half-pages to make the pile smaller",
+          "label": "Add an instruction to give the current return period.",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": -0.1,
-            "latencyMs": -200,
-            "costUsdPer1k": -0.2
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Handed over",
-                "text": "A torn returns page. The window is missing."
+                "label": "Source",
+                "text": "No handbook text was included in the request."
+              },
+              {
+                "label": "Answer",
+                "text": "You have 90 days."
               }
             ],
-            "consequence": "A random cut drops the line that answers."
-          }
+            "consequence": "A prompt rule does not reveal which period is correct."
+          },
+          "why": "A prompt rule does not reveal which period is correct.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "A few relevant pages beat a pile of paper. Look up, then trim.",
-      "xpBase": 20
+      "explanation": "Retrieval gives generation current source text to use for factual answers.",
+      "xpBase": 10
+    },
+    {
+      "id": "rag-basics.d1.s3",
+      "worldId": "rag-basics",
+      "depth": 1,
+      "kind": "scenario",
+      "prompt": "The assistant answers from learned knowledge without checking a source.",
+      "situation": "A product assistant gives a fluent explanation of a warranty term, but the request includes only the customer’s query and no supporting document.",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Question",
+        "inputText": "What does the warranty cover?"
+      },
+      "options": [
+        {
+          "label": "Retrieve the warranty terms and pass them to generation.",
+          "metrics": {
+            "recallAtK": 0.15,
+            "faithfulness": 0.2,
+            "latencyMs": 100,
+            "costUsdPer1k": 0.2
+          },
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "Warranty covers manufacturing defects for two years."
+              },
+              {
+                "label": "Answer",
+                "text": "The warranty covers manufacturing defects for two years."
+              }
+            ],
+            "consequence": "The model can use the retrieved terms as evidence."
+          },
+          "why": "The model can use the retrieved terms as evidence."
+        },
+        {
+          "label": "Ask a larger model to infer coverage from learned knowledge.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 900,
+            "costUsdPer1k": 1.5
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "No warranty terms were supplied."
+              },
+              {
+                "label": "Answer",
+                "text": "The warranty covers every repair."
+              }
+            ],
+            "consequence": "A larger model can still lack this warranty source."
+          },
+          "why": "A larger model can still lack this warranty source.",
+          "misconception": "bigger-llm-fixes-retrieval"
+        },
+        {
+          "label": "Require an instruction to answer only when warranty terms are known.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "No warranty text was supplied."
+              },
+              {
+                "label": "Answer",
+                "text": "The warranty covers every repair."
+              }
+            ],
+            "consequence": "An instruction cannot verify facts without source text."
+          },
+          "why": "An instruction cannot verify facts without source text.",
+          "misconception": "prompt-replaces-retrieval"
+        }
+      ],
+      "explanation": "A factual answer should use retrieved source material instead of unsupported memory.",
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.q1",
@@ -260,16 +287,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What is the first job in this loop?",
+      "prompt": "Before a RAG system generates an answer, what should it do with current source documents?",
       "choices": [
-        "Look up sources, then write",
-        "Write first, look up later",
-        "Speak with more confidence",
-        "Skip sources if you feel sure"
+        "Retrieve current source documents before generating an answer.",
+        "Add an instruction to use current policy, and search only if challenged.",
+        "Answer from the model’s training and mark the response as provisional.",
+        "Generate a draft first, then retrieve a likely policy source to check for conflicts."
       ],
       "answerIndex": 0,
-      "explanation": "Retrieval means fetching useful pages before you write.",
-      "xpBase": 10
+      "explanation": "Retrieval supplies source evidence before the model generates an answer.",
+      "xpBase": 10,
+      "rationales": [
+        "Retrieval brings evidence into the request before answer generation.",
+        "A prompt does not replace finding the source document.",
+        "A training caveat does not establish whether the policy is current.",
+        "A later source check cannot ground claims the answer already made."
+      ],
+      "misconceptions": [
+        null,
+        "prompt-replaces-retrieval",
+        "retrain-for-fresh-facts",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "rag-basics.d1.q2",
@@ -277,16 +316,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why shouldn’t an assistant trust only its training memory?",
+      "prompt": "Why retrieve sources for factual questions that can change?",
       "choices": [
-        "Memory can be old or invented",
-        "Memory uses too many colors",
-        "Documents are always boring",
-        "Assistants refuse questions"
+        "External documents may contain revisions missing from model training.",
+        "The model must learn each new fact before it can answer.",
+        "A prompt can emphasize the latest policy without including its source.",
+        "A high model confidence score suggests its remembered fact is current."
       ],
       "answerIndex": 0,
-      "explanation": "Trained memory can be stale or invented. Looking things up grounds the answer.",
-      "xpBase": 10
+      "explanation": "Retrieved documents can supply facts absent from model training.",
+      "xpBase": 10,
+      "rationales": [
+        "Current source documents can contain revisions that training missed.",
+        "Retrieval can use a new source without retraining model knowledge.",
+        "An instruction cannot provide policy facts absent from its content.",
+        "Confidence alone does not establish that a remembered fact is current."
+      ],
+      "misconceptions": [
+        null,
+        "retrain-for-fresh-facts",
+        "prompt-replaces-retrieval",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "rag-basics.d1.q3",
@@ -294,16 +345,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Best first move before answering a factual question?",
+      "prompt": "Which action is retrieval in a RAG request?",
       "choices": [
-        "Shrug politely",
-        "Find real pages",
-        "Guess extra loudly",
-        "Skip the sources"
+        "Draft a response and add a source afterward.",
+        "Find source documents relevant to the query.",
+        "Use an instruction to ask the model to recall policy from memory.",
+        "Choose the most confident answer as factual evidence."
       ],
       "answerIndex": 1,
-      "explanation": "Retrieve first, generate second. That order is the whole trick.",
-      "xpBase": 10
+      "explanation": "Retrieval searches for source documents relevant to the query.",
+      "xpBase": 10,
+      "rationales": [
+        "A source added after drafting does not supply retrieval evidence.",
+        "Finding relevant source documents is the retrieval step.",
+        "A prompt cannot provide missing policy evidence from memory.",
+        "Confidence is not proof that a factual answer is supported."
+      ],
+      "misconceptions": [
+        "citation-proves-support",
+        null,
+        "prompt-replaces-retrieval",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "rag-basics.d1.q4",
@@ -311,16 +374,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "In this lab, a source is…",
+      "prompt": "In this course, what counts as a source?",
       "choices": [
-        "A type of shoe",
-        "Where a fact came from",
-        "A computer game",
-        "A branding slogan"
+        "A support document that does not address the current query.",
+        "A document containing information relevant to the query.",
+        "A response template that repeats a policy detail without its document.",
+        "A policy fact the model recalls confidently from earlier training."
       ],
       "answerIndex": 1,
-      "explanation": "Sources are where facts live: documents, pages, notes.",
-      "xpBase": 10
+      "explanation": "A source is a document that contains relevant information.",
+      "xpBase": 10,
+      "rationales": [
+        "An unrelated document cannot support this query’s factual answer.",
+        "A source document provides information the answer can use.",
+        "A response template does not establish the policy behind its text.",
+        "Model recollection may be stale and cannot be checked as source text."
+      ],
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "prompt-replaces-retrieval",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "rag-basics.d1.q5",
@@ -328,19 +403,31 @@
       "depth": 1,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO good places to fetch current facts from.",
+      "prompt": "Pick TWO sources that can provide current, checkable policy facts.",
       "choices": [
-        "The current handbook",
-        "An invented story",
-        "Today’s published policy page",
-        "A guess from last year"
+        "The current policy document in the support collection.",
+        "A confident answer the assistant gave on an earlier request.",
+        "The official policy text published by its owning team.",
+        "A prompt instruction that restates the expected policy."
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Facts come from current, checkable pages — not fiction or last year’s guess.",
-      "xpBase": 12
+      "explanation": "Current policy documents provide evidence that people can inspect.",
+      "xpBase": 10,
+      "rationales": [
+        "The current policy document is an inspectable source of facts.",
+        "A previous answer is still a claim, not an independent source.",
+        "The published policy text can support a factual answer.",
+        "A prompt instruction does not establish the underlying policy."
+      ],
+      "misconceptions": [
+        null,
+        "plausibility-is-support",
+        null,
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d1.q6",
@@ -348,12 +435,12 @@
       "depth": 1,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Put the helper’s steps in the right order.",
+      "prompt": "Put the basic RAG request steps in order.",
       "steps": [
-        "Look for information",
-        "Hear the question",
-        "Answer using what you found",
-        "Say where it came from"
+        "Retrieve relevant source documents",
+        "Read the user’s query",
+        "Pass selected evidence to generation",
+        "Generate a response from supplied evidence"
       ],
       "correctOrder": [
         1,
@@ -361,8 +448,8 @@
         2,
         3
       ],
-      "explanation": "Question → look up → answer → show your source. RAG in four steps.",
-      "xpBase": 14
+      "explanation": "Read the query, retrieve evidence, then generate from that evidence.",
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.q7",
@@ -370,23 +457,23 @@
       "depth": 1,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each role to its job in this loop.",
+      "prompt": "Match each RAG term to its role.",
       "pairs": [
         {
-          "left": "Fetcher",
-          "right": "Looks up the right pages"
+          "left": "Retrieval",
+          "right": "Finds source text relevant to the query"
         },
         {
-          "left": "Writer",
-          "right": "Answers using those pages"
+          "left": "Generation",
+          "right": "Writes a response using supplied evidence"
         },
         {
-          "left": "Checker",
-          "right": "Confirms the answer matches the pages"
+          "left": "Source",
+          "right": "Document that provides factual information"
         }
       ],
-      "explanation": "The loop is a small team: look up, write, verify.",
-      "xpBase": 12
+      "explanation": "Retrieval finds evidence, and generation uses it to answer.",
+      "xpBase": 10
     },
     {
       "id": "rag-basics.d1.q8",
@@ -394,16 +481,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The assistant read an outdated page. Its answer will be…",
+      "prompt": "What should retrieval deliver before generation?",
       "choices": [
-        "Perfect forever",
-        "Wrong in the same way",
-        "Automatically fixed",
-        "Louder than before"
+        "The model’s answer from training, with a caveat about policy changes.",
+        "Relevant source text that can inform the response.",
+        "An instruction describing the current policy when retrieval finds no source.",
+        "A likely source retrieved afterward to review the draft before release."
       ],
       "answerIndex": 1,
-      "explanation": "Bad sources poison good answers. Garbage in, garbage out.",
-      "xpBase": 10
+      "explanation": "Retrieval provides relevant source text for generation to use.",
+      "xpBase": 10,
+      "rationales": [
+        "Training may omit current policy details and provides no source to inspect.",
+        "Relevant source text gives generation evidence for its response.",
+        "An instruction cannot supply a policy detail that retrieval did not find.",
+        "A later source check cannot ground an answer already generated."
+      ],
+      "misconceptions": [
+        "bigger-llm-fixes-retrieval",
+        null,
+        "prompt-replaces-retrieval",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "rag-basics.d1.q9",
@@ -411,16 +510,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Looking pages up turns a closed-book guess into…",
+      "prompt": "What does retrieval add when generation has no supplied source text?",
       "choices": [
-        "A pause",
-        "An open-book check",
-        "A louder voice",
-        "A guessing contest"
+        "A confident answer drawn from training, even when no source is supplied.",
+        "Source text that can be inspected alongside the answer.",
+        "A model update that remembers the source fact for later requests.",
+        "A prompt asking for a source-backed answer from retrieved text."
       ],
       "answerIndex": 1,
-      "explanation": "With sources allowed, answers get checkable instead of memorized.",
-      "xpBase": 10
+      "explanation": "Retrieved source text gives the response inspectable evidence.",
+      "xpBase": 10,
+      "rationales": [
+        "Confidence does not show that the answer follows retrieved source text.",
+        "Retrieved source text gives the answer an inspectable basis.",
+        "Retrieval supplies text to this request without updating model knowledge.",
+        "An instruction requests grounding but does not add the source text."
+      ],
+      "misconceptions": [
+        "plausibility-is-support",
+        null,
+        "retrain-for-fresh-facts",
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d1.q10",
@@ -428,16 +539,28 @@
       "depth": 1,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The pages have no answer. Best response?",
+      "prompt": "Which action is generation in this request loop?",
       "choices": [
-        "Invent something fluent",
-        "Say you don’t know yet",
-        "Blame the pages",
-        "Change the question"
+        "Use the model's most confident remembered policy as the answer.",
+        "Draft a response using evidence supplied by retrieval.",
+        "Add an instruction to use current policy before generation.",
+        "Tell the model to answer only when it knows the policy."
       ],
       "answerIndex": 1,
-      "explanation": "Honest gaps beat confident inventions. “I don’t know” is a valid answer.",
-      "xpBase": 10
+      "explanation": "Generation drafts the response using the supplied evidence.",
+      "xpBase": 10,
+      "rationales": [
+        "A confident recollection does not use retrieved evidence.",
+        "Generation drafts the answer using the evidence provided.",
+        "An instruction does not retrieve the policy source.",
+        "An instruction is not the answer-generation step itself."
+      ],
+      "misconceptions": [
+        "plausibility-is-support",
+        null,
+        "prompt-replaces-retrieval",
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d1.q11",
@@ -446,16 +569,16 @@
       "kind": "quiz",
       "format": "stages",
       "prompt": "Put the four steps in the order a grounded answer actually uses.",
-      "explanation": "Hear the question, look up pages, write from those pages, then name the source.",
+      "explanation": "Read the question, retrieve a source, pass it to generation, and answer from it.",
       "tags": [
         "retrieval"
       ],
-      "xpBase": 20,
+      "xpBase": 10,
       "steps": [
-        "Hear the question",
-        "Look up pages",
-        "Write from those pages",
-        "Name the source"
+        "Read the question",
+        "Retrieve relevant source text",
+        "Pass source text to generation",
+        "Generate an answer from the source"
       ]
     },
     {
@@ -463,42 +586,43 @@
       "worldId": "rag-basics",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "A support bot invents a return policy that does not exist.",
-      "situation": "The chatbot tells customers returns are free for a year. The real policy is 30 days. The bot was never given the policy document.",
+      "prompt": "Search results contain one relevant policy passage and unrelated material.",
+      "situation": "A query asks for the return window. Search returns the current returns section, a shipping FAQ, and a travel reimbursement policy.",
       "evidence": {
         "kind": "source-answer",
         "inputLabel": "Customer question",
-        "inputText": "Are returns free for a year?"
+        "inputText": "What is the return window?"
       },
       "options": [
         {
-          "label": "Add the real policy doc to the index and answer from it",
+          "label": "Pass the returns-policy passage that directly answers the query.",
           "metrics": {
-            "recallAtK": 0.25,
+            "recallAtK": 0,
             "faithfulness": 0.3,
-            "latencyMs": 150,
-            "costUsdPer1k": 0.4
+            "latencyMs": -150,
+            "costUsdPer1k": -0.4
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Returns: 30 days."
+                "label": "Source",
+                "text": "Returns policy: 30 days with a receipt."
               },
               {
-                "label": "Reply",
-                "text": "No. Returns are 30 days."
+                "label": "Answer",
+                "text": "You have 30 days with a receipt."
               }
             ],
-            "consequence": "The policy page is in the index. The reply uses it."
-          }
+            "consequence": "The selected passage supplies focused evidence for this question."
+          },
+          "why": "The selected passage supplies focused evidence for this question."
         },
         {
-          "label": "Prompt it harder: never make things up",
+          "label": "Pass every result because extra source text improves evidence.",
           "metrics": {
             "recallAtK": 0,
-            "faithfulness": 0.08,
+            "faithfulness": 0,
             "latencyMs": 0,
             "costUsdPer1k": 0
           },
@@ -506,147 +630,156 @@
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "No policy page in the index."
+                "label": "Source",
+                "text": "Returns policy, shipping FAQ, travel reimbursement."
               },
               {
-                "label": "Reply",
-                "text": "Returns are free for a year."
+                "label": "Answer",
+                "text": "The answer mixes return and shipping terms."
               }
             ],
-            "consequence": "A stricter prompt does not insert the missing page."
-          }
+            "consequence": "Unrelated text adds noise without guaranteeing a better answer."
+          },
+          "why": "Unrelated text adds noise without guaranteeing a better answer.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Fine the model for every wrong answer",
+          "label": "Ask generation to ignore unrelated documents without selecting evidence.",
           "metrics": {
-            "recallAtK": -0.05,
+            "recallAtK": 0,
             "faithfulness": 0,
             "latencyMs": 50,
-            "costUsdPer1k": 0
+            "costUsdPer1k": 0.05
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "No policy page in the index."
+                "label": "Source",
+                "text": "Three documents are supplied, including two unrelated ones."
               },
               {
-                "label": "Reply",
-                "text": "Returns are free for a year."
+                "label": "Answer",
+                "text": "The answer uses an unrelated travel policy."
               }
             ],
-            "consequence": "A penalty does not add the page the index lacks."
-          }
+            "consequence": "An instruction does not replace evidence selection."
+          },
+          "why": "An instruction does not replace evidence selection.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "Give it the source to look up. Pleading with a prompt does not add missing pages.",
-      "xpBase": 36
+      "explanation": "Selecting the relevant policy keeps unrelated material out of generation.",
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.s2",
       "worldId": "rag-basics",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "Prices changed last week; the bot still quotes last month.",
-      "situation": "The pricing page updated Monday. The assistant still answers with old prices because nothing was re-indexed.",
+      "prompt": "The complete support collection is included for every refund question.",
+      "situation": "The assistant receives 4,000 support documents for each request, although a current returns passage answers the customer’s question.",
       "evidence": {
         "kind": "source-answer",
         "inputLabel": "Question",
-        "inputText": "What does the Pro plan cost?"
+        "inputText": "Can I return a damaged item?"
       },
       "options": [
         {
-          "label": "Refresh the index so it holds the current pages",
+          "label": "Retrieve and pass the returns passages that address the question.",
           "metrics": {
-            "recallAtK": 0.22,
+            "recallAtK": 0,
             "faithfulness": 0.18,
-            "latencyMs": 100,
-            "costUsdPer1k": 0.2
+            "latencyMs": -2500,
+            "costUsdPer1k": -8
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Pro plan: $40. Updated Monday."
+                "label": "Source",
+                "text": "Returns: damaged items can be returned within 30 days."
               },
               {
-                "label": "Reply",
-                "text": "$40 a month."
+                "label": "Answer",
+                "text": "Damaged items can be returned within 30 days."
               }
             ],
-            "consequence": "The index holds the current price page."
-          }
+            "consequence": "Focused evidence supports the answer without unrelated documents."
+          },
+          "why": "Focused evidence supports the answer without unrelated documents."
         },
         {
-          "label": "Retrain the whole model on new prices",
+          "label": "Keep all 4,000 documents so no possible detail is omitted.",
           "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": 0.15,
-            "latencyMs": 3000,
-            "costUsdPer1k": 8
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Pro plan: $49. Last month."
+                "label": "Source",
+                "text": "The full support collection is supplied."
               },
               {
-                "label": "Reply",
-                "text": "$49 a month, after a long retrain."
+                "label": "Answer",
+                "text": "The answer includes unrelated account and shipping details."
               }
             ],
-            "consequence": "The model changes. The index still holds last month."
-          }
+            "consequence": "A larger context adds unrelated text and is not automatically safer."
+          },
+          "why": "A larger context adds unrelated text and is not automatically safer.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Apologize to users about stale answers",
+          "label": "Keep all documents and prompt the model to ignore most of them.",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.05,
-            "latencyMs": -100,
-            "costUsdPer1k": -0.1
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Pro plan: $49. Last month."
+                "label": "Source",
+                "text": "The full support collection is supplied with an ignore instruction."
               },
               {
-                "label": "Reply",
-                "text": "Sorry, prices may be stale. Pro is $49."
+                "label": "Answer",
+                "text": "The answer includes unrelated account details."
               }
             ],
-            "consequence": "The apology still quotes the old page."
-          }
+            "consequence": "A prompt rule cannot remove the distraction in supplied text."
+          },
+          "why": "A prompt rule cannot remove the distraction in supplied text.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "Update the index, not the model. Fresh pages without a retraining cycle.",
-      "xpBase": 36
+      "explanation": "A focused selection keeps relevant source material clear for generation.",
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.s3",
       "worldId": "rag-basics",
       "depth": 2,
       "kind": "scenario",
-      "prompt": "You paste the entire wiki into the prompt as context.",
-      "situation": "A teammate includes all 4,000 wiki pages with every question. Answers get slower and worse — key facts drown in noise.",
+      "prompt": "Unrelated documents are changing the answer to a policy question.",
+      "situation": "For a returns query, the request includes a handbook, product release notes, a travel policy, and a sales FAQ. The answer mixes clauses from unrelated documents.",
       "evidence": {
-        "kind": "ranked-matches",
+        "kind": "source-answer",
         "inputLabel": "Question",
-        "inputText": "Where is the parental-leave rule?"
+        "inputText": "What is the return window?"
       },
       "options": [
         {
-          "label": "Look up only the few relevant pages per question",
+          "label": "Select the return-policy passages that address the query.",
           "metrics": {
-            "recallAtK": 0.05,
+            "recallAtK": 0,
             "faithfulness": 0.2,
             "latencyMs": -2500,
             "costUsdPer1k": -6
@@ -655,58 +788,71 @@
           "evidence": {
             "lines": [
               {
-                "label": "1",
-                "text": "Leave: 14 days."
+                "label": "Source",
+                "text": "Returns policy: 30 days. Other documents cover travel and sales."
               },
               {
-                "label": "2",
-                "text": "Leave: who qualifies."
+                "label": "Answer",
+                "text": "The response answers with the 30-day return window."
               }
             ],
-            "consequence": "Two relevant pages. The leave rule is readable."
-          }
-        },
-        {
-          "label": "Paste even more pages for extra safety",
-          "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.1,
-            "latencyMs": 2000,
-            "costUsdPer1k": 5
+            "consequence": "Relevant passages keep the supplied evidence focused."
           },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Handed over",
-                "text": "All 4,000 wiki pages, plus more."
-              }
-            ],
-            "consequence": "The leave line is still in the pile, and harder to find."
-          }
+          "why": "Relevant passages keep the supplied evidence focused."
         },
         {
-          "label": "Delete half of every page at random",
+          "label": "Send the full collection so generation can compare every policy detail.",
           "metrics": {
-            "recallAtK": -0.3,
+            "recallAtK": 0,
             "faithfulness": 0,
-            "latencyMs": -500,
-            "costUsdPer1k": -1
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Handed over",
-                "text": "Random halves. The leave sentence is cut off."
+                "label": "Source",
+                "text": "The request contains four unrelated source documents."
+              },
+              {
+                "label": "Answer",
+                "text": "The response combines return and travel details."
               }
             ],
-            "consequence": "Shrinking at random drops the sentence that answers."
-          }
+            "consequence": "More text can add noise rather than improve support."
+          },
+          "why": "More text can add noise rather than improve support.",
+          "misconception": "more-context-better"
+        },
+        {
+          "label": "Ask the model to prioritize returns while supplying all sources.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "The request still contains four source documents plus a focus instruction."
+              },
+              {
+                "label": "Answer",
+                "text": "The response combines return and release-note details."
+              }
+            ],
+            "consequence": "A focus instruction leaves unrelated source text in the request."
+          },
+          "why": "An instruction does not remove unrelated source text from context.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "Relevant beats exhaustive. Lookup exists to pick the few pages that matter.",
-      "xpBase": 36
+      "explanation": "Pass only relevant passages so unrelated documents do not compete with evidence.",
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.q1",
@@ -714,16 +860,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "In one sentence, what does this loop do?",
+      "prompt": "Why select relevant passages instead of the entire source collection?",
       "choices": [
-        "Compresses models to run faster",
-        "Fetches relevant pages, then writes an answer from them",
-        "Translates code between languages",
-        "Remembers everything forever"
+        "To avoid searching any source that may contain the answer.",
+        "To keep useful evidence in view and reduce unrelated text.",
+        "To make the model’s learned knowledge update after each request.",
+        "To provide as much source text as possible for every query."
       ],
       "answerIndex": 1,
-      "explanation": "Look up relevant pages, then write from them. That loop is RAG.",
-      "xpBase": 18
+      "explanation": "Focused evidence reduces unrelated text in the model input.",
+      "xpBase": 18,
+      "rationales": [
+        "Search must still identify sources that may answer the query.",
+        "Relevant passages keep useful evidence clear and focused.",
+        "Supplying documents does not update the model’s learned knowledge.",
+        "More source text can add noise without improving answer support."
+      ],
+      "misconceptions": [
+        "prompt-replaces-retrieval",
+        null,
+        "retrain-for-fresh-facts",
+        "more-context-better"
+      ]
     },
     {
       "id": "rag-basics.d2.q2",
@@ -731,16 +889,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "What problem does writing from looked-up pages mainly fix?",
+      "prompt": "What risk comes from supplying unrelated documents with relevant evidence?",
       "choices": [
-        "Slow typing speed",
-        "Confident invention",
-        "Small hard drives",
-        "Boring UI"
+        "It lets the model compare a wider set of policy language.",
+        "It adds noise that can distract generation from relevant facts.",
+        "It can carry recently seen facts into later requests without another lookup.",
+        "A relevant source in the set may be enough to trust every generated detail."
       ],
       "answerIndex": 1,
-      "explanation": "Answers anchored to pages stop the model inventing plausible nonsense.",
-      "xpBase": 18
+      "explanation": "Unrelated input can distract generation from relevant evidence.",
+      "xpBase": 18,
+      "rationales": [
+        "A broader comparison can help, but unrelated text can still distract.",
+        "Irrelevant text can compete with the evidence that matters.",
+        "Text supplied to one request does not update later model knowledge.",
+        "One relevant source does not support every claim the model adds."
+      ],
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "retrain-for-fresh-facts",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "rag-basics.d2.q3",
@@ -748,16 +918,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why is updating an index usually better than retraining?",
+      "prompt": "What risk can a larger set of retrieved sources create for generation?",
       "choices": [
-        "Indexes look cooler",
-        "Minutes and cents instead of weeks and dollars",
-        "Retraining is illegal",
-        "Models refuse updates"
+        "The model can reliably filter unrelated passages without changing answer quality.",
+        "Relevance matters; unrelated source text can distract generation.",
+        "A source in the set supports any detail the model adds to its answer.",
+        "A high result count proves the needed source reached generation."
       ],
       "answerIndex": 1,
-      "explanation": "Knowledge that moves lives outside the model: swap documents, not weights.",
-      "xpBase": 18
+      "explanation": "Relevant evidence matters more than source volume alone.",
+      "xpBase": 18,
+      "rationales": [
+        "An instruction cannot ensure the model ignores every distracting passage.",
+        "Relevant passages help generation focus on the requested facts.",
+        "A source being present does not prove that every claim follows it.",
+        "The number of results does not establish whether they answer the query."
+      ],
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "citation-proves-support",
+        "more-context-better"
+      ]
     },
     {
       "id": "rag-basics.d2.q4",
@@ -765,16 +947,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The pages placed next to the question are there to…",
+      "prompt": "What should retrieval select for a query?",
       "choices": [
-        "Set the vibe of the app",
-        "Give the writer the facts it should use",
-        "Record the user’s location",
-        "Run a coding contest"
+        "Every document from the source collection.",
+        "Passages relevant to the requested information.",
+        "Documents with the greatest word count.",
+        "An answer generated from the model’s learned knowledge."
       ],
       "answerIndex": 1,
-      "explanation": "Those pages are the material the writer should base the answer on.",
-      "xpBase": 18
+      "explanation": "Retrieval should select passages relevant to the query.",
+      "xpBase": 18,
+      "rationales": [
+        "The entire collection usually contains unrelated material.",
+        "Relevant passages supply the evidence the query needs.",
+        "Document length does not establish relevance to the query.",
+        "A generated answer cannot verify its own factual evidence."
+      ],
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "chunk-size-universal",
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "rag-basics.d2.q5",
@@ -782,19 +976,31 @@
       "depth": 2,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO reasons to look facts up instead of retraining.",
+      "prompt": "Pick TWO practices that keep supplied evidence relevant to a query.",
       "choices": [
-        "The facts change after training",
-        "Free pizza",
-        "You can refresh the index in minutes",
-        "Longer load times by design"
+        "Include passages that directly address the query.",
+        "Pass every document to avoid leaving out any detail.",
+        "Check that selected sources contain the needed information.",
+        "Ask the model to infer details when no source matches."
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Moving facts belong in an index you can refresh, not in frozen weights.",
-      "xpBase": 20
+      "explanation": "Select relevant sources and check that they cover the query.",
+      "xpBase": 18,
+      "rationales": [
+        "Directly relevant passages keep evidence focused on the query.",
+        "Passing all documents adds unrelated source text without guarantee.",
+        "Checking source coverage catches missing information before generation.",
+        "Inference cannot replace source evidence for factual details."
+      ],
+      "misconceptions": [
+        null,
+        "more-context-better",
+        null,
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d2.q6",
@@ -802,12 +1008,12 @@
       "depth": 2,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order the path from raw docs to a sourced answer.",
+      "prompt": "Order the path from a question to a focused answer.",
       "steps": [
-        "Search for the best pages",
-        "Store docs so they are findable",
-        "Write the answer from those pages",
-        "Name the pages you used"
+        "Retrieve relevant source documents",
+        "Read the user’s query",
+        "Pass selected passages to generation",
+        "Generate from supplied evidence"
       ],
       "correctOrder": [
         1,
@@ -815,8 +1021,8 @@
         2,
         3
       ],
-      "explanation": "Store, look up, write, name the source. The basic RAG flow.",
-      "xpBase": 22
+      "explanation": "The query guides retrieval, then evidence informs generation.",
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.q7",
@@ -824,23 +1030,23 @@
       "depth": 2,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each failure to its symptom.",
+      "prompt": "Match each query to the most relevant source.",
       "pairs": [
         {
-          "left": "No lookup",
-          "right": "Model invents facts"
+          "left": "Query about a return window",
+          "right": "Current returns policy"
         },
         {
-          "left": "Stale index",
-          "right": "Answers use outdated info"
+          "left": "Query about device coverage",
+          "right": "Product warranty terms"
         },
         {
-          "left": "Whole corpus pasted",
-          "right": "Slow, muddy answers"
+          "left": "Query about delivery timing",
+          "right": "Shipping policy"
         }
       ],
-      "explanation": "Diagnosing failures starts with asking which step broke.",
-      "xpBase": 20
+      "explanation": "The selected source should address the query directly.",
+      "xpBase": 18
     },
     {
       "id": "rag-basics.d2.q8",
@@ -848,16 +1054,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A document becomes useful after being…",
+      "prompt": "One result directly answers the question; four are unrelated. What should generation receive?",
       "choices": [
-        "Printed",
-        "Stored where search can reach it",
-        "Emailed to the CEO",
-        "Renamed twice"
+        "All five results so the model can compare their policy details.",
+        "The result that directly answers the query.",
+        "All five results, with an instruction to prioritize the direct answer.",
+        "No result, relying on the model’s learned policy knowledge instead."
       ],
       "answerIndex": 1,
-      "explanation": "Pages have to live in the index before lookup can find them.",
-      "xpBase": 18
+      "explanation": "Pass the relevant result and leave unrelated material out.",
+      "xpBase": 18,
+      "rationales": [
+        "Comparison adds noise when four results do not address the question.",
+        "The directly relevant source provides focused evidence.",
+        "An instruction does not remove unrelated text from the request.",
+        "Model memory may be stale when a current policy document is available."
+      ],
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "prompt-replaces-retrieval",
+        "bigger-llm-fixes-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d2.q9",
@@ -865,16 +1083,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Which question needs lookup that a frozen model cannot answer well?",
+      "prompt": "A refund query needs evidence. Which result is most relevant?",
       "choices": [
-        "What is 2+2?",
-        "What did our policy say last Tuesday?",
-        "Write me a haiku",
-        "Name a primary color"
+        "The full handbook plus every support ticket.",
+        "The current returns-policy passage on refund eligibility.",
+        "An old model-generated explanation of return rules.",
+        "A prompt instruction listing likely eligibility conditions."
       ],
       "answerIndex": 1,
-      "explanation": "Private or changing facts need lookup. Static skills do not.",
-      "xpBase": 18
+      "explanation": "The current policy passage directly addresses refund eligibility.",
+      "xpBase": 18,
+      "rationales": [
+        "The full handbook and tickets add unrelated material.",
+        "The current returns passage answers the eligibility question.",
+        "A prior generated answer is not an authoritative source.",
+        "An instruction does not establish the underlying policy."
+      ],
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "retrain-for-fresh-facts",
+        "prompt-replaces-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d2.q10",
@@ -882,16 +1112,28 @@
       "depth": 2,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Lookup returns five pages; only the second matters. Best behavior?",
+      "prompt": "Search returns five results; only the second directly answers. What should be passed to generation?",
       "choices": [
-        "Feed all five and hope",
-        "Keep the useful page and drop the rest",
-        "Delete the useful page as noise",
-        "Ask another question"
+        "All five so generation can compare how each policy is phrased.",
+        "The relevant passage, leaving unrelated results out.",
+        "All five, with a prompt asking generation to prefer the second result.",
+        "No passage, relying on the model’s general return-policy knowledge."
       ],
       "answerIndex": 1,
-      "explanation": "Hand over the few pages that matter. Extra pages muddy the write.",
-      "xpBase": 18
+      "explanation": "Pass the relevant passage and omit unrelated results.",
+      "xpBase": 18,
+      "rationales": [
+        "The four unrelated passages add noise without improving this answer.",
+        "The passage that answers the query provides focused evidence.",
+        "The prompt leaves the four unrelated passages in the model input.",
+        "Training may not contain this current return-policy detail."
+      ],
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "prompt-replaces-retrieval",
+        "bigger-llm-fixes-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d2.q11",
@@ -899,18 +1141,18 @@
       "depth": 2,
       "kind": "quiz",
       "format": "cloze",
-      "prompt": "Complete the field rule of thumb.",
-      "template": "Needed fact missing from the pages? ___ broke. Fluent claim absent from the pages? ___ broke.",
+      "prompt": "Complete the source selection rule.",
+      "template": "For one query, pass ___ rather than ___.",
       "options": [
-        "retrieval",
-        "generation",
-        "memory"
+        "the relevant passages",
+        "the entire document collection",
+        "the model’s learned knowledge"
       ],
       "answers": [
         0,
         1
       ],
-      "explanation": "A miss is a lookup failure. A made-up claim is a writing failure.",
+      "explanation": "Relevant passages keep evidence focused on the query.",
       "tags": [
         "retrieval"
       ],
@@ -923,16 +1165,13 @@
       "kind": "quiz",
       "format": "stages",
       "steps": [
-        "Look up matching pages",
-        "Write from those pages",
-        "Name the sources",
-        "Check the answer"
+        "Read the user’s query",
+        "Retrieve relevant source documents",
+        "Pass selected evidence to generation",
+        "Generate from supplied evidence"
       ],
-      "prompt": "The index already exists. Order the steps a live question still has to take.",
-      "explanation": "The index is ready. Look up, write, name the source, then check the answer.",
-      "tags": [
-        "ingestion"
-      ],
+      "prompt": "Order the request path after source documents are available.",
+      "explanation": "Read the query first, then retrieve relevant evidence for generation.",
       "xpBase": 18
     },
     {
@@ -940,250 +1179,273 @@
       "worldId": "rag-basics",
       "depth": 3,
       "kind": "scenario",
-      "prompt": "The right page never reached the writer. Which job broke?",
-      "situation": "Users ask about financial aid and get fluent answers that never mention aid. The aid page exists, but lookup never returned it.",
-      "evidence": {
-        "kind": "ranked-matches",
-        "inputLabel": "Question",
-        "inputText": "How do I apply for financial aid?"
-      },
-      "options": [
-        {
-          "label": "Fix lookup so the aid page makes the cut",
-          "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.15,
-            "latencyMs": -1800,
-            "costUsdPer1k": -2.5
-          },
-          "best": true,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Returned",
-                "text": "Aid: apply by March 1."
-              }
-            ],
-            "consequence": "Lookup returns the aid page, so the reply can mention aid."
-          }
-        },
-        {
-          "label": "Tell the writer to sound more confident",
-          "metrics": {
-            "recallAtK": 0.1,
-            "faithfulness": -0.1,
-            "latencyMs": 2200,
-            "costUsdPer1k": 4
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Returned",
-                "text": "Dining hours. The aid page is absent."
-              },
-              {
-                "label": "Reply",
-                "text": "Aid is automatic for every student."
-              }
-            ],
-            "consequence": "The writer sounds sure. The aid page still never arrived."
-          }
-        },
-        {
-          "label": "Delete the writer and answer from memory",
-          "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": -0.2,
-            "latencyMs": -400,
-            "costUsdPer1k": -1
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Returned",
-                "text": "The aid page is absent."
-              },
-              {
-                "label": "Reply",
-                "text": "Aid is automatic for every student."
-              }
-            ],
-            "consequence": "Memory replaces lookup."
-          }
-        }
-      ],
-      "explanation": "If the needed page never arrived, recall@k failed. Fix lookup, not the prose.",
-      "xpBase": 40
-    },
-    {
-      "id": "rag-basics.d3.s2",
-      "worldId": "rag-basics",
-      "depth": 3,
-      "kind": "scenario",
-      "prompt": "The right pages arrived; the answer still invents a clause.",
-      "situation": "The policy page is in the prompt. The bot still adds a “free for a year” line the page never said.",
-      "evidence": {
-        "kind": "source-answer",
-        "inputLabel": "Page in the prompt",
-        "inputText": "Returns: 30 days. No fee."
-      },
-      "options": [
-        {
-          "label": "Tighten the write: stay inside the pages or say you do not know",
-          "metrics": {
-            "recallAtK": 0.28,
-            "faithfulness": 0.15,
-            "latencyMs": 100,
-            "costUsdPer1k": 0.2
-          },
-          "best": true,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Reply",
-                "text": "Returns are 30 days. No fee."
-              }
-            ],
-            "consequence": "The reply stays inside the page."
-          }
-        },
-        {
-          "label": "Fetch twenty more unrelated pages",
-          "metrics": {
-            "recallAtK": 0,
-            "faithfulness": -0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Page",
-                "text": "Returns: 30 days. No fee."
-              },
-              {
-                "label": "Reply",
-                "text": "Returns are 30 days, and free for a year."
-              }
-            ],
-            "consequence": "The reply still adds a clause the page never said."
-          }
-        },
-        {
-          "label": "Remove the policy page from the index",
-          "metrics": {
-            "recallAtK": -0.15,
-            "faithfulness": 0,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
-          },
-          "best": false,
-          "evidence": {
-            "lines": [
-              {
-                "label": "Page",
-                "text": "The policy page is not in the index."
-              },
-              {
-                "label": "Reply",
-                "text": "Free returns for a year."
-              }
-            ],
-            "consequence": "The invented window remains."
-          }
-        }
-      ],
-      "explanation": "Pages present, invented claim: faithfulness failed. That is a writing job.",
-      "xpBase": 40
-    },
-    {
-      "id": "rag-basics.d3.s3",
-      "worldId": "rag-basics",
-      "depth": 3,
-      "kind": "scenario",
-      "prompt": "Course times changed overnight. What do you update?",
-      "situation": "Two seminar slots swapped. The catalog assistant uses a frozen model and an index built last month. Leadership wants a fix today.",
+      "prompt": "The relevant policy source never appears in the retrieved results.",
+      "situation": "Customers ask about financial aid and receive fluent answers that omit it. The aid policy exists in the source collection but does not reach the model.",
       "evidence": {
         "kind": "source-answer",
         "inputLabel": "Question",
-        "inputText": "When is seminar B?"
+        "inputText": "Which aid programs are available?"
       },
       "options": [
         {
-          "label": "Refresh the catalog pages in the index; leave the weights alone",
+          "label": "Improve retrieval so the aid policy reaches the model.",
           "metrics": {
-            "recallAtK": 0.22,
-            "faithfulness": 0.18,
-            "latencyMs": 120,
+            "recallAtK": 0.15,
+            "faithfulness": 0.15,
+            "latencyMs": 200,
             "costUsdPer1k": 0.3
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Seminar B: Tuesday 10:00. Swapped overnight."
+                "label": "Source",
+                "text": "Retrieved aid policy: emergency grants and work-study are available."
               },
               {
-                "label": "Reply",
-                "text": "Tuesday at 10:00."
+                "label": "Answer",
+                "text": "The answer names emergency grants and work-study from the policy."
               }
             ],
-            "consequence": "The index has the new slot. The weights stay as they were."
-          }
+            "consequence": "Improved retrieval returns the policy, giving generation evidence for the answer."
+          },
+          "why": "The retrieved aid policy now supports the programs named in the answer."
         },
         {
-          "label": "Retrain the base model on the new schedule",
+          "label": "Replace the generator with a larger model and keep retrieval unchanged.",
           "metrics": {
-            "recallAtK": 0.08,
-            "faithfulness": 0.1,
-            "latencyMs": 5000,
-            "costUsdPer1k": 12
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 600,
+            "costUsdPer1k": 1
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Seminar B: Monday 9:00. Last month."
+                "label": "Source",
+                "text": "The aid policy remains absent from the retrieved results."
               },
               {
-                "label": "Reply",
-                "text": "Monday at 9:00, after a long retrain."
+                "label": "Answer",
+                "text": "The larger model still cannot name the organization’s aid programs."
               }
             ],
-            "consequence": "The weights change. Today’s catalog page is still old."
-          }
+            "consequence": "A larger generator adds processing cost but cannot inspect the missing policy."
+          },
+          "why": "A larger model cannot use source text that retrieval did not return.",
+          "misconception": "bigger-llm-fixes-retrieval"
         },
         {
-          "label": "Add a banner warning that times may be wrong",
+          "label": "Tell generation to mention aid even when no policy text arrives.",
           "metrics": {
-            "recallAtK": -0.05,
-            "faithfulness": -0.1,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": 0,
+            "faithfulness": -0.15,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Seminar B: Monday 9:00. Last month."
+                "label": "Source",
+                "text": "Aid policy exists but is absent from results."
               },
               {
-                "label": "Reply",
-                "text": "Times may be wrong. Seminar B is Monday at 9:00."
+                "label": "Answer",
+                "text": "The answer invents an aid program."
               }
             ],
-            "consequence": "The warning still quotes last month’s slot."
-          }
+            "consequence": "A prompt cannot recover details from an absent source."
+          },
+          "why": "A prompt cannot recover details from an absent source.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "Knowledge updates belong in the index, not the weights: minutes instead of weeks.",
-      "xpBase": 40
+      "explanation": "A missing source is a retrieval failure, so improve which evidence arrives.",
+      "xpBase": 26
+    },
+    {
+      "id": "rag-basics.d3.s2",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "The retrieved policy is present, but the answer adds an unsupported clause.",
+      "situation": "The return policy is included in the supplied source text. The assistant correctly states the 30-day period, then adds a free replacement term that the source never mentions.",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Page in the prompt",
+        "inputText": "What is the return period and remedy?"
+      },
+      "options": [
+        {
+          "label": "Require claims to stay within the policy or state what is missing.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0.15,
+            "latencyMs": 60,
+            "costUsdPer1k": 0.1
+          },
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "Policy: 30-day returns; no free replacement term is stated."
+              },
+              {
+                "label": "Answer",
+                "text": "The answer gives the 30-day rule and says replacement terms are unspecified."
+              }
+            ],
+            "consequence": "The revised answer uses the policy and identifies the missing remedy."
+          },
+          "why": "Generation now stays within the policy and states what it leaves unspecified."
+        },
+        {
+          "label": "Retrieve twenty more unrelated documents to support the extra clause.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 900,
+            "costUsdPer1k": 2
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "The policy is present; extra documents concern other topics."
+              },
+              {
+                "label": "Answer",
+                "text": "The answer still adds an unsupported replacement term."
+              }
+            ],
+            "consequence": "Additional unrelated text does not establish this policy claim."
+          },
+          "why": "Additional unrelated text does not establish this policy claim.",
+          "misconception": "topk-fixes-faithfulness"
+        },
+        {
+          "label": "Remove the returns policy from the source collection.",
+          "metrics": {
+            "recallAtK": -0.15,
+            "faithfulness": -0.1,
+            "latencyMs": -50,
+            "costUsdPer1k": -0.1
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "The returns policy has been removed from available source documents."
+              },
+              {
+                "label": "Answer",
+                "text": "The 30-day period now has no policy text to support it."
+              }
+            ],
+            "consequence": "Removing the relevant policy removes the answer’s only source evidence."
+          },
+          "why": "Removing the relevant document makes supported answers harder to produce.",
+          "misconception": "more-context-better"
+        }
+      ],
+      "explanation": "When evidence arrives but a claim exceeds it, improve answer support.",
+      "xpBase": 26
+    },
+    {
+      "id": "rag-basics.d3.s3",
+      "worldId": "rag-basics",
+      "depth": 3,
+      "kind": "scenario",
+      "prompt": "Retrieval and answer support fail on different customer queries.",
+      "situation": "In a ten-query review, four answers lack the required source passage. On the other six, the passage arrives and the assistant stays within its terms.",
+      "evidence": {
+        "kind": "source-answer",
+        "inputLabel": "Question",
+        "inputText": "Which part should the team investigate first?"
+      },
+      "options": [
+        {
+          "label": "Improve retrieval for the four queries whose source is missing.",
+          "metrics": {
+            "recallAtK": 0.22,
+            "faithfulness": 0.18,
+            "latencyMs": 250,
+            "costUsdPer1k": 0.5
+          },
+          "best": true,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "Updated retrieval returns the required policy sources for all four queries."
+              },
+              {
+                "label": "Answer",
+                "text": "Each revised answer states the details supported by its retrieved policy."
+              }
+            ],
+            "consequence": "The retrieval change brings missing policy evidence into those requests."
+          },
+          "why": "Returning the missing policies lets generation answer from relevant source evidence."
+        },
+        {
+          "label": "Rewrite all answers to sound more cautious.",
+          "metrics": {
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "Four required policy sources remain absent from the results."
+              },
+              {
+                "label": "Answer",
+                "text": "The four replies use cautious wording but still omit policy details."
+              }
+            ],
+            "consequence": "Cautious phrasing leaves the missing policy facts unavailable to generation."
+          },
+          "why": "Changing answer tone does not retrieve the four missing policy sources.",
+          "misconception": "prompt-replaces-retrieval"
+        },
+        {
+          "label": "Raise top-k to stop every answer from adding unsupported claims.",
+          "metrics": {
+            "recallAtK": 0.05,
+            "faithfulness": -0.05,
+            "latencyMs": 350,
+            "costUsdPer1k": 0.8
+          },
+          "best": false,
+          "evidence": {
+            "lines": [
+              {
+                "label": "Source",
+                "text": "Six supported sources remain; four misses gain two unrelated results."
+              },
+              {
+                "label": "Answer",
+                "text": "Supported replies remain grounded, while the four missing details stay unavailable."
+              }
+            ],
+            "consequence": "More candidates can add input without controlling how claims follow sources."
+          },
+          "why": "A higher result count cannot ensure claims stay within retrieved evidence.",
+          "misconception": "topk-fixes-faithfulness"
+        }
+      ],
+      "explanation": "The missing evidence points to retrieval as the first repair target.",
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q1",
@@ -1193,14 +1455,26 @@
       "format": "mcq",
       "prompt": "Recall@k answers which question?",
       "choices": [
-        "Does the answer sound confident?",
-        "How long did the server stay up?",
-        "Did the needed page make the cut?",
-        "How long must the final answer be?"
+        "Did the model assign high confidence to the generated answer?",
+        "How many retrieved passages reached generation for this request?",
+        "Did a relevant source appear in the first k results?",
+        "Did the answer’s factual claims stay supported by supplied sources?"
       ],
       "answerIndex": 2,
-      "explanation": "Recall@k scores lookup coverage: did the needed page survive into the kept set.",
-      "xpBase": 24
+      "explanation": "Recall@k measures whether relevant sources appear in top k.",
+      "xpBase": 26,
+      "rationales": [
+        "Confidence does not measure whether retrieval found relevant sources.",
+        "Input volume does not show whether a relevant source was included.",
+        "Recall@k checks whether relevant sources appear among the first k results.",
+        "That measures answer support rather than retrieval coverage."
+      ],
+      "misconceptions": [
+        "plausibility-is-support",
+        "more-context-better",
+        null,
+        "recall-faithfulness-confused"
+      ]
     },
     {
       "id": "rag-basics.d3.q2",
@@ -1210,14 +1484,26 @@
       "format": "mcq",
       "prompt": "Faithfulness measures whether…",
       "choices": [
-        "The interface looks modern",
-        "The server stayed online",
-        "Users enjoyed the tone",
-        "Written claims hold up given the pages"
+        "The model sounds certain about its answer.",
+        "The answer shares many words with the source.",
+        "Retrieval returned a large result set.",
+        "Generated claims are supported by retrieved source text."
       ],
       "answerIndex": 3,
-      "explanation": "Faithfulness audits the write against the pages. It can sink with perfect lookup.",
-      "xpBase": 24
+      "explanation": "Faithfulness evaluates support for claims in the response.",
+      "xpBase": 26,
+      "rationales": [
+        "Confidence does not establish claim support from retrieved text.",
+        "Word overlap is not the same as claim-level support.",
+        "More results do not guarantee that claims follow evidence.",
+        "Faithfulness checks whether claims follow the retrieved source text."
+      ],
+      "misconceptions": [
+        "plausibility-is-support",
+        "faithfulness-is-word-overlap",
+        "topk-fixes-faithfulness",
+        null
+      ]
     },
     {
       "id": "rag-basics.d3.q3",
@@ -1225,16 +1511,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why track the two scores separately?",
+      "prompt": "Why track retrieval recall and faithfulness separately?",
       "choices": [
-        "They fail independently and need different fixes",
-        "Separate scores remove all wait time",
-        "Models prefer two dashboards",
-        "It makes answers shorter"
+        "Each failure needs a different repair.",
+        "Increasing top k resolves both types of failure.",
+        "A confident answer can replace measuring retrieval and support.",
+        "A stronger model can infer facts when retrieval misses them."
       ],
       "answerIndex": 0,
-      "explanation": "A miss and a made-up claim need opposite repairs. A blend hides both.",
-      "xpBase": 24
+      "explanation": "Separate measures identify which part needs a different repair.",
+      "xpBase": 26,
+      "rationales": [
+        "Retrieval misses and unsupported claims occur at different stages.",
+        "More results do not ensure claims follow retrieved evidence.",
+        "Confidence cannot replace measuring retrieval and claim support.",
+        "A larger model cannot use a source it never receives."
+      ],
+      "misconceptions": [
+        null,
+        "topk-fixes-faithfulness",
+        "plausibility-is-support",
+        "bigger-llm-fixes-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d3.q4",
@@ -1242,16 +1540,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Gold fact missing from the pages means which job broke?",
+      "prompt": "The required source is absent from the retrieved results. Which job failed?",
       "choices": [
-        "The writer’s tone",
-        "Lookup — the page never arrived",
-        "The citation font",
-        "Answer-length tuning"
+        "Generation, because a larger model may recall the missing policy.",
+        "Retrieval coverage, because the source never arrived.",
+        "Generation, because a stricter instruction can make the model infer current policy.",
+        "Generation, because training examples can substitute for this query’s source."
       ],
       "answerIndex": 1,
-      "explanation": "If the fact never entered the pages, lookup missed. No rewrite recovers a missing page.",
-      "xpBase": 24
+      "explanation": "Missing retrieved evidence indicates a retrieval coverage failure.",
+      "xpBase": 26,
+      "rationales": [
+        "A larger generator cannot inspect the source it never receives.",
+        "The required source never reached the model through retrieval.",
+        "Instructions cannot supply facts that are absent from the request.",
+        "Training knowledge does not repair retrieval’s missing source for this query."
+      ],
+      "misconceptions": [
+        "bigger-llm-fixes-retrieval",
+        null,
+        "prompt-replaces-retrieval",
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "rag-basics.d3.q5",
@@ -1259,19 +1569,31 @@
       "depth": 3,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO findings that point at a made-up write.",
+      "prompt": "Pick TWO findings that show unsupported generation after retrieval succeeds.",
       "choices": [
-        "The needed page is in the prompt",
-        "Grade answer quality against rubrics",
-        "A fluent extra clause the pages never said",
-        "Write the user-facing response"
+        "The needed source is present in the supplied source text.",
+        "The answer repeats source wording without checking whether each claim is supported.",
+        "The answer adds a factual claim absent from that source.",
+        "Increasing top k is expected to prevent unsupported claims."
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Page present plus an invented clause is a faithfulness miss, not a lookup miss.",
-      "xpBase": 26
+      "explanation": "Source presence with an unsupported claim indicates a faithfulness failure.",
+      "xpBase": 26,
+      "rationales": [
+        "The relevant source arrived, so retrieval succeeded for this case.",
+        "Repeating words from a source does not verify every factual claim.",
+        "The generated claim exceeds what the source supports.",
+        "More retrieved results do not guarantee faithful claims."
+      ],
+      "misconceptions": [
+        null,
+        "faithfulness-is-word-overlap",
+        null,
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "rag-basics.d3.q6",
@@ -1279,13 +1601,13 @@
       "depth": 3,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Arrange the diagnose-then-fix loop.",
+      "prompt": "Order the checks used to distinguish a retrieval miss from an unsupported answer.",
       "steps": [
-        "Name which score moved",
-        "Read the failure",
-        "Fix that job only",
-        "Recheck both scores",
-        "Ship the change"
+        "Check whether answer claims follow the supplied source text",
+        "Check whether the needed source reached retrieval results",
+        "Name the failure as missing evidence or unsupported claims",
+        "Improve search or answer grounding for that failure",
+        "Remeasure retrieval coverage and answer support"
       ],
       "correctOrder": [
         1,
@@ -1294,8 +1616,8 @@
         3,
         4
       ],
-      "explanation": "Read the failure, name the score, fix that job, recheck both, then ship.",
-      "xpBase": 28
+      "explanation": "Check source arrival and claim support before choosing which step to improve.",
+      "xpBase": 26
     },
     {
       "id": "rag-basics.d3.q7",
@@ -1303,26 +1625,22 @@
       "depth": 3,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each symptom to the job that owns it.",
+      "prompt": "Match each observed symptom to the score that measures it.",
       "pairs": [
         {
-          "left": "Needed page never arrived",
-          "right": "Lookup / recall@k"
+          "left": "Relevant source missing from top k",
+          "right": "Recall@k"
         },
         {
-          "left": "Fluent claim absent from pages",
-          "right": "Write / faithfulness"
+          "left": "Answer claim unsupported by source text",
+          "right": "Faithfulness"
         },
         {
-          "left": "Answer uses last month’s price",
-          "right": "Stale index"
-        },
-        {
-          "left": "Claim plus a checkable page",
-          "right": "Grounded write"
+          "left": "Relevant sources arrive and claims follow them",
+          "right": "Both scores are high"
         }
       ],
-      "explanation": "Pair the symptom with the single job responsible for it.",
+      "explanation": "Recall measures retrieval coverage; faithfulness measures claim support.",
       "xpBase": 26
     },
     {
@@ -1331,16 +1649,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A fluent extra sentence the pages never said is…",
+      "prompt": "A fluent extra claim is absent from the retrieved source. This is…",
       "choices": [
-        "A faithfulness failure",
-        "Proof lookup is healthy",
-        "A reason to delete the index",
-        "A speed win"
+        "A faithfulness failure in generation.",
+        "Evidence that retrieval recall is low.",
+        "A reason to increase top k automatically.",
+        "Proof the answer confidence is insufficient."
       ],
       "answerIndex": 0,
-      "explanation": "Invention from pages you already have is a write failure, not a lookup win.",
-      "xpBase": 24
+      "explanation": "The answer contains a claim its evidence does not support.",
+      "xpBase": 26,
+      "rationales": [
+        "An unsupported generated claim is a faithfulness failure.",
+        "The relevant source may have arrived despite the unsupported claim.",
+        "Increasing top k does not ensure claims follow evidence.",
+        "Confidence does not determine whether a claim is supported."
+      ],
+      "misconceptions": [
+        null,
+        "topk-fixes-faithfulness",
+        "topk-fixes-faithfulness",
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "rag-basics.d3.q9",
@@ -1348,16 +1678,28 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The real job of naming the two scores is to…",
+      "prompt": "What is the operational reason to separate Recall@k and Faithfulness?",
       "choices": [
-        "Make dashboards longer",
-        "Tell you which job to fix",
-        "Decorate the chat interface",
-        "Speed up token generation"
+        "They make the dashboard more complete.",
+        "They separate missing evidence from unsupported claims.",
+        "They show whether increasing top-k also fixes unsupported claims.",
+        "They both reward answers for repeating words from a source."
       ],
       "answerIndex": 1,
-      "explanation": "Names exist so you repair the broken job instead of twisting the other knob.",
-      "xpBase": 24
+      "explanation": "The two measures identify different failures and owners.",
+      "xpBase": 26,
+      "rationales": [
+        "A larger dashboard alone does not help diagnose failures.",
+        "One measure targets retrieval; the other targets claim support.",
+        "Raising top-k may add evidence, but it does not ensure claims follow it.",
+        "Copied words do not prove that a source supports every answer claim."
+      ],
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "topk-fixes-faithfulness",
+        "faithfulness-is-word-overlap"
+      ]
     },
     {
       "id": "rag-basics.d3.q10",
@@ -1365,34 +1707,46 @@
       "depth": 3,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Half your documents never show up in results. Fix which job?",
+      "prompt": "Required source passages are missing from results. What should the team investigate?",
       "choices": [
-        "Generation",
-        "Citation formatting",
-        "Lookup / the index",
-        "Answer-length tuning"
+        "Generator style and answer length.",
+        "Changing answer wording without changing retrieval.",
+        "Retrieval coverage for the affected queries.",
+        "Request a longer answer from the generator."
       ],
       "answerIndex": 2,
-      "explanation": "Unfindable text is a lookup gap. No prompt recovers what the index never held.",
-      "xpBase": 24
+      "explanation": "Missing relevant sources point to retrieval coverage.",
+      "xpBase": 26,
+      "rationales": [
+        "Style cannot supply source material that never arrived.",
+        "Rewording does not make missing source material arrive.",
+        "Retrieval coverage measures whether relevant sources arrive.",
+        "A longer answer cannot make missing source material arrive."
+      ],
+      "misconceptions": [
+        "bigger-llm-fixes-retrieval",
+        "prompt-replaces-retrieval",
+        null,
+        "bigger-llm-fixes-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d4.s1",
       "worldId": "rag-basics",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "First token takes 2.5 seconds. Budget allows 800ms.",
-      "situation": "The prompt holds twenty retrieved pages. Prefill chews through them before generation begins. The useful line sits near the top.",
+      "prompt": "First-token latency is 2.5 seconds; the target is 800 milliseconds.",
+      "situation": "The request sends twenty long retrieved passages before generation. A trace shows most pre-generation wait comes from processing this input.",
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Question",
-        "inputText": "What is the return window?"
+        "inputText": "How would you reduce first-token wait?"
       },
       "options": [
         {
-          "label": "Cut from 20 pages to 5, then re-measure the wait",
+          "label": "Keep the five passages most relevant to the query and remeasure.",
           "metrics": {
-            "recallAtK": -0.03,
+            "recallAtK": 0,
             "faithfulness": 0.05,
             "latencyMs": -1400,
             "costUsdPer1k": -3
@@ -1401,22 +1755,23 @@
           "evidence": {
             "lines": [
               {
-                "label": "Pages",
-                "text": "5 pages. The return line is near the top."
+                "label": "Source",
+                "text": "Five relevant passages remain; fifteen unrelated passages are removed."
               },
               {
-                "label": "First token",
-                "text": "Inside the 800ms budget."
+                "label": "Answer",
+                "text": "The policy answer stays supported, and first-token wait falls to 800ms."
               }
             ],
-            "consequence": "Less to read before the first token. The useful line remains."
-          }
+            "consequence": "A focused context tests whether unnecessary input drove the measured wait."
+          },
+          "why": "The relevant evidence stays while shorter input reduces wait and cost."
         },
         {
-          "label": "Swap in a larger flagship model for smarter reading",
+          "label": "Move to a larger model before changing the supplied context.",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.05,
+            "recallAtK": 0,
+            "faithfulness": 0,
             "latencyMs": 600,
             "costUsdPer1k": 5
           },
@@ -1424,62 +1779,66 @@
           "evidence": {
             "lines": [
               {
-                "label": "Pages",
-                "text": "20 pages still in the prompt."
+                "label": "Source",
+                "text": "Twenty long passages remain in the request."
               },
               {
-                "label": "First token",
-                "text": "Later than 2.5 seconds."
+                "label": "Answer",
+                "text": "The first-token target is still missed."
               }
             ],
-            "consequence": "A larger model reads the same stuffed prompt more slowly."
-          }
+            "consequence": "A larger model may increase processing time and leaves the long input intact."
+          },
+          "why": "A larger model may increase processing time and leaves the long input intact.",
+          "misconception": "hybrid-parallel-is-free"
         },
         {
-          "label": "Precompute cached answers for every likely question",
+          "label": "Keep all twenty passages to give the answer more context.",
           "metrics": {
             "recallAtK": 0,
-            "faithfulness": -0.15,
-            "latencyMs": -2000,
-            "costUsdPer1k": 2
+            "faithfulness": 0,
+            "latencyMs": 0,
+            "costUsdPer1k": 0
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Reply",
-                "text": "A stored answer from last month."
+                "label": "Source",
+                "text": "The measured request contains twenty long passages."
               },
               {
-                "label": "First token",
-                "text": "Fast, and wrong after the policy change."
+                "label": "Answer",
+                "text": "The twenty passages remain in the request."
               }
             ],
-            "consequence": "The cached reply skips the wait and skips the current page."
-          }
+            "consequence": "Keeping every passage preserves the input-processing delay and adds cost."
+          },
+          "why": "Keeping every passage preserves input delay and adds cost.",
+          "misconception": "more-context-better"
         }
       ],
-      "explanation": "Prefill over stuffed pages dominates first-token wait. Retrieve less, retrieve better.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that trims pages, not the louder model.",
-      "hint2": "Narrow it: prefill over stuffed pages dominates first-token wait. Retrieve less, retrieve better.",
-      "reveal": "Cut the pile. Twenty pages in the prompt make the first token late and the bill larger.",
-      "xpBase": 46
+      "explanation": "Trim the supplied context, then measure first-token latency again.",
+      "hint1": "Compare the query with the supplied passages. Which ones answer it?",
+      "hint2": "The trace attributes most pre-generation delay to the long input.",
+      "reveal": "Trim unrelated passages, retain evidence, and remeasure first-token latency.",
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.s2",
       "worldId": "rag-basics",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "Eval says recall@k is 0.92 but faithfulness is only 0.55.",
-      "situation": "The right pages usually reach the prompt, yet the writer keeps adding fluent claims the pages never support. Which job do you invest in?",
+      "prompt": "Retrieval recall is 0.92, but faithfulness is only 0.55.",
+      "situation": "The needed policy passages usually arrive. The assistant still adds fluent claims that those passages do not support.",
       "evidence": {
-        "kind": "source-answer",
+        "kind": "tradeoff",
         "inputLabel": "Pages in the prompt",
-        "inputText": "Returns: 30 days. The page states no fee."
+        "inputText": "Which quality should the team address?"
       },
       "options": [
         {
-          "label": "Tighten the write: stay inside the pages, require citations",
+          "label": "Constrain claims to retrieved evidence and cite supporting passages.",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": 0.25,
@@ -1490,17 +1849,22 @@
           "evidence": {
             "lines": [
               {
-                "label": "Reply",
-                "text": "Returns are 30 days. [Returns page]"
+                "label": "Source",
+                "text": "The policy is present; the answer adds an absent clause."
+              },
+              {
+                "label": "Answer",
+                "text": "The changed answer cites the supported policy terms."
               }
             ],
-            "consequence": "The reply adds nothing the page did not say."
-          }
+            "consequence": "The passages arrive, so the failure is whether claims follow them."
+          },
+          "why": "The passages arrive, so the failure is whether claims follow them."
         },
         {
-          "label": "Double the page pile so even more evidence arrives",
+          "label": "Increase the number of retrieved passages to prevent unsupported claims.",
           "metrics": {
-            "recallAtK": 0.02,
+            "recallAtK": 0,
             "faithfulness": -0.1,
             "latencyMs": 900,
             "costUsdPer1k": 4
@@ -1509,127 +1873,144 @@
           "evidence": {
             "lines": [
               {
-                "label": "Pages",
-                "text": "Twenty more unrelated pages, plus the return page."
+                "label": "Source",
+                "text": "The requested policy already reaches the model in most cases."
               },
               {
-                "label": "Reply",
-                "text": "Returns are 30 days, plus free for a year."
+                "label": "Answer",
+                "text": "The answer still adds an unsupported clause despite extra passages."
               }
             ],
-            "consequence": "The extra clause is still unsupported."
-          }
+            "consequence": "More context does not guarantee claims will stay supported."
+          },
+          "why": "More context does not guarantee claims will stay supported.",
+          "misconception": "topk-fixes-faithfulness"
         },
         {
-          "label": "Replace the embedding model immediately",
+          "label": "Switch to a larger language model and assume it will follow the policy.",
           "metrics": {
-            "recallAtK": 0.01,
+            "recallAtK": 0,
             "faithfulness": 0,
-            "latencyMs": 0,
+            "latencyMs": 100,
             "costUsdPer1k": 0.5
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Page",
-                "text": "Returns: 30 days. The page states no fee."
+                "label": "Source",
+                "text": "The needed policy is present in the supplied context."
               },
               {
-                "label": "Reply",
-                "text": "Returns are 30 days, plus free for a year."
+                "label": "Answer",
+                "text": "The unsupported clause remains in the answer."
               }
             ],
-            "consequence": "The invented clause remains."
-          }
+            "consequence": "A different model can still add claims absent from the supplied policy."
+          },
+          "why": "More model capacity does not verify that its claims follow the supplied policy.",
+          "misconception": "plausibility-is-support"
         }
       ],
-      "explanation": "High recall with low faithfulness attributes the failure to the write, not lookup.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that fixes grounding, not a bigger pile.",
-      "hint2": "Narrow it: high recall with low faithfulness attributes the failure to the write, not lookup.",
-      "reveal": "High recall with low faithfulness is a write job. Cite or stop; do not stuff more pages.",
-      "xpBase": 46
+      "explanation": "High retrieval coverage with unsupported claims points to generation support.",
+      "hint1": "The needed policy usually arrives. Does the answer stay within its terms?",
+      "hint2": "High retrieval recall with low faithfulness isolates unsupported generation claims.",
+      "reveal": "The source arrives, but the answer adds a claim it does not support.",
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.s3",
       "worldId": "rag-basics",
       "depth": 4,
       "kind": "scenario",
-      "prompt": "The useful line is buried under nineteen extra pages.",
-      "situation": "Lookup found the right page in the first few hits, then padded the prompt with the rest. Answers got slower, costlier, and less faithful.",
+      "prompt": "The relevant passage is buried under nineteen unrelated passages.",
+      "situation": "Retrieval returns the needed policy near the top, then adds nineteen unrelated passages. Responses take longer and include claims absent from the policy.",
       "evidence": {
-        "kind": "ranked-matches",
+        "kind": "tradeoff",
         "inputLabel": "Question",
-        "inputText": "What is the return window?"
+        "inputText": "What is the best first adjustment?"
       },
       "options": [
         {
-          "label": "Keep the top ranked pages and drop the rest",
+          "label": "Keep the relevant ranked passages and remove unrelated results.",
           "metrics": {
-            "recallAtK": 0.25,
+            "recallAtK": 0,
             "faithfulness": 0.1,
-            "latencyMs": 60,
-            "costUsdPer1k": 0.3
+            "latencyMs": -700,
+            "costUsdPer1k": -1.4
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Kept",
-                "text": "1. Returns: 30 days."
+                "label": "Source",
+                "text": "Only the relevant policy passages remain in the request."
               },
               {
-                "label": "Dropped",
-                "text": "The other nineteen pages."
+                "label": "Answer",
+                "text": "The answer states the policy without the unsupported extra claim."
               }
             ],
-            "consequence": "The useful page stays. The extra pages stop padding the prompt."
-          }
+            "consequence": "Focused context keeps needed evidence while reducing input wait and cost."
+          },
+          "why": "Removing unrelated passages reduces input while preserving the needed policy evidence."
         },
         {
-          "label": "Purge the useful page from the index as noise",
+          "label": "Raise k and add more passages without removing the unrelated ones.",
           "metrics": {
-            "recallAtK": -0.2,
+            "recallAtK": 0,
             "faithfulness": 0,
-            "latencyMs": -50,
-            "costUsdPer1k": 0
+            "latencyMs": 250,
+            "costUsdPer1k": 0.5
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Kept",
-                "text": "Travel, dress code, and other pages."
+                "label": "Source",
+                "text": "Additional passages join the twenty already in the request."
+              },
+              {
+                "label": "Answer",
+                "text": "The answer still sees unrelated material and adds an unsupported claim."
               }
             ],
-            "consequence": "The return page is gone, so the reply cannot cite it."
-          }
+            "consequence": "More passages increase input size without fixing the unsupported claim."
+          },
+          "why": "Raising k does not remove irrelevant context or verify answer claims.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Require users to describe the topic in flowing prose",
+          "label": "Add an instruction to disregard unrelated text while keeping all passages.",
           "metrics": {
-            "recallAtK": -0.1,
-            "faithfulness": -0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "recallAtK": 0,
+            "faithfulness": 0,
+            "latencyMs": 50,
+            "costUsdPer1k": 0.05
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Kept",
-                "text": "The same twenty pages. The question is longer."
+                "label": "Source",
+                "text": "The request still contains twenty passages plus a focus instruction."
+              },
+              {
+                "label": "Answer",
+                "text": "The answer still receives unrelated passages and adds an unsupported claim."
               }
             ],
-            "consequence": "A longer question does not drop the nineteen extra pages."
-          }
+            "consequence": "An instruction may guide attention but leaves all passages in the request."
+          },
+          "why": "The instruction does not remove the unrelated text or its input processing cost.",
+          "misconception": "prompt-replaces-retrieval"
         }
       ],
-      "explanation": "Rank, then trim. Extra pages cost wait and tokens and invite invented extras.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that ranks and trims, not the louder pile.",
-      "hint2": "Narrow it: rank, then trim. Extra pages cost wait and tokens and invite invented extras.",
-      "reveal": "Keep the top ranked pages. Stuffing the rest hurts speed, cost, and faithfulness.",
-      "xpBase": 46
+      "explanation": "Trim unrelated context while retaining the relevant policy evidence.",
+      "hint1": "The needed policy is near the top. Which supplied passages can leave?",
+      "hint2": "Remove unrelated results while preserving the policy evidence, then measure again.",
+      "reveal": "Keep relevant results and drop unrelated passages to reduce wait and input cost.",
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q1",
@@ -1637,19 +2018,31 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Typical lookup time in a modest stack is roughly…",
+      "prompt": "Which measurement captures first-token latency?",
       "choices": [
-        "50–150ms per query",
-        "5–10 minutes per query",
-        "Under one microsecond",
-        "One training epoch"
+        "Elapsed time from request start to first generated token.",
+        "Total time until the complete response finishes.",
+        "Time spent only by the retrieval service.",
+        "Tokens generated per second after the first token."
       ],
       "answerIndex": 0,
-      "explanation": "Embedding the question plus an index lookup lands in tens-to-low-hundreds of milliseconds.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: embedding the question plus an index lookup lands in tens-to-low-hundreds of milliseconds.",
-      "reveal": "Embedding the question plus an index lookup lands in tens-to-low-hundreds of milliseconds.",
-      "xpBase": 30
+      "explanation": "First-token latency ends when the first output token arrives.",
+      "hint1": "Stop the measurement when the first output token arrives.",
+      "hint2": "Measure milliseconds from request start to the first generated token.",
+      "reveal": "First-token latency measures the request wait until output begins.",
+      "xpBase": 36,
+      "rationales": [
+        "This measures the wait from request start to first output.",
+        "This measures full-response latency rather than first-token latency.",
+        "Retrieval time is only one part of request latency.",
+        "Generation speed after first output is a different measurement."
+      ],
+      "misconceptions": [
+        null,
+        "hybrid-parallel-is-free",
+        "hybrid-parallel-is-free",
+        "hybrid-parallel-is-free"
+      ]
     },
     {
       "id": "rag-basics.d4.q2",
@@ -1657,19 +2050,31 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "First-token wait in a stuffed pipeline is dominated by…",
+      "prompt": "A trace attributes most first-token wait to processing long input context. What should you test first?",
       "choices": [
-        "The citation-rendering step",
-        "Reading a long pile of retrieved pages",
-        "Database connection setup",
-        "User typing speed"
+        "Increase context size to provide more evidence.",
+        "Trim unrelated passages while retaining relevant evidence.",
+        "Add a prompt instruction to shorten input processing.",
+        "Use a larger model to recover missing retrieval results."
       ],
       "answerIndex": 1,
-      "explanation": "Of the wait before the first token, most goes to reading thousands of stuffed tokens.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: most of the wait before the first token is reading a long retrieved pile.",
-      "reveal": "Most of the wait before the first token is reading a long retrieved pile. Trim it.",
-      "xpBase": 30
+      "explanation": "Trimming irrelevant context tests the measured source of delay.",
+      "hint1": "Use the trace to find where most pre-generation wait accumulates.",
+      "hint2": "The long input must be processed before the first token can arrive.",
+      "reveal": "The trace points to long-context processing as the first-token bottleneck.",
+      "xpBase": 36,
+      "rationales": [
+        "More context can increase processing time and input charges.",
+        "Removing unrelated passages tests the measured input-processing delay.",
+        "A prompt instruction does not shorten processing of supplied text.",
+        "A larger model does not remove the long input or recover retrieval misses."
+      ],
+      "misconceptions": [
+        "more-context-better",
+        null,
+        "prompt-replaces-retrieval",
+        "bigger-llm-fixes-retrieval"
+      ]
     },
     {
       "id": "rag-basics.d4.q3",
@@ -1677,19 +2082,31 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Recall@k answers which question?",
+      "prompt": "What should a factual citation point to?",
       "choices": [
-        "Does the answer sound confident?",
-        "Did the needed page make the kept-set cut?",
-        "Is server uptime above 99%?",
-        "What does a token cost?"
+        "The model’s most confident generated wording.",
+        "The source passage that supports the stated claim.",
+        "A nearby result with similar subject matter.",
+        "Any retrieved document included in the request."
       ],
       "answerIndex": 1,
-      "explanation": "Recall@k scores lookup coverage: how often the needed page survives into the kept set.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: recall@k scores how often the needed page survives into the kept set.",
-      "reveal": "Recall@k scores lookup coverage: how often the needed page survives into the kept set.",
-      "xpBase": 30
+      "explanation": "A citation should identify source text that supports the claim.",
+      "hint1": "A citation should lead to the source text behind a claim.",
+      "hint2": "Check that the cited passage supports this specific statement.",
+      "reveal": "Cite the passage that contains evidence for the factual claim.",
+      "xpBase": 36,
+      "rationales": [
+        "Confidence does not provide a verifiable source for the claim.",
+        "The cited passage should contain evidence for the claim.",
+        "Topical similarity alone does not establish support.",
+        "A retrieved document may not support the specific claim."
+      ],
+      "misconceptions": [
+        "plausibility-is-support",
+        null,
+        "citation-proves-support",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "rag-basics.d4.q4",
@@ -1697,19 +2114,31 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Faithfulness measures whether…",
+      "prompt": "A claim has a citation. What additional check is still needed?",
       "choices": [
-        "Wait time stayed under the SLA",
-        "Pages share a uniform size",
-        "Written claims hold up given the pages",
-        "Users enjoy the interface"
+        "Confirm that a citation marker is present.",
+        "Increase the number of cited passages.",
+        "Check that the cited text supports the claim.",
+        "Reword the answer to sound more certain."
       ],
       "answerIndex": 2,
-      "explanation": "Faithfulness audits the write against the pages; it can sink even with perfect lookup.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: faithfulness audits the write against the pages, even when lookup is perfect.",
-      "reveal": "Faithfulness audits the write against the pages; it can sink even with perfect lookup.",
-      "xpBase": 30
+      "explanation": "Verify the cited source actually supports the claim.",
+      "hint1": "A citation marker alone does not validate the answer.",
+      "hint2": "Compare the claim with the text at the cited source.",
+      "reveal": "The cited passage must support the claim, not merely share its topic.",
+      "xpBase": 36,
+      "rationales": [
+        "A marker alone does not establish that the claim is supported.",
+        "More citations can add noise without validating the claim.",
+        "The cited passage must contain support for the stated claim.",
+        "A more confident tone does not verify support in the cited passage."
+      ],
+      "misconceptions": [
+        "citation-proves-support",
+        "more-context-better",
+        null,
+        "plausibility-is-support"
+      ]
     },
     {
       "id": "rag-basics.d4.q5",
@@ -1717,22 +2146,34 @@
       "depth": 4,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO findings that implicate lookup quality.",
+      "prompt": "Pick TWO observations that point to retrieval rather than generation.",
       "choices": [
-        "Needed facts missing from fetched pages",
-        "Answers routinely exceed 100 words",
-        "Swapping writers leaves failures unchanged",
-        "The UI theme clashes with branding"
+        "A required source is absent from the retrieved results.",
+        "The answer adds a plausible policy exception absent from the supplied source.",
+        "Relevant queries repeatedly omit their matching source.",
+        "The answer contradicts its source, and the team expects higher top-k to prevent it."
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Evidence never arriving — and writer swaps not helping — points the blame at lookup.",
-      "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play.",
-      "hint2": "Narrow it: evidence never arriving, and writer swaps not helping, points the blame at lookup.",
-      "reveal": "Evidence never arriving — and writer swaps not helping — points the blame at lookup.",
-      "xpBase": 32
+      "explanation": "Repeatedly missing relevant sources points to retrieval coverage.",
+      "hint1": "Look for a required source missing from retrieved results.",
+      "hint2": "Repeated missing relevant sources point to retrieval coverage.",
+      "reveal": "Retrieval needs work when relevant source documents repeatedly fail to arrive.",
+      "xpBase": 36,
+      "rationales": [
+        "The required source did not arrive for the model to use.",
+        "The source arrived, so the unsupported addition is an answer-generation issue.",
+        "Repeated omissions show that retrieval misses relevant sources.",
+        "More retrieved text does not ensure that claims stay within the source."
+      ],
+      "misconceptions": [
+        null,
+        "plausibility-is-support",
+        null,
+        "topk-fixes-faithfulness"
+      ]
     },
     {
       "id": "rag-basics.d4.q6",
@@ -1740,12 +2181,12 @@
       "depth": 4,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Sequence one query’s journey through the stack.",
+      "prompt": "Order one request from query to generated answer.",
       "steps": [
-        "Assemble pages into the prompt",
-        "Embed the question",
-        "Stream the first generated token",
-        "Search the index for nearest pages"
+        "Pass selected evidence to generation",
+        "Read the user’s query",
+        "Generate from supplied evidence",
+        "Retrieve relevant source documents"
       ],
       "correctOrder": [
         1,
@@ -1753,10 +2194,10 @@
         0,
         2
       ],
-      "explanation": "Embed, search, assemble, write: every hop spends part of the wait and the bill.",
-      "hint1": "Ask whether the system looked something up before it spoke. Dependencies first, later stages after.",
-      "hint2": "Narrow it: embed, search, assemble, write. Every hop spends wait and tokens.",
-      "reveal": "Embed, search, assemble, write: every hop spends part of the wait and the bill.",
+      "explanation": "Read the query, retrieve evidence, provide it, then generate.",
+      "hint1": "Start with the query and place retrieval before generation.",
+      "hint2": "The selected evidence must reach generation before it answers.",
+      "reveal": "Read the query, retrieve relevant sources, provide them, then generate.",
       "xpBase": 36
     },
     {
@@ -1765,30 +2206,30 @@
       "depth": 4,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each symptom to the stage that owns it.",
+      "prompt": "Match each symptom to the measurement that captures it.",
       "pairs": [
         {
-          "left": "Query returns zero pages",
-          "right": "Index gap"
+          "left": "Relevant source text is missing",
+          "right": "Retrieval coverage"
         },
         {
-          "left": "Fluent claims absent from pages",
-          "right": "Writer grounding"
+          "left": "Answer adds claims absent from context",
+          "right": "Faithfulness"
         },
         {
-          "left": "Needed fact sits just past the cut",
-          "right": "Lookup ranking"
+          "left": "First token arrives after a long wait",
+          "right": "End-to-end first-token latency"
         },
         {
-          "left": "First token arrives late",
-          "right": "Stuffed-page prefill"
+          "left": "Prompt input charges exceed target",
+          "right": "Input-token cost"
         }
       ],
-      "explanation": "Attribution means pairing the observed symptom with the single stage responsible for it.",
-      "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job.",
-      "hint2": "Narrow it: pair the observed symptom with the single stage responsible for it.",
-      "reveal": "Attribution means pairing the observed symptom with the single stage responsible for it.",
-      "xpBase": 32
+      "explanation": "Measure evidence coverage, claim support, first-token latency, and input cost separately.",
+      "hint1": "Identify whether the symptom concerns evidence or answer support.",
+      "hint2": "Latency and input charges are separate from retrieval quality scores.",
+      "reveal": "Match each symptom to its request-level measurement.",
+      "xpBase": 36
     },
     {
       "id": "rag-basics.d4.q8",
@@ -1796,19 +2237,31 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Raising the kept-page count from 5 to 50 without ranking tends to…",
+      "prompt": "Raising the result count from 5 to 50 without filtering tends to…",
       "choices": [
-        "Halve end-to-end wait",
-        "Improve faithfulness automatically",
-        "Add cost and noise as coverage gains flatten",
-        "Compact the index"
+        "Reduce wait because search can finish before the model starts reading.",
+        "Improve support because generation can compare a broader evidence set.",
+        "Increase input and often add less useful text.",
+        "Make the model’s stored policy facts current by sending newer source text."
       ],
       "answerIndex": 2,
-      "explanation": "Diminishing coverage meets linear token cost, and filler dilutes the writer’s attention.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: diminishing coverage meets linear token cost, and filler dilutes the write.",
-      "reveal": "Diminishing coverage meets linear token cost, and filler dilutes the writer’s attention.",
-      "xpBase": 30
+      "explanation": "A much larger input costs more and can add unrelated text.",
+      "hint1": "More results increase the text supplied to the model.",
+      "hint2": "Larger input can cost more and add less relevant evidence.",
+      "reveal": "Unfiltered results add input cost and may dilute relevant evidence.",
+      "xpBase": 36,
+      "rationales": [
+        "More supplied text can still add processing before the first token.",
+        "More results do not ensure that claims follow the supporting sources.",
+        "A larger input can increase charges and add irrelevant material.",
+        "Request context supplies text now but does not update stored knowledge."
+      ],
+      "misconceptions": [
+        "hybrid-parallel-is-free",
+        "topk-fixes-faithfulness",
+        null,
+        "retrain-for-fresh-facts"
+      ]
     },
     {
       "id": "rag-basics.d4.q9",
@@ -1816,19 +2269,31 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Why track lookup and write scores separately?",
+      "prompt": "Why keep retrieval recall and faithfulness as separate measures?",
       "choices": [
-        "They fail independently and demand different fixes",
-        "Dashboards benefit from extra charts",
-        "Both run on the same GPU anyway",
-        "It doubles reported benchmark scores"
+        "They distinguish missing evidence from unsupported claims.",
+        "Both scores reward answers that repeat source wording.",
+        "High recall ensures every answer claim is supported.",
+        "Counting citations proves both retrieval coverage and claim support."
       ],
       "answerIndex": 0,
-      "explanation": "A fluent invention and a faithful miss require opposite repairs; blended scores hide both.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: a fluent invention and a faithful miss require opposite repairs.",
-      "reveal": "A fluent invention and a faithful miss require opposite repairs; blended scores hide both.",
-      "xpBase": 30
+      "explanation": "Separate measures identify distinct failures and repairs.",
+      "hint1": "A missing source and an unsupported claim are different failures.",
+      "hint2": "Recall measures retrieval; faithfulness checks generated claims against evidence.",
+      "reveal": "Keep retrieval coverage and claim support as separate measures.",
+      "xpBase": 36,
+      "rationales": [
+        "Retrieval misses and unsupported claims need different diagnoses.",
+        "Copied words do not prove a source arrived or that it supports every claim.",
+        "High retrieval recall does not guarantee supported generation.",
+        "A citation count cannot show whether needed evidence arrived or supports the claims."
+      ],
+      "misconceptions": [
+        null,
+        "faithfulness-is-word-overlap",
+        "topk-fixes-faithfulness",
+        "citation-proves-support"
+      ]
     },
     {
       "id": "rag-basics.d4.q10",
@@ -1836,35 +2301,47 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Stuffing the prompt with every hit earns its cost because…",
+      "prompt": "Why can sending every retrieved result hurt an answer?",
       "choices": [
-        "More pages always raise faithfulness",
-        "The writer cannot read short prompts",
-        "The index refuses small prompts",
-        "Wait and tokens grow while attention dilutes"
+        "It can reduce wait because search already collected the documents.",
+        "It avoids input charges because the documents already exist in the collection.",
+        "It can make a matching source stand in for checking every factual claim.",
+        "It adds input wait and cost while unrelated text can distract."
       ],
       "answerIndex": 3,
-      "explanation": "Extra pages are not free: wait, tokens, and invented extras all rise with the pile.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: extra pages raise wait and tokens and invite invented extras.",
-      "reveal": "Extra pages are not free: wait, tokens, and invented extras all rise with the pile.",
-      "xpBase": 30
+      "explanation": "Unrelated input adds cost and can distract from evidence.",
+      "hint1": "Consider input wait, charges, and whether every result is relevant.",
+      "hint2": "Additional text costs tokens and may distract from useful passages.",
+      "reveal": "Every supplied passage can add processing, charges, and distraction.",
+      "xpBase": 36,
+      "rationales": [
+        "Retrieval completion does not remove input processing for supplied text.",
+        "The request still processes and bills the context it receives.",
+        "A retrieved source does not prove that every answer detail is supported.",
+        "Unrelated passages can raise costs and distract generation."
+      ],
+      "misconceptions": [
+        "hybrid-parallel-is-free",
+        "more-context-better",
+        "citation-proves-support",
+        null
+      ]
     },
     {
       "id": "rag-basics.d5.s1",
       "worldId": "rag-basics",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "Vendor demo says a long window replaces lookup. Agree?",
-      "situation": "Pitch: load the whole corpus into a million-token window, delete the index. Reality: 2M documents, growing daily, about 40k queries per day.",
+      "prompt": "A vendor says a long context window can replace retrieval for this corpus.",
+      "situation": "The collection has two million documents and changes daily. The assistant serves about 40,000 queries per day, each asking about a small part of the collection.",
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Each question",
-        "inputText": "One lookup against 2M documents, about 40k questions a day."
+        "inputText": "Which design fits repeated queries across this corpus?"
       },
       "options": [
         {
-          "label": "Keep lookup; pay per-query retrieval instead of full-corpus context",
+          "label": "Keep a searchable index and retrieve relevant passages per query.",
           "metrics": {
             "recallAtK": 0.1,
             "faithfulness": 0.15,
@@ -1875,42 +2352,45 @@
           "evidence": {
             "lines": [
               {
-                "label": "Per question",
-                "text": "A few looked-up pages."
+                "label": "Source",
+                "text": "Two million documents support about 40,000 daily queries."
               },
               {
-                "label": "Bill",
-                "text": "Pay for lookup, not for resending the corpus."
+                "label": "Answer",
+                "text": "Each request receives a focused set of passages."
               }
             ],
-            "consequence": "The index is reused. The corpus does not ride in every request."
-          }
+            "consequence": "An index avoids sending the full collection with every request."
+          },
+          "why": "An index avoids sending the full collection with every request."
         },
         {
-          "label": "Adopt the long-context approach corpus-wide",
+          "label": "Route each query to its current department handbook as context.",
           "metrics": {
-            "recallAtK": 0.05,
-            "faithfulness": 0.05,
-            "latencyMs": 4000,
-            "costUsdPer1k": 40
+            "recallAtK": 0,
+            "faithfulness": -0.05,
+            "latencyMs": 900,
+            "costUsdPer1k": 5
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Per question",
-                "text": "The whole corpus in the window."
+                "label": "Source",
+                "text": "The full department handbook is repeated in every request."
               },
               {
-                "label": "Bill",
-                "text": "Full-corpus context on every question."
+                "label": "Answer",
+                "text": "Generation selects a likely clause from the broad handbook context."
               }
             ],
-            "consequence": "Every request ships the corpus again. Wait and cost jump."
-          }
+            "consequence": "Repeated handbooks still add broad input across 40,000 daily requests."
+          },
+          "why": "A broad handbook is processed repeatedly and may omit sources from other departments.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Schedule weekly fine-tunes on corpus snapshots",
+          "label": "Fine-tune model weights on a weekly snapshot of the collection.",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": 0,
@@ -1921,41 +2401,43 @@
           "evidence": {
             "lines": [
               {
-                "label": "Change",
-                "text": "Weekly retrains on snapshots."
+                "label": "Source",
+                "text": "The collection changes daily."
               },
               {
-                "label": "Bill",
-                "text": "Retrain cost, while yesterday’s docs still lag."
+                "label": "Answer",
+                "text": "The model still relies on a stale snapshot."
               }
             ],
-            "consequence": "The weights move weekly. Lookup is still gone."
-          }
+            "consequence": "Weekly tuning lags daily changes and does not provide source passages."
+          },
+          "why": "Weekly tuning lags daily changes and does not provide source passages.",
+          "misconception": "retrain-for-fresh-facts"
         }
       ],
-      "explanation": "At query volume, an amortized index beats re-shipping the whole corpus in every request.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that keeps lookup.",
-      "hint2": "Narrow it: at query volume, an amortized index beats re-shipping the whole corpus every time.",
-      "reveal": "At query volume, an amortized index beats re-shipping the whole corpus in every request.",
-      "xpBase": 52
+      "explanation": "Retrieval amortizes the searchable index across repeated requests.",
+      "hint1": "The full collection would be repeated across 40,000 daily requests.",
+      "hint2": "An index supports focused retrieval across repeated requests.",
+      "reveal": "Use a searchable index to retrieve a small evidence set per query.",
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.s2",
       "worldId": "rag-basics",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "An intern just saw executive compensation data. How?",
-      "situation": "The assistant looks across all spaces regardless of reader permissions. A routine intern question surfaced a restricted document. Access rules exist in the source, not in your index.",
+      "prompt": "The available sources do not support the requested contract detail.",
+      "situation": "A contract assistant retrieves the relevant agreement, but the clause does not specify the requested exception. The assistant must decide what to say.",
       "evidence": {
-        "kind": "ranked-matches",
+        "kind": "tradeoff",
         "inputLabel": "Intern question",
-        "inputText": "What did leadership earn last year?"
+        "inputText": "Does this clause include an early termination exception?"
       },
       "options": [
         {
-          "label": "Filter candidates by per-user permissions during lookup, before ranking",
+          "label": "Cite the clause it supports and state that the exception is unspecified.",
           "metrics": {
-            "recallAtK": 0.05,
+            "recallAtK": 0,
             "faithfulness": 0.1,
             "latencyMs": 40,
             "costUsdPer1k": 0.2
@@ -1964,19 +2446,20 @@
           "evidence": {
             "lines": [
               {
-                "label": "Allowed",
-                "text": "Public compensation policy."
+                "label": "Source",
+                "text": "The agreement states the term but no exception."
               },
               {
-                "label": "Blocked",
-                "text": "Executive pay sheet. The intern cannot read it."
+                "label": "Answer",
+                "text": "The answer cites the term and states the exception is unspecified."
               }
             ],
-            "consequence": "The restricted document never reaches ranking."
-          }
+            "consequence": "The answer separates the supported fact from the missing detail."
+          },
+          "why": "The answer separates the supported fact from the missing detail."
         },
         {
-          "label": "Append a system prompt asking the model to respect confidentiality",
+          "label": "Cite the closest paragraph and infer the likely exception.",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": -0.05,
@@ -1987,119 +2470,144 @@
           "evidence": {
             "lines": [
               {
-                "label": "Returned",
-                "text": "Executive pay sheet, plus a note to be careful."
+                "label": "Source",
+                "text": "The agreement contains no early termination exception."
+              },
+              {
+                "label": "Answer",
+                "text": "The answer states an inferred exception as fact."
               }
             ],
-            "consequence": "The restricted document is already in the prompt."
-          }
+            "consequence": "A nearby citation does not support an unstated exception."
+          },
+          "why": "A nearby citation does not support an unstated exception.",
+          "misconception": "citation-proves-support"
         },
         {
-          "label": "Evacuate all sensitive docs from every search system",
+          "label": "Ask a larger model to infer the exception from similar contracts.",
           "metrics": {
-            "recallAtK": -0.25,
-            "faithfulness": 0,
-            "latencyMs": -30,
-            "costUsdPer1k": -0.5
+            "recallAtK": 0,
+            "faithfulness": -0.1,
+            "latencyMs": 600,
+            "costUsdPer1k": 1.5
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Returned",
-                "text": "No sensitive docs, and nothing useful either."
+                "label": "Source",
+                "text": "The retrieved agreement omits the requested exception."
+              },
+              {
+                "label": "Answer",
+                "text": "The answer supplies a plausible but unsupported term."
               }
             ],
-            "consequence": "People who are allowed to read the sheet lose it too."
-          }
+            "consequence": "A larger model cannot establish what this agreement says."
+          },
+          "why": "A larger model cannot establish what this agreement says.",
+          "misconception": "bigger-llm-fixes-retrieval"
         }
       ],
-      "explanation": "Permissions-aware lookup enforces access at query time; prompts are not access control.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that filters during lookup.",
-      "hint2": "Narrow it: permissions-aware lookup enforces access at query time; prompts are not access control.",
-      "reveal": "Permissions-aware lookup enforces access at query time; prompts are not access control.",
-      "xpBase": 52
+      "explanation": "Cite what the contract supports and stop where the evidence ends.",
+      "hint1": "Check whether any retrieved clause states the requested exception.",
+      "hint2": "Keep the supported term and identify where the evidence ends.",
+      "reveal": "Cite the supported duration and state that the exception is unspecified.",
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.s3",
       "worldId": "rag-basics",
       "depth": 5,
       "kind": "scenario",
-      "prompt": "A teammate wants to swap the lookup model before Friday’s demo.",
-      "situation": "The candidate tops a public leaderboard. You froze no evaluation set; the last intuition-driven change silently regressed two product-doc families for six weeks.",
+      "prompt": "A team needs one summary of a large contract, with no expected follow-up queries.",
+      "situation": "A 300-page vendor contract fits within the model’s available context budget. Legal needs one summary today, and the document will not join a recurring search collection.",
       "evidence": {
         "kind": "tradeoff",
         "inputLabel": "Frozen questions",
-        "inputText": "The same labeled questions, for current lookup and the candidate."
+        "inputText": "Which architecture is proportionate to this request?"
       },
       "options": [
         {
-          "label": "Freeze a golden Q&A set, score baseline versus candidate, ship only on a win",
+          "label": "Provide the contract as context for this one request.",
           "metrics": {
-            "recallAtK": 0.08,
+            "recallAtK": 0,
             "faithfulness": 0.08,
-            "latencyMs": 20,
-            "costUsdPer1k": 0.3
+            "latencyMs": 1400,
+            "costUsdPer1k": 4.5
           },
           "best": true,
           "evidence": {
             "lines": [
               {
-                "label": "Current",
-                "text": "Holds on both product-doc families."
+                "label": "Source",
+                "text": "One 300-page contract is needed once and fits the context."
               },
               {
-                "label": "Candidate",
-                "text": "Loses those families. Do not ship."
+                "label": "Answer",
+                "text": "The model receives the contract for this summary request."
               }
             ],
-            "consequence": "Both are scored on the frozen set before Friday."
-          }
+            "consequence": "A single document that fits can use a long context directly."
+          },
+          "why": "A single document that fits can use a long context directly."
         },
         {
-          "label": "Ship Friday and let user complaints serve as the evaluation",
+          "label": "Add the supplier’s compliance handbook for broader contract context.",
           "metrics": {
-            "recallAtK": -0.1,
+            "recallAtK": 0,
             "faithfulness": -0.05,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "latencyMs": 400,
+            "costUsdPer1k": 1.2
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Check",
-                "text": "No frozen set. Complaints arrive after the demo."
+                "label": "Source",
+                "text": "The supplier handbook is included beside the requested contract."
+              },
+              {
+                "label": "Answer",
+                "text": "The summary draws language from both the agreement and handbook."
               }
             ],
-            "consequence": "The candidate ships with no score against current lookup."
-          }
+            "consequence": "Additional reference text can shift a one-off summary from its contract."
+          },
+          "why": "The added handbook can distract from the specific agreement the user asked about.",
+          "misconception": "more-context-better"
         },
         {
-          "label": "Freeze all future lookup changes indefinitely",
+          "label": "Build a temporary index over the contract before the one summary.",
           "metrics": {
             "recallAtK": 0,
             "faithfulness": 0,
-            "latencyMs": 0,
-            "costUsdPer1k": 0
+            "latencyMs": 5000,
+            "costUsdPer1k": 1
           },
           "best": false,
           "evidence": {
             "lines": [
               {
-                "label": "Check",
-                "text": "No candidate is scored."
+                "label": "Source",
+                "text": "The single contract is indexed before the summary request."
+              },
+              {
+                "label": "Answer",
+                "text": "The summary uses passages from the temporary contract index."
               }
             ],
-            "consequence": "A real win cannot ship, because nothing is compared."
-          }
+            "consequence": "Index setup adds retrieval work for a document that already fits the request."
+          },
+          "why": "A temporary index adds setup when the contract already fits this single request.",
+          "misconception": "retrain-for-fresh-facts"
         }
       ],
-      "explanation": "Eval-gated iteration turns lookup swaps into measured decisions instead of gambles.",
-      "hint1": "Ask whether the system looked something up before it spoke. Pick the option that measures before shipping.",
-      "hint2": "Narrow it: eval-gated iteration turns lookup swaps into measured decisions instead of gambles.",
-      "reveal": "Eval-gated iteration turns lookup swaps into measured decisions instead of gambles.",
-      "xpBase": 52
+      "explanation": "A long context can fit a one-off document without a persistent retrieval index.",
+      "hint1": "The contract is needed once and fits the available context.",
+      "hint2": "A persistent index is unnecessary for this one-time request.",
+      "reveal": "Provide the fitting contract as context for the single summary request.",
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q1",
@@ -2107,19 +2615,31 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Fine-tuning outperforms RAG chiefly when adapting…",
+      "prompt": "Fine-tuning is a stronger fit when the goal is adapting…",
       "choices": [
-        "Yesterday’s stock prices",
-        "Style and output format rather than fresh facts",
-        "Which users may read a file",
-        "This week’s page sizes"
+        "Frequently changing return windows.",
+        "Consistent response style and output format.",
+        "A daily-updated product catalog.",
+        "A source document needed once for a summary."
       ],
       "answerIndex": 1,
-      "explanation": "Weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: weights encode behavior; indexes carry knowledge. Match the lever to what changes.",
-      "reveal": "Weights encode behavior; indexes carry knowledge. Choose the lever that matches what changes.",
-      "xpBase": 38
+      "explanation": "Fine-tuning can adapt model behavior and output style.",
+      "hint1": "Is the goal changing facts or changing response behavior?",
+      "hint2": "Fine-tuning adapts behavior; source retrieval supplies current facts.",
+      "reveal": "Fine-tuning is suited to response style and format.",
+      "xpBase": 50,
+      "rationales": [
+        "Frequently changing facts belong in refreshable source documents.",
+        "Examples can adapt how the model responds and formats output.",
+        "Daily facts become stale if they live only in tuned parameters.",
+        "A one-off document can be supplied as long context."
+      ],
+      "misconceptions": [
+        "retrain-for-fresh-facts",
+        null,
+        "retrain-for-fresh-facts",
+        "more-context-better"
+      ]
     },
     {
       "id": "rag-basics.d5.q2",
@@ -2127,19 +2647,31 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Long-context’s structural cost disadvantage versus RAG:",
+      "prompt": "What is the recurring cost of sending a full long context on every query?",
       "choices": [
-        "Every query re-pays tokens for the whole context",
-        "Windows require on-premises GPUs",
-        "Long prompts void vendor warranties",
-        "RAG simply markets better"
+        "Each request processes the document tokens again.",
+        "The model reuses source facts learned during the first request.",
+        "A citation lets later requests refer to the source without resending its text.",
+        "A larger context limit reduces the tokens processed in each request."
       ],
       "answerIndex": 0,
-      "explanation": "Corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: corpus-in-window pricing scales with traffic; indexing amortizes cost across queries.",
-      "reveal": "Corpus-in-window pricing scales with traffic; indexing amortizes cost across all queries.",
-      "xpBase": 38
+      "explanation": "Each repeated request pays to process its supplied context.",
+      "hint1": "The request pays to process supplied document tokens each time.",
+      "hint2": "A long context does not amortize its input across requests.",
+      "reveal": "Repeated long contexts incur input processing for every request.",
+      "xpBase": 50,
+      "rationales": [
+        "Repeated long input is processed and billed with each request.",
+        "A request does not permanently teach the model its supplied source facts.",
+        "A citation points to a source but does not include its document tokens.",
+        "Context capacity changes the limit, not the tokens the request sends."
+      ],
+      "misconceptions": [
+        null,
+        "retrain-for-fresh-facts",
+        "citation-proves-support",
+        "more-context-better"
+      ]
     },
     {
       "id": "rag-basics.d5.q3",
@@ -2147,19 +2679,31 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Enterprise permissions-aware lookup applies filters…",
+      "prompt": "Where should frequently changing factual knowledge live?",
       "choices": [
-        "After answers reach end users",
-        "During annual access reviews",
-        "Only while the model trains",
-        "To candidates per user before ranking"
+        "In the base model parameters alone.",
+        "In a prompt template that describes likely facts.",
+        "In long context sent with every request.",
+        "In a searchable source index refreshed as facts change."
       ],
       "answerIndex": 3,
-      "explanation": "Query-time access filtering guarantees forbidden pages never become writable context.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: query-time access filtering keeps forbidden pages out of the prompt.",
-      "reveal": "Query-time access filtering guarantees forbidden pages never become writable context.",
-      "xpBase": 38
+      "explanation": "A refreshed index makes changing source facts searchable.",
+      "hint1": "Where can changing source documents be searched at request time?",
+      "hint2": "Refresh the searchable index when the source facts change.",
+      "reveal": "An index makes source documents searchable for each query.",
+      "xpBase": 50,
+      "rationales": [
+        "Model parameters do not update as source facts change.",
+        "A template cannot supply facts that are not written in it.",
+        "Repeated full context scales input with each request.",
+        "A searchable index can be refreshed as source documents change."
+      ],
+      "misconceptions": [
+        "retrain-for-fresh-facts",
+        "prompt-replaces-retrieval",
+        "more-context-better",
+        null
+      ]
     },
     {
       "id": "rag-basics.d5.q4",
@@ -2167,19 +2711,31 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A freshness SLA for a RAG system specifies…",
+      "prompt": "A cited contract states its duration but not its renewal fee. What is defensible?",
       "choices": [
-        "The model’s parameter count",
-        "Font rendering speed",
-        "Worst-case delay from publish to findable",
-        "The number of citations per answer"
+        "Infer the fee from the model’s learned contract examples.",
+        "Cite the nearest fee mentioned elsewhere in the agreement.",
+        "State the supported duration and say the fee is unspecified.",
+        "Add more citations so the inferred fee appears reliable."
       ],
       "answerIndex": 2,
-      "explanation": "SLAs convert vague staleness complaints into measurable pipeline contracts with owners.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: a freshness SLA is the worst-case delay from publish to findable.",
-      "reveal": "A freshness SLA is the worst-case delay from content publish to retrievable.",
-      "xpBase": 38
+      "explanation": "State supported details and make the missing fee explicit.",
+      "hint1": "Separate what the contract states from what it leaves out.",
+      "hint2": "A nearby fee or model guess is not support for this contract.",
+      "reveal": "State the supported duration and say the fee is unspecified.",
+      "xpBase": 50,
+      "rationales": [
+        "Learned examples do not establish this contract’s renewal fee.",
+        "A nearby fee may refer to a different contract term.",
+        "The duration is supported, while the fee remains unspecified.",
+        "Additional citations cannot make an unsupported fee reliable."
+      ],
+      "misconceptions": [
+        "bigger-llm-fixes-retrieval",
+        "citation-proves-support",
+        null,
+        "citation-proves-support"
+      ]
     },
     {
       "id": "rag-basics.d5.q5",
@@ -2187,22 +2743,34 @@
       "depth": 5,
       "kind": "quiz",
       "format": "multi",
-      "prompt": "Pick TWO requirements that favor RAG over fine-tuning.",
+      "prompt": "Pick TWO requirements that favor retrieval from source documents.",
       "choices": [
-        "Knowledge changes frequently",
-        "Output must always rhyme",
-        "Every claim needs a checkable source",
-        "Cold-start speed outweighs correctness"
+        "Knowledge changes frequently.",
+        "Output style must remain consistent across responses.",
+        "Factual answers need checkable sources.",
+        "One document fits a one-time long-context request."
       ],
       "answerIndices": [
         0,
         2
       ],
-      "explanation": "Frequently updated, auditable knowledge is what lookup delivers and weights cannot.",
-      "hint1": "Ask whether the system looked something up before it spoke. More than one real lever is in play.",
-      "hint2": "Narrow it: frequently updated, auditable knowledge is what lookup delivers and weights cannot.",
-      "reveal": "Frequently updated, auditable knowledge is what lookup delivers and weights cannot.",
-      "xpBase": 40
+      "explanation": "Retrieval suits changing knowledge that needs source evidence.",
+      "hint1": "Look for frequently changing facts and a need to inspect sources.",
+      "hint2": "Style is a behavior goal; a one-off document can use long context.",
+      "reveal": "Retrieval is useful for changing, source-backed knowledge.",
+      "xpBase": 50,
+      "rationales": [
+        "Frequently changing source facts can be updated without retraining.",
+        "Consistent tone and format are behavior goals for tuning.",
+        "Source retrieval lets readers inspect factual evidence.",
+        "A single fitting document can use long context directly."
+      ],
+      "misconceptions": [
+        null,
+        "retrain-for-fresh-facts",
+        null,
+        "more-context-better"
+      ]
     },
     {
       "id": "rag-basics.d5.q6",
@@ -2210,26 +2778,26 @@
       "depth": 5,
       "kind": "quiz",
       "format": "ordering",
-      "prompt": "Order a disciplined lookup-change rollout.",
+      "prompt": "Order a sourced response when an index is available.",
       "steps": [
-        "Compare the candidate against that baseline",
-        "Freeze a golden evaluation set",
-        "Promote only after measured wins",
-        "Score the incumbent system’s baseline",
-        "Ship behind a feature flag and monitor"
+        "Draft an answer from evidence or state the gap",
+        "Read the user’s query",
+        "Select relevant results for context",
+        "Search the index for source documents",
+        "Check that each drafted factual claim cites its source before sending"
       ],
       "correctOrder": [
         1,
         3,
+        2,
         0,
-        4,
-        2
+        4
       ],
-      "explanation": "Freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
-      "hint1": "Ask whether the system looked something up before it spoke. Dependencies first, later stages after.",
-      "hint2": "Narrow it: freeze the yardstick, measure both systems, gate the rollout, promote on evidence.",
-      "reveal": "Freeze the yardstick, measure both systems, gate the rollout, promote on evidence only.",
-      "xpBase": 44
+      "explanation": "Search and select evidence, draft an answer or state the gap, then check citations before sending.",
+      "hint1": "Search and select evidence before generation begins.",
+      "hint2": "Cite supported claims and state a gap when sources omit detail.",
+      "reveal": "Draft from selected evidence, verify citations, and stop at missing support.",
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q7",
@@ -2237,30 +2805,30 @@
       "depth": 5,
       "kind": "quiz",
       "format": "matching",
-      "prompt": "Match each constraint to the fitting strategy.",
+      "prompt": "Match each requirement to the fitting knowledge strategy.",
       "pairs": [
         {
-          "left": "Compliance pages update hourly",
-          "right": "Index freshness SLA"
+          "left": "Facts change across source documents",
+          "right": "Refresh the searchable index"
         },
         {
-          "left": "Brand voice must stay exact",
+          "left": "Output style needs adjustment",
           "right": "Fine-tune model behavior"
         },
         {
-          "left": "One-off review of a giant contract",
-          "right": "Single long-context session"
+          "left": "One document is used for one request",
+          "right": "Provide it in a long context"
         },
         {
-          "left": "HR files must stay confidential",
-          "right": "Permission-filtered lookup"
+          "left": "Retrieved sources omit the requested detail",
+          "right": "Cite support and state the gap"
         }
       ],
-      "explanation": "Constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
-      "hint1": "Ask whether the system looked something up before it spoke. Each left side owns one job.",
-      "hint2": "Narrow it: constraints pick the architecture: freshness, behavior, one-off scale, or secrecy.",
-      "reveal": "Constraints pick the architecture: freshness, behavior, one-off scale, or confidentiality.",
-      "xpBase": 40
+      "explanation": "Choose the architecture that fits how the knowledge changes.",
+      "hint1": "Match each need to how its source or behavior changes.",
+      "hint2": "Use an index for changing facts and tuning for response behavior.",
+      "reveal": "Choose a strategy based on freshness, style, or one-off context.",
+      "xpBase": 50
     },
     {
       "id": "rag-basics.d5.q8",
@@ -2268,19 +2836,31 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "A frozen golden evaluation set exists to provide…",
+      "prompt": "What does a searchable index provide to a RAG system?",
       "choices": [
-        "Stable comparisons across lookup changes",
-        "Executive-impressive dataset size",
-        "A substitute for production monitoring",
-        "Extra supervised training signal"
+        "A structure for finding source documents at query time.",
+        "A reason to trust every answer that includes a matching result.",
+        "A set of source facts the model retains after it searches.",
+        "A reason to send the full collection to generation for every query."
       ],
       "answerIndex": 0,
-      "explanation": "Without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: without a fixed yardstick, improvement claims are vibes and users find regressions.",
-      "reveal": "Without a fixed yardstick, improvement claims are vibes and regressions surface via users.",
-      "xpBase": 38
+      "explanation": "The index helps retrieval find relevant source documents.",
+      "hint1": "The index helps retrieval locate relevant source documents.",
+      "hint2": "It does not guarantee that generated claims follow those sources.",
+      "reveal": "A searchable index organizes source documents for retrieval.",
+      "xpBase": 50,
+      "rationales": [
+        "A searchable index organizes source material for retrieval.",
+        "An index can find sources, but claims still need support checks.",
+        "An index exposes source text without storing it in model knowledge.",
+        "Retrieval selects relevant sources instead of repeating the whole collection."
+      ],
+      "misconceptions": [
+        null,
+        "citation-proves-support",
+        "retrain-for-fresh-facts",
+        "more-context-better"
+      ]
     },
     {
       "id": "rag-basics.d5.q9",
@@ -2288,19 +2868,31 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "Proprietary knowledge that shifts daily belongs in…",
+      "prompt": "Where should a private policy that changes daily live if answers must cite it?",
       "choices": [
-        "Base model weights",
-        "A quarterly fine-tuning cadence",
-        "The continuously refreshed index",
-        "Senior engineers’ memory"
+        "Only in base model parameters.",
+        "In a weekly prompt instruction.",
+        "In a refreshed searchable source index.",
+        "In the full source archive sent with every request."
       ],
       "answerIndex": 2,
-      "explanation": "Update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: indexes absorb edits in minutes; weights need weeks.",
-      "reveal": "Update velocity dictates design: indexes absorb edits in minutes; weights need weeks.",
-      "xpBase": 38
+      "explanation": "A refreshed searchable index supports current cited answers.",
+      "hint1": "Daily changes need a source that can be refreshed.",
+      "hint2": "Retrieve the current policy and cite its supporting text.",
+      "reveal": "Keep changing policy facts in a refreshed, searchable source index.",
+      "xpBase": 50,
+      "rationales": [
+        "Base model parameters do not track daily policy changes.",
+        "A prompt cannot provide a reliable copy of changing source facts.",
+        "The current indexed source can be retrieved and cited per query.",
+        "Sending the entire archive repeatedly adds unnecessary input."
+      ],
+      "misconceptions": [
+        "retrain-for-fresh-facts",
+        "prompt-replaces-retrieval",
+        null,
+        "more-context-better"
+      ]
     },
     {
       "id": "rag-basics.d5.q10",
@@ -2308,19 +2900,31 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The sneakiest cost of skipping evaluation gates:",
+      "prompt": "What does a citation tell the reader?",
       "choices": [
-        "Slightly slower deployment pipelines",
-        "Silent quality regressions found by users",
-        "Additional dashboards to maintain",
-        "More meetings about lookup models"
+        "The linked passage necessarily supports the nearby factual claim.",
+        "It points to source text that still needs a support check.",
+        "The linked source is the latest version available for this answer.",
+        "The cited passage ranked first in search and fully supports the answer."
       ],
       "answerIndex": 1,
-      "explanation": "Ungated changes trade guaranteed friction now for unbounded breakage later.",
-      "hint1": "Ask whether the system looked something up before it spoke. Drop the cosmetic option first.",
-      "hint2": "Narrow it: ungated changes trade guaranteed friction now for unbounded breakage later.",
-      "reveal": "Ungated changes trade guaranteed friction now for unbounded breakage later.",
-      "xpBase": 38
+      "explanation": "A citation identifies source text the reader can inspect.",
+      "hint1": "A citation points to text; it does not certify the claim.",
+      "hint2": "Check that the cited source actually supports the statement.",
+      "reveal": "A citation identifies source text for the reader to inspect.",
+      "xpBase": 50,
+      "rationales": [
+        "A citation marker does not prove that the passage supports the claim.",
+        "The reader can check the cited passage against the claim.",
+        "A citation does not establish that its source is current.",
+        "Search rank indicates ordering, not whether a passage entails each claim."
+      ],
+      "misconceptions": [
+        "citation-proves-support",
+        null,
+        "retrieved-source-is-true",
+        "topk-fixes-faithfulness"
+      ]
     }
   ]
 }

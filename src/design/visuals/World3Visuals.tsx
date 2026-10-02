@@ -23,7 +23,7 @@ export function NameEmbeddingVisual() {
   return (
     <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
       <p className="font-code text-[10px] font-bold tracking-widest text-hi">Embedding</p>
-      <p className="mt-1 font-ui text-sm leading-snug text-hi">A meaning point for one piece of text. Nearby points are alike even when the words differ.</p>
+      <p className="mt-1 font-ui text-sm leading-snug text-hi">An embedding is a numerical representation of text. Related text can have nearby vectors even when its words differ.</p>
       <p className="mt-2 font-code text-[10px] text-mid">Refund and money-back should sit near each other.</p>
     </div>
   )

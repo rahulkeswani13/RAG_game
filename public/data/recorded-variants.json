@@ -1,0 +1,937 @@
+{
+  "schemaVersion": 1,
+  "variants": [
+    {
+      "recordId": "rewrite:q-001:baseline",
+      "task": "rewrite",
+      "queryId": "q-001",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost internal knowledge base error code ERR-2041 meaning"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:50:30.862Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-025:baseline",
+      "task": "rewrite",
+      "queryId": "q-025",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "how do users get paid for posts author payout compensation monetization system"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:50:36.147Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-075:baseline",
+      "task": "rewrite",
+      "queryId": "q-075",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost balances payment schedule when approved account age 100 days followers 520 originals posted this month 12"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:50:41.678Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-090:baseline",
+      "task": "rewrite",
+      "queryId": "q-090",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost future quarter feature evaluation roadmap"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:50:45.915Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-105:baseline",
+      "task": "rewrite",
+      "queryId": "q-105",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "export draft calendar invitation file Brackenpost"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:50:51.084Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-002:baseline",
+      "task": "rewrite",
+      "queryId": "q-002",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost internal knowledge base troubleshooting error code ERR-4017 resolution steps"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:50:55.995Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-026:baseline",
+      "task": "rewrite",
+      "queryId": "q-026",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost profile requirements before earning money payout setup verification"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:01.971Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-076:baseline",
+      "task": "rewrite",
+      "queryId": "q-076",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost transfer eligibility follower age post requirements $30 cleared"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:06.167Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-091:baseline",
+      "task": "rewrite",
+      "queryId": "q-091",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "What approvals are required before a production user-data lookup?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:11.321Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-106:baseline",
+      "task": "rewrite",
+      "queryId": "q-106",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Can I make a private direct message thread on Brackenpost?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:16.158Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-003:baseline",
+      "task": "rewrite",
+      "queryId": "q-003",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost internal knowledge base ERR-4092 reason cause why did I get"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:21.108Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-027:baseline",
+      "task": "rewrite",
+      "queryId": "q-027",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "when should i expect the money to land payout transfer deposit timeframe processing time"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:26.262Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-077:baseline",
+      "task": "rewrite",
+      "queryId": "q-077",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost creator program requirements 500 followers 25 cleared paid threshold"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:31.101Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-092:baseline",
+      "task": "rewrite",
+      "queryId": "q-092",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "status of temporary export token"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:35.953Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-108:baseline",
+      "task": "rewrite",
+      "queryId": "q-108",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "schedule a post to publish only when a specific person is online"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:41.360Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-004:baseline",
+      "task": "rewrite",
+      "queryId": "q-004",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost status URL ERR-5033"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:46.061Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-028:baseline",
+      "task": "rewrite",
+      "queryId": "q-028",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost earnings amount keep moving fluctuating changing discrepancy variance"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:50.812Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-078:baseline",
+      "task": "rewrite",
+      "queryId": "q-078",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "eligible subscription revenue tax withholding line allocation amount"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:51:56.072Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-093:baseline",
+      "task": "rewrite",
+      "queryId": "q-093",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "shift primary privacy-data responder"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:52:01.651Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "rewrite:q-112:baseline",
+      "task": "rewrite",
+      "queryId": "q-112",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Can I export an account archive as an encrypted Parquet data warehouse?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:52:06.063Z",
+        "promptTemplateId": "query-rewrite-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-001:baseline",
+      "task": "hyde",
+      "queryId": "q-001",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "The search probe regarding what ERR-2041 means is addressed by the Brackenpost Error Code Resolution Policy. This workflow outlines the diagnostic steps, severity classification, and troubleshooting procedures associated with specific system error codes. To resolve the query, the documentation must be consulted to identify the exact system trigger, associated logs, and designated remediation path linked to ERR-2041 within the Brackenpost infrastructure."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:24:45.332Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-025:baseline",
+      "task": "hyde",
+      "queryId": "q-025",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Title: Brackenpost Creator Payout Workflow and Policy\n\nThis knowledge-base passage addresses the search query regarding how people get paid for posts on Brackenpost. The relevant Brackenpost policy outlines the official workflow for creator monetisation, payout thresholds, required tax and banking verification steps, and processing timelines for user-generated content earnings. To receive payments for posts, creators must meet specific eligibility criteria and configure their payout settings through the designated dashboard. Detailed instructions, verification requirements, and disbursement schedules are maintained in the Brackenpost Creator Earnings and Payout Policy."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:24:52.258Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-075:baseline",
+      "task": "hyde",
+      "queryId": "q-075",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Brackenpost creator accounts meeting the criteria of 520 followers, 100 days old, and 12 originals posted this month must reference the Brackenpost Creator Payout Schedule Policy. This policy and associated workflow govern account eligibility thresholds and standard disbursement calendars to determine exact balance release dates for approved creators. It specifies the timeline for funds transfer upon successful verification of monthly output metrics, follower counts, and account tenure requirements."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:23:58.715Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-090:baseline",
+      "task": "hyde",
+      "queryId": "q-090",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "For Brackenpost search retrieval regarding the query \"What feature is being evaluated for a future quarter?\", this knowledge-base passage indexes related internal documentation. The Brackenpost product roadmap and feature evaluation workflow outline the review process for proposed functionalities. This policy details how product managers and engineering leads assess experimental tools, upcoming capabilities, and speculative additions for a future quarter. It governs the criteria, stakeholder sign-offs, and tracking mechanisms used to determine whether a feature moves from initial brainstorming into active development planning for subsequent operational periods."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:25:11.079Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-105:baseline",
+      "task": "hyde",
+      "queryId": "q-105",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Title: Exporting drafts as calendar invitation files in Brackenpost\n\nThis knowledge-base article details the workflow for users asking if Brackenpost can export a draft directly as a calendar invitation file. It outlines the specific steps, user interface options, and system limitations regarding the direct export of drafts into standard calendar invitation formats. Refer to the current Brackenpost feature documentation and export policy guidelines to determine if direct calendar file generation is supported for draft items."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:25:31.400Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-002:baseline",
+      "task": "hyde",
+      "queryId": "q-002",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "For the query regarding ERR-4017, the Brackenpost knowledge base contains troubleshooting documentation related to this specific error code. The relevant workflow outlines the standard diagnostic steps, required logging procedures, and escalation paths associated with ERR-4017. Support staff must follow the official Brackenpost error resolution policy to identify root causes, verify system status conditions, and apply authorized remediation steps for ERR-4017 without deviating from established protocol."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:25:51.793Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-026:baseline",
+      "task": "hyde",
+      "queryId": "q-026",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "To determine what your profile needs before it can earn, reference the Brackenpost creator onboarding policy and monetization eligibility workflow. This document outlines the specific verification steps, compliance thresholds, account standing rules, and setup requirements that a profile must satisfy before earning status is activated. Review the guidelines within the profile management system to verify if all prerequisites for earning have been met according to current platform standards."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:26:11.099Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-076:baseline",
+      "task": "hyde",
+      "queryId": "q-076",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "This knowledge-base passage addresses the transfer qualification criteria for users who meet the follower, age, and post requirements and have $30 cleared. It details the Brackenpost financial policy and payout workflow regarding minimum balance thresholds required to initiate a transfer. The document outlines whether a cleared balance of $30 is sufficient to meet the current threshold for processing fund transfers, or if a different minimum amount is required by the platform's standard payment terms."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:26:31.257Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-091:baseline",
+      "task": "hyde",
+      "queryId": "q-091",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Title: Production User-Data Lookup Approval Policy\n\nThis knowledge-base passage addresses the search probe regarding what approvals are required before a production user-data lookup. To answer this, reference the Brackenpost Production Data Access Policy and the Security Workflow for Sensitive Data Retrieval. This document outlines the mandatory authorization steps, designated security reviewer roles, and logging requirements that must be satisfied prior to executing any production user-data lookup. It details the escalation path and prerequisite sign-offs needed to ensure compliance with internal data governance standards."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:26:50.941Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-106:baseline",
+      "task": "hyde",
+      "queryId": "q-106",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "To determine whether you can make a private direct message thread on Brackenpost, consult the Brackenpost Messaging and Privacy Policy. This documentation outlines user communication features, privacy settings, and the availability of direct messaging capabilities within the platform. Review the specific guidelines on user-to-user interactions and thread creation to verify if private direct messaging is a supported feature on Brackenpost under your current account status and system permissions."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:27:10.809Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-003:baseline",
+      "task": "hyde",
+      "queryId": "q-003",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "This knowledge-base passage addresses the search query regarding the error code ERR-4092. At Brackenpost, encountering ERR-4092 triggers a specific troubleshooting workflow handled by the system diagnostics and error resolution policy. This passage details the standard operational procedures, system logs review protocols, and support escalation paths associated with ERR-4092. It outlines the preliminary checks users must perform, the conditions under which ERR-4092 occurs, and how the Brackenpost support team investigates this exact code to determine the root cause."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:27:31.628Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "hyde:q-027:baseline",
+      "task": "hyde",
+      "queryId": "q-027",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Title: Payout Timing and Disbursement Processing Schedule\n\nThis knowledge-base passage addresses the search query \"when should i expect the money to land?\". To determine when funds will land, refer to the Brackenpost payout processing workflow and standard disbursement schedule policy. This document outlines the timeline for fund availability, processing days, and any potential conditions or holding periods that apply to transactions. Specific deposit timeframes depend on the verified account settings, payout method, and applicable financial institution clearing times governed by Brackenpost financial policies."
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T13:27:51.210Z",
+        "promptTemplateId": "hyde-passage-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-001:baseline",
+      "task": "multi_query",
+      "queryId": "q-001",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "What is the definition of ERR-2041?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "Can you explain the meaning of error ERR-2041?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "What does the code ERR-2041 stand for?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:46:24.220Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-025:baseline",
+      "task": "multi_query",
+      "queryId": "q-025",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "how are users compensated for their posts?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "what is the payment process for creating posts?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "how do individuals earn money from posts?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:46:29.354Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-075:baseline",
+      "task": "multi_query",
+      "queryId": "q-075",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "With 520 followers, an account age of 100 days, and 12 originals posted this month, when are approved balances sent?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "If approved, what is the payment schedule for balances given that I have 520 followers, my account is 100 days old, and I posted 12 originals this month?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "When do I receive my balance payouts upon approval, assuming I have 520 followers, my account is 100 days old, and I posted 12 originals this month?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:46:34.522Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-090:baseline",
+      "task": "multi_query",
+      "queryId": "q-090",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Which feature is currently being evaluated for a future quarter?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "What upcoming feature is under evaluation for a future quarter?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "Can you tell me which feature is being evaluated for a future quarter?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:46:39.528Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-105:baseline",
+      "task": "multi_query",
+      "queryId": "q-105",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Is it possible for Brackenpost to export a draft straight to a calendar invitation file?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "Can I export a draft directly as a calendar invitation file using Brackenpost?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "Does Brackenpost support exporting a draft directly as a calendar invitation file?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:46:44.204Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-002:baseline",
+      "task": "multi_query",
+      "queryId": "q-002",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "How can I resolve ERR-4017?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "What steps do I need to take for ERR-4017?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "What should my course of action be regarding ERR-4017?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:46:49.135Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-026:baseline",
+      "task": "multi_query",
+      "queryId": "q-026",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "what requirements must my profile meet to start earning?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "what does my account need to have set up before it can earn money?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "what are the prerequisites for my profile to begin earning?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:46:55.086Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-076:baseline",
+      "task": "multi_query",
+      "queryId": "q-076",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Is having cleared $30 alongside meeting the age, follower, and post requirements sufficient to qualify for a transfer?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "Do I qualify for a transfer with $30 cleared since I already satisfy the follower, age, and post requirements?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "Will $30 cleared be enough for me to be eligible for a transfer, given that I meet the post, age, and follower requirements?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:46:59.567Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-091:baseline",
+      "task": "multi_query",
+      "queryId": "q-091",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "What permissions must be granted prior to running a production user-data lookup?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "Which authorizations are necessary before executing a user-data lookup in production?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "What clearance is needed ahead of a production user-data lookup?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:47:04.423Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-106:baseline",
+      "task": "multi_query",
+      "queryId": "q-106",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "Is it possible to start a private direct message thread on Brackenpost?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "Can I create a private DM conversation in Brackenpost?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "Are users able to make a private direct message on Brackenpost?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:47:09.593Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-003:baseline",
+      "task": "multi_query",
+      "queryId": "q-003",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "What is the cause of error ERR-4092?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "Could you explain why ERR-4092 happened?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "What does getting ERR-4092 mean?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:47:29.893Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    },
+    {
+      "recordId": "multi_query:q-027:baseline",
+      "task": "multi_query",
+      "queryId": "q-027",
+      "outputs": [
+        {
+          "itemIndex": 0,
+          "text": "when should i expect the money to land?"
+        },
+        {
+          "itemIndex": 1,
+          "text": "at what time will the funds be deposited?"
+        },
+        {
+          "itemIndex": 2,
+          "text": "how long until the money arrives in my account?"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-09-26T14:47:41.762Z",
+        "promptTemplateId": "multi-query-v3",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
+    }
+  ]
+}

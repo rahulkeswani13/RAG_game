@@ -23,6 +23,7 @@ function item(partial: Partial<ScenarioItem> = {}): ScenarioItem {
       {
         label: 'Guess from memory',
         metrics,
+        why: 'Guessing does not check the policy.',
         best: false,
         evidence: {
           lines: [{ label: 'Reply', text: 'Free returns for a year.' }],
@@ -32,6 +33,7 @@ function item(partial: Partial<ScenarioItem> = {}): ScenarioItem {
       {
         label: 'Look up the handbook',
         metrics,
+        why: 'The handbook gives the current rule.',
         best: true,
         evidence: {
           lines: [
@@ -44,6 +46,7 @@ function item(partial: Partial<ScenarioItem> = {}): ScenarioItem {
       {
         label: 'Answer faster',
         metrics,
+        why: 'Speed does not verify the claim.',
         best: false,
         evidence: {
           lines: [{ label: 'Reply', text: 'Free returns for a year.' }],
@@ -97,7 +100,7 @@ describe('scenario evidence after Ship', () => {
     expect(scenarioEvidenceView(item(), null, true)).toBeNull()
     expect(scenarioEvidenceView(item(), 9, true)).toBeNull()
     const partial = item()
-    partial.options[0] = { label: 'Guess from memory', metrics, best: false }
+    partial.options[0] = { label: 'Guess from memory', metrics, best: false, why: 'Guessing does not check the policy.' }
     expect(scenarioEvidenceView(partial, 0, true)).toBeNull()
   })
 
@@ -105,9 +108,9 @@ describe('scenario evidence after Ship', () => {
     const bare = item({
       evidence: undefined,
       options: [
-        { label: 'Guess from memory', metrics, best: false },
-        { label: 'Look up the handbook', metrics, best: true },
-        { label: 'Answer faster', metrics, best: false },
+        { label: 'Guess from memory', metrics, best: false, why: 'Guessing does not check the policy.' },
+        { label: 'Look up the handbook', metrics, best: true, why: 'The handbook gives the current rule.' },
+        { label: 'Answer faster', metrics, best: false, why: 'Speed does not verify the claim.' },
       ],
     })
     expect(scenarioEvidenceView(bare, 0, true)).toBeNull()

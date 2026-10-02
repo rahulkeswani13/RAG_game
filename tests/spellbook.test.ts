@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ContentItem } from '../src/content/schema'
+import { spellbookTitle } from '../src/content/spellbook'
 import { SPELLBOOK } from '../src/content/spellbook'
 import {
   applyConceptMiss,
@@ -35,6 +36,12 @@ describe('spellbook catalog', () => {
     expect(new Set(ids).size).toBe(ids.length)
     const terms = SPELLBOOK.map((c) => c.glossaryTerm)
     expect(new Set(terms).size).toBe(terms.length)
+  })
+
+  it('shows the glossary display casing without changing stable keys', () => {
+    const rag = SPELLBOOK.find((card) => card.glossaryTerm === 'rag')!
+    expect(spellbookTitle(rag)).toBe('RAG')
+    expect(rag.glossaryTerm).toBe('rag')
   })
 })
 

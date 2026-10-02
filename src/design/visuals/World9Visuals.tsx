@@ -2,14 +2,14 @@ export function StayOnPagesVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Claim on pages</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Every sentence sits on a retrieved page. If the pile is silent, stop.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">On the pages, or do not ship it.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Supported claim</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A 30-day refund claim matches the policy passage supplied to generation.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Compare each factual claim with source text.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Fluent extra</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A courtesy credit the pages never named still leaves the pile.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Relevant is not enough.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Unsupported extra</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">The answer adds a courtesy credit absent from the source.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Plausible is not supported.</p>
       </div>
     </div>
   )
@@ -19,14 +19,14 @@ export function NameGroundedVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Grounded vs on-ask</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Grounded means the pages support the claim. On-ask means it answers the question.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Two jobs. Do both.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Supported vs relevant</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Support checks source text; relevance checks the user’s question.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">An answer needs both checks.</p>
       </div>
       <div className="rounded-sm border border-line bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-mid">Off-ask recitation</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Warehouse hours from the same page can be fully supported and still miss “how long.”</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Supported is not useful by itself.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-mid">Irrelevant fact</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Warehouse hours may be true but do not answer a refund-window question.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Source support alone does not answer the user.</p>
       </div>
     </div>
   )
@@ -35,13 +35,13 @@ export function NameGroundedVisual() {
 export function CiteSpanVisual() {
   return (
     <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-      <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Pointer must support</p>
+      <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Citation check</p>
       <div className="mt-2 grid gap-1.5 font-code text-[10px] text-hi">
         <p>Claim: 30-day window</p>
         <p>Span: “Returns accepted within 30 days.”</p>
-        <p>Ship: pointer resolves and states it</p>
+        <p>Check: identifier resolves to that passage</p>
       </div>
-      <p className="mt-2 font-code text-[10px] text-mid">A footnote that points at the wrong line still fails.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Compare the claim with the cited text.</p>
     </div>
   )
 }
@@ -50,14 +50,14 @@ export function NameCiteClaimVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Cite or invent</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A real stored id that supports the claim. Decorative footnotes and invented paths fail.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Pointer plus support, or drop it.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Claim and citation</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">The citation points to a real passage that states the claim.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Check each factual claim separately.</p>
       </div>
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Pretty 404</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A URL that looks official but is not in your map is still an invented path.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Users cannot open fiction.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Invented citation</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A plausible URL without a matching source record is not evidence.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Remove the unsupported claim.</p>
       </div>
     </div>
   )
@@ -67,14 +67,14 @@ export function TwoHallucinationsVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Contradiction vs absence</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A contradiction fights a present page. An unsupported claim is simply missing from the pile.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Both fail Faithfulness.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Contradiction or absence</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A claim can conflict with or be absent from supplied source text.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Both lack source support.</p>
       </div>
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Pile-bounded</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">World-true is not enough. If the retrieved pages do not hold it, it is still unsupported.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Absence is enough.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Context-bounded</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A true fact still needs support in the text supplied to generation.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Check the source supplied to this answer.</p>
       </div>
     </div>
   )
@@ -85,13 +85,13 @@ export function NameFaithScoresVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-retrieval bg-retrieval/10 p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-hi">Recall and Faithfulness</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Recall@k asks whether the needed page arrived. Faithfulness asks whether the write stayed on that pile.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Do not blend the two.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Recall@k checks evidence found; Faithfulness checks claims supported.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">An answer can pass one and fail the other.</p>
       </div>
       <div className="rounded-sm border border-line bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-mid">Off-ask is other</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A fully supported recitation that misses the question is not a Faithfulness fail.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Different job. Different score.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-mid">Answer relevance</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A supported statement can still miss the user’s question.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Check whether the answer addresses the request.</p>
       </div>
     </div>
   )
@@ -102,13 +102,13 @@ export function JudgeRubricVisual() {
     <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
       <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Judge on a rubric</p>
       <div className="mt-2 flex flex-wrap items-center gap-2" aria-hidden>
-        <span className="rounded-sm bg-line px-2 py-2 font-code text-[10px] text-mid">Pages</span>
+        <span className="rounded-sm bg-line px-2 py-2 font-code text-[10px] text-mid">Source text</span>
         <span className="text-mid">+</span>
         <span className="rounded-sm bg-line px-2 py-2 font-code text-[10px] text-mid">Claims</span>
         <span className="text-mid">→</span>
         <span className="rounded-sm bg-evalmint px-2 py-2 font-code text-[10px] text-on-accent">Support?</span>
       </div>
-      <p className="mt-2 font-code text-[10px] text-mid">A second model. Yes or no per claim. Not a vibe score.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Review model judgments against human-labeled examples.</p>
     </div>
   )
 }
@@ -118,13 +118,13 @@ export function JudgeBudgetVisual() {
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-line bg-base p-3">
         <p className="font-code text-[10px] font-bold tracking-widest text-mid">Sample the judge</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Wait and bill rise with every pair you score. Sample the expensive pass.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">0.9s and $1.00 are the bot right now.</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">A model-based check adds response time and may add cost.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Measure those costs on the current system.</p>
       </div>
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Always-on cheap</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">Citation resolve-and-support is cheap. Run it on every request.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Shuffle order. Keep stable verdicts.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Citation validation</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Check source identifiers and cited text on every answer.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Sample model judgments for deeper review.</p>
       </div>
     </div>
   )
@@ -134,14 +134,14 @@ export function CiteOrStopGuardVisual() {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-sm border border-danger/40 bg-base p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Refuse empty pages</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">No retrieved page means no claim. Ship the stop, not a fluent window.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Empty pile → refuse.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-danger">Decline unsupported claims</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">No supporting passage means no factual answer from this corpus.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Explain that the evidence is insufficient.</p>
       </div>
       <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Score is not a pointer</p>
-        <p className="mt-1 font-ui text-sm leading-snug text-hi">A 0.94 judge score does not replace a citation that resolves and supports.</p>
-        <p className="mt-2 font-code text-[10px] text-mid">Block the ship.</p>
+        <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Judge score is not evidence</p>
+        <p className="mt-1 font-ui text-sm leading-snug text-hi">Even a high score needs a source passage that supports the claim.</p>
+        <p className="mt-2 font-code text-[10px] text-mid">Revise or decline the unsupported claim.</p>
       </div>
     </div>
   )
@@ -150,22 +150,22 @@ export function CiteOrStopGuardVisual() {
 export function GuardStackVisual() {
   return (
     <div className="rounded-sm border border-evalmint/50 bg-evalmint/10 p-3">
-      <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Cheap then judge</p>
+      <p className="font-code text-[10px] font-bold tracking-widest text-evalmint">Layered checks</p>
       <div className="mt-2 grid gap-1.5" aria-hidden>
         <div className="flex items-center gap-2">
           <span className="h-8 flex-1 rounded-sm bg-evalmint/50" />
-          <span className="font-code text-[10px] text-hi">Write or refuse</span>
+          <span className="font-code text-[10px] text-hi">Answer or decline</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-8 w-5/6 rounded-sm bg-evalmint/70" />
-          <span className="font-code text-[10px] text-hi">Cite check always</span>
+          <span className="font-code text-[10px] text-hi">Validate citations</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-8 w-1/2 rounded-sm bg-evalmint" />
-          <span className="font-code text-[10px] text-on-accent">Sample a judge</span>
+          <span className="font-code text-[10px] text-on-accent">Sample model review</span>
         </div>
       </div>
-      <p className="mt-2 font-code text-[10px] text-mid">Any layer fail blocks. Charm is not a gate.</p>
+      <p className="mt-2 font-code text-[10px] text-mid">Track errors in each check and refine the guard.</p>
     </div>
   )
 }

@@ -97,6 +97,13 @@ describe('World 4 play items stay adult and altitude-scoped', () => {
     expect(d5).not.toMatch(COMPRESSION)
   })
 
+  it('keeps authorization mechanics for the production world', () => {
+    expect(world).toBeDefined()
+    for (const item of world!.items) {
+      expect(blobOf(item), item.id).not.toMatch(/\bACL\b|authori[sz](?:ed|ation)|tenant access|access (?:rule|check|boundary)/i)
+    }
+  })
+
   it('d4–d5 hire items have three distinct hint rungs', () => {
     expect(world).toBeDefined()
     for (const item of world!.items.filter((i) => i.depth >= 4)) {

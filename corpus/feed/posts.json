@@ -1,0 +1,3205 @@
+{
+  "schemaVersion": 1,
+  "posts": [
+    {
+      "id": "post-001",
+      "authorId": "account-001",
+      "text": "Candidate recall sets the ceiling for a later reranker. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-19T12:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-002",
+      "authorId": "account-001",
+      "text": "A search result is a candidate until someone checks what it contains. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-24T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-003",
+      "authorId": "account-001",
+      "text": "Hybrid retrieval combines exact term matches with semantic similarity. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-23T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-004",
+      "authorId": "account-001",
+      "text": "A query can miss useful records when its wording differs from the source. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-10T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-005",
+      "authorId": "account-001",
+      "text": "Searching a fresh index matters when new records arrive throughout the day. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-20T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-006",
+      "authorId": "account-001",
+      "text": "A reranker can reorder retrieved records but cannot recover an omitted one. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-25T19:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-007",
+      "authorId": "account-001",
+      "text": "The top result should match the user intent, not only repeat the query terms. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-01T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-008",
+      "authorId": "account-002",
+      "text": "A useful retrieval trace records the query, candidates, and final order. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-22T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-009",
+      "authorId": "account-002",
+      "text": "Testing paraphrases helps expose a search system that relies on exact wording. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-21T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-010",
+      "authorId": "account-002",
+      "text": "A good search page makes the source of each result easy to inspect. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-15T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-011",
+      "authorId": "account-002",
+      "text": "Candidate recall sets the ceiling for a later reranker. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-09-25T02:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-012",
+      "authorId": "account-002",
+      "text": "A search result is a candidate until someone checks what it contains. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-09-23T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-013",
+      "authorId": "account-002",
+      "text": "Hybrid retrieval combines exact term matches with semantic similarity. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-09-07T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-014",
+      "authorId": "account-002",
+      "text": "A query can miss useful records when its wording differs from the source. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-09-20T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-015",
+      "authorId": "account-003",
+      "text": "Searching a fresh index matters when new records arrive throughout the day. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-09-25T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-016",
+      "authorId": "account-003",
+      "text": "A reranker can reorder retrieved records but cannot recover an omitted one. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-08-29T03:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-017",
+      "authorId": "account-003",
+      "text": "The top result should match the user intent, not only repeat the query terms. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-09-22T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-018",
+      "authorId": "account-003",
+      "text": "A useful retrieval trace records the query, candidates, and final order. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-09-21T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-019",
+      "authorId": "account-003",
+      "text": "Testing paraphrases helps expose a search system that relies on exact wording. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-09-12T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-020",
+      "authorId": "account-003",
+      "text": "A good search page makes the source of each result easy to inspect. This makes missed candidates visible before they reach a later stage.",
+      "topic": "search",
+      "createdAt": "2026-09-25T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-021",
+      "authorId": "account-003",
+      "text": "Candidate recall sets the ceiling for a later reranker. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-23T16:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-022",
+      "authorId": "account-004",
+      "text": "A search result is a candidate until someone checks what it contains. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-03T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-023",
+      "authorId": "account-004",
+      "text": "Hybrid retrieval combines exact term matches with semantic similarity. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-20T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-024",
+      "authorId": "account-004",
+      "text": "A query can miss useful records when its wording differs from the source. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-26T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-025",
+      "authorId": "account-004",
+      "text": "Searching a fresh index matters when new records arrive throughout the day. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-17T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-026",
+      "authorId": "account-004",
+      "text": "A reranker can reorder retrieved records but cannot recover an omitted one. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-22T23:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-027",
+      "authorId": "account-004",
+      "text": "The top result should match the user intent, not only repeat the query terms. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-21T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-028",
+      "authorId": "account-004",
+      "text": "A useful retrieval trace records the query, candidates, and final order. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-08T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-029",
+      "authorId": "account-005",
+      "text": "Testing paraphrases helps expose a search system that relies on exact wording. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-25T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-030",
+      "authorId": "account-005",
+      "text": "A good search page makes the source of each result easy to inspect. The example uses a fixed synthetic feed and does not predict a real platform.",
+      "topic": "search",
+      "createdAt": "2026-09-23T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-031",
+      "authorId": "account-005",
+      "text": "Candidate recall sets the ceiling for a later reranker. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-08-30T18:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-032",
+      "authorId": "account-005",
+      "text": "A search result is a candidate until someone checks what it contains. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-09-20T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-033",
+      "authorId": "account-005",
+      "text": "Hybrid retrieval combines exact term matches with semantic similarity. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-09-26T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-034",
+      "authorId": "account-005",
+      "text": "A query can miss useful records when its wording differs from the source. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-09-13T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-035",
+      "authorId": "account-005",
+      "text": "Searching a fresh index matters when new records arrive throughout the day. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-09-23T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-036",
+      "authorId": "account-006",
+      "text": "A reranker can reorder retrieved records but cannot recover an omitted one. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-09-21T13:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-037",
+      "authorId": "account-006",
+      "text": "The top result should match the user intent, not only repeat the query terms. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-09-05T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-038",
+      "authorId": "account-006",
+      "text": "A useful retrieval trace records the query, candidates, and final order. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-09-25T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-039",
+      "authorId": "account-006",
+      "text": "Testing paraphrases helps expose a search system that relies on exact wording. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-09-23T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-040",
+      "authorId": "account-006",
+      "text": "A good search page makes the source of each result easy to inspect. I keep the test small enough that another engineer can reproduce it.",
+      "topic": "search",
+      "createdAt": "2026-09-19T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-041",
+      "authorId": "account-006",
+      "text": "Candidate recall sets the ceiling for a later reranker. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-20T20:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-042",
+      "authorId": "account-006",
+      "text": "A search result is a candidate until someone checks what it contains. I compare the candidate pool with saved queries before changing the scorer.",
+      "topic": "search",
+      "createdAt": "2026-09-26T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-043",
+      "authorId": "account-007",
+      "text": "A latency budget should identify which stage consumed the time. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-10T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-044",
+      "authorId": "account-007",
+      "text": "A cache hit is useful only when its key still describes the current request. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-23T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-045",
+      "authorId": "account-007",
+      "text": "A retry policy needs a limit so a temporary failure does not become a traffic spike. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-21T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-046",
+      "authorId": "account-007",
+      "text": "Queue depth can reveal overload before a service starts returning errors. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-047",
+      "authorId": "account-007",
+      "text": "A system that is fast on average can still be slow for the people at the tail. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-25T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-048",
+      "authorId": "account-007",
+      "text": "Backpressure lets an upstream service slow down before a queue grows without bound. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-24T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-049",
+      "authorId": "account-007",
+      "text": "A dependency timeout should fit inside the total request deadline. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-15T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-050",
+      "authorId": "account-008",
+      "text": "A fallback is safer when its changed behavior is visible in logs and metrics. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-20T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-051",
+      "authorId": "account-008",
+      "text": "A load test should resemble the shape of real requests, not only their average size. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-26T10:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-052",
+      "authorId": "account-008",
+      "text": "A service boundary is easier to operate when one team owns the failure signal. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-06T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-053",
+      "authorId": "account-008",
+      "text": "A latency budget should identify which stage consumed the time. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-09-23T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-054",
+      "authorId": "account-008",
+      "text": "A cache hit is useful only when its key still describes the current request. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-09-21T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-055",
+      "authorId": "account-008",
+      "text": "A retry policy needs a limit so a temporary failure does not become a traffic spike. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-08-28T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-056",
+      "authorId": "account-008",
+      "text": "Queue depth can reveal overload before a service starts returning errors. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-09-25T17:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-057",
+      "authorId": "account-009",
+      "text": "A system that is fast on average can still be slow for the people at the tail. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-09-24T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-058",
+      "authorId": "account-009",
+      "text": "Backpressure lets an upstream service slow down before a queue grows without bound. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-09-11T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-059",
+      "authorId": "account-009",
+      "text": "A dependency timeout should fit inside the total request deadline. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-09-21T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-060",
+      "authorId": "account-009",
+      "text": "A fallback is safer when its changed behavior is visible in logs and metrics. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-09-19T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-061",
+      "authorId": "account-009",
+      "text": "A load test should resemble the shape of real requests, not only their average size. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-09-03T00:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-062",
+      "authorId": "account-009",
+      "text": "A service boundary is easier to operate when one team owns the failure signal. That gives the next person evidence for where to make a change.",
+      "topic": "systems",
+      "createdAt": "2026-09-23T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-063",
+      "authorId": "account-009",
+      "text": "A latency budget should identify which stage consumed the time. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-09-21T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-064",
+      "authorId": "account-010",
+      "text": "A cache hit is useful only when its key still describes the current request. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-09-17T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-065",
+      "authorId": "account-010",
+      "text": "A retry policy needs a limit so a temporary failure does not become a traffic spike. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-09-25T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-066",
+      "authorId": "account-010",
+      "text": "Queue depth can reveal overload before a service starts returning errors. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-09-24T07:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-067",
+      "authorId": "account-010",
+      "text": "A system that is fast on average can still be slow for the people at the tail. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-09-08T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-068",
+      "authorId": "account-010",
+      "text": "Backpressure lets an upstream service slow down before a queue grows without bound. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-09-21T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-069",
+      "authorId": "account-010",
+      "text": "A dependency timeout should fit inside the total request deadline. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-09-19T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-070",
+      "authorId": "account-010",
+      "text": "A fallback is safer when its changed behavior is visible in logs and metrics. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-08-30T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-071",
+      "authorId": "account-011",
+      "text": "A load test should resemble the shape of real requests, not only their average size. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-09-23T14:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-072",
+      "authorId": "account-011",
+      "text": "A service boundary is easier to operate when one team owns the failure signal. The tradeoff is visible in this small fictional dataset.",
+      "topic": "systems",
+      "createdAt": "2026-09-22T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-073",
+      "authorId": "account-011",
+      "text": "A latency budget should identify which stage consumed the time. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-13T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-074",
+      "authorId": "account-011",
+      "text": "A cache hit is useful only when its key still describes the current request. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-25T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-075",
+      "authorId": "account-011",
+      "text": "A retry policy needs a limit so a temporary failure does not become a traffic spike. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-24T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-076",
+      "authorId": "account-011",
+      "text": "Queue depth can reveal overload before a service starts returning errors. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-04T15:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-077",
+      "authorId": "account-011",
+      "text": "A system that is fast on average can still be slow for the people at the tail. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-21T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-078",
+      "authorId": "account-012",
+      "text": "Backpressure lets an upstream service slow down before a queue grows without bound. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-19T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-079",
+      "authorId": "account-012",
+      "text": "A dependency timeout should fit inside the total request deadline. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-18T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-080",
+      "authorId": "account-012",
+      "text": "A fallback is safer when its changed behavior is visible in logs and metrics. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-23T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-081",
+      "authorId": "account-012",
+      "text": "A load test should resemble the shape of real requests, not only their average size. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-22T04:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-082",
+      "authorId": "account-012",
+      "text": "A service boundary is easier to operate when one team owns the failure signal. A single total can hide the stage that needs attention.",
+      "topic": "systems",
+      "createdAt": "2026-09-09T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-083",
+      "authorId": "account-012",
+      "text": "A latency budget should identify which stage consumed the time. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-26T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-084",
+      "authorId": "account-012",
+      "text": "A cache hit is useful only when its key still describes the current request. I measure the whole request and each major stage separately.",
+      "topic": "systems",
+      "createdAt": "2026-09-24T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-085",
+      "authorId": "account-013",
+      "text": "A metric needs a clear denominator before two teams can compare it. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-01T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-086",
+      "authorId": "account-013",
+      "text": "A high average can hide a small group with a much worse outcome. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-21T11:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-087",
+      "authorId": "account-013",
+      "text": "A holdout set estimates behavior on examples that did not tune the system. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-19T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-088",
+      "authorId": "account-013",
+      "text": "A good experiment changes one factor and records the rest of the setup. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-15T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-089",
+      "authorId": "account-013",
+      "text": "A confidence interval communicates uncertainty around an estimate. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-23T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-090",
+      "authorId": "account-013",
+      "text": "A metric can improve while the user experience gets worse if the objective is incomplete. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-22T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-091",
+      "authorId": "account-013",
+      "text": "A balanced sample can expose a model that works mainly for common cases. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-06T06:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-092",
+      "authorId": "account-014",
+      "text": "A change in measurement can look like a change in the system itself. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-26T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-093",
+      "authorId": "account-014",
+      "text": "Averages and percentiles answer different questions about a distribution. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-24T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-094",
+      "authorId": "account-014",
+      "text": "An offline score is evidence about a dataset, not proof of a live outcome. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-08-28T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-095",
+      "authorId": "account-014",
+      "text": "A metric needs a clear denominator before two teams can compare it. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-21T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-096",
+      "authorId": "account-014",
+      "text": "A high average can hide a small group with a much worse outcome. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-20T01:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-097",
+      "authorId": "account-014",
+      "text": "A holdout set estimates behavior on examples that did not tune the system. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-11T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-098",
+      "authorId": "account-014",
+      "text": "A good experiment changes one factor and records the rest of the setup. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-23T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-099",
+      "authorId": "account-015",
+      "text": "A confidence interval communicates uncertainty around an estimate. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-22T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-100",
+      "authorId": "account-015",
+      "text": "A metric can improve while the user experience gets worse if the objective is incomplete. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-02T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-101",
+      "authorId": "account-015",
+      "text": "A balanced sample can expose a model that works mainly for common cases. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-26T08:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-102",
+      "authorId": "account-015",
+      "text": "A change in measurement can look like a change in the system itself. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-24T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-103",
+      "authorId": "account-015",
+      "text": "Averages and percentiles answer different questions about a distribution. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-16T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-104",
+      "authorId": "account-015",
+      "text": "An offline score is evidence about a dataset, not proof of a live outcome. The estimate should be read with its sample size and uncertainty.",
+      "topic": "data-science",
+      "createdAt": "2026-09-21T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-105",
+      "authorId": "account-015",
+      "text": "A metric needs a clear denominator before two teams can compare it. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-20T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-106",
+      "authorId": "account-016",
+      "text": "A high average can hide a small group with a much worse outcome. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-07T21:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-107",
+      "authorId": "account-016",
+      "text": "A holdout set estimates behavior on examples that did not tune the system. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-24T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-108",
+      "authorId": "account-016",
+      "text": "A good experiment changes one factor and records the rest of the setup. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-22T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-109",
+      "authorId": "account-016",
+      "text": "A confidence interval communicates uncertainty around an estimate. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-08-30T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-110",
+      "authorId": "account-016",
+      "text": "A metric can improve while the user experience gets worse if the objective is incomplete. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-26T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-111",
+      "authorId": "account-016",
+      "text": "A balanced sample can expose a model that works mainly for common cases. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-24T22:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-112",
+      "authorId": "account-016",
+      "text": "A change in measurement can look like a change in the system itself. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-13T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-113",
+      "authorId": "account-017",
+      "text": "Averages and percentiles answer different questions about a distribution. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-21T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-114",
+      "authorId": "account-017",
+      "text": "An offline score is evidence about a dataset, not proof of a live outcome. A synthetic exercise can teach the calculation without claiming a field result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-20T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-115",
+      "authorId": "account-017",
+      "text": "A metric needs a clear denominator before two teams can compare it. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-09-04T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-116",
+      "authorId": "account-017",
+      "text": "A high average can hide a small group with a much worse outcome. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-09-24T05:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-117",
+      "authorId": "account-017",
+      "text": "A holdout set estimates behavior on examples that did not tune the system. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-09-22T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-118",
+      "authorId": "account-017",
+      "text": "A good experiment changes one factor and records the rest of the setup. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-09-18T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-119",
+      "authorId": "account-017",
+      "text": "A confidence interval communicates uncertainty around an estimate. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-09-19T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-120",
+      "authorId": "account-018",
+      "text": "A metric can improve while the user experience gets worse if the objective is incomplete. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-09-25T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-121",
+      "authorId": "account-018",
+      "text": "A balanced sample can expose a model that works mainly for common cases. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-09-09T12:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-122",
+      "authorId": "account-018",
+      "text": "A change in measurement can look like a change in the system itself. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-09-21T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-123",
+      "authorId": "account-018",
+      "text": "Averages and percentiles answer different questions about a distribution. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-09-20T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-124",
+      "authorId": "account-018",
+      "text": "An offline score is evidence about a dataset, not proof of a live outcome. I check who is missing from the aggregate before calling the result good.",
+      "topic": "data-science",
+      "createdAt": "2026-08-31T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-125",
+      "authorId": "account-018",
+      "text": "A metric needs a clear denominator before two teams can compare it. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-24T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-126",
+      "authorId": "account-018",
+      "text": "A high average can hide a small group with a much worse outcome. I save the dataset version and calculation beside the result.",
+      "topic": "data-science",
+      "createdAt": "2026-09-22T19:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-127",
+      "authorId": "account-019",
+      "text": "Keyboard access is part of the interaction design, not a final polish pass. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-14T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-128",
+      "authorId": "account-019",
+      "text": "Visible focus helps people keep track of where keyboard input will go. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-19T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-129",
+      "authorId": "account-019",
+      "text": "A color cue needs another signal for people who cannot distinguish that color. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-25T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-130",
+      "authorId": "account-019",
+      "text": "Motion should have a reduced-motion path that preserves the same information. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-05T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-131",
+      "authorId": "account-019",
+      "text": "A button label should describe the action before someone activates it. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-22T02:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-132",
+      "authorId": "account-019",
+      "text": "A touch target needs enough area to work reliably on a small screen. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-20T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-133",
+      "authorId": "account-019",
+      "text": "A form error should identify the field and explain how to correct it. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-08-28T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-134",
+      "authorId": "account-020",
+      "text": "Screen-reader order should follow the meaning of the page, not its visual columns. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-24T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-135",
+      "authorId": "account-020",
+      "text": "An accessible empty state explains what happened and what the person can do next. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-22T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-136",
+      "authorId": "account-020",
+      "text": "Testing with a keyboard catches interactions that a mouse-only review misses. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-11T03:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-137",
+      "authorId": "account-020",
+      "text": "Keyboard access is part of the interaction design, not a final polish pass. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-19T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-138",
+      "authorId": "account-020",
+      "text": "Visible focus helps people keep track of where keyboard input will go. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-25T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-139",
+      "authorId": "account-020",
+      "text": "A color cue needs another signal for people who cannot distinguish that color. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-02T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-140",
+      "authorId": "account-020",
+      "text": "Motion should have a reduced-motion path that preserves the same information. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-22T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-141",
+      "authorId": "account-021",
+      "text": "A button label should describe the action before someone activates it. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-20T16:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-142",
+      "authorId": "account-021",
+      "text": "A touch target needs enough area to work reliably on a small screen. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-16T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-143",
+      "authorId": "account-021",
+      "text": "A form error should identify the field and explain how to correct it. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-24T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-144",
+      "authorId": "account-021",
+      "text": "Screen-reader order should follow the meaning of the page, not its visual columns. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-23T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-145",
+      "authorId": "account-021",
+      "text": "An accessible empty state explains what happened and what the person can do next. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-07T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-146",
+      "authorId": "account-021",
+      "text": "Testing with a keyboard catches interactions that a mouse-only review misses. The next step should remain clear when visual motion is disabled.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-19T23:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-147",
+      "authorId": "account-021",
+      "text": "Keyboard access is part of the interaction design, not a final polish pass. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-25T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-148",
+      "authorId": "account-022",
+      "text": "Visible focus helps people keep track of where keyboard input will go. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-08-29T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-149",
+      "authorId": "account-022",
+      "text": "A color cue needs another signal for people who cannot distinguish that color. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-22T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-150",
+      "authorId": "account-022",
+      "text": "Motion should have a reduced-motion path that preserves the same information. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-20T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-151",
+      "authorId": "account-022",
+      "text": "A button label should describe the action before someone activates it. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-12T18:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-152",
+      "authorId": "account-022",
+      "text": "A touch target needs enough area to work reliably on a small screen. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-24T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-153",
+      "authorId": "account-022",
+      "text": "A form error should identify the field and explain how to correct it. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-23T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-154",
+      "authorId": "account-022",
+      "text": "Screen-reader order should follow the meaning of the page, not its visual columns. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-03T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-155",
+      "authorId": "account-023",
+      "text": "An accessible empty state explains what happened and what the person can do next. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-20T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-156",
+      "authorId": "account-023",
+      "text": "Testing with a keyboard catches interactions that a mouse-only review misses. A short manual check catches problems that a screenshot will not show.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-25T13:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-157",
+      "authorId": "account-023",
+      "text": "Keyboard access is part of the interaction design, not a final polish pass. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-18T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-158",
+      "authorId": "account-023",
+      "text": "Visible focus helps people keep track of where keyboard input will go. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-22T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-159",
+      "authorId": "account-023",
+      "text": "A color cue needs another signal for people who cannot distinguish that color. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-20T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-160",
+      "authorId": "account-023",
+      "text": "Motion should have a reduced-motion path that preserves the same information. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-09T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-161",
+      "authorId": "account-023",
+      "text": "A button label should describe the action before someone activates it. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-24T20:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-162",
+      "authorId": "account-024",
+      "text": "A touch target needs enough area to work reliably on a small screen. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-23T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-163",
+      "authorId": "account-024",
+      "text": "A form error should identify the field and explain how to correct it. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-08-31T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-164",
+      "authorId": "account-024",
+      "text": "Screen-reader order should follow the meaning of the page, not its visual columns. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-20T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-165",
+      "authorId": "account-024",
+      "text": "An accessible empty state explains what happened and what the person can do next. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-25T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-166",
+      "authorId": "account-024",
+      "text": "Testing with a keyboard catches interactions that a mouse-only review misses. The behavior matters as much as the appearance.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-14T09:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-167",
+      "authorId": "account-024",
+      "text": "Keyboard access is part of the interaction design, not a final polish pass. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-22T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-168",
+      "authorId": "account-024",
+      "text": "Visible focus helps people keep track of where keyboard input will go. I verify the interaction without relying on a pointer or color alone.",
+      "topic": "accessibility",
+      "createdAt": "2026-09-21T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-169",
+      "authorId": "account-025",
+      "text": "A sensor reading needs a timestamp and location to carry useful context. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-05T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-170",
+      "authorId": "account-025",
+      "text": "A missing measurement is different from a measured value of zero. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-24T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-171",
+      "authorId": "account-025",
+      "text": "A station move can create a break in a long-running temperature record. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-23T10:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-172",
+      "authorId": "account-025",
+      "text": "A forecast should be labelled with the run that produced it. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-08-27T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-173",
+      "authorId": "account-025",
+      "text": "A changing baseline can alter how a trend appears on a chart. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-20T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-174",
+      "authorId": "account-025",
+      "text": "A map can make sparse coverage look more complete than it is. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-25T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-175",
+      "authorId": "account-025",
+      "text": "A unit conversion should preserve the original measurement for audit. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-10T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-176",
+      "authorId": "account-026",
+      "text": "A seasonal comparison needs to use comparable periods. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-22T17:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-177",
+      "authorId": "account-026",
+      "text": "A model output should include its assumptions beside the result. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-21T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-178",
+      "authorId": "account-026",
+      "text": "A data source should describe how often it updates and what it leaves out. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-01T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-179",
+      "authorId": "account-026",
+      "text": "A sensor reading needs a timestamp and location to carry useful context. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-25T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-180",
+      "authorId": "account-026",
+      "text": "A missing measurement is different from a measured value of zero. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-23T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-181",
+      "authorId": "account-026",
+      "text": "A station move can create a break in a long-running temperature record. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-16T00:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-182",
+      "authorId": "account-026",
+      "text": "A forecast should be labelled with the run that produced it. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-20T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-183",
+      "authorId": "account-027",
+      "text": "A changing baseline can alter how a trend appears on a chart. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-25T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-184",
+      "authorId": "account-027",
+      "text": "A map can make sparse coverage look more complete than it is. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-07T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-185",
+      "authorId": "account-027",
+      "text": "A unit conversion should preserve the original measurement for audit. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-22T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-186",
+      "authorId": "account-027",
+      "text": "A seasonal comparison needs to use comparable periods. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-21T07:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-187",
+      "authorId": "account-027",
+      "text": "A model output should include its assumptions beside the result. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-08-29T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-188",
+      "authorId": "account-027",
+      "text": "A data source should describe how often it updates and what it leaves out. A clear legend helps readers distinguish absence from a low measurement.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-25T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-189",
+      "authorId": "account-027",
+      "text": "A sensor reading needs a timestamp and location to carry useful context. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-23T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-190",
+      "authorId": "account-028",
+      "text": "A missing measurement is different from a measured value of zero. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-12T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-191",
+      "authorId": "account-028",
+      "text": "A station move can create a break in a long-running temperature record. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-20T14:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-192",
+      "authorId": "account-028",
+      "text": "A forecast should be labelled with the run that produced it. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-26T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-193",
+      "authorId": "account-028",
+      "text": "A changing baseline can alter how a trend appears on a chart. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-03T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-194",
+      "authorId": "account-028",
+      "text": "A map can make sparse coverage look more complete than it is. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-22T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-195",
+      "authorId": "account-028",
+      "text": "A unit conversion should preserve the original measurement for audit. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-21T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-196",
+      "authorId": "account-028",
+      "text": "A seasonal comparison needs to use comparable periods. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-17T15:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-197",
+      "authorId": "account-029",
+      "text": "A model output should include its assumptions beside the result. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-25T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-198",
+      "authorId": "account-029",
+      "text": "A data source should describe how often it updates and what it leaves out. The example is fictional and demonstrates a data-handling choice.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-23T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-199",
+      "authorId": "account-029",
+      "text": "A sensor reading needs a timestamp and location to carry useful context. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-08T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-200",
+      "authorId": "account-029",
+      "text": "A missing measurement is different from a measured value of zero. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-20T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-201",
+      "authorId": "account-029",
+      "text": "A station move can create a break in a long-running temperature record. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-26T04:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-202",
+      "authorId": "account-029",
+      "text": "A forecast should be labelled with the run that produced it. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-08-30T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-203",
+      "authorId": "account-029",
+      "text": "A changing baseline can alter how a trend appears on a chart. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-23T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-204",
+      "authorId": "account-030",
+      "text": "A map can make sparse coverage look more complete than it is. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-21T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-205",
+      "authorId": "account-030",
+      "text": "A unit conversion should preserve the original measurement for audit. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-14T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-206",
+      "authorId": "account-030",
+      "text": "A seasonal comparison needs to use comparable periods. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-25T11:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-207",
+      "authorId": "account-030",
+      "text": "A model output should include its assumptions beside the result. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-23T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-208",
+      "authorId": "account-030",
+      "text": "A data source should describe how often it updates and what it leaves out. A number without its collection context is easy to overinterpret.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-05T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-209",
+      "authorId": "account-030",
+      "text": "A sensor reading needs a timestamp and location to carry useful context. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-20T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-210",
+      "authorId": "account-030",
+      "text": "A missing measurement is different from a measured value of zero. I include the source and date so a later review can trace the value.",
+      "topic": "climate-data",
+      "createdAt": "2026-09-26T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-211",
+      "authorId": "account-031",
+      "text": "A pinned dependency version makes a build easier to reproduce. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-19T06:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-212",
+      "authorId": "account-031",
+      "text": "A license file tells users what permissions and conditions apply. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-23T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-213",
+      "authorId": "account-031",
+      "text": "A source link should point to the version that supports the explanation. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-21T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-214",
+      "authorId": "account-031",
+      "text": "A small patch is easier to review when its scope is stated clearly. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-10T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-215",
+      "authorId": "account-031",
+      "text": "A changelog helps downstream users understand a release. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-25T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-216",
+      "authorId": "account-031",
+      "text": "A contribution guide should explain how to run the project checks. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-24T01:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-217",
+      "authorId": "account-031",
+      "text": "A dependency update deserves a review of its transitive changes. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-01T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-218",
+      "authorId": "account-032",
+      "text": "A notice should remain with code when its license requires one. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-20T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-219",
+      "authorId": "account-032",
+      "text": "An issue report is more useful when it includes a reproducible case. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-26T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-220",
+      "authorId": "account-032",
+      "text": "A project can be open source without being affiliated with every user of it. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-15T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-221",
+      "authorId": "account-032",
+      "text": "A pinned dependency version makes a build easier to reproduce. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-09-23T08:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-222",
+      "authorId": "account-032",
+      "text": "A license file tells users what permissions and conditions apply. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-09-21T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-223",
+      "authorId": "account-032",
+      "text": "A source link should point to the version that supports the explanation. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-09-06T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-224",
+      "authorId": "account-032",
+      "text": "A small patch is easier to review when its scope is stated clearly. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-09-25T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-225",
+      "authorId": "account-033",
+      "text": "A changelog helps downstream users understand a release. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-09-24T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-226",
+      "authorId": "account-033",
+      "text": "A contribution guide should explain how to run the project checks. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-08-28T21:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-227",
+      "authorId": "account-033",
+      "text": "A dependency update deserves a review of its transitive changes. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-09-21T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-228",
+      "authorId": "account-033",
+      "text": "A notice should remain with code when its license requires one. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-09-19T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-229",
+      "authorId": "account-033",
+      "text": "An issue report is more useful when it includes a reproducible case. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-09-12T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-230",
+      "authorId": "account-033",
+      "text": "A project can be open source without being affiliated with every user of it. This keeps the reuse conditions visible to the next maintainer.",
+      "topic": "open-source",
+      "createdAt": "2026-09-23T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-231",
+      "authorId": "account-033",
+      "text": "A pinned dependency version makes a build easier to reproduce. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-21T22:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-232",
+      "authorId": "account-034",
+      "text": "A license file tells users what permissions and conditions apply. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-03T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-233",
+      "authorId": "account-034",
+      "text": "A source link should point to the version that supports the explanation. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-25T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-234",
+      "authorId": "account-034",
+      "text": "A small patch is easier to review when its scope is stated clearly. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-24T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-235",
+      "authorId": "account-034",
+      "text": "A changelog helps downstream users understand a release. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-17T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-236",
+      "authorId": "account-034",
+      "text": "A contribution guide should explain how to run the project checks. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-21T05:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-237",
+      "authorId": "account-034",
+      "text": "A dependency update deserves a review of its transitive changes. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-19T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-238",
+      "authorId": "account-034",
+      "text": "A notice should remain with code when its license requires one. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-08T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-239",
+      "authorId": "account-035",
+      "text": "An issue report is more useful when it includes a reproducible case. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-23T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-240",
+      "authorId": "account-035",
+      "text": "A project can be open source without being affiliated with every user of it. The exercise data are original and do not come from the linked project.",
+      "topic": "open-source",
+      "createdAt": "2026-09-22T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-241",
+      "authorId": "account-035",
+      "text": "A pinned dependency version makes a build easier to reproduce. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-08-30T12:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-242",
+      "authorId": "account-035",
+      "text": "A license file tells users what permissions and conditions apply. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-09-25T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-243",
+      "authorId": "account-035",
+      "text": "A source link should point to the version that supports the explanation. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-09-24T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-244",
+      "authorId": "account-035",
+      "text": "A small patch is easier to review when its scope is stated clearly. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-09-13T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-245",
+      "authorId": "account-035",
+      "text": "A changelog helps downstream users understand a release. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-09-21T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-246",
+      "authorId": "account-036",
+      "text": "A contribution guide should explain how to run the project checks. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-09-19T19:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-247",
+      "authorId": "account-036",
+      "text": "A dependency update deserves a review of its transitive changes. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-09-04T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-248",
+      "authorId": "account-036",
+      "text": "A notice should remain with code when its license requires one. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-09-23T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-249",
+      "authorId": "account-036",
+      "text": "An issue report is more useful when it includes a reproducible case. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-09-22T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-250",
+      "authorId": "account-036",
+      "text": "A project can be open source without being affiliated with every user of it. Reviewers can verify the scope from a short, stable reference.",
+      "topic": "open-source",
+      "createdAt": "2026-09-18T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-251",
+      "authorId": "account-036",
+      "text": "A pinned dependency version makes a build easier to reproduce. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-26T02:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-252",
+      "authorId": "account-036",
+      "text": "A license file tells users what permissions and conditions apply. I preserve the exact source revision alongside the claim.",
+      "topic": "open-source",
+      "createdAt": "2026-09-24T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-253",
+      "authorId": "account-037",
+      "text": "A system should collect only the data needed for the feature it provides. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-10T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-254",
+      "authorId": "account-037",
+      "text": "A retention period should match a stated operational need. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-21T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-255",
+      "authorId": "account-037",
+      "text": "A permission check belongs before private content reaches a result list. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-19T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-256",
+      "authorId": "account-037",
+      "text": "A privacy notice should describe the data flow in plain language. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-01T03:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-257",
+      "authorId": "account-037",
+      "text": "An identifier can be sensitive even when it does not contain a person’s name. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-23T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-258",
+      "authorId": "account-037",
+      "text": "A deletion request needs to cover copies held by dependent services. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-22T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-259",
+      "authorId": "account-037",
+      "text": "A log should avoid storing secret values that make debugging convenient. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-15T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-260",
+      "authorId": "account-038",
+      "text": "An access decision should be testable against roles and resource ownership. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-26T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-261",
+      "authorId": "account-038",
+      "text": "A useful audit trail records the decision without collecting unrelated content. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-24T16:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-262",
+      "authorId": "account-038",
+      "text": "A product should make its data controls easy to find before they are needed. I check eligibility before ranking so an ineligible item cannot leak downstream.",
+      "topic": "privacy",
+      "createdAt": "2026-09-06T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-263",
+      "authorId": "account-038",
+      "text": "A system should collect only the data needed for the feature it provides. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-09-21T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-264",
+      "authorId": "account-038",
+      "text": "A retention period should match a stated operational need. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-09-20T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-265",
+      "authorId": "account-038",
+      "text": "A permission check belongs before private content reaches a result list. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-08-28T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-266",
+      "authorId": "account-038",
+      "text": "A privacy notice should describe the data flow in plain language. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-09-23T23:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-267",
+      "authorId": "account-039",
+      "text": "An identifier can be sensitive even when it does not contain a person’s name. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-09-22T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-268",
+      "authorId": "account-039",
+      "text": "A deletion request needs to cover copies held by dependent services. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-09-11T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-269",
+      "authorId": "account-039",
+      "text": "A log should avoid storing secret values that make debugging convenient. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-09-26T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-270",
+      "authorId": "account-039",
+      "text": "An access decision should be testable against roles and resource ownership. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-09-24T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-271",
+      "authorId": "account-039",
+      "text": "A useful audit trail records the decision without collecting unrelated content. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-09-02T18:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-272",
+      "authorId": "account-039",
+      "text": "A product should make its data controls easy to find before they are needed. The rule should be clear enough to test with a small fixture.",
+      "topic": "privacy",
+      "createdAt": "2026-09-21T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-273",
+      "authorId": "account-039",
+      "text": "A system should collect only the data needed for the feature it provides. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-09-20T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-274",
+      "authorId": "account-040",
+      "text": "A retention period should match a stated operational need. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-09-16T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-275",
+      "authorId": "account-040",
+      "text": "A permission check belongs before private content reaches a result list. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-09-24T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-276",
+      "authorId": "account-040",
+      "text": "A privacy notice should describe the data flow in plain language. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-09-22T13:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-277",
+      "authorId": "account-040",
+      "text": "An identifier can be sensitive even when it does not contain a person’s name. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-09-08T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-278",
+      "authorId": "account-040",
+      "text": "A deletion request needs to cover copies held by dependent services. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-09-26T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-279",
+      "authorId": "account-040",
+      "text": "A log should avoid storing secret values that make debugging convenient. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-09-24T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-280",
+      "authorId": "account-040",
+      "text": "An access decision should be testable against roles and resource ownership. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-08-30T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-281",
+      "authorId": "account-041",
+      "text": "A useful audit trail records the decision without collecting unrelated content. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-09-21T20:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-282",
+      "authorId": "account-041",
+      "text": "A product should make its data controls easy to find before they are needed. This synthetic example contains no real user posts or account histories.",
+      "topic": "privacy",
+      "createdAt": "2026-09-20T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-283",
+      "authorId": "account-041",
+      "text": "A system should collect only the data needed for the feature it provides. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-13T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-284",
+      "authorId": "account-041",
+      "text": "A retention period should match a stated operational need. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-24T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-285",
+      "authorId": "account-041",
+      "text": "A permission check belongs before private content reaches a result list. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-22T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-286",
+      "authorId": "account-041",
+      "text": "A privacy notice should describe the data flow in plain language. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-04T09:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-287",
+      "authorId": "account-042",
+      "text": "An identifier can be sensitive even when it does not contain a person’s name. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-19T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-288",
+      "authorId": "account-042",
+      "text": "A deletion request needs to cover copies held by dependent services. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-25T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-289",
+      "authorId": "account-042",
+      "text": "A log should avoid storing secret values that make debugging convenient. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-18T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-290",
+      "authorId": "account-042",
+      "text": "An access decision should be testable against roles and resource ownership. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-21T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-291",
+      "authorId": "account-042",
+      "text": "A useful audit trail records the decision without collecting unrelated content. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-20T10:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-292",
+      "authorId": "account-042",
+      "text": "A product should make its data controls easy to find before they are needed. A safe default is easier to maintain when it is enforced in one place.",
+      "topic": "privacy",
+      "createdAt": "2026-09-09T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-293",
+      "authorId": "account-043",
+      "text": "A useful explanation tells someone why a result appeared. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-09-24T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-294",
+      "authorId": "account-043",
+      "text": "A control should show the effect it changes in the result beside it. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-09-22T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-295",
+      "authorId": "account-043",
+      "text": "A default should be useful before anyone tunes an advanced setting. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-08-31T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-296",
+      "authorId": "account-043",
+      "text": "A clear empty state helps someone recover when a filter removes every result. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-09-19T17:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-297",
+      "authorId": "account-043",
+      "text": "A comparison is easier to understand when one value changes at a time. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-09-25T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-298",
+      "authorId": "account-043",
+      "text": "A good label describes what a setting does rather than how it is implemented. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-09-14T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-299",
+      "authorId": "account-044",
+      "text": "A success message should name the change that actually occurred. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-09-22T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-300",
+      "authorId": "account-044",
+      "text": "A small preview can make an unfamiliar ranking decision easier to inspect. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-09-20T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-301",
+      "authorId": "account-044",
+      "text": "A settings screen should remember what the current values mean. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-09-06T00:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-302",
+      "authorId": "account-044",
+      "text": "A product should not imply that a simulated result guarantees a real outcome. I put the reason next to the item instead of hiding it in a legend.",
+      "topic": "product-design",
+      "createdAt": "2026-09-24T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-303",
+      "authorId": "account-044",
+      "text": "A useful explanation tells someone why a result appeared. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-09-22T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-304",
+      "authorId": "account-044",
+      "text": "A control should show the effect it changes in the result beside it. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-08-28T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-305",
+      "authorId": "account-045",
+      "text": "A default should be useful before anyone tunes an advanced setting. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-09-19T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-306",
+      "authorId": "account-045",
+      "text": "A clear empty state helps someone recover when a filter removes every result. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-09-25T07:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-307",
+      "authorId": "account-045",
+      "text": "A comparison is easier to understand when one value changes at a time. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-09-11T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-308",
+      "authorId": "account-045",
+      "text": "A good label describes what a setting does rather than how it is implemented. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-09-22T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-309",
+      "authorId": "account-045",
+      "text": "A success message should name the change that actually occurred. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-09-20T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-310",
+      "authorId": "account-045",
+      "text": "A small preview can make an unfamiliar ranking decision easier to inspect. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-09-02T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-311",
+      "authorId": "account-046",
+      "text": "A settings screen should remember what the current values mean. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-09-24T14:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-312",
+      "authorId": "account-046",
+      "text": "A product should not imply that a simulated result guarantees a real outcome. A direct comparison makes cause and effect easier to follow.",
+      "topic": "product-design",
+      "createdAt": "2026-09-23T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-313",
+      "authorId": "account-046",
+      "text": "A useful explanation tells someone why a result appeared. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-09-16T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-314",
+      "authorId": "account-046",
+      "text": "A control should show the effect it changes in the result beside it. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-09-19T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-315",
+      "authorId": "account-046",
+      "text": "A default should be useful before anyone tunes an advanced setting. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-09-25T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-316",
+      "authorId": "account-046",
+      "text": "A clear empty state helps someone recover when a filter removes every result. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-09-07T15:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-317",
+      "authorId": "account-047",
+      "text": "A comparison is easier to understand when one value changes at a time. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-09-22T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-318",
+      "authorId": "account-047",
+      "text": "A good label describes what a setting does rather than how it is implemented. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-09-20T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-319",
+      "authorId": "account-047",
+      "text": "A success message should name the change that actually occurred. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-08-29T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-320",
+      "authorId": "account-047",
+      "text": "A small preview can make an unfamiliar ranking decision easier to inspect. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-09-24T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-321",
+      "authorId": "account-047",
+      "text": "A settings screen should remember what the current values mean. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-09-23T04:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-322",
+      "authorId": "account-047",
+      "text": "A product should not imply that a simulated result guarantees a real outcome. The prototype uses fictional records and bounded controls.",
+      "topic": "product-design",
+      "createdAt": "2026-09-12T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-323",
+      "authorId": "account-048",
+      "text": "A useful explanation tells someone why a result appeared. I keep the first action legible before adding expert detail.",
+      "topic": "product-design",
+      "createdAt": "2026-09-20T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-324",
+      "authorId": "account-048",
+      "text": "A control should show the effect it changes in the result beside it. I keep the first action legible before adding expert detail.",
+      "topic": "product-design",
+      "createdAt": "2026-09-25T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-325",
+      "authorId": "account-048",
+      "text": "A default should be useful before anyone tunes an advanced setting. I keep the first action legible before adding expert detail.",
+      "topic": "product-design",
+      "createdAt": "2026-09-04T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-326",
+      "authorId": "account-048",
+      "text": "A clear empty state helps someone recover when a filter removes every result. I keep the first action legible before adding expert detail.",
+      "topic": "product-design",
+      "createdAt": "2026-09-22T11:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-327",
+      "authorId": "account-048",
+      "text": "A comparison is easier to understand when one value changes at a time. I keep the first action legible before adding expert detail.",
+      "topic": "product-design",
+      "createdAt": "2026-09-20T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-328",
+      "authorId": "account-048",
+      "text": "A good label describes what a setting does rather than how it is implemented. I keep the first action legible before adding expert detail.",
+      "topic": "product-design",
+      "createdAt": "2026-09-18T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-329",
+      "authorId": "account-049",
+      "text": "A model score is an estimate that should be checked against its intended use. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-24T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-330",
+      "authorId": "account-049",
+      "text": "Training and serving need compatible preprocessing. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-23T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-331",
+      "authorId": "account-049",
+      "text": "A model card records what the model was built to do and where it may fail. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-09T06:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-332",
+      "authorId": "account-049",
+      "text": "A probability estimate is not the same as an observed event count. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-20T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-333",
+      "authorId": "account-049",
+      "text": "A drift check compares current inputs with the conditions used for evaluation. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-25T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-334",
+      "authorId": "account-049",
+      "text": "A similarity score can find related text without proving that it is relevant. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-08-31T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-335",
+      "authorId": "account-050",
+      "text": "A ranking model needs examples that represent the candidates it will see. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-22T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-336",
+      "authorId": "account-050",
+      "text": "A feature can correlate with an outcome without causing it. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-21T01:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-337",
+      "authorId": "account-050",
+      "text": "A model update can change outputs even when the interface stays the same. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-14T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-338",
+      "authorId": "account-050",
+      "text": "A reproducible inference records the model version and preprocessing steps. I label the score as an estimate and preserve the model provenance.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-24T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-339",
+      "authorId": "account-050",
+      "text": "A model score is an estimate that should be checked against its intended use. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-23T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-340",
+      "authorId": "account-050",
+      "text": "Training and serving need compatible preprocessing. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-05T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-341",
+      "authorId": "account-051",
+      "text": "A model card records what the model was built to do and where it may fail. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-20T08:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-342",
+      "authorId": "account-051",
+      "text": "A probability estimate is not the same as an observed event count. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-25T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-343",
+      "authorId": "account-051",
+      "text": "A drift check compares current inputs with the conditions used for evaluation. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-08-27T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-344",
+      "authorId": "account-051",
+      "text": "A similarity score can find related text without proving that it is relevant. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-22T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-345",
+      "authorId": "account-051",
+      "text": "A ranking model needs examples that represent the candidates it will see. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-21T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-346",
+      "authorId": "account-051",
+      "text": "A feature can correlate with an outcome without causing it. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-10T21:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-347",
+      "authorId": "account-052",
+      "text": "A model update can change outputs even when the interface stays the same. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-25T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-348",
+      "authorId": "account-052",
+      "text": "A reproducible inference records the model version and preprocessing steps. The test asks what the score can support, not what it guarantees.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-23T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-349",
+      "authorId": "account-052",
+      "text": "A model score is an estimate that should be checked against its intended use. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-02T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-350",
+      "authorId": "account-052",
+      "text": "Training and serving need compatible preprocessing. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-20T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-351",
+      "authorId": "account-052",
+      "text": "A model card records what the model was built to do and where it may fail. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-25T22:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-352",
+      "authorId": "account-052",
+      "text": "A probability estimate is not the same as an observed event count. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-16T03:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-353",
+      "authorId": "account-053",
+      "text": "A drift check compares current inputs with the conditions used for evaluation. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-22T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-354",
+      "authorId": "account-053",
+      "text": "A similarity score can find related text without proving that it is relevant. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-21T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-355",
+      "authorId": "account-053",
+      "text": "A ranking model needs examples that represent the candidates it will see. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-07T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-356",
+      "authorId": "account-053",
+      "text": "A feature can correlate with an outcome without causing it. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-25T05:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-357",
+      "authorId": "account-053",
+      "text": "A model update can change outputs even when the interface stays the same. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-23T16:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-358",
+      "authorId": "account-053",
+      "text": "A reproducible inference records the model version and preprocessing steps. The vectors in this exercise are precomputed with one pinned model revision.",
+      "topic": "machine-learning",
+      "createdAt": "2026-08-29T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-359",
+      "authorId": "account-054",
+      "text": "A model score is an estimate that should be checked against its intended use. A small example is useful for learning the mechanic, not forecasting behavior.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-20T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-360",
+      "authorId": "account-054",
+      "text": "Training and serving need compatible preprocessing. A small example is useful for learning the mechanic, not forecasting behavior.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-26T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-361",
+      "authorId": "account-054",
+      "text": "A model card records what the model was built to do and where it may fail. A small example is useful for learning the mechanic, not forecasting behavior.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-12T12:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-362",
+      "authorId": "account-054",
+      "text": "A probability estimate is not the same as an observed event count. A small example is useful for learning the mechanic, not forecasting behavior.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-22T23:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-363",
+      "authorId": "account-054",
+      "text": "A drift check compares current inputs with the conditions used for evaluation. A small example is useful for learning the mechanic, not forecasting behavior.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-21T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-364",
+      "authorId": "account-054",
+      "text": "A similarity score can find related text without proving that it is relevant. A small example is useful for learning the mechanic, not forecasting behavior.",
+      "topic": "machine-learning",
+      "createdAt": "2026-09-03T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-365",
+      "authorId": "account-055",
+      "text": "A runbook should put the first safe action near the top. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-09-25T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-366",
+      "authorId": "account-055",
+      "text": "An example is more useful when its version matches the documented interface. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-09-23T19:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-367",
+      "authorId": "account-055",
+      "text": "A warning should explain the condition that triggers it. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-09-17T18:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-368",
+      "authorId": "account-055",
+      "text": "A migration guide should name the behavior that changes for existing users. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-09-20T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-369",
+      "authorId": "account-055",
+      "text": "A technical term should be paired with a plain-language explanation at first use. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-09-26T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-370",
+      "authorId": "account-055",
+      "text": "A source note should make it possible to verify a factual claim. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-09-08T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-371",
+      "authorId": "account-056",
+      "text": "A troubleshooting page should separate symptoms from likely causes. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-09-23T02:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-372",
+      "authorId": "account-056",
+      "text": "A diagram should omit stages that its audience has not met yet. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-09-21T13:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-373",
+      "authorId": "account-056",
+      "text": "A short heading helps someone scan for the section they need. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-08-31T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-374",
+      "authorId": "account-056",
+      "text": "An example should say whether its values are measured, estimated, or illustrative. I write the assumption beside the example so it stays visible when copied.",
+      "topic": "documentation",
+      "createdAt": "2026-09-25T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-375",
+      "authorId": "account-056",
+      "text": "A runbook should put the first safe action near the top. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-23T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-376",
+      "authorId": "account-056",
+      "text": "An example is more useful when its version matches the documented interface. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-14T03:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-377",
+      "authorId": "account-057",
+      "text": "A warning should explain the condition that triggers it. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-20T20:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-378",
+      "authorId": "account-057",
+      "text": "A migration guide should name the behavior that changes for existing users. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-26T07:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-379",
+      "authorId": "account-057",
+      "text": "A technical term should be paired with a plain-language explanation at first use. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-05T06:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-380",
+      "authorId": "account-057",
+      "text": "A source note should make it possible to verify a factual claim. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-23T05:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-381",
+      "authorId": "account-057",
+      "text": "A troubleshooting page should separate symptoms from likely causes. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-21T16:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-382",
+      "authorId": "account-057",
+      "text": "A diagram should omit stages that its audience has not met yet. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-19T09:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-383",
+      "authorId": "account-058",
+      "text": "A short heading helps someone scan for the section they need. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-25T14:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-384",
+      "authorId": "account-058",
+      "text": "An example should say whether its values are measured, estimated, or illustrative. A reader should be able to verify the source without guessing which version applies.",
+      "topic": "documentation",
+      "createdAt": "2026-09-24T01:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-385",
+      "authorId": "account-058",
+      "text": "A runbook should put the first safe action near the top. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-10T12:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-386",
+      "authorId": "account-058",
+      "text": "An example is more useful when its version matches the documented interface. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-20T23:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-387",
+      "authorId": "account-058",
+      "text": "A warning should explain the condition that triggers it. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-26T10:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-388",
+      "authorId": "account-058",
+      "text": "A migration guide should name the behavior that changes for existing users. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-01T15:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-389",
+      "authorId": "account-059",
+      "text": "A technical term should be paired with a plain-language explanation at first use. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-23T08:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-390",
+      "authorId": "account-059",
+      "text": "A source note should make it possible to verify a factual claim. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-21T19:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-391",
+      "authorId": "account-059",
+      "text": "A troubleshooting page should separate symptoms from likely causes. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-15T18:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-392",
+      "authorId": "account-059",
+      "text": "A diagram should omit stages that its audience has not met yet. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-25T17:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-393",
+      "authorId": "account-059",
+      "text": "A short heading helps someone scan for the section they need. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-24T04:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-394",
+      "authorId": "account-059",
+      "text": "An example should say whether its values are measured, estimated, or illustrative. The wording should be clear to someone who is new to the system.",
+      "topic": "documentation",
+      "createdAt": "2026-09-06T21:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-395",
+      "authorId": "account-060",
+      "text": "A runbook should put the first safe action near the top. The page distinguishes a teaching example from measured product behavior.",
+      "topic": "documentation",
+      "createdAt": "2026-09-21T02:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-396",
+      "authorId": "account-060",
+      "text": "An example is more useful when its version matches the documented interface. The page distinguishes a teaching example from measured product behavior.",
+      "topic": "documentation",
+      "createdAt": "2026-09-19T13:00:00.000Z",
+      "subscriberOnly": true
+    },
+    {
+      "id": "post-397",
+      "authorId": "account-060",
+      "text": "A warning should explain the condition that triggers it. The page distinguishes a teaching example from measured product behavior.",
+      "topic": "documentation",
+      "createdAt": "2026-08-29T00:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-398",
+      "authorId": "account-060",
+      "text": "A migration guide should name the behavior that changes for existing users. The page distinguishes a teaching example from measured product behavior.",
+      "topic": "documentation",
+      "createdAt": "2026-09-23T11:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-399",
+      "authorId": "account-060",
+      "text": "A technical term should be paired with a plain-language explanation at first use. The page distinguishes a teaching example from measured product behavior.",
+      "topic": "documentation",
+      "createdAt": "2026-09-21T22:00:00.000Z",
+      "subscriberOnly": false
+    },
+    {
+      "id": "post-400",
+      "authorId": "account-060",
+      "text": "A source note should make it possible to verify a factual claim. The page distinguishes a teaching example from measured product behavior.",
+      "topic": "documentation",
+      "createdAt": "2026-09-12T03:00:00.000Z",
+      "subscriberOnly": false
+    }
+  ]
+}
