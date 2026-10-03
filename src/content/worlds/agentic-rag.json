@@ -2060,26 +2060,26 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The call cap is reached, and no source names the owner. What should the agent do?",
-      "explanation": "It should stop and report that the available sources do not identify an owner.",
-      "hint1": "Did the search find support before reaching its cap?",
-      "hint2": "No source names the owner after the allowed calls.",
-      "reveal": "Report the unresolved owner claim instead of inventing it.",
+      "prompt": "The allowed searches found no source for an owner claim. What can the final report establish?",
+      "explanation": "A bounded search can report its evidence gap without proving that no source exists anywhere.",
+      "hint1": "What did these searches observe, and what remains unknown?",
+      "hint2": "Failure to find support is not proof of global absence or falsity.",
+      "reveal": "Report the bounded evidence gap and keep the unresolved claim explicit.",
       "xpBase": 36,
       "choices": [
-        "Keep searching after the configured limit",
-        "Infer the owner from a related product source",
-        "Stop and say the sources do not identify the owner"
+        "No supporting source exists anywhere",
+        "The owner claim is false because it was not retrieved",
+        "The allowed searches did not find supporting evidence"
       ],
       "answerIndex": 2,
       "rationales": [
-        "Continuing past the limit removes the bound on retrieval work.",
-        "A related source does not establish this studio’s owner.",
-        "The answer should report the evidence gap honestly."
+        "The allowed searches do not exhaust every possible source.",
+        "Missing support does not prove the claim false.",
+        "This reports what the bounded searches actually established."
       ],
       "misconceptions": [
-        "topk-fixes-faithfulness",
-        "plausibility-is-support",
+        "missing-evidence-proves-absence",
+        "missing-evidence-proves-absence",
         null
       ]
     },

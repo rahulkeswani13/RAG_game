@@ -18,19 +18,19 @@ export default defineConfig({
   testDir: './tests/e2e',
   webServer: [
     {
-      command: `npm run dev -- --port ${PORT} --strictPort`,
+      command: `npm exec vite -- --port ${PORT} --strictPort`,
       url: `http://localhost:${PORT}`,
       reuseExistingServer: true,
       timeout: 30_000,
     },
     {
-      command: `VITE_FEATURES=all npm run dev -- --port ${ALL_PORT} --strictPort`,
+      command: `VITE_FEATURES=all npm exec vite -- --port ${ALL_PORT} --strictPort`,
       url: `http://localhost:${ALL_PORT}`,
       reuseExistingServer: true,
       timeout: 30_000,
     },
     {
-      command: `VITE_FEATURES=problems,daily npm run dev -- --port ${NO_X_CASE_STUDY_PORT} --strictPort`,
+      command: `VITE_FEATURES=problems,daily npm exec vite -- --port ${NO_X_CASE_STUDY_PORT} --strictPort`,
       url: `http://localhost:${NO_X_CASE_STUDY_PORT}`,
       reuseExistingServer: true,
       timeout: 30_000,

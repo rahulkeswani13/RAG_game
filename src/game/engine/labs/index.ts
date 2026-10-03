@@ -1,5 +1,6 @@
 export { CORPUS_CONFIG_IDS, getCorpusConfigId } from './config'
 export { evaluateLab } from './evaluate'
+export { buildIntroDemo, canContinueIntroDemo } from './intro-demo'
 export type {
   EvaluateLabOptions,
   LabAnswerEvidence,
@@ -12,3 +13,4 @@ export type {
   LabMetricValue,
   LabRankedResult,
 } from './types'
+export type { IntroDemo, IntroDemoStep, IntroDemoStepId } from './intro-demo'

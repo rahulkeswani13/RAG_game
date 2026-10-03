@@ -5,10 +5,10 @@
 > localStorage progress, all content AI-generated at build time.
 > Portfolio piece + personal interview prep tool.
 >
-> **Next work:** [10/10 launch](#1010-launch). Hire-bar epics 0–10 and scenario
-> evidence are done. Spec: `docs/rag-quest-10-10.md`. Umbrella branch:
-> `cursor/ten-out-of-ten-403b`. Nothing from this launch is committed to `main`
-> or merged to `main`.
+> **Next work:** [Evidence-backed labs](#evidence-backed-labs). Hire-bar epics 0–10 and scenario
+> evidence are done. Spec: `docs/rag-quest-10-10.md`. PR 32 was merged by the
+> user. The evidence-backed lab redesign is on `codex/evidence-backed-labs`,
+> created from that merged main revision; its changes remain uncommitted.
 
 ## 1. Locked decisions
 - Stack: Vite + React 19 + TypeScript + Tailwind v4 + Zustand (persist → localStorage)
@@ -715,6 +715,44 @@ projects green).
 - [ ] 7 Sharing
 - [ ] 8 Feedback and cookieless analytics
 - [ ] 9 Polish and launch QA
+
+## Evidence-backed labs
+
+Agreed October 2, 2026: [full plan](docs/evidence-backed-labs.md). This work
+prioritizes learning quality over the old launch timetable. Preserve live
+experimentation, teaching altitudes, saved progress, and evidence honesty.
+Verify corpus artifacts before scored UI. No fresh-case assessment, arbitrary
+free-text semantic grader, attempt telemetry, or new progress schema.
+
+- [x] Inventory all 12 worlds on actual artifacts: 60 labs, 246 original grid points, verified contrasts/counterexamples and explicit gaps in docs/lab-evidence-inventory.md.
+- [x] Repair missing evidence and verify dependent artifacts before UI.
+- [x] Add per-query goals/scopes and a live benchmark matrix.
+- [x] Upgrade and review all six finite interaction families.
+- [x] Add causal views of actual boundaries, ranks, filters, context, traces, cache.
+- [x] Review all 60 labs and align affected teaching content.
+- [x] Complete quality acceptance under docs/lab-quality-rubric.md. docs/lab-final-acceptance.md records the current requirement audit, all-60 rescore and load review. Progression and meaningful decisions meet the 9/10 editorial targets; assessment validity meets 8/10. Final gates pass: 933 unit tests, 114 browser tests, all-60 finite reachability, content/artifacts, lint and build. Transfer remains unverified. Changes remain uncommitted on codex/evidence-backed-labs.
+  - Second pass: all-60 decision review recorded in docs/lab-decision-review.md. Repairs add required chunk/code source checks, hybrid weight and context-size tradeoffs, measured IVF work, exact-scan work interpretation, and uneven rerank-benefit checks. The current unit suite passes 924 tests and all 60 labs remain reachable. Final rescoring and progression acceptance remain open.
+  - Subsequent verification: 932 unit tests and the full 114-test browser suite passed. Twelve added complete-level paths cover all six families at desktop/mobile, keyboard result inspection, reduced motion and persistence. They exposed and fixed Enter on a disclosure advancing the lab. Visual review then removed duplicated fully retained context text; all twelve paths passed again. Content validation (806 items), all-60 finite checker, corpus truths, lint (six existing warnings), build and whitespace checks passed. Current all-level load refresh, final rescoring and final acceptance remain open.
+
+## Ten introductory labs — completed implementation
+
+The binary-lab follow-up and grilling are complete. Implement all ten together
+under [the agreed implementation contract](docs/intro-lab-implementation.md).
+The earlier all-60 acceptance does not close this new scope.
+
+- [x] Two guided demonstrations: W1 D1 and W6 D1.
+- [x] Eight evidence practices: W1 D2, W2 D1, W3 D1/D2, W4 D1,
+      W6 D2, W10 D1 and W12 D2.
+- [x] Explicit Check decision, wrong-answer correction/retry, current-case
+      gating and fresh replay without a progress-schema change.
+- [x] Finite completion proofs and all-ten desktop/mobile walkthroughs.
+- [x] Full regression gates and requirement-by-requirement acceptance.
+  - Acceptance: [intro-lab-acceptance](docs/intro-lab-acceptance.md). Final gates
+    pass: 957 unit tests, 137 browser tests across all feature configurations,
+    all-60 finite checker, content/corpus validation, lint and production build.
+    Guided demos award participation XP without assessed-answer counters;
+    practices require a current correct check. No inherited learning score or
+    measured-transfer claim. All changes remain uncommitted.
 
 ## Backlog (deliberately not built)
 - counterfactual tinkerer beyond ParamLab ·

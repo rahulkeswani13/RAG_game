@@ -2672,27 +2672,27 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When a freshness incident begins, the playbook should…",
-      "explanation": "Alert the owner, restore current content, and communicate the impact.",
-      "hint1": "Who is responsible for restoring current content?",
-      "hint2": "The named incident owner coordinates recovery.",
-      "reveal": "Alert the owner, restore freshness, and inform users.",
+      "prompt": "After restoring a current source during an incident, what verifies recovery?",
+      "explanation": "Replay an affected request and verify the source version and answer against the current rule.",
+      "hint1": "Which check follows the request through to its result?",
+      "hint2": "An acknowledgment or file timestamp does not show what the request serves.",
+      "reveal": "Verify the affected request’s returned version and answer before declaring recovery.",
       "xpBase": 50,
       "choices": [
-        "Alert the owner and restore a current indexed source",
-        "Add a caution and wait for the next scheduled update",
-        "Leave the response open for whoever sees the incident"
+        "Replay an affected request and check its source version and answer",
+        "Treat the owner’s acknowledgment as proof of recovery",
+        "Check the source timestamp without checking a served request"
       ],
       "answerIndex": 0,
       "rationales": [
-        "The owner can run the recovery steps already documented.",
-        "A caution does not make outdated content current.",
-        "Unassigned response delays recovery and user communication."
+        "The replay checks whether the restored source reaches the answer.",
+        "An acknowledgment assigns attention; it does not verify the serving path.",
+        "A source can be current while an index or cache still serves an older version."
       ],
       "misconceptions": [
         null,
-        "retrain-for-fresh-facts",
-        "incident-response-improvised"
+        "feedback-is-ground-truth",
+        "cache-ignores-acl"
       ]
     },
     {

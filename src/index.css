@@ -123,16 +123,17 @@ body {
 
 /* motion primitives - de-slop: single entrance, not per-card stagger */
 .press {
-  transition:
-    transform 140ms var(--rq-ease-out),
-    background-color 150ms ease,
-    border-color 150ms ease;
+  transition: transform 140ms var(--rq-ease-out);
 }
 .press:active:not(:focus-visible) {
   transform: scale(0.97);
 }
 .press:focus-visible {
   transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .press { transition: none; }
+  .press:active:not(:focus-visible) { transform: none; }
 }
 
 .card-in {

@@ -7,8 +7,25 @@ import { selectUsableVariantOutputs } from '../../game/data/recordedVariants'
 import { evaluateLab, getCorpusConfigId } from '../../game/engine/labs'
 import type { LabControlValues, LabEvaluation } from '../../game/engine/labs/types'
 import { directionCopy, formatLabMetric, formatLabTarget } from './lab-format'
+import { LabBenchmark } from './LabBenchmark'
+import { LabCausality } from './LabCausality'
+import { LabContextOperations } from './LabContextOperations'
+import { getLabExercise, type LabExercise, type LabExerciseResponses } from '../../game/engine/labs/exercises'
+import { assessLabInvestigations } from '../../game/engine/labs/investigations'
+import { LabInvestigation } from './LabInvestigation'
+import { assessPracticeSubmission } from '../../game/engine/labs/practice-submission'
+import { buildIntroDemo, canContinueIntroDemo, type IntroDemoStepId } from '../../game/engine/labs/intro-demo'
+import { IntroLabDemonstration } from './IntroLabDemonstration'
 
 const MAX_INITIAL_RESULTS = 5
+const CALCULATION_CONTROLS = new Set(['recallGuess', 'precisionGuess', 'mrrGuess', 'ndcgGuess'])
+
+function investigationKey(lab: LabDefinition, queryId: string, evaluation: LabEvaluation | null, exercise: LabExercise | null): string {
+  return JSON.stringify([lab.id, queryId, lab.activityMode === 'evidencePractice' ? evaluation?.controls : undefined, lab.kind === 'order' ? '' : evaluation?.answer?.recordId,
+    lab.activityMode === 'evidencePractice' ? exercise?.excerptSources : undefined,
+    evaluation?.contextDedup ? [evaluation.contextDedup.scenario.id, evaluation.contextDedup.run.policy] : undefined,
+    exercise?.tasks.map((task) => [task.id, task.prompt, task.options.map((option) => option.value).sort()])])
+}
 
 export interface LabShipDraft {
   canShip: boolean
@@ -94,8 +111,14 @@ export default function RealParamLab({
   showHints?: boolean
 }) {
   const [controls, setControls] = useState<LabControlValues>(() => ({ ...lab.defaults }))
+  const [answersEntered, setAnswersEntered] = useState<ReadonlySet<string>>(() => new Set())
+  const [responseCache, setResponseCache] = useState<Readonly<Record<string, LabExerciseResponses>>>({})
   const [activeQueryId, setActiveQueryId] = useState(lab.queryIds[0] ?? '')
   const [retry, setRetry] = useState(0)
+  const [checkedFingerprint, setCheckedFingerprint] = useState<string | null>(null)
+  const [demoStepId, setDemoStepId] = useState<IntroDemoStepId>('baseline')
+  const [visitedDemoSteps, setVisitedDemoSteps] = useState<ReadonlySet<IntroDemoStepId>>(() => new Set())
+  const isPractice = lab.activityMode === 'evidencePractice'
   const configId = getCorpusConfigId(controls)
   const corpusStatus = useStore(corpusStore, (state) => configId == null ? 'idle' : corpusStatusFor(state, configId))
   const corpus = useStore(corpusStore, (state) => configId != null && state.configId === configId ? state.bundle : null)
@@ -106,7 +129,7 @@ export default function RealParamLab({
     void corpusStore.getState().load(configId).catch(() => {})
   }, [configId, retry])
 
-  const evaluation = useMemo(() => {
+  const baseEvaluation = useMemo(() => {
     if (!corpus || !lab.queryIds.includes(activeQueryId)) return null
     return evaluateLab({
       lab,
@@ -117,19 +140,55 @@ export default function RealParamLab({
     })
   }, [activeQueryId, controls, corpus, lab, solved])
 
+  const exercise = useMemo(() => baseEvaluation && corpus ? getLabExercise(lab, baseEvaluation, corpus) : null, [baseEvaluation, corpus, lab])
+  const responseKey = investigationKey(lab, activeQueryId, baseEvaluation, exercise)
+  const responses = useMemo(() => responseCache[responseKey] ?? {}, [responseCache, responseKey])
+  const investigationCases = useMemo(() => {
+    if (!corpus || !baseEvaluation) return []
+    return lab.queryIds.flatMap((queryId) => {
+      const result = queryId === activeQueryId ? baseEvaluation : evaluateLab({ lab, controls, queryId, bundle: corpus })
+      const currentExercise = queryId === activeQueryId ? exercise : getLabExercise(lab, result, corpus)
+      return currentExercise ? [{ queryId, key: investigationKey(lab, queryId, result, currentExercise), exercise: currentExercise }] : []
+    })
+  }, [activeQueryId, baseEvaluation, controls, corpus, exercise, lab])
+  const investigationStatus = useMemo(() => assessLabInvestigations(investigationCases, responseCache), [investigationCases, responseCache])
+  const practiceFingerprint = JSON.stringify([controls, activeQueryId, investigationCases.map(({ key }) => key), responseCache])
+  const practiceStatus = assessPracticeSubmission(investigationCases, responseCache, checkedFingerprint, practiceFingerprint)
+  const demo = useMemo(() => lab.activityMode === 'guidedDemo' && corpus ? buildIntroDemo(lab, corpus) : null, [lab, corpus])
+  const demoStep = demo?.steps.find(({ id }) => id === demoStepId)
+  useEffect(() => {
+    if (introPending || !demoStep?.ready) return
+    // Record participation only after this ready artifact has reached a browser frame.
+    const frame = requestAnimationFrame(() => setVisitedDemoSteps((current) => current.has(demoStep.id) ? current : new Set([...current, demoStep.id])))
+    return () => cancelAnimationFrame(frame)
+  }, [demoStep, introPending])
+  const arrangement = exercise?.tasks.find((task) => task.id === 'context-order')?.options.find((option) => option.value === responses['context-order'])?.contextOrderIds
+  const evaluation = useMemo(() => {
+    if (!arrangement || lab.resultViews.includes('recordedAnswer') || !corpus) return baseEvaluation
+    return evaluateLab({ lab, controls, queryId: activeQueryId, bundle: corpus, options: { revealGold: solved, contextOrderIds: arrangement } })
+  }, [activeQueryId, arrangement, baseEvaluation, controls, corpus, lab, solved])
+
   const draft = useMemo<LabShipDraft | null>(() => {
     if (!evaluation) return null
+    if (lab.activityMode === 'guidedDemo') return {
+      canShip: demo !== null && canContinueIntroDemo(demo, visitedDemoSteps),
+      bestConfig: { 'demo:baseline': visitedDemoSteps.has('baseline'), 'demo:changed': visitedDemoSteps.has('changed') },
+      metrics: {},
+    }
     const canShip =
       evaluation.availability.status === 'ready' &&
       evaluation.goals.length === lab.goals.length &&
       evaluation.goals.every((goal) => goal.available && goal.passed) &&
-      evaluation.allGoalsMet
+      evaluation.allGoalsMet &&
+      investigationStatus.allCorrect &&
+      (!isPractice || (investigationCases.length === lab.queryIds.length && practiceStatus.canShip)) &&
+      lab.controls.filter((control) => CALCULATION_CONTROLS.has(control.id)).every((control) => answersEntered.has(control.id))
     return {
       canShip,
-      bestConfig: { ...controls } as Record<string, LabStoredValue>,
+      bestConfig: { ...controls, ...Object.fromEntries(investigationCases.flatMap(({ queryId, key }) => Object.entries(responseCache[key] ?? {}).map(([id, value]) => [lab.queryIds.length > 1 ? `exercise:${queryId}:${id}` : `exercise:${id}`, value]))) } as Record<string, LabStoredValue>,
       metrics: { ...evaluation.metrics } as Record<string, LabStoredValue>,
     }
-  }, [controls, evaluation, lab.goals.length])
+  }, [answersEntered, controls, demo, evaluation, investigationCases, investigationStatus, isPractice, lab, practiceStatus.canShip, responseCache, visitedDemoSteps])
 
   useEffect(() => {
     onStateChange(draft)
@@ -150,8 +209,16 @@ export default function RealParamLab({
         .sort((left, right) => left.recordId.localeCompare(right.recordId))
     : []
   const setControl = (id: string, value: LabPrimitive) => {
+    if (id === 'contextOrder') setResponseCache({})
     onStateChange(null)
+    setCheckedFingerprint(null)
+    setAnswersEntered((current) => new Set([...current, id]))
     setControls((current) => ({ ...current, [id]: value }))
+  }
+  const selectQuery = (queryId: string) => {
+    onStateChange(null)
+    setCheckedFingerprint(null)
+    setActiveQueryId(queryId)
   }
   const visibleHitIndexes = evaluation
     ? evaluation.hits.flatMap((hit, index) => index < MAX_INITIAL_RESULTS || (solved && hit.isGold) ? [index] : [])
@@ -164,16 +231,16 @@ export default function RealParamLab({
     const hit = evaluation?.hits[index]
     if (!hit) return null
     return (
-      <article
+      <details
         key={hit.id}
         className={`rounded-sm border bg-base p-3 ${solved && hit.isGold ? 'border-medal/60 bg-medal/5' : 'border-line'}`}
       >
-        <div className="flex flex-wrap items-start gap-2">
+        <summary className="min-h-11 cursor-pointer py-2 font-ui text-sm font-semibold text-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval">
           <span className="font-code text-[11px] tabular-nums text-mid">{index + 1}.</span>
-          <h4 className="min-w-0 flex-1 font-ui text-sm font-semibold text-hi">{hit.title || corpus?.documents.get(hit.docId)?.title || 'Title unavailable'}</h4>
-          <span className="rounded-sm border border-line px-2 py-1 font-code text-[10px] text-mid">{corpus?.documents.get(hit.docId)?.type ?? hit.type ?? 'Type unavailable'}</span>
+          <span className="ml-2">{isPractice && !practiceStatus.checked && !solved ? `Returned passage ${index + 1}` : hit.title || corpus?.documents.get(hit.docId)?.title || 'Title unavailable'}</span>
           {solved && hit.isGold && <span className="rounded-sm border border-medal/50 px-2 py-1 font-code text-[10px] font-bold text-medal">Labeled relevant passage</span>}
-        </div>
+        </summary>
+        {isPractice && !practiceStatus.checked && <p className="font-ui text-xs text-mid">{hit.title} · {hit.docId} · Version {hit.version} · Updated {hit.updatedAt}</p>}
         {lab.scoreColumns.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {lab.scoreColumns.map((column) => {
@@ -183,11 +250,15 @@ export default function RealParamLab({
             })}
           </div>
         )}
-        <p className="mt-2 font-ui text-xs leading-relaxed text-mid">{hit.text}</p>
+        <p className="mt-2 whitespace-pre-wrap break-words font-ui text-sm leading-relaxed text-mid">{hit.text}</p>
         {lab.resultViews.includes('contextOrder') && hit.includedText && (
-          <p className="mt-2 border-t border-line pt-2 font-code text-xs leading-relaxed text-hi">Within this search context: {hit.includedText}</p>
+          <p className="mt-2 border-t border-line pt-2 font-code text-xs leading-relaxed text-hi">
+            {hit.includedText.replace(/\s+/g, ' ').trim() === hit.text.replace(/\s+/g, ' ').trim()
+              ? 'Full passage retained in this search context.'
+              : <>Within this search context: {hit.includedText}</>}
+          </p>
         )}
-      </article>
+      </details>
     )
   }
 
@@ -197,7 +268,7 @@ export default function RealParamLab({
         <p className="font-code text-xs text-mid">Meet the company</p>
         <h2 className="mt-2 font-display text-2xl font-extrabold text-hi">Welcome to Brackenpost support</h2>
         <p className="mt-3 font-ui text-sm leading-relaxed text-mid">
-          You help the Brackenpost support team answer questions from its help center. Labs use real documents and, when available, recorded answers. Adjust the choices and inspect the evidence before you ship.
+          You help the Brackenpost support team answer questions from its help center. Labs use actual corpus passages and, when available, recorded answers. {lab.activityMode === 'guidedDemo' ? 'Inspect both demonstration steps before continuing.' : 'Adjust the choices and inspect the evidence before you ship.'}
         </p>
         <button
           type="button"
@@ -215,14 +286,18 @@ export default function RealParamLab({
     claimHunt: 'Inspect answer claims',
     trace: 'Inspect real results',
     compute: 'Compute from the results',
-    rewrite: 'Compare recorded rewrites',
+    rewrite: lab.controls.some((control) => control.id === 'historyRewrite') ? 'Resolve a follow-up' : 'Compare recorded rewrites',
     order: 'Inspect context order',
   }[lab.kind]
+
+  if (lab.activityMode === 'guidedDemo') return demo && corpus
+    ? <IntroLabDemonstration lab={lab} demo={demo} stepId={demoStepId} corpus={corpus} controls={controls} evaluation={evaluation} locked={locked} onStep={setDemoStepId} onControl={setControl} />
+    : <section aria-label="Guided demonstration" className="mx-auto max-w-3xl py-4"><h2 className="font-display text-2xl font-bold text-hi">{lab.title}</h2><p role="status" className="mt-3 font-ui text-sm text-mid">{corpusStatus === 'error' ? 'The demonstration data could not be loaded.' : 'Loading the actual demonstration artifacts…'}</p>{corpusStatus === 'error' && <button type="button" onClick={() => setRetry((value) => value + 1)} className="press mt-3 min-h-11 border border-line px-3 font-ui text-sm text-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval">Try again</button>}</section>
 
   return (
     <div className="mx-auto grid max-w-3xl gap-4">
       <header className="rounded-sm border border-line bg-raised p-4 sm:p-5">
-        <p className="font-code text-[11px] text-mid">Real-data lab · {kindLabel}</p>
+        <p className="font-code text-[11px] text-mid">Real-data lab · {isPractice ? 'Evidence practice' : kindLabel}</p>
         <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-hi">{lab.title}</h2>
         <p className="mt-2 font-ui text-sm leading-relaxed text-mid">{lab.brief}</p>
         <p className="mt-3 rounded-sm border border-line bg-base p-3 font-code text-xs leading-relaxed text-mid">
@@ -232,14 +307,17 @@ export default function RealParamLab({
         </p>
       </header>
 
-      {lab.queryIds.length > 1 && (
+      {lab.queryIds.length > 1 && evaluation?.availability.status === 'ready' && (
+        <LabBenchmark lab={lab} evaluation={evaluation} selectedQueryId={activeQueryId} onSelect={selectQuery} />
+      )}
+      {lab.queryIds.length > 1 && !evaluation && (
         <nav className="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label="Lab queries">
           {lab.queryIds.map((queryId, index) => (
             <button
               key={queryId}
               type="button"
               aria-pressed={activeQueryId === queryId}
-              onClick={() => setActiveQueryId(queryId)}
+              onClick={() => selectQuery(queryId)}
               className={`press min-h-11 rounded-sm border px-3 text-left font-code text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval focus-visible:ring-offset-2 ${
                 activeQueryId === queryId ? 'border-retrieval bg-retrieval/10 text-hi' : 'border-line bg-base text-mid hover:border-mid'
               }`}
@@ -283,16 +361,18 @@ export default function RealParamLab({
 
       {lab.controls.length > 0 ? (
         <section className="grid gap-2 sm:grid-cols-2" aria-label="Lab controls">
+          <h3 className="font-ui text-sm font-semibold text-hi sm:col-span-2">{lab.kind === 'compute' ? 'Your calculations' : 'Current setup'}</h3>
           {lab.controls.map((control) => {
             const selected = controls[control.id] ?? lab.defaults[control.id]
             const selectedIndex = rangeIndex(control.options, selected)
             const canRange = lab.kind === 'tune' && control.options.length >= 3 && control.options.every((option) => typeof option.value === 'number')
             const selectedOption = control.options[selectedIndex]
+            const unanswered = CALCULATION_CONTROLS.has(control.id) && !answersEntered.has(control.id)
             return (
-              <label key={control.id} className="grid gap-2 rounded-sm border border-line bg-raised p-3">
+              <div key={control.id} className="grid gap-2 rounded-sm border border-line bg-raised p-3">
                 <span className="flex min-h-11 items-center justify-between gap-2 font-code text-xs text-mid">
                   {control.label}
-                  <b className="text-right text-hi">{selectedOption?.label ?? 'Unavailable'}</b>
+                  <b className="text-right text-hi">{unanswered ? 'Not entered' : selectedOption?.label ?? 'Unavailable'}</b>
                 </span>
                 {canRange ? (
                   <input
@@ -309,10 +389,18 @@ export default function RealParamLab({
                     }}
                     className="min-h-11 w-full accent-[var(--rq-retrieval)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval"
                   />
+                ) : control.options.length <= 3 ? (
+                  <div role="radiogroup" aria-label={control.label} className="grid gap-2">
+                    {control.options.map((option, index) => <label key={`${typeof option.value}:${String(option.value)}`} className={`flex min-h-11 cursor-pointer items-center gap-3 border px-3 py-2 font-ui text-sm leading-relaxed ${!unanswered && index === selectedIndex ? 'border-retrieval text-hi' : 'border-line text-mid'}`}>
+                      <input type="radio" name={`${lab.id}-${control.id}`} checked={!unanswered && index === selectedIndex} disabled={locked}
+                        onChange={() => setControl(control.id, option.value)} className="accent-[var(--rq-retrieval)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval" />
+                      <span>{option.label}</span>
+                    </label>)}
+                  </div>
                 ) : (
                   <select
                     aria-label={control.label}
-                    value={selectedIndex}
+                    value={unanswered ? '' : selectedIndex}
                     disabled={locked}
                     onChange={(event) => {
                       const option = control.options[Number(event.currentTarget.value)]
@@ -320,12 +408,13 @@ export default function RealParamLab({
                     }}
                     className="min-h-11 rounded-sm border border-line bg-base px-3 font-code text-xs text-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval"
                   >
+                    {CALCULATION_CONTROLS.has(control.id) && <option value="" disabled>Choose your answer</option>}
                     {control.options.map((option, index) => (
                       <option key={`${typeof option.value}:${String(option.value)}`} value={index}>{option.label}</option>
                     ))}
                   </select>
                 )}
-              </label>
+              </div>
             )
           })}
         </section>
@@ -406,9 +495,10 @@ export default function RealParamLab({
 
       {evaluation && (
         <section className="grid gap-2" aria-label="Real result metrics" aria-live="polite">
+          {isPractice && <p className="font-ui text-xs leading-relaxed text-mid">These live goals describe the system. They do not grade your evidence decisions or unlock Ship without a correct check.</p>}
           {lab.queryIds.length > 1 && (
             <p className="font-code text-[11px] leading-relaxed text-mid">
-              Goal chips summarize all lab queries. Metric values show the selected query.
+              Metric values below show the selected query. The benchmark lists each query and the separate Ship requirements.
             </p>
           )}
           {lab.goals.map((goal, index) => {
@@ -426,7 +516,7 @@ export default function RealParamLab({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-code text-xs text-mid">{goal.label}</span>
                   <span className={`rounded-sm border px-2 py-1 font-code text-[11px] font-bold ${result?.passed ? 'border-evalmint/50 text-evalmint' : 'border-line text-mid'}`}>
-                    {result?.passed ? lab.queryIds.length > 1 ? 'Goal met across queries' : 'Goal met' : 'Goal to meet'}
+                    {result?.passed ? lab.queryIds.length > 1 ? result.scope === 'everyQuery' ? 'Every query meets goal' : 'Aggregate goal met' : 'Goal met' : 'Goal to meet'}
                   </span>
                 </div>
                 <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -438,7 +528,7 @@ export default function RealParamLab({
                   Target: {goal.op === 'gte' ? 'at least' : goal.op === 'lte' ? 'at most' : goal.op === 'eq' ? 'exactly' : goal.op} {formatLabTarget(goal.metric, goal.value)}
                 </p>
                 {lab.queryIds.length > 1 && (
-                  <p className="mt-1 font-code text-[11px] text-mid">Across all queries: {formatLabMetric(goal.metric, aggregateValue)}</p>
+                  <p className="mt-1 font-code text-[11px] text-mid">{goal.scope === 'everyQuery' ? 'Every query must meet this target; inspect the benchmark rows.' : `Suite aggregate: ${formatLabMetric(goal.metric, aggregateValue)}`}</p>
                 )}
                 {progress !== null && (
                   <div
@@ -465,11 +555,32 @@ export default function RealParamLab({
         </section>
       )}
 
+      {investigationCases.length > 1 && <section aria-label="Investigation progress" className="grid gap-2 border-t border-line pt-4">
+        <p className="font-ui text-sm font-semibold text-hi">{isPractice ? practiceStatus.checked ? `${practiceStatus.completedQueryIds.length} of ${investigationCases.length} investigations complete` : `${practiceStatus.answeredQueryIds.length} of ${investigationCases.length} investigations answered` : `${investigationStatus.completedQueryIds.length} of ${investigationCases.length} investigations complete`}</p>
+        <p className="font-ui text-sm text-mid">Check each query’s evidence before Ship.</p>
+        <div className="flex flex-wrap gap-2">{investigationCases.map(({ queryId }, index) => <button key={queryId} type="button" aria-pressed={activeQueryId === queryId} onClick={() => selectQuery(queryId)} className="press min-h-11 border border-line px-3 font-ui text-sm text-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval">
+          Inspect query {index + 1}{(isPractice ? practiceStatus.completedQueryIds : investigationStatus.completedQueryIds).includes(queryId) ? ' · Complete' : ''}
+        </button>)}</div>
+      </section>}
+      {exercise && <LabInvestigation key={responseKey} exercise={exercise} responses={responses} locked={locked} checked={isPractice ? practiceStatus.checked : undefined} canCheck={isPractice ? practiceStatus.canCheck && investigationCases.length === lab.queryIds.length : undefined} onCheck={isPractice ? () => setCheckedFingerprint(practiceFingerprint) : undefined} passages={Object.fromEntries(baseEvaluation?.hits.map((hit) => [hit.id, { title: hit.title, text: hit.text }]) ?? [])} onChange={(id, value) => {
+        onStateChange(null)
+        setCheckedFingerprint(null)
+        setResponseCache((current) => ({ ...current, [responseKey]: { ...responses, [id]: value } }))
+        if (id === 'context-order' && lab.resultViews.includes('recordedAnswer') && lab.controls.some((control) => control.id === 'contextOrder' && control.options.some((option) => option.value === value))) {
+          setControls((current) => ({ ...current, contextOrder: value }))
+        }
+      }} />}
+      {evaluation?.availability.status === 'ready' && <LabContextOperations evaluation={evaluation} />}
+      {evaluation?.availability.status === 'ready' && corpus && (!isClosedBookAnswer || lab.id === 'production.d1.lab') && (isPractice && (lab.worldId === 'chunking' || lab.worldId === 'reranking')
+        ? <details className="border-t border-line"><summary className="min-h-11 cursor-pointer py-3 font-ui text-sm text-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval">Inspect the live {lab.worldId === 'chunking' ? 'chunk boundary' : 'rank movement'}</summary><LabCausality lab={lab} evaluation={evaluation} corpus={corpus} /></details>
+        : <LabCausality lab={lab} evaluation={evaluation} corpus={corpus} />)}
+
       {(lab.resultViews.includes('rankedDocuments') || lab.resultViews.includes('contextOrder') || lab.resultViews.includes('goldAnchors')) && evaluation && !isClosedBookAnswer && (
         <section className="grid gap-2" aria-label="Ranked corpus results">
           <h3 className="font-display text-base font-bold text-hi">
             {evaluation.answer ? 'Search preview' : lab.resultViews.includes('rankedDocuments') ? 'Ranked documents' : lab.resultViews.includes('contextOrder') ? 'Context order' : 'Corpus results'}
           </h3>
+          <p className="font-ui text-sm text-mid">Open a result to inspect its exact passage.</p>
           {evaluation.hits.length > MAX_INITIAL_RESULTS && (
             <p className="font-code text-[11px] text-mid">
               Showing {visibleHitIndexes.length} of {evaluation.hits.length} results. Needed passages stay visible after Ship.
@@ -521,7 +632,11 @@ export default function RealParamLab({
             {recordedAnswer?.input.context?.length ? (
               <div className="mt-2 grid gap-2">
                 {recordedAnswer.input.context.map((source, index) => (
-                  <article key={`${source.docId}-${index}`} className="rounded-sm border border-line bg-raised p-3">
+                  isPractice ? <details key={`${source.docId}-${index}`} className="border-t border-line">
+                    <summary className="min-h-11 cursor-pointer py-3 font-ui text-sm text-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval">Supplied passage {index + 1} · Saved input</summary>
+                    <p className="font-ui text-xs text-mid">{source.title} · {source.docId} · Version {source.version ?? 'Not recorded'} · Updated {source.updatedAt ?? 'Not recorded'}</p>
+                    <p className="mt-2 whitespace-pre-wrap break-words font-ui text-sm leading-relaxed text-hi">{source.text}</p>
+                  </details> : <article key={`${source.docId}-${index}`} className="rounded-sm border border-line bg-raised p-3">
                     <p className="font-code text-[11px] text-mid">{index + 1}. {source.title}</p>
                     <p className="mt-1 whitespace-pre-wrap font-ui text-xs leading-relaxed text-hi">{source.text}</p>
                   </article>
@@ -585,7 +700,7 @@ export default function RealParamLab({
                         <span className="min-w-0 font-ui text-xs leading-relaxed text-hi">{hit.title}</span>
                         <span className="font-code text-[10px] tabular-nums text-mid">{hit.docId} · score {hit.score.toFixed(3)}</span>
                         <details className="w-full">
-                          <summary className="cursor-pointer font-code text-[11px] text-retrieval focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval">Read returned passage</summary>
+                          <summary className="min-h-11 cursor-pointer py-3 font-code text-[11px] text-retrieval focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retrieval">Read returned passage</summary>
                           <p className="mt-2 whitespace-pre-wrap font-ui text-xs leading-relaxed text-mid">{hit.text}</p>
                         </details>
                       </li>
@@ -618,6 +733,7 @@ export default function RealParamLab({
               <p className="font-code text-[11px] leading-relaxed text-mid">
                 Measured replay hit rate from a fixed local request set; this is not live traffic or a production cache rate.
               </p>
+              <p className="font-ui text-xs leading-relaxed text-mid">Each cache key includes the query, caller role, source fingerprint, and retrieval configuration. Changing a source or role starts a new entry; repeating the same request can reuse it.</p>
               {evaluation.cacheReplay.requests.length > 0 && (
                 <p className="font-display text-lg font-bold tabular-nums text-hi" aria-label="Cache hit rate">
                   {(evaluation.cacheReplay.hitRate * 100).toFixed(0)}% hit rate

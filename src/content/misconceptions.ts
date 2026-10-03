@@ -5,6 +5,9 @@ export interface Misconception {
 
 /** Controlled misconception families for wrong answers. */
 export const MISCONCEPTIONS = [
+  { id: 'wrong-answer-means-retrieval-miss', description: 'An unsupported answer proves retrieval failed even when the needed passage was found.' },
+  { id: 'missing-evidence-proves-absence', description: 'A bounded search without support proves a claim false or a source nonexistent everywhere.' },
+  { id: 'exact-dedup-means-diversity', description: 'Removing repeated chunk IDs also removes repeated facts across different passages.' },
   { id: 'more-context-better', description: 'More, duplicated, expanded, or summarized context always improves the answer without losing needed detail.' },
   { id: 'rerank-adds-recall', description: 'A reranker can recover relevant documents absent from the first-stage candidate set.' },
   { id: 'topk-fixes-faithfulness', description: 'Increasing retrieval volume or repeating search is enough to fix unsupported generated claims.' },

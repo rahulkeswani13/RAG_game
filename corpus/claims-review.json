@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-09-26T20:50:18.925Z",
+  "generatedAt": "2026-10-02T16:25:10.487Z",
   "records": [
     {
       "recordId": "closed_book:q-001:baseline",
@@ -6906,6 +6906,48 @@
           "verifiedLabel": "supported",
           "supportAnchor": "if the 15th is a bank holiday or weekend, transfer starts on the next business day.",
           "verificationReason": "Reviewed against the exact recorded answer and supplied payout-schedule passage; the source supports this claim.",
+          "confidentUnsupported": false
+        }
+      ]
+    },
+    {
+      "recordId": "grounded_good:q-032:baseline",
+      "task": "grounded_good",
+      "queryId": "q-032",
+      "question": "i clicked the reset email late and it says expired, how long is it good for?",
+      "answer": "A password reset link is good for 20 minutes after it is issued [help-password-reset].",
+      "modelContext": [
+        {
+          "docId": "help-password-reset",
+          "title": "Reset a password",
+          "text": "# Reset a password\n\n## Apply the instruction\n\nA password reset link expires 20 minutes after it is issued and can be used once.\n\n## Evidence for support\n\nWhen answering a reset a password question, ask for the handle, action time, and request ID if the page provides one.",
+          "version": "2.1",
+          "updatedAt": "2026-05-21",
+          "acl": "public"
+        }
+      ],
+      "evidence": [
+        {
+          "docId": "help-password-reset",
+          "title": "Reset a password",
+          "text": "# Reset a password\n\n## Apply the instruction\n\nA password reset link expires 20 minutes after it is issued and can be used once.\n\n## Evidence for support\n\nWhen answering a reset a password question, ask for the handle, action time, and request ID if the page provides one.",
+          "version": "2.1",
+          "updatedAt": "2026-05-21",
+          "acl": "public",
+          "role": "both"
+        }
+      ],
+      "claims": [
+        {
+          "id": "grounded_good:q-032:baseline:claim-1",
+          "claim": "A password reset link is good for 20 minutes after it is issued.",
+          "firstPassLabel": "supported",
+          "firstPassReason": "The document states that a password reset link expires 20 minutes after it is issued.",
+          "suggestedSupportAnchor": "A password reset link expires 20 minutes after it is issued",
+          "suggestedConfidentUnsupported": false,
+          "verifiedLabel": "supported",
+          "supportAnchor": "A password reset link expires 20 minutes after it is issued",
+          "verificationReason": "The supplied reset policy says the link expires 20 minutes after issue, directly supporting the answer statement that it is good for 20 minutes.",
           "confidentUnsupported": false
         }
       ]

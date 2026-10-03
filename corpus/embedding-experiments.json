@@ -1,0 +1,7080 @@
+{
+  "schemaVersion": 1,
+  "provenance": {
+    "kind": "controlled-vector-space-and-dimension-experiment",
+    "corpusConfigId": "tokens-512-o0",
+    "embeddingModel": "Xenova/all-MiniLM-L6-v2",
+    "sourceDimension": 384,
+    "topK": 5,
+    "sourceHash": "sha256:62cf62f752a873612eb70f4352c787c89e7dc6e9367cb3188c0acf6717b3b504",
+    "sourceFiles": {
+      "chunks.json": "0e8990c70d10bc6fdf00689f7fb62a01e01fe0859ed561399c4a834175dfebfe",
+      "documents.json": "9508c5149f75a75d1cbf498f0e73393ccd73f515a10392a4f271af374715bc36",
+      "manifest.json": "e32e73c7537895a918a171830984845e256eedcc3f51ef19e54c4192fbd25323",
+      "queries.json": "ee2e879c561498a63d1b6c765c3d03881d34722055b9cfa25fb4fa04e42ac5f6",
+      "vectors.i8.bin": "f7b2959b2674fa58373df5d22955158a65865d35cd5543a32eeebfeee50ce7ce",
+      "vectors.index.json": "1c8d0d061927251683ab37a43ced11b722655fd21808d3db5181ab49089cee61"
+    },
+    "vectorDecoding": "Decode each shipped coordinate as int8 / 127 × its recorded per-vector scale before normalization or transformation.",
+    "sourceNormalization": "The source embeddings were generated with mean pooling and normalize:true. The aligned-384 baseline preserves the shipped quantized vectors; transformed conditions dequantize and L2-normalize source vectors before applying the transform, then quantize outputs.",
+    "coordinateMismatch": "A constructed mismatch: indexed vectors remain byte-for-byte unchanged and each query is dequantized, L2-normalized, then cyclically shifted by 73 places. It does not represent a second embedding model.",
+    "randomProjection": "A dense Rademacher matrix uses seeded ±1/√d entries (seed rag-quest-controlled-projection-v1), shared across all query and index vectors; projected outputs are L2-normalized and quantized.",
+    "noGenerativeModel": true
+  },
+  "corpus": {
+    "indexedChunkCount": 168,
+    "queryVectorCount": 120,
+    "totalVectorCount": 288,
+    "queryTypeCounts": {
+      "keyword": 55,
+      "semantic": 28,
+      "multi-hop": 15,
+      "acl": 15,
+      "unanswerable": 7
+    }
+  },
+  "variants": [
+    {
+      "id": "aligned-384",
+      "label": "Aligned source coordinates, 384-D",
+      "dimension": 384,
+      "indexAndQueryTransform": "Use the shipped 384-D quantized query and index vectors unchanged; both sides share the source model coordinates.",
+      "storage": {
+        "indexedChunkCoordinateBytes": 64512,
+        "queryCoordinateBytes": 46080,
+        "totalCoordinateBytes": 110592,
+        "percentFewerCoordinateBytesThan384": 0,
+        "note": "Exact signed-int8 coordinate payload bytes; per-vector scale metadata and object overhead are excluded."
+      }
+    },
+    {
+      "id": "query-permuted-384",
+      "label": "Query coordinates shifted, 384-D",
+      "dimension": 384,
+      "indexAndQueryTransform": "Keep every indexed vector byte-for-byte unchanged; dequantize, L2-normalize, and cyclically shift each query by 73 coordinates in the 384-D basis.",
+      "storage": {
+        "indexedChunkCoordinateBytes": 64512,
+        "queryCoordinateBytes": 46080,
+        "totalCoordinateBytes": 110592,
+        "percentFewerCoordinateBytesThan384": 0,
+        "note": "Exact signed-int8 coordinate payload bytes; per-vector scale metadata and object overhead are excluded."
+      }
+    },
+    {
+      "id": "projected-128",
+      "label": "128-D shared projection",
+      "dimension": 128,
+      "indexAndQueryTransform": "Apply the same deterministic 384→128 Rademacher projection to normalized query and index vectors, L2-normalize each output, then quantize to signed int8.",
+      "storage": {
+        "indexedChunkCoordinateBytes": 21504,
+        "queryCoordinateBytes": 15360,
+        "totalCoordinateBytes": 36864,
+        "percentFewerCoordinateBytesThan384": 66.66666666666667,
+        "note": "Exact signed-int8 coordinate payload bytes; per-vector scale metadata and object overhead are excluded."
+      }
+    },
+    {
+      "id": "projected-64",
+      "label": "64-D shared projection",
+      "dimension": 64,
+      "indexAndQueryTransform": "Apply the same deterministic 384→64 Rademacher projection to normalized query and index vectors, L2-normalize each output, then quantize to signed int8.",
+      "storage": {
+        "indexedChunkCoordinateBytes": 10752,
+        "queryCoordinateBytes": 7680,
+        "totalCoordinateBytes": 18432,
+        "percentFewerCoordinateBytesThan384": 83.33333333333334,
+        "note": "Exact signed-int8 coordinate payload bytes; per-vector scale metadata and object overhead are excluded."
+      }
+    }
+  ],
+  "aggregate": {
+    "aligned-384": {
+      "queryCount": 120,
+      "answerableQueryCount": 104,
+      "coveredAnswerableQueryCount": 98,
+      "totalGoldChunks": 129,
+      "retrievedGoldChunksAt5": 116,
+      "meanAnswerableRecallAt5": 0.9150641025641026,
+      "microGoldCoverageAt5": 0.8992248062015504
+    },
+    "query-permuted-384": {
+      "queryCount": 120,
+      "answerableQueryCount": 104,
+      "coveredAnswerableQueryCount": 9,
+      "totalGoldChunks": 129,
+      "retrievedGoldChunksAt5": 10,
+      "meanAnswerableRecallAt5": 0.06330128205128205,
+      "microGoldCoverageAt5": 0.07751937984496124
+    },
+    "projected-128": {
+      "queryCount": 120,
+      "answerableQueryCount": 104,
+      "coveredAnswerableQueryCount": 94,
+      "totalGoldChunks": 129,
+      "retrievedGoldChunksAt5": 108,
+      "meanAnswerableRecallAt5": 0.8645833333333334,
+      "microGoldCoverageAt5": 0.8372093023255814
+    },
+    "projected-64": {
+      "queryCount": 120,
+      "answerableQueryCount": 104,
+      "coveredAnswerableQueryCount": 88,
+      "totalGoldChunks": 129,
+      "retrievedGoldChunksAt5": 97,
+      "meanAnswerableRecallAt5": 0.7860576923076923,
+      "microGoldCoverageAt5": 0.751937984496124
+    }
+  },
+  "byQueryType": {
+    "acl": {
+      "aligned-384": {
+        "queryCount": 15,
+        "answerableQueryCount": 6,
+        "coveredAnswerableQueryCount": 5,
+        "totalGoldChunks": 6,
+        "retrievedGoldChunksAt5": 5,
+        "meanAnswerableRecallAt5": 0.8333333333333334,
+        "microGoldCoverageAt5": 0.8333333333333334
+      },
+      "query-permuted-384": {
+        "queryCount": 15,
+        "answerableQueryCount": 6,
+        "coveredAnswerableQueryCount": 0,
+        "totalGoldChunks": 6,
+        "retrievedGoldChunksAt5": 0,
+        "meanAnswerableRecallAt5": 0,
+        "microGoldCoverageAt5": 0
+      },
+      "projected-128": {
+        "queryCount": 15,
+        "answerableQueryCount": 6,
+        "coveredAnswerableQueryCount": 3,
+        "totalGoldChunks": 6,
+        "retrievedGoldChunksAt5": 3,
+        "meanAnswerableRecallAt5": 0.5,
+        "microGoldCoverageAt5": 0.5
+      },
+      "projected-64": {
+        "queryCount": 15,
+        "answerableQueryCount": 6,
+        "coveredAnswerableQueryCount": 4,
+        "totalGoldChunks": 6,
+        "retrievedGoldChunksAt5": 4,
+        "meanAnswerableRecallAt5": 0.6666666666666666,
+        "microGoldCoverageAt5": 0.6666666666666666
+      }
+    },
+    "keyword": {
+      "aligned-384": {
+        "queryCount": 55,
+        "answerableQueryCount": 55,
+        "coveredAnswerableQueryCount": 50,
+        "totalGoldChunks": 55,
+        "retrievedGoldChunksAt5": 50,
+        "meanAnswerableRecallAt5": 0.9090909090909091,
+        "microGoldCoverageAt5": 0.9090909090909091
+      },
+      "query-permuted-384": {
+        "queryCount": 55,
+        "answerableQueryCount": 55,
+        "coveredAnswerableQueryCount": 4,
+        "totalGoldChunks": 55,
+        "retrievedGoldChunksAt5": 4,
+        "meanAnswerableRecallAt5": 0.07272727272727272,
+        "microGoldCoverageAt5": 0.07272727272727272
+      },
+      "projected-128": {
+        "queryCount": 55,
+        "answerableQueryCount": 55,
+        "coveredAnswerableQueryCount": 49,
+        "totalGoldChunks": 55,
+        "retrievedGoldChunksAt5": 49,
+        "meanAnswerableRecallAt5": 0.8909090909090909,
+        "microGoldCoverageAt5": 0.8909090909090909
+      },
+      "projected-64": {
+        "queryCount": 55,
+        "answerableQueryCount": 55,
+        "coveredAnswerableQueryCount": 46,
+        "totalGoldChunks": 55,
+        "retrievedGoldChunksAt5": 46,
+        "meanAnswerableRecallAt5": 0.8363636363636363,
+        "microGoldCoverageAt5": 0.8363636363636363
+      }
+    },
+    "multi-hop": {
+      "aligned-384": {
+        "queryCount": 15,
+        "answerableQueryCount": 15,
+        "coveredAnswerableQueryCount": 15,
+        "totalGoldChunks": 30,
+        "retrievedGoldChunksAt5": 27,
+        "meanAnswerableRecallAt5": 0.9,
+        "microGoldCoverageAt5": 0.9
+      },
+      "query-permuted-384": {
+        "queryCount": 15,
+        "answerableQueryCount": 15,
+        "coveredAnswerableQueryCount": 3,
+        "totalGoldChunks": 30,
+        "retrievedGoldChunksAt5": 4,
+        "meanAnswerableRecallAt5": 0.13333333333333333,
+        "microGoldCoverageAt5": 0.13333333333333333
+      },
+      "projected-128": {
+        "queryCount": 15,
+        "answerableQueryCount": 15,
+        "coveredAnswerableQueryCount": 15,
+        "totalGoldChunks": 30,
+        "retrievedGoldChunksAt5": 24,
+        "meanAnswerableRecallAt5": 0.8,
+        "microGoldCoverageAt5": 0.8
+      },
+      "projected-64": {
+        "queryCount": 15,
+        "answerableQueryCount": 15,
+        "coveredAnswerableQueryCount": 15,
+        "totalGoldChunks": 30,
+        "retrievedGoldChunksAt5": 21,
+        "meanAnswerableRecallAt5": 0.7,
+        "microGoldCoverageAt5": 0.7
+      }
+    },
+    "semantic": {
+      "aligned-384": {
+        "queryCount": 28,
+        "answerableQueryCount": 28,
+        "coveredAnswerableQueryCount": 28,
+        "totalGoldChunks": 38,
+        "retrievedGoldChunksAt5": 34,
+        "meanAnswerableRecallAt5": 0.9523809523809523,
+        "microGoldCoverageAt5": 0.8947368421052632
+      },
+      "query-permuted-384": {
+        "queryCount": 28,
+        "answerableQueryCount": 28,
+        "coveredAnswerableQueryCount": 2,
+        "totalGoldChunks": 38,
+        "retrievedGoldChunksAt5": 2,
+        "meanAnswerableRecallAt5": 0.020833333333333332,
+        "microGoldCoverageAt5": 0.05263157894736842
+      },
+      "projected-128": {
+        "queryCount": 28,
+        "answerableQueryCount": 28,
+        "coveredAnswerableQueryCount": 27,
+        "totalGoldChunks": 38,
+        "retrievedGoldChunksAt5": 32,
+        "meanAnswerableRecallAt5": 0.925595238095238,
+        "microGoldCoverageAt5": 0.8421052631578947
+      },
+      "projected-64": {
+        "queryCount": 28,
+        "answerableQueryCount": 28,
+        "coveredAnswerableQueryCount": 23,
+        "totalGoldChunks": 38,
+        "retrievedGoldChunksAt5": 26,
+        "meanAnswerableRecallAt5": 0.7589285714285714,
+        "microGoldCoverageAt5": 0.6842105263157895
+      }
+    },
+    "unanswerable": {
+      "aligned-384": {
+        "queryCount": 7,
+        "answerableQueryCount": 0,
+        "coveredAnswerableQueryCount": 0,
+        "totalGoldChunks": 0,
+        "retrievedGoldChunksAt5": 0,
+        "meanAnswerableRecallAt5": 0,
+        "microGoldCoverageAt5": 0
+      },
+      "query-permuted-384": {
+        "queryCount": 7,
+        "answerableQueryCount": 0,
+        "coveredAnswerableQueryCount": 0,
+        "totalGoldChunks": 0,
+        "retrievedGoldChunksAt5": 0,
+        "meanAnswerableRecallAt5": 0,
+        "microGoldCoverageAt5": 0
+      },
+      "projected-128": {
+        "queryCount": 7,
+        "answerableQueryCount": 0,
+        "coveredAnswerableQueryCount": 0,
+        "totalGoldChunks": 0,
+        "retrievedGoldChunksAt5": 0,
+        "meanAnswerableRecallAt5": 0,
+        "microGoldCoverageAt5": 0
+      },
+      "projected-64": {
+        "queryCount": 7,
+        "answerableQueryCount": 0,
+        "coveredAnswerableQueryCount": 0,
+        "totalGoldChunks": 0,
+        "retrievedGoldChunksAt5": 0,
+        "meanAnswerableRecallAt5": 0,
+        "microGoldCoverageAt5": 0
+      }
+    }
+  },
+  "queries": [
+    {
+      "queryId": "q-001",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f09b9a5ff195",
+            "c_88339d6f5404",
+            "c_da590899be5c",
+            "c_3e987804b88d",
+            "c_f39a95e9a18b"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_3e987804b88d",
+            "c_eeadf390d07e",
+            "c_8bc17d749502",
+            "c_da590899be5c",
+            "c_1000a5a52d51"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f09b9a5ff195",
+            "c_88339d6f5404",
+            "c_da590899be5c",
+            "c_f82bf8873d91",
+            "c_8fd100ac9ccb"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f09b9a5ff195",
+            "c_da590899be5c",
+            "c_b872d94a726f",
+            "c_88339d6f5404",
+            "c_f74a61510c85"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-002",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_88339d6f5404",
+            "c_f09b9a5ff195",
+            "c_7ea16184ccc6",
+            "c_8fd100ac9ccb",
+            "c_0e3a9df26e79"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a37eed6d9512",
+            "c_084d675866ae",
+            "c_b79a09f6349f",
+            "c_f07e7652cb2f",
+            "c_a34679d43a6d"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_88339d6f5404",
+            "c_8fd100ac9ccb",
+            "c_b4b7389de923",
+            "c_efc76d3ecfa0",
+            "c_642c40a9173c"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_88339d6f5404",
+            "c_46d18f8de5a2",
+            "c_8a8d039fc006",
+            "c_e7104f3443ad",
+            "c_7ea16184ccc6"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-003",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f09b9a5ff195",
+            "c_88339d6f5404",
+            "c_8fd100ac9ccb",
+            "c_3e987804b88d",
+            "c_da590899be5c"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_282978178530",
+            "c_b872d94a726f",
+            "c_da590899be5c",
+            "c_93fd57848040",
+            "c_8bc17d749502"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_88339d6f5404",
+            "c_f09b9a5ff195",
+            "c_a6691b36795c",
+            "c_8fd100ac9ccb",
+            "c_4dd0108be58e"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f09b9a5ff195",
+            "c_88339d6f5404",
+            "c_e7104f3443ad",
+            "c_da590899be5c",
+            "c_3e987804b88d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-004",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_2a34280b6ef2",
+            "c_88339d6f5404",
+            "c_0a1d279827fd",
+            "c_b2e2c5e1636c",
+            "c_f09b9a5ff195"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_642c40a9173c",
+            "c_4a2f7808c2ca",
+            "c_efc76d3ecfa0",
+            "c_a37eed6d9512",
+            "c_caf50643a7b3"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a6691b36795c",
+            "c_2a34280b6ef2",
+            "c_88339d6f5404",
+            "c_0a1d279827fd",
+            "c_415993f72209"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_88339d6f5404",
+            "c_2a34280b6ef2",
+            "c_da590899be5c",
+            "c_8fd100ac9ccb",
+            "c_f09b9a5ff195"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-005",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_da590899be5c",
+            "c_3e987804b88d",
+            "c_f09b9a5ff195",
+            "c_f39a95e9a18b",
+            "c_087a36b4414d"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_93fd57848040",
+            "c_1299a9372b73",
+            "c_364cbec99a96",
+            "c_282978178530",
+            "c_5ecc5212fd35"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_3e987804b88d",
+            "c_da590899be5c",
+            "c_f09b9a5ff195",
+            "c_4dd0108be58e",
+            "c_327baa4791f8"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_f09b9a5ff195",
+            "c_da590899be5c",
+            "c_fa0b23e425ec",
+            "c_f39a95e9a18b",
+            "c_f78a38c4b5b2"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-006",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e723f14925cc",
+            "c_34350e5df48c",
+            "c_a84b0cd1b321",
+            "c_3dd6df44ff2b",
+            "c_40912eb897d5"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_efc76d3ecfa0",
+            "c_e8ef27876cda",
+            "c_d78797696809",
+            "c_1000a5a52d51",
+            "c_642c40a9173c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_34350e5df48c",
+            "c_e723f14925cc",
+            "c_949ef5e0ed7b",
+            "c_0daa1d3c0c7b",
+            "c_c52a92a7f1d8"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e723f14925cc",
+            "c_34350e5df48c",
+            "c_53e9fa572f19",
+            "c_13bd29b4165d",
+            "c_5bd2a28a0b0d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-007",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_6dad694410ae",
+            "c_5bd2a28a0b0d",
+            "c_e9b4fb967e8d",
+            "c_1df43577d052",
+            "c_53e9fa572f19"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_93fd57848040",
+            "c_6281f1380524",
+            "c_642c40a9173c",
+            "c_efc76d3ecfa0",
+            "c_4a2f7808c2ca"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_721bb45af9ce",
+            "c_e9b4fb967e8d",
+            "c_53e9fa572f19"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_0daa1d3c0c7b",
+            "c_721bb45af9ce",
+            "c_e9b4fb967e8d",
+            "c_97ec0dd9ca6c"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-008",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3f5d4bf58b77",
+            "c_3340e0a4e725",
+            "c_2a34280b6ef2",
+            "c_e9b4fb967e8d",
+            "c_1000a5a52d51"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_3bbcf69d3096",
+            "c_f4d00469b2c4",
+            "c_721bb45af9ce",
+            "c_9145ba5227f5",
+            "c_f21ea173b7b9"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3f5d4bf58b77",
+            "c_3340e0a4e725",
+            "c_1000a5a52d51",
+            "c_e9b4fb967e8d",
+            "c_1b3bb075d535"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3f5d4bf58b77",
+            "c_e9b4fb967e8d",
+            "c_1b3bb075d535",
+            "c_751dec97d3f5",
+            "c_3340e0a4e725"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-009",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1000a5a52d51",
+            "c_3340e0a4e725",
+            "c_1b3bb075d535",
+            "c_e9b4fb967e8d",
+            "c_3f5d4bf58b77"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_8a8d039fc006",
+            "c_6c42a544ca33",
+            "c_e9e19255437f",
+            "c_c59bf94f42fb"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1000a5a52d51",
+            "c_1b3bb075d535",
+            "c_e9b4fb967e8d",
+            "c_3340e0a4e725",
+            "c_3f5d4bf58b77"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_3f5d4bf58b77",
+            "c_1000a5a52d51",
+            "c_3340e0a4e725",
+            "c_1b3bb075d535",
+            "c_93fd57848040"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-010",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e723f14925cc",
+            "c_34350e5df48c",
+            "c_a84b0cd1b321",
+            "c_b872d94a726f",
+            "c_8bc17d749502"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_3f5d4bf58b77",
+            "c_3340e0a4e725",
+            "c_1000a5a52d51",
+            "c_e8ef27876cda",
+            "c_d78797696809"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_34350e5df48c",
+            "c_e723f14925cc",
+            "c_08bc70674c8d",
+            "c_949ef5e0ed7b",
+            "c_d78797696809"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e723f14925cc",
+            "c_5bd2a28a0b0d",
+            "c_0cef83425ddd",
+            "c_53e9fa572f19",
+            "c_89db261a9d54"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-011",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_2a34280b6ef2",
+            "c_0a1d279827fd",
+            "c_282978178530",
+            "c_e723f14925cc",
+            "c_da590899be5c"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_c52a92a7f1d8",
+            "c_5b8a8b5465fb",
+            "c_9145ba5227f5",
+            "c_3f113ddd55d4",
+            "c_efc76d3ecfa0"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_2a34280b6ef2",
+            "c_0a1d279827fd",
+            "c_4a2f7808c2ca",
+            "c_e723f14925cc",
+            "c_282978178530"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_2a34280b6ef2",
+            "c_34350e5df48c",
+            "c_e723f14925cc",
+            "c_282978178530",
+            "c_0a1d279827fd"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-012",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0a1d279827fd",
+            "c_de0854f440a1",
+            "c_a84b0cd1b321",
+            "c_f82bf8873d91",
+            "c_f09b9a5ff195"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1000a5a52d51",
+            "c_2ca6f3ddf1a6",
+            "c_3340e0a4e725",
+            "c_6dad694410ae",
+            "c_53e9fa572f19"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0a1d279827fd",
+            "c_8fd100ac9ccb",
+            "c_f82bf8873d91",
+            "c_4dd0108be58e",
+            "c_de0854f440a1"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_88339d6f5404",
+            "c_8fd100ac9ccb",
+            "c_f82bf8873d91",
+            "c_de0854f440a1"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-013",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5947561d3220",
+            "c_5a6ad1df91f5",
+            "c_f39a95e9a18b",
+            "c_0e3a9df26e79",
+            "c_087a36b4414d"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_7e296ad7298d",
+            "c_1430117a7918",
+            "c_0bd463444f10",
+            "c_89db261a9d54"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5947561d3220",
+            "c_0daa1d3c0c7b",
+            "c_f07e7652cb2f",
+            "c_3899ce0b8de7",
+            "c_0e3a9df26e79"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5947561d3220",
+            "c_642c40a9173c",
+            "c_949ef5e0ed7b",
+            "c_010842b62633",
+            "c_53e9fa572f19"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-014",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_718fc4181762",
+            "c_da590899be5c",
+            "c_b872d94a726f",
+            "c_f09b9a5ff195",
+            "c_3e987804b88d"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f39a95e9a18b",
+            "c_da590899be5c",
+            "c_d3353cf134d2",
+            "c_3e987804b88d",
+            "c_1df43577d052"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_718fc4181762",
+            "c_b872d94a726f",
+            "c_1000a5a52d51",
+            "c_3340e0a4e725",
+            "c_f74a61510c85"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_b872d94a726f",
+            "c_718fc4181762",
+            "c_a6691b36795c",
+            "c_fa0b23e425ec"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-015",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_d3353cf134d2",
+            "c_e7104f3443ad",
+            "c_7e296ad7298d",
+            "c_00a8027f9b3d",
+            "c_f7a1929b26f1"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_8ce0565acd32",
+            "c_7dc6e0f714da",
+            "c_e723f14925cc",
+            "c_3899ce0b8de7",
+            "c_df1530882f62"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_7e296ad7298d",
+            "c_d3353cf134d2",
+            "c_e7104f3443ad",
+            "c_00a8027f9b3d",
+            "c_53e9fa572f19"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_576e0cb62ba7",
+            "c_4a2f7808c2ca",
+            "c_8ce0565acd32",
+            "c_00a8027f9b3d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-016",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_d3353cf134d2",
+            "c_7e296ad7298d",
+            "c_00a8027f9b3d",
+            "c_da590899be5c"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e723f14925cc",
+            "c_0a1d279827fd",
+            "c_282978178530",
+            "c_e9b4fb967e8d",
+            "c_3340e0a4e725"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_d3353cf134d2",
+            "c_7e296ad7298d",
+            "c_3018a82123b1",
+            "c_f39a95e9a18b"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_721bb45af9ce",
+            "c_8ce0565acd32",
+            "c_f78a38c4b5b2",
+            "c_da590899be5c"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-017",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_6dad694410ae",
+            "c_f7a1929b26f1",
+            "c_d3353cf134d2",
+            "c_7e296ad7298d"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_df1530882f62",
+            "c_c4d73edc101c",
+            "c_3f5d4bf58b77",
+            "c_fa0b23e425ec",
+            "c_ca9bb858e3de"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_6dad694410ae",
+            "c_f7a1929b26f1",
+            "c_cf230b873efc",
+            "c_e1d6f75286de"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_f7a1929b26f1",
+            "c_f4d00469b2c4",
+            "c_0c0b55e16266",
+            "c_733ef7bddbbb"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-018",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f7a1929b26f1",
+            "c_949ef5e0ed7b",
+            "c_3e987804b88d",
+            "c_4e5d3ed7c26f",
+            "c_fa0b23e425ec"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_7e296ad7298d",
+            "c_88339d6f5404",
+            "c_da590899be5c",
+            "c_b4b7389de923"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f7a1929b26f1",
+            "c_bc980797f7fe",
+            "c_949ef5e0ed7b",
+            "c_5bd2a28a0b0d",
+            "c_327baa4791f8"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_f7a1929b26f1",
+            "c_3bbcf69d3096",
+            "c_949ef5e0ed7b",
+            "c_1b3bb075d535"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-019",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_a34679d43a6d",
+            "c_010842b62633",
+            "c_89db261a9d54",
+            "c_a6f1f92209eb",
+            "c_6dad694410ae"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_9bdc9cb1d8c9",
+            "c_0bd463444f10",
+            "c_1430117a7918",
+            "c_e24105543265",
+            "c_8a8d039fc006"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_a34679d43a6d",
+            "c_010842b62633",
+            "c_6dad694410ae",
+            "c_53e9fa572f19",
+            "c_5bd2a28a0b0d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_a34679d43a6d",
+            "c_642c40a9173c",
+            "c_010842b62633",
+            "c_e8ef27876cda",
+            "c_f290411732c9"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-020",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f78a38c4b5b2",
+            "c_4dd0108be58e",
+            "c_3018a82123b1",
+            "c_e8ef27876cda",
+            "c_4bfbaae2554e"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a34679d43a6d",
+            "c_5f6a335de4b5",
+            "c_e8b821d5a8a5",
+            "c_c59bf94f42fb",
+            "c_ef90acd0c083"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f78a38c4b5b2",
+            "c_3899ce0b8de7",
+            "c_7dc6e0f714da",
+            "c_087a36b4414d",
+            "c_e8ef27876cda"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f78a38c4b5b2",
+            "c_7dc6e0f714da",
+            "c_3899ce0b8de7",
+            "c_efc76d3ecfa0",
+            "c_e8ef27876cda"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-021",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_6dad694410ae",
+            "c_0daa1d3c0c7b",
+            "c_1df43577d052",
+            "c_5bd2a28a0b0d",
+            "c_53e9fa572f19"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a37eed6d9512",
+            "c_6281f1380524",
+            "c_efc76d3ecfa0",
+            "c_a8ee7fa95c38",
+            "c_89db261a9d54"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_6dad694410ae",
+            "c_5bd2a28a0b0d",
+            "c_53e9fa572f19",
+            "c_721bb45af9ce",
+            "c_084d675866ae"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_6dad694410ae",
+            "c_53e9fa572f19",
+            "c_5bd2a28a0b0d",
+            "c_0daa1d3c0c7b",
+            "c_c3a8f915e183"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-022",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_53e9fa572f19",
+            "c_c3a8f915e183",
+            "c_721bb45af9ce"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_a8ee7fa95c38",
+            "c_a34679d43a6d",
+            "c_721bb45af9ce",
+            "c_c4d73edc101c",
+            "c_5bd2a28a0b0d"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_4c1a09bf53b7",
+            "c_721bb45af9ce",
+            "c_0cef83425ddd"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_53e9fa572f19",
+            "c_327baa4791f8",
+            "c_0daa1d3c0c7b",
+            "c_4dd0108be58e"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-023",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_d78797696809",
+            "c_2ca6f3ddf1a6",
+            "c_4e5d3ed7c26f",
+            "c_1df43577d052"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_efc76d3ecfa0",
+            "c_b79a09f6349f",
+            "c_642c40a9173c",
+            "c_a37eed6d9512",
+            "c_1299a9372b73"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_d78797696809",
+            "c_4e5d3ed7c26f",
+            "c_642c40a9173c",
+            "c_cf230b873efc"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_d78797696809",
+            "c_0daa1d3c0c7b",
+            "c_721bb45af9ce",
+            "c_cf230b873efc"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-024",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_d0b06f2ba162",
+            "c_0daa1d3c0c7b",
+            "c_8593abffce42",
+            "c_e1d6f75286de"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_05bafbf22f37",
+            "c_1648fe0aa4a5",
+            "c_c4d73edc101c",
+            "c_b155793ac0a1",
+            "c_eeadf390d07e"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_d3353cf134d2",
+            "c_6dad694410ae",
+            "c_e1d6f75286de",
+            "c_7e296ad7298d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_0daa1d3c0c7b",
+            "c_d0b06f2ba162",
+            "c_7e296ad7298d",
+            "c_8593abffce42"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-025",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 4,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 0.5,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_d0b06f2ba162",
+            "c_e1d6f75286de",
+            "c_8593abffce42",
+            "c_bcec6c7c8184"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 1,
+          "recallAt5": 0.25,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_733ef7bddbbb",
+            "c_721bb45af9ce",
+            "c_f4d00469b2c4",
+            "c_0c0b55e16266",
+            "c_1df43577d052"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 0.25,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_d0b06f2ba162",
+            "c_e1d6f75286de",
+            "c_084d675866ae",
+            "c_d78797696809"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.25,
+          "firstGoldRank": 4,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_c59bf94f42fb",
+            "c_e1d6f75286de",
+            "c_f7a1929b26f1"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-026",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_1df43577d052",
+            "c_0daa1d3c0c7b",
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_c4d73edc101c",
+            "c_3f5d4bf58b77",
+            "c_f21ea173b7b9",
+            "c_327baa4791f8",
+            "c_63d27b6f781c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_084d675866ae",
+            "c_0daa1d3c0c7b",
+            "c_6dad694410ae",
+            "c_5bd2a28a0b0d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_97ec0dd9ca6c",
+            "c_53e9fa572f19",
+            "c_b31c764b8176",
+            "c_3f5d4bf58b77"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-027",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_bc980797f7fe",
+            "c_72d7b5fc39e7",
+            "c_3bbcf69d3096"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d3353cf134d2",
+            "c_f290411732c9",
+            "c_00a8027f9b3d",
+            "c_7e296ad7298d",
+            "c_733ef7bddbbb"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_6dad694410ae",
+            "c_733ef7bddbbb",
+            "c_bc980797f7fe",
+            "c_8a8d039fc006",
+            "c_72d7b5fc39e7"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_bc980797f7fe",
+            "c_97ec0dd9ca6c",
+            "c_1b3bb075d535",
+            "c_f7a1929b26f1",
+            "c_b31c764b8176"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-028",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 3,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 0.6666666666666666,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1430117a7918",
+            "c_1df43577d052",
+            "c_3bbcf69d3096",
+            "c_72d7b5fc39e7",
+            "c_721bb45af9ce"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 1,
+          "recallAt5": 0.3333333333333333,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_4dd0108be58e",
+            "c_e723f14925cc",
+            "c_1430117a7918",
+            "c_3018a82123b1",
+            "c_0bd463444f10"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 0.6666666666666666,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_1430117a7918",
+            "c_3bbcf69d3096",
+            "c_72d7b5fc39e7",
+            "c_6dad694410ae"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.3333333333333333,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_8593abffce42",
+            "c_1430117a7918",
+            "c_c3a8f915e183",
+            "c_1df43577d052",
+            "c_72d7b5fc39e7"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-029",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_bc980797f7fe",
+            "c_0cef83425ddd",
+            "c_8a8d039fc006",
+            "c_3bbcf69d3096",
+            "c_5bd2a28a0b0d"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_3f5d4bf58b77",
+            "c_e723f14925cc",
+            "c_5bd2a28a0b0d",
+            "c_8ce0565acd32",
+            "c_7dc6e0f714da"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_bc980797f7fe",
+            "c_0cef83425ddd",
+            "c_5bd2a28a0b0d",
+            "c_97ec0dd9ca6c",
+            "c_8a8d039fc006"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_bc980797f7fe",
+            "c_0cef83425ddd",
+            "c_c4d73edc101c",
+            "c_e9e19255437f",
+            "c_8a8d039fc006"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-030",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0daa1d3c0c7b",
+            "c_1df43577d052",
+            "c_721bb45af9ce",
+            "c_b31c764b8176",
+            "c_97ec0dd9ca6c"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_949ef5e0ed7b",
+            "c_f7a1929b26f1",
+            "c_cf230b873efc",
+            "c_133777f77088",
+            "c_b155793ac0a1"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0daa1d3c0c7b",
+            "c_721bb45af9ce",
+            "c_df1530882f62",
+            "c_718fc4181762",
+            "c_e723f14925cc"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0daa1d3c0c7b",
+            "c_97ec0dd9ca6c",
+            "c_721bb45af9ce",
+            "c_53e9fa572f19",
+            "c_5bd2a28a0b0d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-031",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_a37eed6d9512",
+            "c_6281f1380524",
+            "c_f82bf8873d91",
+            "c_a34679d43a6d",
+            "c_d2cf5510211e"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_72d7b5fc39e7",
+            "c_7dc6e0f714da",
+            "c_0bd463444f10",
+            "c_3bbcf69d3096",
+            "c_1430117a7918"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_a37eed6d9512",
+            "c_6281f1380524",
+            "c_f82bf8873d91",
+            "c_d2cf5510211e",
+            "c_efc76d3ecfa0"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_6281f1380524",
+            "c_a37eed6d9512",
+            "c_f82bf8873d91",
+            "c_8fd100ac9ccb",
+            "c_d2cf5510211e"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-032",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_efc76d3ecfa0",
+            "c_327baa4791f8",
+            "c_4dd0108be58e",
+            "c_a6f1f92209eb",
+            "c_f07e7652cb2f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_3899ce0b8de7",
+            "c_5f6a335de4b5",
+            "c_7dc6e0f714da",
+            "c_a34679d43a6d",
+            "c_89db261a9d54"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_efc76d3ecfa0",
+            "c_8fd100ac9ccb",
+            "c_a6f1f92209eb",
+            "c_721bb45af9ce",
+            "c_8033d88de367"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_efc76d3ecfa0",
+            "c_8fd100ac9ccb",
+            "c_1000a5a52d51",
+            "c_88339d6f5404",
+            "c_a6f1f92209eb"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-033",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_642c40a9173c",
+            "c_efc76d3ecfa0",
+            "c_f11f07e3085a",
+            "c_084d675866ae",
+            "c_a6691b36795c"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d3353cf134d2",
+            "c_5949a22732b8",
+            "c_eeadf390d07e",
+            "c_6a532d7ac312",
+            "c_1430117a7918"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_642c40a9173c",
+            "c_f11f07e3085a",
+            "c_10d0c1949e69",
+            "c_b4b7389de923",
+            "c_084d675866ae"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_642c40a9173c",
+            "c_5947561d3220",
+            "c_8fd100ac9ccb",
+            "c_f11f07e3085a",
+            "c_f07e7652cb2f"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-034",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_45eaf769b126",
+            "c_13bd29b4165d",
+            "c_0e3a9df26e79",
+            "c_d4310b2bb57e",
+            "c_5947561d3220"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_c4d73edc101c",
+            "c_5f6a335de4b5",
+            "c_d6738dfb2126",
+            "c_f11f07e3085a",
+            "c_d3353cf134d2"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_45eaf769b126",
+            "c_3899ce0b8de7",
+            "c_f07e7652cb2f",
+            "c_df1530882f62",
+            "c_13bd29b4165d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_d4310b2bb57e",
+            "c_efc76d3ecfa0",
+            "c_f74a61510c85",
+            "c_45eaf769b126"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-035",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_45eaf769b126",
+            "c_f3d11b290083",
+            "c_40912eb897d5",
+            "c_339e7e147400",
+            "c_3f113ddd55d4"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_88339d6f5404",
+            "c_3340e0a4e725",
+            "c_1000a5a52d51",
+            "c_5bd2a28a0b0d",
+            "c_c4d73edc101c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_45eaf769b126",
+            "c_40912eb897d5",
+            "c_13bd29b4165d",
+            "c_733ef7bddbbb",
+            "c_08bc70674c8d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_45eaf769b126",
+            "c_9145ba5227f5",
+            "c_891f1ce04cab",
+            "c_40912eb897d5",
+            "c_5a6ad1df91f5"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-036",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 3,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 3,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_2ca6f3ddf1a6",
+            "c_4e5d3ed7c26f",
+            "c_7dc6e0f714da",
+            "c_fa0b23e425ec"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_1430117a7918",
+            "c_0daa1d3c0c7b",
+            "c_1df43577d052",
+            "c_084d675866ae"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 3,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_7dc6e0f714da",
+            "c_2ca6f3ddf1a6",
+            "c_4e5d3ed7c26f",
+            "c_1b3bb075d535"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 2,
+          "recallAt5": 0.6666666666666666,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_949ef5e0ed7b",
+            "c_4e5d3ed7c26f",
+            "c_3899ce0b8de7",
+            "c_d78797696809",
+            "c_c52a92a7f1d8"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-037",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_4dd0108be58e",
+            "c_3018a82123b1",
+            "c_327baa4791f8",
+            "c_415993f72209",
+            "c_63d27b6f781c"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_fa0b23e425ec",
+            "c_c4f5170def2a",
+            "c_63d27b6f781c",
+            "c_a6691b36795c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_4dd0108be58e",
+            "c_3018a82123b1",
+            "c_415993f72209",
+            "c_327baa4791f8",
+            "c_63d27b6f781c"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_4dd0108be58e",
+            "c_3018a82123b1",
+            "c_e8ef27876cda",
+            "c_f290411732c9",
+            "c_f78a38c4b5b2"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-038",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_df1530882f62",
+            "c_d78797696809",
+            "c_4e5d3ed7c26f",
+            "c_ace75806ec09",
+            "c_f38ac61576aa"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_1430117a7918",
+            "c_1df43577d052",
+            "c_f4d00469b2c4",
+            "c_733ef7bddbbb"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_df1530882f62",
+            "c_d78797696809",
+            "c_d0b06f2ba162",
+            "c_7a1f8d97c756",
+            "c_4e5d3ed7c26f"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_df1530882f62",
+            "c_949ef5e0ed7b",
+            "c_4e5d3ed7c26f",
+            "c_7a1f8d97c756",
+            "c_35274767797b"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-039",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e8ef27876cda",
+            "c_fa0b23e425ec",
+            "c_f78a38c4b5b2",
+            "c_93fd57848040",
+            "c_d3353cf134d2"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_c4d73edc101c",
+            "c_efc76d3ecfa0",
+            "c_f11f07e3085a",
+            "c_415993f72209",
+            "c_1df43577d052"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e8ef27876cda",
+            "c_f78a38c4b5b2",
+            "c_fa0b23e425ec",
+            "c_08bc70674c8d",
+            "c_e24105543265"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e8ef27876cda",
+            "c_721bb45af9ce",
+            "c_53e9fa572f19",
+            "c_fa0b23e425ec",
+            "c_f78a38c4b5b2"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-040",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_89db261a9d54",
+            "c_5f6a335de4b5",
+            "c_010842b62633",
+            "c_a34679d43a6d",
+            "c_a6f1f92209eb"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_8a8d039fc006",
+            "c_1430117a7918",
+            "c_4a2f7808c2ca",
+            "c_6a55cd75ad68",
+            "c_d3353cf134d2"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 4,
+          "top5ChunkIds": [
+            "c_89db261a9d54",
+            "c_5f6a335de4b5",
+            "c_3f113ddd55d4",
+            "c_010842b62633",
+            "c_f3d11b290083"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_89db261a9d54",
+            "c_ba212e7cee77",
+            "c_5f6a335de4b5",
+            "c_d0b06f2ba162",
+            "c_df1530882f62"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-041",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_891f1ce04cab",
+            "c_9145ba5227f5",
+            "c_c52a92a7f1d8",
+            "c_f38ac61576aa",
+            "c_0e3a9df26e79"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_e8ef27876cda",
+            "c_642c40a9173c",
+            "c_fa0b23e425ec",
+            "c_b79a09f6349f"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_891f1ce04cab",
+            "c_9145ba5227f5",
+            "c_1000a5a52d51",
+            "c_721bb45af9ce",
+            "c_c52a92a7f1d8"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_891f1ce04cab",
+            "c_9145ba5227f5",
+            "c_53e9fa572f19",
+            "c_bcec6c7c8184",
+            "c_d78797696809"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-042",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_2ca6f3ddf1a6",
+            "c_d78797696809",
+            "c_fa0b23e425ec",
+            "c_4e5d3ed7c26f",
+            "c_f1e86fd8b9f2"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_b31c764b8176",
+            "c_e7104f3443ad",
+            "c_0daa1d3c0c7b",
+            "c_7e296ad7298d"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_2ca6f3ddf1a6",
+            "c_d78797696809",
+            "c_f1e86fd8b9f2",
+            "c_4e5d3ed7c26f",
+            "c_fa0b23e425ec"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_2ca6f3ddf1a6",
+            "c_fa0b23e425ec",
+            "c_53e9fa572f19",
+            "c_c4d73edc101c"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-043",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f82bf8873d91",
+            "c_8fd100ac9ccb",
+            "c_415993f72209",
+            "c_990534a438e1",
+            "c_c4d73edc101c"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_4bfbaae2554e",
+            "c_c4f5170def2a",
+            "c_9145ba5227f5",
+            "c_5b8a8b5465fb",
+            "c_7dc6e0f714da"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f82bf8873d91",
+            "c_8fd100ac9ccb",
+            "c_2a34280b6ef2",
+            "c_415993f72209",
+            "c_4bfbaae2554e"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_415993f72209",
+            "c_990534a438e1",
+            "c_f82bf8873d91",
+            "c_8fd100ac9ccb",
+            "c_b4b7389de923"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-044",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_fa0b23e425ec",
+            "c_e1d6f75286de",
+            "c_949ef5e0ed7b",
+            "c_d78797696809",
+            "c_4e5d3ed7c26f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_93fd57848040",
+            "c_e8ef27876cda",
+            "c_d3353cf134d2",
+            "c_1df43577d052",
+            "c_fa0b23e425ec"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_fa0b23e425ec",
+            "c_e8ef27876cda",
+            "c_f78a38c4b5b2",
+            "c_d78797696809",
+            "c_e1d6f75286de"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_fa0b23e425ec",
+            "c_e8ef27876cda",
+            "c_f78a38c4b5b2",
+            "c_d78797696809",
+            "c_d0b06f2ba162"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-045",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 4,
+          "top5ChunkIds": [
+            "c_084d675866ae",
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_e9e19255437f",
+            "c_1df43577d052"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_93fd57848040",
+            "c_f21ea173b7b9",
+            "c_a34679d43a6d",
+            "c_05bafbf22f37",
+            "c_7e296ad7298d"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_e9e19255437f",
+            "c_6dad694410ae",
+            "c_084d675866ae",
+            "c_5bd2a28a0b0d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_0daa1d3c0c7b",
+            "c_5bd2a28a0b0d",
+            "c_1648fe0aa4a5",
+            "c_990534a438e1"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-046",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 3,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 3,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_46d18f8de5a2",
+            "c_b2e2c5e1636c",
+            "c_f74a61510c85",
+            "c_d4310b2bb57e",
+            "c_1b3bb075d535"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5a6ad1df91f5",
+            "c_3340e0a4e725",
+            "c_93fd57848040",
+            "c_e723f14925cc",
+            "c_3f5d4bf58b77"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 3,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_b2e2c5e1636c",
+            "c_46d18f8de5a2",
+            "c_f74a61510c85",
+            "c_d4310b2bb57e",
+            "c_f3d11b290083"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 3,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f74a61510c85",
+            "c_46d18f8de5a2",
+            "c_b2e2c5e1636c",
+            "c_d4310b2bb57e",
+            "c_bc980797f7fe"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-047",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_7ea16184ccc6",
+            "c_087a36b4414d",
+            "c_f09b9a5ff195",
+            "c_a84b0cd1b321",
+            "c_daec871d1390"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_8a8d039fc006",
+            "c_93fd57848040",
+            "c_f21ea173b7b9",
+            "c_7e296ad7298d",
+            "c_1430117a7918"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 4,
+          "top5ChunkIds": [
+            "c_087a36b4414d",
+            "c_f09b9a5ff195",
+            "c_3899ce0b8de7",
+            "c_7ea16184ccc6",
+            "c_1000a5a52d51"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_087a36b4414d",
+            "c_f09b9a5ff195",
+            "c_7ea16184ccc6",
+            "c_010842b62633",
+            "c_8fd100ac9ccb"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-048",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_00a8027f9b3d",
+            "c_b01ccf389efa",
+            "c_86dc24fdfb0a",
+            "c_ef90acd0c083",
+            "c_7e296ad7298d"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f11f07e3085a",
+            "c_9145ba5227f5",
+            "c_0e3a9df26e79",
+            "c_b4b7389de923",
+            "c_010842b62633"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_86dc24fdfb0a",
+            "c_ef90acd0c083",
+            "c_b01ccf389efa",
+            "c_00a8027f9b3d",
+            "c_c4dfc7869286"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_00a8027f9b3d",
+            "c_7e296ad7298d",
+            "c_b01ccf389efa",
+            "c_576e0cb62ba7",
+            "c_b155793ac0a1"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-049",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_b155793ac0a1",
+            "c_5ecc5212fd35",
+            "c_133777f77088",
+            "c_f290411732c9",
+            "c_3839743baf73"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_0daa1d3c0c7b",
+            "c_97ec0dd9ca6c",
+            "c_efc76d3ecfa0",
+            "c_5f6a335de4b5",
+            "c_ef90acd0c083"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_b155793ac0a1",
+            "c_133777f77088",
+            "c_5ecc5212fd35",
+            "c_e7b22c1c91e7",
+            "c_8ce0565acd32"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_b155793ac0a1",
+            "c_f290411732c9",
+            "c_ef90acd0c083",
+            "c_b01ccf389efa",
+            "c_e7b22c1c91e7"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-050",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_8033d88de367",
+            "c_d2cf5510211e",
+            "c_6281f1380524",
+            "c_891f1ce04cab",
+            "c_a6f1f92209eb"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1000a5a52d51",
+            "c_8a8d039fc006",
+            "c_1430117a7918",
+            "c_d6738dfb2126",
+            "c_1b3bb075d535"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_8033d88de367",
+            "c_d2cf5510211e",
+            "c_1000a5a52d51",
+            "c_3340e0a4e725",
+            "c_f09b9a5ff195"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_8033d88de367",
+            "c_891f1ce04cab",
+            "c_e8b821d5a8a5",
+            "c_d2cf5510211e",
+            "c_6281f1380524"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-051",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_b4b7389de923",
+            "c_f11f07e3085a",
+            "c_415993f72209",
+            "c_010842b62633",
+            "c_efc76d3ecfa0"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5f6a335de4b5",
+            "c_010842b62633",
+            "c_89db261a9d54",
+            "c_3f113ddd55d4",
+            "c_d3353cf134d2"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_b4b7389de923",
+            "c_f11f07e3085a",
+            "c_415993f72209",
+            "c_010842b62633",
+            "c_efc76d3ecfa0"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_efc76d3ecfa0",
+            "c_b4b7389de923",
+            "c_2a34280b6ef2",
+            "c_010842b62633",
+            "c_88339d6f5404"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-052",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_002068348306",
+            "c_f3d11b290083",
+            "c_5f6a335de4b5",
+            "c_364cbec99a96",
+            "c_53e9fa572f19"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a37eed6d9512",
+            "c_45eaf769b126",
+            "c_1430117a7918",
+            "c_e7104f3443ad",
+            "c_5a6ad1df91f5"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_002068348306",
+            "c_f3d11b290083",
+            "c_5f6a335de4b5",
+            "c_53e9fa572f19",
+            "c_3f113ddd55d4"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_5947561d3220",
+            "c_002068348306",
+            "c_364cbec99a96",
+            "c_e9e19255437f",
+            "c_0cef83425ddd"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-053",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5f6a335de4b5",
+            "c_89db261a9d54",
+            "c_f3d11b290083",
+            "c_002068348306",
+            "c_a8ee7fa95c38"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1430117a7918",
+            "c_c4f5170def2a",
+            "c_721bb45af9ce",
+            "c_5bd2a28a0b0d",
+            "c_9145ba5227f5"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5f6a335de4b5",
+            "c_89db261a9d54",
+            "c_002068348306",
+            "c_f3d11b290083",
+            "c_a8ee7fa95c38"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5f6a335de4b5",
+            "c_89db261a9d54",
+            "c_b4b7389de923",
+            "c_002068348306",
+            "c_5947561d3220"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-054",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_4e5d3ed7c26f",
+            "c_d78797696809",
+            "c_f1e86fd8b9f2",
+            "c_949ef5e0ed7b",
+            "c_e7b22c1c91e7"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_0daa1d3c0c7b",
+            "c_642c40a9173c",
+            "c_f39a95e9a18b",
+            "c_c4d73edc101c",
+            "c_00a8027f9b3d"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_4e5d3ed7c26f",
+            "c_d78797696809",
+            "c_949ef5e0ed7b",
+            "c_7dc6e0f714da",
+            "c_fa0b23e425ec"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_4e5d3ed7c26f",
+            "c_949ef5e0ed7b",
+            "c_fa0b23e425ec",
+            "c_f1e86fd8b9f2"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-055",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_7dc6e0f714da",
+            "c_3899ce0b8de7",
+            "c_8ce0565acd32",
+            "c_087a36b4414d",
+            "c_f07e7652cb2f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_d6738dfb2126",
+            "c_e8ef27876cda",
+            "c_53e9fa572f19",
+            "c_3645ceae8333"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_3899ce0b8de7",
+            "c_7dc6e0f714da",
+            "c_087a36b4414d",
+            "c_f07e7652cb2f",
+            "c_8ce0565acd32"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_7dc6e0f714da",
+            "c_3899ce0b8de7",
+            "c_8ce0565acd32",
+            "c_f38ac61576aa",
+            "c_087a36b4414d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-056",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0773f10522ba",
+            "c_f1e86fd8b9f2",
+            "c_2ca6f3ddf1a6",
+            "c_f78a38c4b5b2",
+            "c_ba212e7cee77"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_b31c764b8176",
+            "c_1430117a7918",
+            "c_f21ea173b7b9",
+            "c_0c0b55e16266",
+            "c_e9e19255437f"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0773f10522ba",
+            "c_f78a38c4b5b2",
+            "c_f1e86fd8b9f2",
+            "c_e8ef27876cda",
+            "c_daec871d1390"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0773f10522ba",
+            "c_8fd100ac9ccb",
+            "c_4dd0108be58e",
+            "c_b4b7389de923",
+            "c_2ca6f3ddf1a6"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-057",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_ca9bb858e3de",
+            "c_3018a82123b1",
+            "c_4dd0108be58e",
+            "c_327baa4791f8",
+            "c_2ca6f3ddf1a6"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_88339d6f5404",
+            "c_2a34280b6ef2",
+            "c_282978178530",
+            "c_7ea16184ccc6",
+            "c_b4b7389de923"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_ca9bb858e3de",
+            "c_3018a82123b1",
+            "c_327baa4791f8",
+            "c_4dd0108be58e",
+            "c_63d27b6f781c"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_ca9bb858e3de",
+            "c_327baa4791f8",
+            "c_3018a82123b1",
+            "c_ace75806ec09",
+            "c_4dd0108be58e"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-058",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_327baa4791f8",
+            "c_5bd2a28a0b0d",
+            "c_4dd0108be58e",
+            "c_63d27b6f781c",
+            "c_949ef5e0ed7b"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_46d18f8de5a2",
+            "c_8ce0565acd32",
+            "c_1299a9372b73",
+            "c_d4310b2bb57e",
+            "c_721bb45af9ce"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_327baa4791f8",
+            "c_4dd0108be58e",
+            "c_5bd2a28a0b0d",
+            "c_63d27b6f781c",
+            "c_949ef5e0ed7b"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_327baa4791f8",
+            "c_5bd2a28a0b0d",
+            "c_5947561d3220",
+            "c_63d27b6f781c",
+            "c_da590899be5c"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-059",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_89db261a9d54",
+            "c_b872d94a726f",
+            "c_5f6a335de4b5",
+            "c_caf50643a7b3",
+            "c_f39a95e9a18b"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_642c40a9173c",
+            "c_f11f07e3085a",
+            "c_3e987804b88d",
+            "c_a6691b36795c",
+            "c_b4b7389de923"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_89db261a9d54",
+            "c_b872d94a726f",
+            "c_0daa1d3c0c7b",
+            "c_caf50643a7b3",
+            "c_5f6a335de4b5"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_89db261a9d54",
+            "c_b872d94a726f",
+            "c_5f6a335de4b5",
+            "c_7a1f8d97c756",
+            "c_d78797696809"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-060",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f11f07e3085a",
+            "c_b4b7389de923",
+            "c_c4d73edc101c",
+            "c_4dd0108be58e",
+            "c_327baa4791f8"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_4a2f7808c2ca",
+            "c_0daa1d3c0c7b",
+            "c_1430117a7918",
+            "c_1df43577d052",
+            "c_e7104f3443ad"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f11f07e3085a",
+            "c_b4b7389de923",
+            "c_002068348306",
+            "c_084d675866ae",
+            "c_ca9bb858e3de"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f11f07e3085a",
+            "c_b4b7389de923",
+            "c_4dd0108be58e",
+            "c_c4d73edc101c",
+            "c_327baa4791f8"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-061",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3899ce0b8de7",
+            "c_7dc6e0f714da",
+            "c_087a36b4414d",
+            "c_f07e7652cb2f",
+            "c_8ce0565acd32"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f21ea173b7b9",
+            "c_5f6a335de4b5",
+            "c_c59bf94f42fb",
+            "c_f4d00469b2c4",
+            "c_8a8d039fc006"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3899ce0b8de7",
+            "c_7dc6e0f714da",
+            "c_087a36b4414d",
+            "c_f07e7652cb2f",
+            "c_1b3bb075d535"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_7dc6e0f714da",
+            "c_3899ce0b8de7",
+            "c_087a36b4414d",
+            "c_efc76d3ecfa0",
+            "c_f07e7652cb2f"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-062",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_c52a92a7f1d8",
+            "c_949ef5e0ed7b",
+            "c_3899ce0b8de7",
+            "c_3f113ddd55d4",
+            "c_4e5d3ed7c26f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f11f07e3085a",
+            "c_3f113ddd55d4",
+            "c_5f6a335de4b5",
+            "c_1648fe0aa4a5",
+            "c_f21ea173b7b9"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_c52a92a7f1d8",
+            "c_949ef5e0ed7b",
+            "c_3899ce0b8de7",
+            "c_cf230b873efc",
+            "c_e1d6f75286de"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_c52a92a7f1d8",
+            "c_949ef5e0ed7b",
+            "c_3899ce0b8de7",
+            "c_fa0b23e425ec",
+            "c_e8ef27876cda"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-063",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_949ef5e0ed7b",
+            "c_d78797696809",
+            "c_5bd2a28a0b0d",
+            "c_327baa4791f8",
+            "c_4e5d3ed7c26f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_642c40a9173c",
+            "c_b4b7389de923",
+            "c_b79a09f6349f",
+            "c_cf230b873efc",
+            "c_721bb45af9ce"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_949ef5e0ed7b",
+            "c_c52a92a7f1d8",
+            "c_327baa4791f8",
+            "c_721bb45af9ce",
+            "c_4dd0108be58e"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_949ef5e0ed7b",
+            "c_d78797696809",
+            "c_fa0b23e425ec",
+            "c_c52a92a7f1d8",
+            "c_5bd2a28a0b0d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-064",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_caf50643a7b3",
+            "c_b872d94a726f",
+            "c_f3d11b290083",
+            "c_339e7e147400",
+            "c_5b8a8b5465fb"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f11f07e3085a",
+            "c_a34679d43a6d",
+            "c_5949a22732b8",
+            "c_b4b7389de923",
+            "c_10d0c1949e69"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_caf50643a7b3",
+            "c_b872d94a726f",
+            "c_5b8a8b5465fb",
+            "c_339e7e147400",
+            "c_f3d11b290083"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_caf50643a7b3",
+            "c_b872d94a726f",
+            "c_5b8a8b5465fb",
+            "c_f3d11b290083",
+            "c_339e7e147400"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-065",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5b8a8b5465fb",
+            "c_caf50643a7b3",
+            "c_08bc70674c8d",
+            "c_c4f5170def2a",
+            "c_b872d94a726f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5b8a8b5465fb",
+            "c_c52a92a7f1d8",
+            "c_1000a5a52d51",
+            "c_a6691b36795c",
+            "c_3f113ddd55d4"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5b8a8b5465fb",
+            "c_08bc70674c8d",
+            "c_caf50643a7b3",
+            "c_c4f5170def2a",
+            "c_4a2f7808c2ca"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5b8a8b5465fb",
+            "c_caf50643a7b3",
+            "c_d4310b2bb57e",
+            "c_b872d94a726f",
+            "c_08bc70674c8d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-066",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_a6691b36795c",
+            "c_4bfbaae2554e",
+            "c_642c40a9173c",
+            "c_b4b7389de923",
+            "c_f11f07e3085a"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_2ca6f3ddf1a6",
+            "c_f4d00469b2c4",
+            "c_3018a82123b1",
+            "c_010842b62633",
+            "c_d78797696809"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_a6691b36795c",
+            "c_4bfbaae2554e",
+            "c_f39a95e9a18b",
+            "c_642c40a9173c",
+            "c_da590899be5c"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_a6691b36795c",
+            "c_010842b62633",
+            "c_c4d73edc101c",
+            "c_df1530882f62",
+            "c_a34679d43a6d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-067",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_364cbec99a96",
+            "c_53e9fa572f19",
+            "c_10d0c1949e69",
+            "c_a6f1f92209eb",
+            "c_002068348306"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_7e296ad7298d",
+            "c_0daa1d3c0c7b",
+            "c_721bb45af9ce",
+            "c_0bd463444f10",
+            "c_97ec0dd9ca6c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_364cbec99a96",
+            "c_a6f1f92209eb",
+            "c_e9e19255437f",
+            "c_990534a438e1",
+            "c_13bd29b4165d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_364cbec99a96",
+            "c_c3a8f915e183",
+            "c_990534a438e1",
+            "c_10d0c1949e69",
+            "c_4c1a09bf53b7"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-068",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_d0b06f2ba162",
+            "c_bcec6c7c8184",
+            "c_cf230b873efc",
+            "c_8593abffce42",
+            "c_e1d6f75286de"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_f21ea173b7b9",
+            "c_d6738dfb2126",
+            "c_53e9fa572f19",
+            "c_6dad694410ae"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e1d6f75286de",
+            "c_8593abffce42",
+            "c_d0b06f2ba162",
+            "c_c52a92a7f1d8",
+            "c_fa0b23e425ec"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5947561d3220",
+            "c_89db261a9d54",
+            "c_b872d94a726f",
+            "c_c52a92a7f1d8",
+            "c_e723f14925cc"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-069",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_1430117a7918",
+            "c_5bd2a28a0b0d",
+            "c_0bd463444f10",
+            "c_733ef7bddbbb"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_0daa1d3c0c7b",
+            "c_721bb45af9ce",
+            "c_b4b7389de923",
+            "c_642c40a9173c",
+            "c_88339d6f5404"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_327baa4791f8",
+            "c_733ef7bddbbb"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_5bd2a28a0b0d",
+            "c_1430117a7918",
+            "c_733ef7bddbbb",
+            "c_53e9fa572f19"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-070",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_c59bf94f42fb",
+            "c_5bd2a28a0b0d",
+            "c_97ec0dd9ca6c",
+            "c_13bd29b4165d",
+            "c_e24105543265"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_caf50643a7b3",
+            "c_4bfbaae2554e",
+            "c_1430117a7918",
+            "c_5b8a8b5465fb",
+            "c_97ec0dd9ca6c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_c59bf94f42fb",
+            "c_5bd2a28a0b0d",
+            "c_f4d00469b2c4",
+            "c_e7104f3443ad",
+            "c_e24105543265"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_c59bf94f42fb",
+            "c_5bd2a28a0b0d",
+            "c_97ec0dd9ca6c",
+            "c_f4d00469b2c4",
+            "c_f7a1929b26f1"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-071",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_34350e5df48c",
+            "c_3dd6df44ff2b",
+            "c_8bc17d749502",
+            "c_7a1f8d97c756",
+            "c_e723f14925cc"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_6dad694410ae",
+            "c_0daa1d3c0c7b",
+            "c_e8ef27876cda",
+            "c_f21ea173b7b9",
+            "c_4bfbaae2554e"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_34350e5df48c",
+            "c_08bc70674c8d",
+            "c_7a1f8d97c756",
+            "c_c4f5170def2a",
+            "c_3dd6df44ff2b"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_34350e5df48c",
+            "c_daec871d1390",
+            "c_fa0b23e425ec",
+            "c_e723f14925cc",
+            "c_3dd6df44ff2b"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-072",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3340e0a4e725",
+            "c_1000a5a52d51",
+            "c_1b3bb075d535",
+            "c_3f5d4bf58b77",
+            "c_e9b4fb967e8d"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_93fd57848040",
+            "c_f4d00469b2c4",
+            "c_642c40a9173c",
+            "c_c4dfc7869286",
+            "c_733ef7bddbbb"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3340e0a4e725",
+            "c_1000a5a52d51",
+            "c_1b3bb075d535",
+            "c_3f5d4bf58b77",
+            "c_e9b4fb967e8d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3340e0a4e725",
+            "c_1000a5a52d51",
+            "c_3f5d4bf58b77",
+            "c_1b3bb075d535",
+            "c_e9b4fb967e8d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-073",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f74a61510c85",
+            "c_b872d94a726f",
+            "c_339e7e147400",
+            "c_b2e2c5e1636c",
+            "c_d4310b2bb57e"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f11f07e3085a",
+            "c_a37eed6d9512",
+            "c_642c40a9173c",
+            "c_b4b7389de923",
+            "c_c4d73edc101c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_b872d94a726f",
+            "c_f74a61510c85",
+            "c_45eaf769b126",
+            "c_d4310b2bb57e",
+            "c_1b3bb075d535"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f74a61510c85",
+            "c_339e7e147400",
+            "c_ef90acd0c083",
+            "c_d4310b2bb57e",
+            "c_f07e7652cb2f"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-074",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_b872d94a726f",
+            "c_f39a95e9a18b",
+            "c_da590899be5c",
+            "c_3e987804b88d",
+            "c_e723f14925cc"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5f6a335de4b5",
+            "c_35274767797b",
+            "c_f11f07e3085a",
+            "c_ace75806ec09",
+            "c_c4d73edc101c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_b872d94a726f",
+            "c_e723f14925cc",
+            "c_f39a95e9a18b",
+            "c_0daa1d3c0c7b",
+            "c_da590899be5c"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_b872d94a726f",
+            "c_e723f14925cc",
+            "c_f39a95e9a18b",
+            "c_da590899be5c",
+            "c_7a1f8d97c756"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-075",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_c3a8f915e183",
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_d78797696809"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a8ee7fa95c38",
+            "c_1430117a7918",
+            "c_a37eed6d9512",
+            "c_a34679d43a6d",
+            "c_0bd463444f10"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_e24105543265",
+            "c_53e9fa572f19",
+            "c_8593abffce42",
+            "c_c3a8f915e183",
+            "c_6dad694410ae"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_2ca6f3ddf1a6",
+            "c_f1e86fd8b9f2",
+            "c_53e9fa572f19",
+            "c_d78797696809",
+            "c_fa0b23e425ec"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-076",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_3645ceae8333",
+            "c_53e9fa572f19",
+            "c_c3a8f915e183",
+            "c_e9e19255437f",
+            "c_6dad694410ae"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1430117a7918",
+            "c_e7104f3443ad",
+            "c_7e296ad7298d",
+            "c_d3353cf134d2",
+            "c_721bb45af9ce"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_e9e19255437f",
+            "c_53e9fa572f19",
+            "c_3645ceae8333",
+            "c_b31c764b8176",
+            "c_cf230b873efc"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_cf230b873efc",
+            "c_d0b06f2ba162",
+            "c_bcec6c7c8184",
+            "c_c59bf94f42fb",
+            "c_6dad694410ae"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-077",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_1df43577d052",
+            "c_6dad694410ae",
+            "c_0daa1d3c0c7b",
+            "c_d78797696809"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a37eed6d9512",
+            "c_c4d73edc101c",
+            "c_5949a22732b8",
+            "c_a34679d43a6d",
+            "c_a8ee7fa95c38"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_084d675866ae",
+            "c_6dad694410ae",
+            "c_1df43577d052",
+            "c_5bd2a28a0b0d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_d78797696809",
+            "c_1df43577d052",
+            "c_0daa1d3c0c7b",
+            "c_084d675866ae"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-078",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_97ec0dd9ca6c",
+            "c_8593abffce42",
+            "c_0daa1d3c0c7b",
+            "c_7e296ad7298d"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_364cbec99a96",
+            "c_7e296ad7298d",
+            "c_721bb45af9ce",
+            "c_f82bf8873d91",
+            "c_c4d73edc101c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_d3353cf134d2",
+            "c_b31c764b8176",
+            "c_97ec0dd9ca6c",
+            "c_f7a1929b26f1"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_8593abffce42",
+            "c_0daa1d3c0c7b",
+            "c_7e296ad7298d",
+            "c_ef90acd0c083"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-079",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_97ec0dd9ca6c",
+            "c_13bd29b4165d",
+            "c_0cef83425ddd",
+            "c_721bb45af9ce"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_0daa1d3c0c7b",
+            "c_5bd2a28a0b0d",
+            "c_97ec0dd9ca6c",
+            "c_c4d73edc101c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_0cef83425ddd",
+            "c_13bd29b4165d",
+            "c_721bb45af9ce",
+            "c_72d7b5fc39e7"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_0cef83425ddd",
+            "c_949ef5e0ed7b",
+            "c_fa0b23e425ec",
+            "c_13bd29b4165d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-080",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_8a8d039fc006",
+            "c_3bbcf69d3096",
+            "c_4c1a09bf53b7",
+            "c_0bd463444f10",
+            "c_c3a8f915e183"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_6dad694410ae",
+            "c_5b8a8b5465fb",
+            "c_46d18f8de5a2",
+            "c_721bb45af9ce",
+            "c_4a2f7808c2ca"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_8a8d039fc006",
+            "c_3bbcf69d3096",
+            "c_4c1a09bf53b7",
+            "c_c3a8f915e183",
+            "c_86dc24fdfb0a"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_5949a22732b8",
+            "c_8a8d039fc006",
+            "c_1000a5a52d51",
+            "c_0e3a9df26e79",
+            "c_a6f1f92209eb"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-081",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f21ea173b7b9",
+            "c_f4d00469b2c4",
+            "c_e9e19255437f",
+            "c_5bd2a28a0b0d",
+            "c_0cef83425ddd"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_c4f5170def2a",
+            "c_721bb45af9ce",
+            "c_1430117a7918",
+            "c_5b8a8b5465fb",
+            "c_40912eb897d5"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_f21ea173b7b9",
+            "c_f4d00469b2c4",
+            "c_5bd2a28a0b0d",
+            "c_e9e19255437f",
+            "c_0cef83425ddd"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_f4d00469b2c4",
+            "c_f21ea173b7b9",
+            "c_b31c764b8176",
+            "c_0c0b55e16266",
+            "c_e9e19255437f"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-082",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_da590899be5c",
+            "c_3e987804b88d",
+            "c_f09b9a5ff195",
+            "c_5947561d3220",
+            "c_b2e2c5e1636c"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_c4d73edc101c",
+            "c_642c40a9173c",
+            "c_1648fe0aa4a5",
+            "c_3340e0a4e725",
+            "c_282978178530"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_da590899be5c",
+            "c_3e987804b88d",
+            "c_f09b9a5ff195",
+            "c_5947561d3220",
+            "c_8033d88de367"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_da590899be5c",
+            "c_3e987804b88d",
+            "c_5947561d3220",
+            "c_f09b9a5ff195",
+            "c_93fd57848040"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-083",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_34350e5df48c",
+            "c_282978178530",
+            "c_e723f14925cc",
+            "c_8bc17d749502",
+            "c_2ca6f3ddf1a6"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a8ee7fa95c38",
+            "c_7ea16184ccc6",
+            "c_3340e0a4e725",
+            "c_3f5d4bf58b77",
+            "c_f09b9a5ff195"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_34350e5df48c",
+            "c_e723f14925cc",
+            "c_282978178530",
+            "c_8bc17d749502",
+            "c_df1530882f62"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_282978178530",
+            "c_f39a95e9a18b",
+            "c_34350e5df48c",
+            "c_8bc17d749502",
+            "c_da590899be5c"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-084",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3340e0a4e725",
+            "c_327baa4791f8",
+            "c_3f5d4bf58b77",
+            "c_f3d11b290083",
+            "c_002068348306"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_3e987804b88d",
+            "c_f39a95e9a18b",
+            "c_087a36b4414d",
+            "c_5a6ad1df91f5",
+            "c_da590899be5c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3340e0a4e725",
+            "c_3f5d4bf58b77",
+            "c_002068348306",
+            "c_f3d11b290083",
+            "c_6c42a544ca33"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3340e0a4e725",
+            "c_3f5d4bf58b77",
+            "c_c4d73edc101c",
+            "c_327baa4791f8",
+            "c_f74a61510c85"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-085",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5947561d3220",
+            "c_5a6ad1df91f5",
+            "c_de0854f440a1",
+            "c_891f1ce04cab",
+            "c_f09b9a5ff195"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f21ea173b7b9",
+            "c_8a8d039fc006",
+            "c_6dad694410ae",
+            "c_721bb45af9ce",
+            "c_0bd463444f10"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5947561d3220",
+            "c_de0854f440a1",
+            "c_f09b9a5ff195",
+            "c_010842b62633",
+            "c_891f1ce04cab"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5947561d3220",
+            "c_5a6ad1df91f5",
+            "c_de0854f440a1",
+            "c_f39a95e9a18b",
+            "c_88339d6f5404"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-086",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_00a8027f9b3d",
+            "c_7e296ad7298d",
+            "c_ef90acd0c083",
+            "c_f7a1929b26f1",
+            "c_b155793ac0a1"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 4,
+          "top5ChunkIds": [
+            "c_7dc6e0f714da",
+            "c_e723f14925cc",
+            "c_3899ce0b8de7",
+            "c_00a8027f9b3d",
+            "c_ace75806ec09"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_00a8027f9b3d",
+            "c_ef90acd0c083",
+            "c_b155793ac0a1",
+            "c_7e296ad7298d",
+            "c_576e0cb62ba7"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_00a8027f9b3d",
+            "c_576e0cb62ba7",
+            "c_ef90acd0c083",
+            "c_b155793ac0a1",
+            "c_7e296ad7298d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-087",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_86dc24fdfb0a",
+            "c_ef90acd0c083",
+            "c_364cbec99a96",
+            "c_b01ccf389efa",
+            "c_133777f77088"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_7e296ad7298d",
+            "c_9145ba5227f5",
+            "c_d3353cf134d2",
+            "c_e7104f3443ad",
+            "c_c4f5170def2a"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_86dc24fdfb0a",
+            "c_a8ee7fa95c38",
+            "c_d6738dfb2126",
+            "c_ef90acd0c083",
+            "c_5f6a335de4b5"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_d4310b2bb57e",
+            "c_86dc24fdfb0a",
+            "c_ef90acd0c083",
+            "c_364cbec99a96",
+            "c_5f6a335de4b5"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-088",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_6281f1380524",
+            "c_8033d88de367",
+            "c_d2cf5510211e",
+            "c_a37eed6d9512",
+            "c_a6f1f92209eb"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a34679d43a6d",
+            "c_a6f1f92209eb",
+            "c_3f113ddd55d4",
+            "c_415993f72209",
+            "c_d6738dfb2126"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_8033d88de367",
+            "c_6281f1380524",
+            "c_d2cf5510211e",
+            "c_a37eed6d9512",
+            "c_a6f1f92209eb"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_6281f1380524",
+            "c_8033d88de367",
+            "c_d2cf5510211e",
+            "c_a37eed6d9512",
+            "c_e8b821d5a8a5"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-089",
+      "queryType": "multi-hop",
+      "answerable": true,
+      "goldChunkCount": 2,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_4e5d3ed7c26f",
+            "c_d78797696809",
+            "c_f38ac61576aa",
+            "c_2ca6f3ddf1a6",
+            "c_949ef5e0ed7b"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 1,
+          "recallAt5": 0.5,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_d78797696809",
+            "c_f39a95e9a18b",
+            "c_f1e86fd8b9f2",
+            "c_642c40a9173c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_4e5d3ed7c26f",
+            "c_f38ac61576aa",
+            "c_949ef5e0ed7b",
+            "c_2ca6f3ddf1a6"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 2,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_4e5d3ed7c26f",
+            "c_d78797696809",
+            "c_f38ac61576aa",
+            "c_949ef5e0ed7b",
+            "c_f1e86fd8b9f2"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-090",
+      "queryType": "acl",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_c3a8f915e183",
+            "c_b155793ac0a1",
+            "c_72d7b5fc39e7",
+            "c_00a8027f9b3d",
+            "c_f21ea173b7b9"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_390768987a30",
+            "c_0daa1d3c0c7b",
+            "c_3340e0a4e725",
+            "c_4bfbaae2554e",
+            "c_126373ad9560"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_00a8027f9b3d",
+            "c_5949a22732b8",
+            "c_b155793ac0a1",
+            "c_327baa4791f8",
+            "c_d2861c457d4e"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a84b0cd1b321",
+            "c_733ef7bddbbb",
+            "c_282978178530",
+            "c_3e987804b88d",
+            "c_da590899be5c"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-091",
+      "queryType": "acl",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_9f5b13ac5954",
+            "c_3645ceae8333",
+            "c_531685a71468",
+            "c_8bc17d749502",
+            "c_53e9fa572f19"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5b8a8b5465fb",
+            "c_a6691b36795c",
+            "c_19fad4eaab5f",
+            "c_3f5d4bf58b77",
+            "c_7e296ad7298d"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_9f5b13ac5954",
+            "c_b31c764b8176",
+            "c_f3d11b290083",
+            "c_002068348306",
+            "c_0c0b55e16266"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_9f5b13ac5954",
+            "c_2ca6f3ddf1a6",
+            "c_4e5d3ed7c26f",
+            "c_89db261a9d54",
+            "c_531685a71468"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-092",
+      "queryType": "acl",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_0e3a9df26e79",
+            "c_8fd100ac9ccb",
+            "c_f07e7652cb2f",
+            "c_59f24a0d2884"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_b79a09f6349f",
+            "c_5bd2a28a0b0d",
+            "c_751dec97d3f5",
+            "c_e9b4fb967e8d",
+            "c_f4d00469b2c4"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_0e3a9df26e79",
+            "c_13bd29b4165d",
+            "c_88339d6f5404",
+            "c_8fd100ac9ccb",
+            "c_df1530882f62"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_88339d6f5404",
+            "c_1299a9372b73",
+            "c_3f5d4bf58b77",
+            "c_8fd100ac9ccb",
+            "c_b79a09f6349f"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-093",
+      "queryType": "acl",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_390768987a30",
+            "c_e0446c0d5fb9",
+            "c_f1e86fd8b9f2",
+            "c_2ca6f3ddf1a6",
+            "c_4e5d3ed7c26f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_7dc6e0f714da",
+            "c_0daa1d3c0c7b",
+            "c_8ce0565acd32",
+            "c_ba212e7cee77"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_63d27b6f781c",
+            "c_390768987a30",
+            "c_2a34280b6ef2",
+            "c_087a36b4414d",
+            "c_a6f1f92209eb"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 5,
+          "top5ChunkIds": [
+            "c_390768987a30",
+            "c_97ec0dd9ca6c",
+            "c_1430117a7918",
+            "c_6a55cd75ad68",
+            "c_e0446c0d5fb9"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-094",
+      "queryType": "acl",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_390768987a30",
+            "c_ace75806ec09",
+            "c_ba212e7cee77",
+            "c_2ca6f3ddf1a6",
+            "c_4e5d3ed7c26f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_19fad4eaab5f",
+            "c_c903cf2fc185",
+            "c_3114f5e4945b",
+            "c_daec871d1390",
+            "c_ace75806ec09"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_390768987a30",
+            "c_ace75806ec09",
+            "c_7dc6e0f714da",
+            "c_7a1f8d97c756",
+            "c_1648fe0aa4a5"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_390768987a30",
+            "c_00a8027f9b3d",
+            "c_7e296ad7298d",
+            "c_40912eb897d5",
+            "c_576e0cb62ba7"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-095",
+      "queryType": "acl",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_19fad4eaab5f",
+            "c_d43bf3d7d218",
+            "c_3114f5e4945b",
+            "c_126373ad9560",
+            "c_390768987a30"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_3bbcf69d3096",
+            "c_3340e0a4e725",
+            "c_93fd57848040",
+            "c_1000a5a52d51",
+            "c_6281f1380524"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_19fad4eaab5f",
+            "c_7e296ad7298d",
+            "c_327baa4791f8",
+            "c_00a8027f9b3d",
+            "c_b872d94a726f"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_19fad4eaab5f",
+            "c_3114f5e4945b",
+            "c_d43bf3d7d218",
+            "c_88339d6f5404",
+            "c_8fd100ac9ccb"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-096",
+      "queryType": "acl",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_13bd29b4165d",
+            "c_7dc6e0f714da",
+            "c_3899ce0b8de7",
+            "c_e7b22c1c91e7"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_4bfbaae2554e",
+            "c_c59bf94f42fb",
+            "c_0daa1d3c0c7b",
+            "c_f4d00469b2c4",
+            "c_97ec0dd9ca6c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_5bd2a28a0b0d",
+            "c_e723f14925cc",
+            "c_7dc6e0f714da",
+            "c_d78797696809"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_3f5d4bf58b77",
+            "c_d78797696809",
+            "c_fa0b23e425ec",
+            "c_53e9fa572f19"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-097",
+      "queryType": "acl",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_0e3a9df26e79",
+            "c_8bc17d749502",
+            "c_6a55cd75ad68",
+            "c_3645ceae8333"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5b8a8b5465fb",
+            "c_a6691b36795c",
+            "c_7e296ad7298d",
+            "c_642c40a9173c",
+            "c_e7104f3443ad"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_0daa1d3c0c7b",
+            "c_8bc17d749502",
+            "c_3645ceae8333",
+            "c_6a55cd75ad68",
+            "c_0e3a9df26e79"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_6a55cd75ad68",
+            "c_f21ea173b7b9",
+            "c_d6738dfb2126",
+            "c_3645ceae8333",
+            "c_cf230b873efc"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-098",
+      "queryType": "acl",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_2ca6f3ddf1a6",
+            "c_4e5d3ed7c26f",
+            "c_f1e86fd8b9f2",
+            "c_ba212e7cee77"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_b4b7389de923",
+            "c_f07e7652cb2f",
+            "c_0daa1d3c0c7b",
+            "c_721bb45af9ce"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_7a1f8d97c756",
+            "c_08bc70674c8d",
+            "c_5b8a8b5465fb",
+            "c_ace75806ec09",
+            "c_d78797696809"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_2ca6f3ddf1a6",
+            "c_5f6a335de4b5",
+            "c_f3d11b290083",
+            "c_3f5d4bf58b77",
+            "c_4dd0108be58e"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-099",
+      "queryType": "acl",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_10d0c1949e69",
+            "c_990534a438e1",
+            "c_ace75806ec09",
+            "c_8033d88de367",
+            "c_8fd100ac9ccb"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_0bd463444f10",
+            "c_3bbcf69d3096",
+            "c_d3353cf134d2",
+            "c_d6738dfb2126"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_10d0c1949e69",
+            "c_5f6a335de4b5",
+            "c_d78797696809",
+            "c_7a1f8d97c756",
+            "c_c52a92a7f1d8"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_364cbec99a96",
+            "c_3f5d4bf58b77",
+            "c_f1e86fd8b9f2",
+            "c_002068348306",
+            "c_e9b4fb967e8d"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-100",
+      "queryType": "acl",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_ba212e7cee77",
+            "c_6dad694410ae",
+            "c_5bd2a28a0b0d",
+            "c_2ca6f3ddf1a6",
+            "c_8ce0565acd32"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_0daa1d3c0c7b",
+            "c_f3d11b290083",
+            "c_733ef7bddbbb",
+            "c_53e9fa572f19",
+            "c_339e7e147400"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_327baa4791f8",
+            "c_53e9fa572f19",
+            "c_5949a22732b8",
+            "c_721bb45af9ce",
+            "c_ace75806ec09"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1430117a7918",
+            "c_ba212e7cee77",
+            "c_2ca6f3ddf1a6",
+            "c_4a2f7808c2ca",
+            "c_576e0cb62ba7"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-101",
+      "queryType": "acl",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_ace75806ec09",
+            "c_daec871d1390",
+            "c_f38ac61576aa",
+            "c_ba212e7cee77",
+            "c_4e5d3ed7c26f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f1e86fd8b9f2",
+            "c_e7b22c1c91e7",
+            "c_7dc6e0f714da",
+            "c_e7104f3443ad",
+            "c_c59bf94f42fb"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_ace75806ec09",
+            "c_daec871d1390",
+            "c_35274767797b",
+            "c_3dd6df44ff2b",
+            "c_f38ac61576aa"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_ace75806ec09",
+            "c_7e296ad7298d",
+            "c_8fd100ac9ccb",
+            "c_2ca6f3ddf1a6",
+            "c_f1e86fd8b9f2"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-102",
+      "queryType": "acl",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_4a2f7808c2ca",
+            "c_1430117a7918",
+            "c_6281f1380524",
+            "c_8fd100ac9ccb",
+            "c_6a55cd75ad68"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_084d675866ae",
+            "c_b872d94a726f",
+            "c_2ca6f3ddf1a6",
+            "c_f39a95e9a18b",
+            "c_ba212e7cee77"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_4a2f7808c2ca",
+            "c_1430117a7918",
+            "c_8fd100ac9ccb",
+            "c_6281f1380524",
+            "c_3340e0a4e725"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1430117a7918",
+            "c_7a1f8d97c756",
+            "c_daec871d1390",
+            "c_7e296ad7298d",
+            "c_ace75806ec09"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-103",
+      "queryType": "acl",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_0e3a9df26e79",
+            "c_8bc17d749502",
+            "c_4c1a09bf53b7",
+            "c_ba212e7cee77",
+            "c_6a55cd75ad68"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_c4d73edc101c",
+            "c_a6691b36795c",
+            "c_c4f5170def2a",
+            "c_e7104f3443ad",
+            "c_5b8a8b5465fb"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d3353cf134d2",
+            "c_0daa1d3c0c7b",
+            "c_b31c764b8176",
+            "c_4c1a09bf53b7",
+            "c_0c0b55e16266"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_7a1f8d97c756",
+            "c_bcec6c7c8184",
+            "c_ace75806ec09",
+            "c_6a55cd75ad68",
+            "c_1430117a7918"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-104",
+      "queryType": "acl",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_8fd100ac9ccb",
+            "c_0e3a9df26e79",
+            "c_40912eb897d5",
+            "c_13bd29b4165d",
+            "c_282978178530"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_3340e0a4e725",
+            "c_97ec0dd9ca6c",
+            "c_c4f5170def2a",
+            "c_c52a92a7f1d8"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_8fd100ac9ccb",
+            "c_282978178530",
+            "c_0e3a9df26e79",
+            "c_13bd29b4165d",
+            "c_2a34280b6ef2"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_8fd100ac9ccb",
+            "c_e8b821d5a8a5",
+            "c_0a1d279827fd",
+            "c_282978178530",
+            "c_88339d6f5404"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-105",
+      "queryType": "unanswerable",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_5bd2a28a0b0d",
+            "c_d78797696809",
+            "c_40912eb897d5",
+            "c_0e3a9df26e79"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_4bfbaae2554e",
+            "c_b79a09f6349f",
+            "c_949ef5e0ed7b",
+            "c_caf50643a7b3",
+            "c_5b8a8b5465fb"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_5bd2a28a0b0d",
+            "c_d78797696809",
+            "c_f38ac61576aa",
+            "c_45eaf769b126"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_e723f14925cc",
+            "c_fa0b23e425ec",
+            "c_949ef5e0ed7b",
+            "c_53e9fa572f19"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-106",
+      "queryType": "unanswerable",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_7dc6e0f714da",
+            "c_f1e86fd8b9f2",
+            "c_ace75806ec09",
+            "c_13bd29b4165d"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_c59bf94f42fb",
+            "c_6dad694410ae",
+            "c_caf50643a7b3",
+            "c_4bfbaae2554e",
+            "c_3018a82123b1"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_f1e86fd8b9f2",
+            "c_ba212e7cee77",
+            "c_d0b06f2ba162",
+            "c_fa0b23e425ec"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f1e86fd8b9f2",
+            "c_d0b06f2ba162",
+            "c_5bd2a28a0b0d",
+            "c_f290411732c9",
+            "c_caf50643a7b3"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-107",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_c4f5170def2a",
+            "c_08bc70674c8d",
+            "c_4a2f7808c2ca",
+            "c_5b8a8b5465fb",
+            "c_4bfbaae2554e"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_4e5d3ed7c26f",
+            "c_4bfbaae2554e",
+            "c_d78797696809",
+            "c_e8ef27876cda",
+            "c_721bb45af9ce"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_c4f5170def2a",
+            "c_08bc70674c8d",
+            "c_4a2f7808c2ca",
+            "c_5b8a8b5465fb",
+            "c_13bd29b4165d"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_c4f5170def2a",
+            "c_08bc70674c8d",
+            "c_4a2f7808c2ca",
+            "c_f38ac61576aa",
+            "c_8ce0565acd32"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-108",
+      "queryType": "unanswerable",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_949ef5e0ed7b",
+            "c_d78797696809",
+            "c_4e5d3ed7c26f",
+            "c_f1e86fd8b9f2",
+            "c_fa0b23e425ec"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a6691b36795c",
+            "c_f4d00469b2c4",
+            "c_d3353cf134d2",
+            "c_e8ef27876cda",
+            "c_642c40a9173c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_949ef5e0ed7b",
+            "c_4e5d3ed7c26f",
+            "c_fa0b23e425ec",
+            "c_1b3bb075d535"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_fa0b23e425ec",
+            "c_949ef5e0ed7b",
+            "c_e8ef27876cda",
+            "c_4e5d3ed7c26f"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-109",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_721bb45af9ce",
+            "c_53e9fa572f19",
+            "c_1df43577d052"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_6281f1380524",
+            "c_721bb45af9ce",
+            "c_c4d73edc101c",
+            "c_010842b62633",
+            "c_1430117a7918"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_721bb45af9ce",
+            "c_1df43577d052",
+            "c_0bd463444f10"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_5bd2a28a0b0d",
+            "c_6dad694410ae",
+            "c_f4d00469b2c4",
+            "c_d0b06f2ba162",
+            "c_e1d6f75286de"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-110",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_7e296ad7298d",
+            "c_e7b22c1c91e7",
+            "c_d3353cf134d2",
+            "c_ba212e7cee77",
+            "c_b155793ac0a1"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_9145ba5227f5",
+            "c_f11f07e3085a",
+            "c_ba212e7cee77",
+            "c_d78797696809",
+            "c_efc76d3ecfa0"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 3,
+          "top5ChunkIds": [
+            "c_7e296ad7298d",
+            "c_d3353cf134d2",
+            "c_e7b22c1c91e7",
+            "c_ba212e7cee77",
+            "c_f7a1929b26f1"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e7b22c1c91e7",
+            "c_7e296ad7298d",
+            "c_576e0cb62ba7",
+            "c_b155793ac0a1",
+            "c_d3353cf134d2"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-111",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_010842b62633",
+            "c_a34679d43a6d",
+            "c_364cbec99a96",
+            "c_bc980797f7fe",
+            "c_4c1a09bf53b7"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_8a8d039fc006",
+            "c_1430117a7918",
+            "c_d3353cf134d2",
+            "c_721bb45af9ce",
+            "c_3bbcf69d3096"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_010842b62633",
+            "c_a34679d43a6d",
+            "c_0e3a9df26e79",
+            "c_bc980797f7fe",
+            "c_e9e19255437f"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_010842b62633",
+            "c_a34679d43a6d",
+            "c_cf230b873efc",
+            "c_f1e86fd8b9f2",
+            "c_2ca6f3ddf1a6"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-112",
+      "queryType": "unanswerable",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_45eaf769b126",
+            "c_733ef7bddbbb",
+            "c_0e3a9df26e79",
+            "c_f07e7652cb2f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e7104f3443ad",
+            "c_5bd2a28a0b0d",
+            "c_8593abffce42",
+            "c_1430117a7918",
+            "c_0bd463444f10"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_13bd29b4165d",
+            "c_733ef7bddbbb",
+            "c_45eaf769b126",
+            "c_0e3a9df26e79",
+            "c_f07e7652cb2f"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_4c1a09bf53b7",
+            "c_13bd29b4165d",
+            "c_733ef7bddbbb",
+            "c_0e3a9df26e79",
+            "c_bcec6c7c8184"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-113",
+      "queryType": "unanswerable",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_2ca6f3ddf1a6",
+            "c_4e5d3ed7c26f",
+            "c_f1e86fd8b9f2",
+            "c_d0b06f2ba162"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_e7104f3443ad",
+            "c_7e296ad7298d",
+            "c_d3353cf134d2",
+            "c_721bb45af9ce"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_d78797696809",
+            "c_2ca6f3ddf1a6",
+            "c_4e5d3ed7c26f",
+            "c_53e9fa572f19",
+            "c_ba212e7cee77"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_4e5d3ed7c26f",
+            "c_d78797696809",
+            "c_f1e86fd8b9f2",
+            "c_f38ac61576aa",
+            "c_949ef5e0ed7b"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-114",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3899ce0b8de7",
+            "c_7dc6e0f714da",
+            "c_8ce0565acd32",
+            "c_087a36b4414d",
+            "c_f07e7652cb2f"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5f6a335de4b5",
+            "c_c59bf94f42fb",
+            "c_f4d00469b2c4",
+            "c_a8ee7fa95c38",
+            "c_f21ea173b7b9"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_3899ce0b8de7",
+            "c_7dc6e0f714da",
+            "c_087a36b4414d",
+            "c_f07e7652cb2f",
+            "c_8ce0565acd32"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 2,
+          "top5ChunkIds": [
+            "c_7dc6e0f714da",
+            "c_3899ce0b8de7",
+            "c_efc76d3ecfa0",
+            "c_8ce0565acd32",
+            "c_5947561d3220"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-115",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e8b821d5a8a5",
+            "c_a6f1f92209eb",
+            "c_d2cf5510211e",
+            "c_6281f1380524",
+            "c_0e3a9df26e79"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_1df43577d052",
+            "c_0bd463444f10",
+            "c_8593abffce42",
+            "c_721bb45af9ce",
+            "c_ef90acd0c083"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e8b821d5a8a5",
+            "c_a6f1f92209eb",
+            "c_d2cf5510211e",
+            "c_34350e5df48c",
+            "c_364cbec99a96"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_e8b821d5a8a5",
+            "c_a6f1f92209eb",
+            "c_8033d88de367",
+            "c_364cbec99a96",
+            "c_10d0c1949e69"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-116",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1000a5a52d51",
+            "c_3340e0a4e725",
+            "c_e9b4fb967e8d",
+            "c_3f5d4bf58b77",
+            "c_1b3bb075d535"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1000a5a52d51",
+            "c_721bb45af9ce",
+            "c_6dad694410ae",
+            "c_0bd463444f10",
+            "c_6c42a544ca33"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1000a5a52d51",
+            "c_3340e0a4e725",
+            "c_3f5d4bf58b77",
+            "c_e9b4fb967e8d",
+            "c_1b3bb075d535"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_1000a5a52d51",
+            "c_3340e0a4e725",
+            "c_88339d6f5404",
+            "c_de0854f440a1",
+            "c_3f5d4bf58b77"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-117",
+      "queryType": "keyword",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_cf230b873efc",
+            "c_0daa1d3c0c7b",
+            "c_bcec6c7c8184",
+            "c_6dad694410ae"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_721bb45af9ce",
+            "c_a8ee7fa95c38",
+            "c_c3a8f915e183",
+            "c_f21ea173b7b9",
+            "c_a37eed6d9512"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_cf230b873efc",
+            "c_e1d6f75286de",
+            "c_084d675866ae",
+            "c_6dad694410ae"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_53e9fa572f19",
+            "c_e723f14925cc",
+            "c_6dad694410ae",
+            "c_fa0b23e425ec",
+            "c_1df43577d052"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-118",
+      "queryType": "unanswerable",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f7a1929b26f1",
+            "c_e7b22c1c91e7",
+            "c_b155793ac0a1",
+            "c_5ecc5212fd35",
+            "c_d2861c457d4e"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_df1530882f62",
+            "c_010842b62633",
+            "c_9145ba5227f5",
+            "c_0daa1d3c0c7b",
+            "c_efc76d3ecfa0"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_f7a1929b26f1",
+            "c_b155793ac0a1",
+            "c_e7b22c1c91e7",
+            "c_721bb45af9ce",
+            "c_f290411732c9"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_e7b22c1c91e7",
+            "c_f38ac61576aa",
+            "c_8ce0565acd32",
+            "c_f7a1929b26f1",
+            "c_3839743baf73"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-119",
+      "queryType": "unanswerable",
+      "answerable": false,
+      "goldChunkCount": 0,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_df1530882f62",
+            "c_d78797696809",
+            "c_f39a95e9a18b",
+            "c_f38ac61576aa",
+            "c_ba212e7cee77"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_a8ee7fa95c38",
+            "c_5f6a335de4b5",
+            "c_53e9fa572f19",
+            "c_d78797696809",
+            "c_c4d73edc101c"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_df1530882f62",
+            "c_3899ce0b8de7",
+            "c_f39a95e9a18b",
+            "c_f38ac61576aa",
+            "c_1b3bb075d535"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_df1530882f62",
+            "c_4a2f7808c2ca",
+            "c_d78797696809",
+            "c_5bd2a28a0b0d",
+            "c_721bb45af9ce"
+          ]
+        }
+      }
+    },
+    {
+      "queryId": "q-120",
+      "queryType": "semantic",
+      "answerable": true,
+      "goldChunkCount": 1,
+      "variants": {
+        "aligned-384": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0e3a9df26e79",
+            "c_13bd29b4165d",
+            "c_f07e7652cb2f",
+            "c_a6f1f92209eb",
+            "c_efc76d3ecfa0"
+          ]
+        },
+        "query-permuted-384": {
+          "goldHitCount": 0,
+          "recallAt5": 0,
+          "firstGoldRank": null,
+          "top5ChunkIds": [
+            "c_5f6a335de4b5",
+            "c_3f113ddd55d4",
+            "c_b79a09f6349f",
+            "c_1430117a7918",
+            "c_89db261a9d54"
+          ]
+        },
+        "projected-128": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0e3a9df26e79",
+            "c_13bd29b4165d",
+            "c_f07e7652cb2f",
+            "c_7ea16184ccc6",
+            "c_721bb45af9ce"
+          ]
+        },
+        "projected-64": {
+          "goldHitCount": 1,
+          "recallAt5": 1,
+          "firstGoldRank": 1,
+          "top5ChunkIds": [
+            "c_0e3a9df26e79",
+            "c_f07e7652cb2f",
+            "c_010842b62633",
+            "c_084d675866ae",
+            "c_a6f1f92209eb"
+          ]
+        }
+      }
+    }
+  ],
+  "contrastCases": [
+    {
+      "queryId": "q-002",
+      "comparison": "query-permuted-384 minus aligned-384",
+      "selectionRule": "Minimum Recall@5 change across all answerable queries.",
+      "recallAt5Delta": -1
+    },
+    {
+      "queryId": "q-022",
+      "comparison": "query-permuted-384 minus aligned-384",
+      "selectionRule": "Among queries with positive aligned Recall@5 and no loss, choose the largest change; otherwise choose the maximum over all answerable queries.",
+      "recallAt5Delta": 0
+    },
+    {
+      "queryId": "q-068",
+      "comparison": "projected-128 minus aligned-384",
+      "selectionRule": "Minimum Recall@5 change across all answerable queries.",
+      "recallAt5Delta": -1
+    },
+    {
+      "queryId": "q-002",
+      "comparison": "projected-128 minus aligned-384",
+      "selectionRule": "Among queries with positive aligned Recall@5 and no loss, choose the largest change; otherwise choose the maximum over all answerable queries.",
+      "recallAt5Delta": 0
+    },
+    {
+      "queryId": "q-012",
+      "comparison": "projected-64 minus aligned-384",
+      "selectionRule": "Minimum Recall@5 change across all answerable queries.",
+      "recallAt5Delta": -1
+    },
+    {
+      "queryId": "q-002",
+      "comparison": "projected-64 minus aligned-384",
+      "selectionRule": "Among queries with positive aligned Recall@5 and no loss, choose the largest change; otherwise choose the maximum over all answerable queries.",
+      "recallAt5Delta": 0
+    }
+  ]
+}

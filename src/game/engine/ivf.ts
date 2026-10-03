@@ -90,6 +90,11 @@ export function buildIvfIndex(documents: readonly DenseDoc[], clusterCount: numb
 
 /** Probe the nearest centroid lists, then rank those actual document vectors by dot product. */
 export function searchIvf(index: IvfIndex, query: DenseVectorInput, probes: number, topK: number): RankedHit[] {
+  return searchIvfDetailed(index, query, probes, topK).hits
+}
+
+/** Candidate work excludes centroid routing and the separate exact-reference scan. */
+export function searchIvfDetailed(index: IvfIndex, query: DenseVectorInput, probes: number, topK: number): { hits: RankedHit[]; candidateCount: number; selectedGroups: number[] } {
   if (!Number.isInteger(probes) || probes < 1 || probes > index.centroids.length) throw new Error('Invalid IVF probe count')
   const vector = floatVector(query)
   if (vector.length !== index.dimension) throw new Error('IVF query dimension mismatch')
@@ -99,7 +104,7 @@ export function searchIvf(index: IvfIndex, query: DenseVectorInput, probes: numb
     .slice(0, probes)
     .map((entry) => entry.cluster))
   const candidates = index.documents.filter((_, documentIndex) => selected.has(index.assignments[documentIndex]!))
-  return rankDense(candidates, query).slice(0, Number.isFinite(topK) ? Math.max(0, Math.floor(topK)) : 0)
+  return { hits: rankDense(candidates, query).slice(0, Number.isFinite(topK) ? Math.max(0, Math.floor(topK)) : 0), candidateCount: candidates.length, selectedGroups: [...selected] }
 }
 
 /** Neighbor recall against exact dense search on the same vectors; 1 means the probed result found every exact top-k neighbor. */
