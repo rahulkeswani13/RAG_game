@@ -84,7 +84,7 @@ export const lessons: Lesson[] = [
       panels: [
       {
         title: 'Trim the evidence and cite claims',
-        body: 'Context is the retrieved text supplied to the language model. A context budget is the amount of that text the model can read for this request. Keep passages that answer the query, and add a citation—a pointer to the source passage—for each factual claim. A citation lets readers check support; it does not guarantee support.',
+        body: 'Context is the retrieved text supplied to the language model. A context budget is the amount of that text the model can read for this request. Lab counts split text at spaces or newlines; a model can split differently. Keep passages that answer the query, and add a citation—a pointer to the source passage—for each factual claim. A citation lets readers check support; it does not guarantee support.',
         visual: 'trim-cite',
         caption: 'Keep relevant context and point each factual claim to its source.',
         sources: [
@@ -289,7 +289,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Use one embedding model',
-        body: 'Use one embedding model (software that turns text into numerical representations) for both stored chunks and live queries. Its outputs share an embedding space, the coordinate system learned by that model; equal-length outputs from different models are not necessarily comparable. Stored embeddings live in an index, a searchable collection.',
+        body: 'Use one embedding model (software that turns text into numerical representations) for chunks and queries. They share an embedding space, the coordinate system learned by that model. An index stores chunk embeddings for search. Equal output length does not imply compatible spaces. The lab constructs a mismatch by shifting only query coordinates; it does not compare trained models.',
         visual: 'same-embedder',
         caption: 'Use one model for indexed passages and new queries.',
         sources: [
@@ -342,7 +342,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Dimensions add storage and compute',
-        body: 'A dimension is one position in an embedding vector. A larger output stores more values and needs more work for each similarity comparison, which can increase memory use and query wait. A trained longer vector may separate relevant and irrelevant chunks better, but test it; more dimensions alone do not guarantee a gain.',
+        body: 'A dimension is one position in an embedding vector. Larger vectors store more values and need more comparison work. The lab counts signed-int8 index coordinates: one byte each; scale metadata and query vectors are excluded. Lower bytes mean less coordinate storage. More dimensions alone do not guarantee better retrieval.',
         visual: 'dims-cost',
         caption: 'Measure retrieval quality alongside query wait and storage/comparison cost.',
         sources: [
@@ -351,7 +351,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Choose dimensions with evidence',
-        body: 'On labeled queries (questions with known relevant chunks), Recall@k is the fraction of those chunks found in the top k results. Compare supported output sizes on the same set. Keep the shortest that meets your recall target while lowering query wait and storage cost. Higher recall and lower wait/cost are better. Use a trained dimension option; arbitrary deletion can lose information.',
+        body: 'On labeled queries (questions with known relevant chunks), Recall@k is the fraction of those chunks found in the top k results. A projection maps vectors to fewer coordinates. The lab applies the same fixed map to queries and index, then normalizes their lengths. These controlled transforms are not trained smaller models. Keep needed evidence within the coordinate budget.',
         visual: 'none',
         sources: [
           { title: 'Vector embeddings | OpenAI API', url: 'https://developers.openai.com/api/docs/guides/embeddings' },
@@ -376,7 +376,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Evaluate candidates on your workload',
-        body: 'A public benchmark (a fixed test suite) can shortlist models, but results vary by task. Score Recall@k on labeled questions held out from training. Domain adaptation (tuning for your corpus) can address specialist terms the base model maps poorly. In pairwise training, reviewers label whether a passage answers a query; relevant pairs move closer and irrelevant pairs apart. Measure before rollout.',
+        body: 'A public benchmark (a fixed test suite) can shortlist models; verify on labeled queries held out from training. Domain adaptation (tuning for your corpus) and pairwise training (bringing relevant query–passage pairs closer) may help specialist terms. This lab tests one fixed embedding model against keyword search on exact codes; it does not compare trained models or prove a universal winner.',
         visual: 'none',
         sources: [
           { title: 'MTEB: Massive Text Embedding Benchmark', url: 'https://arxiv.org/abs/2210.07316' },
@@ -441,9 +441,9 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Measure approximate search',
-        body: 'Approximate nearest neighbor search (ANN) uses shortcuts for speed, with possible misses. For ANN, neighbor recall at k is the share of exact top-k neighbors it finds; RAG Recall@k asks whether relevant evidence was retrieved. Measure both on representative queries. Faithfulness still checks support for generated claims.',
+        body: 'Approximate nearest neighbor search (ANN) skips candidates and can miss exact neighbors. Neighbor recall at k measures the exact top-k neighbors recovered. Count candidate vectors scored to inspect work, not elapsed time; exclude the reference scan. RAG Recall@k measures needed passages found; Faithfulness measures answer claims supported by supplied text.',
         visual: 'name-ann',
-        caption: 'Measure neighbor recall and wait; check answer support separately.',
+        caption: 'Compare neighbor recovery with candidate scoring work.',
         sources: [
           { title: 'Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs', url: 'https://arxiv.org/abs/1603.09320' },
           { title: 'Research on RAG evaluation', url: 'https://arxiv.org/abs/2309.15217' },
@@ -489,7 +489,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Choose from measured constraints',
-        body: 'For a few hundred eligible vectors, an exact scan may be simpler. At larger scale, test HNSW and IVF with your query set, collection size, memory budget, and filters. Compare neighbor recall against exact results and measure query time; do not assume one index wins everywhere.',
+        body: 'For a few hundred eligible vectors, an exact scan may be simpler. At larger scale, test HNSW and IVF with your query set, size, memory budget, and filters. Compare neighbor recall against exact results. Candidate vectors scored counts search work; measure time separately. Do not assume one index wins everywhere.',
         visual: 'scale-choice',
         caption: 'Select an index with measured recall, time, and memory.',
         sources: [{ title: 'Faiss index selection guidelines', url: 'https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index' }],
@@ -572,7 +572,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Diagnose a faulty fusion',
-        body: 'If one list is missing a chunk, it contributes zero to that chunk’s RRF score. A made-up rank for an absent chunk changes the ordering. Setting the RRF constant k to zero gives the first position excessive influence compared with k = 60; test changes on labeled queries.',
+        body: 'If a list is missing a chunk, it contributes zero to that chunk’s RRF score. A passage present in both lists can still fall below the fused top-k cut when its positions differ. Inspect component ranks and the fused rank before deciding whether the failure is absence or ordering. Changing k changes how strongly leading positions count.',
         visual: 'fuse-fail',
         caption: 'Absent chunks add zero; the rank constant changes how strongly top positions count.',
         sources: [{ title: 'Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods', url: 'https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf' }],
@@ -689,16 +689,16 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Use the second pass where it helps',
-        body: 'An exact identifier lookup may already put the correct chunk first. Another scorer adds work without an assured gain. On queries with many near matches, reranking may improve the final order. Compare both paths on labeled queries under your response-time target.',
+        body: 'One rerank setting applies to every query in a set. The needed source may already rank first for one query but lower for another. Compare each final rank with its original before judging the added work.',
         visual: 'when-skip',
-        caption: 'Test reranking where order is the observed problem.',
+        caption: 'Inspect rank changes for each query before choosing a shared setting.',
         sources: [{ title: 'Retrieve & Re-Rank | Sentence Transformers', url: 'https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html' }],
       },
       {
-        title: 'Set a measured time and cost budget',
-        body: 'Latency is the time users wait for a response; cross-encoder scoring adds work before generation. If your service charges for scoring, more pairs can also raise cost. Compare answer quality, latency, and cost on the same query set, then choose a candidate limit.',
-        visual: 'skip-budget',
-        caption: 'Choose the candidate count with measured quality, wait, and cost.',
+        title: 'Count pairs; estimate serving impact',
+        body: 'Cross-encoder scoring counts a stored score for every selected query–chunk pair. This lab measures those pairs; its latency and cost numbers are generic planning estimates, not provider measurements or bills.',
+        visual: 'pair-wait',
+        caption: 'Pair counts are measured; wait and cost are estimates.',
         sources: [{ title: 'Cross-Encoders | Sentence Transformers', url: 'https://www.sbert.net/examples/cross_encoder/applications/README.html' }],
       },
     ],
@@ -709,17 +709,17 @@ export const lessons: Lesson[] = [
     depth: 5,
     panels: [
       {
-        title: 'Build a scoring cascade',
-        body: 'A scoring cascade uses a fast retriever for broad coverage, then a cheaper ranking step to reduce candidates before an expensive cross-encoder chooses the final few. Each cut can discard relevant chunks, so measure coverage after every stage.',
-        visual: 'cascade-funnel',
-        caption: 'Broad retrieval → cheaper cut → expensive final ranking.',
+        title: 'Apply rerank depth across queries',
+        body: 'Rerank depth across a query set applies separately to each query; sum the pair counts to measure total work.',
+        visual: 'pair-wait',
+        caption: 'Pair work adds across queries.',
         sources: [{ title: 'Retrieve & Re-Rank | Sentence Transformers', url: 'https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html' }],
       },
       {
-        title: 'Tune the cascade from failures',
-        body: 'If the cheap cut drops relevant chunks, widen that stage before tuning the final ranker. If additional expensive pairs stop improving the final top results, shrink its input. Use labeled queries to measure coverage, final ranking quality, response time, and cost.',
-        visual: 'spend-few',
-        caption: 'Keep enough candidates for quality, then stop paying for unhelpful pairs.',
+        title: 'Check quality against the work limit',
+        body: 'Check each query’s first relevant rank against the shared pair limit. A shallow cut can leave evidence below first; a wider cut can improve rank but exceed the allowed work.',
+        visual: 'when-skip',
+        caption: 'Keep the narrowest cut that meets the rank and pair-work goals.',
         sources: [{ title: 'Retrieve & Re-Rank | Sentence Transformers', url: 'https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html' }],
       },
     ],
@@ -797,7 +797,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Resolve a follow-up from supplied history',
-        body: 'A follow-up such as “Does that apply to annual plans?” needs its earlier subject. If the earlier turn named a refund policy, rewrite the search query as “refund policy for annual plans.” Use the actual conversation history; if the reference is unclear, ask instead of guessing.',
+        body: 'A follow-up such as “When does it arrive?” needs its earlier subject. If the prior turn named a creator payout, carry that entity into the search query. Compare the returned sources with an unresolved follow-up and a wrong-entity rewrite. The lab uses an authored conversation and runs each search on real passages; it does not replay a model rewrite.',
         visual: 'dangling-that',
         caption: 'Use the earlier turn to make the follow-up query self-contained.',
         sources: [{ title: 'CONQRR: Conversational Query Rewriting for Retrieval with Reinforcement Learning', url: 'https://aclanthology.org/2022.emnlp-main.679/' }],
@@ -1106,7 +1106,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Fit evidence in the token budget',
-        body: 'A token budget is the input allowance within a model’s context window, which limits how many tokens it can receive. Reserve space for instructions, the query, and selected chunks; check the actual input before the call. If an app truncates excess text, it can remove needed evidence.',
+        body: 'A token budget is the input allowance within a model’s context window, which limits how many tokens it can receive. Reserve space for instructions, the query, and selected chunks. Trimming can remove needed evidence. This local lab counts retained whitespace-separated tokens; a provider tokenizer can count differently.',
         visual: 'token-budget',
         caption: 'Inspect the final tokenized input so needed evidence fits.',
         sources: [
@@ -1157,7 +1157,7 @@ export const lessons: Lesson[] = [
     panels: [
       {
         title: 'Write a context assembly policy',
-        body: 'A context policy specifies how to select, order, and trim retrieved chunks before generation. Keep needed chunks and their source identifiers. Maximal marginal relevance (MMR) balances query relevance with novelty against chunks already selected, reducing duplicate context. Test any selection rule on labeled questions before using it.',
+        body: 'A context policy specifies how to select, order, and trim retrieved chunks before generation. Exact deduplication keeps one copy per chunk ID. Repeats may consume the budget before needed evidence. The lab compares constructed orders of real passages under one whitespace-token budget; it does not measure generated answers or attention.',
         visual: 'policy-card',
         caption: 'Select needed chunks, trim low-value text, then order the survivors.',
         sources: [
@@ -1167,7 +1167,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Protect evidence during trimming',
-        body: 'A policy should say what happens when important chunks do not fit. Shorten or remove lower-value context first; if needed evidence still cannot fit, avoid making an unsupported claim. Preserve the link between each retained claim and its source passage.',
+        body: 'Maximal marginal relevance (MMR) balances query relevance with novelty against chunks already selected. Unlike exact deduplication, it compares different passages. Shorten lower-value context first; if needed evidence still cannot fit, avoid unsupported claims. Preserve each retained passage’s source identifier.',
         visual: 'policy-drop',
         caption: 'Trim low-value text before needed evidence; decline claims without support.',
         sources: [
@@ -1302,7 +1302,7 @@ export const lessons: Lesson[] = [
       },
       {
         title: 'Name the canary release',
-        body: 'A canary release exposes a small share of live requests to a proposed version before wider rollout. Watch answer failures and response time against the current version. Expand only when the evidence holds; a polished demo does not cover unfamiliar user queries.',
+        body: 'A canary release exposes a small share of live requests to a proposed version before wider rollout. Compare answer failures and response time with the current version; roll back on regression. The lab constructs one reviewed sample from recorded answers, practicing rollback or continued observation. It is not live traffic, and one passing sample cannot justify wider release.',
         visual: 'name-ship-safely',
         caption: 'A small live trial gives evidence before wider release.',
         sources: [{ title: 'Canarying Releases | Google SRE', url: 'https://sre.google/workbook/canarying-releases/' }],

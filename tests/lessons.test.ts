@@ -464,8 +464,8 @@ describe('lessons data', () => {
   it('reranking L3–5 stay on teach-first visuals, no pipeline / rerank-bars / radar', () => {
     const allowed: Record<3 | 4 | 5, Set<string>> = {
       3: new Set(['pair-wait', 'name-rerank-scores']),
-      4: new Set(['when-skip', 'skip-budget']),
-      5: new Set(['cascade-funnel', 'spend-few']),
+      4: new Set(['when-skip', 'pair-wait']),
+      5: new Set(['pair-wait', 'when-skip']),
     }
     const banned = /pipeline|chunks|rerank-bars|metrics-radar|hybrid-venn/
     for (const depth of [3, 4, 5] as const) {

@@ -21,10 +21,14 @@ export const LAB_CONTROLS = [
   'traceAction',
   'indexSnapshot',
   'cachePolicy',
+  'historyRewrite',
+  'contextAssembly',
+  'dedupPolicy',
   'recallGuess',
   'precisionGuess',
   'mrrGuess',
   'ndcgGuess',
+  'embeddingVariant',
 ] as const
 export const LAB_METRICS = [
   'recallAtK',
@@ -36,6 +40,8 @@ export const LAB_METRICS = [
   'unsupportedClaimCount',
   'claimCount',
   'goldHitCount',
+  'contextEvidenceCount',
+  'duplicateCopiesRemoved',
   'retrievedCount',
   'recordedContextCount',
   'answerable',
@@ -45,6 +51,8 @@ export const LAB_METRICS = [
   'traceComplete',
   'traceGoldCoverage',
   'neighborRecallAtK',
+  'ivfCandidateCount',
+  'contextTokenCount',
   'firstGoldRank',
   'firstGoldContextRank',
   'firstGoldRecordedContextRank',
@@ -58,6 +66,9 @@ export const LAB_METRICS = [
   'manualPrecisionCorrect',
   'manualMrrCorrect',
   'manualNdcgCorrect',
+  'vectorDimensions',
+  'vectorCoordinateBytes',
+  'releaseReviewReady',
 ] as const
 export const LAB_SCORE_COLUMNS = ['keywordScore', 'meaningScore', 'mergedScore', 'rerankScore'] as const
 export const LAB_RESULT_VIEWS = [
@@ -90,6 +101,8 @@ export const labGoalSchema = z.object({
   value: primitiveSchema,
   label: z.string().min(2).max(100),
   evidence: z.enum(['measured', 'recorded', 'estimated', 'derived']),
+  /** Omitted on existing content: evaluate the suite aggregate. */
+  scope: z.enum(['aggregate', 'everyQuery']).optional(),
 })
 
 const prerequisiteTextSchema = z.object({
@@ -101,6 +114,8 @@ export const labDefinitionSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+\.d[1-5]\.lab$/),
   worldId: z.string().min(1),
   depth: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  /** Omitted by legacy labs; selected introductory activity contract. */
+  activityMode: z.enum(['guidedDemo', 'evidencePractice']).optional(),
   kind: z.enum(LAB_KINDS),
   title: z.string().min(4).max(72),
   brief: z.string().min(12).max(220),
@@ -118,6 +133,11 @@ export const labDefinitionSchema = z.object({
   .strict()
   .superRefine((lab, ctx) => {
     const controlsById = new Map(lab.controls.map((control) => [control.id, control]))
+    const specialValues: Partial<Record<(typeof LAB_CONTROLS)[number], readonly string[]>> = {
+      historyRewrite: ['unresolved', 'wrong-password-reset', 'preserve-payout'],
+      contextAssembly: ['repeats-before-needed-source', 'needed-source-before-repeats'],
+      dedupPolicy: ['retain-repeats', 'collapse-exact-chunk-ids'],
+    }
     if (controlsById.size !== lab.controls.length) {
       ctx.addIssue({ code: 'custom', path: ['controls'], message: 'control ids must be unique' })
     }
@@ -145,8 +165,30 @@ export const labDefinitionSchema = z.object({
       if (new Set(control.options.map((option) => `${typeof option.value}:${String(option.value)}`)).size !== control.options.length) {
         ctx.addIssue({ code: 'custom', path: ['controls'], message: `${control.id} options must have unique values` })
       }
+      const expectedValues = specialValues[control.id]
+      if (expectedValues) {
+        const actualValues = control.options.map(({ value }) => value)
+        if (actualValues.length !== expectedValues.length || expectedValues.some((value) => !actualValues.includes(value))) {
+          ctx.addIssue({ code: 'custom', path: ['controls'], message: `${control.id} must use its authored finite option set` })
+        }
+      }
     }
-    if (new Set(lab.goals.map((goal) => `${goal.metric}:${goal.op}:${String(goal.value)}`)).size !== lab.goals.length) {
+    const usesHistoryRewrite = controlsById.has('historyRewrite')
+    const usesContextAssembly = controlsById.has('contextAssembly')
+    const usesDedupPolicy = controlsById.has('dedupPolicy')
+    if (usesHistoryRewrite && (lab.queryIds.length !== 1 || lab.queryIds[0] !== 'q-027')) {
+      ctx.addIssue({ code: 'custom', path: ['queryIds'], message: 'historyRewrite is authored only for q-027' })
+    }
+    if (usesContextAssembly !== usesDedupPolicy) {
+      ctx.addIssue({ code: 'custom', path: ['controls'], message: 'contextAssembly and dedupPolicy must be used together' })
+    }
+    if ((usesContextAssembly || usesDedupPolicy) && (lab.queryIds.length !== 1 || lab.queryIds[0] !== 'q-025')) {
+      ctx.addIssue({ code: 'custom', path: ['queryIds'], message: 'context dedup controls are authored only for q-025' })
+    }
+    if (usesHistoryRewrite && (usesContextAssembly || usesDedupPolicy)) {
+      ctx.addIssue({ code: 'custom', path: ['controls'], message: 'history rewrite and context dedup operations must be separate labs' })
+    }
+    if (new Set(lab.goals.map((goal) => `${goal.scope ?? 'aggregate'}:${goal.metric}:${goal.op}:${String(goal.value)}`)).size !== lab.goals.length) {
       ctx.addIssue({ code: 'custom', path: ['goals'], message: 'goal metric and operator pairs must be unique' })
     }
   })

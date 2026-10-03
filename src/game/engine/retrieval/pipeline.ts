@@ -103,7 +103,7 @@ export function runPipelineDetailed(
   const visible = filterByAcl(data.documents, config.role)
   const components = rankVisible(config, query, visible)
   const topK = safeCount(config.topK)
-  const retrievalHits = components.hits.map((hit) => withComponents(hit, components))
+  const retrievalHits = components.hits.map((hit, index) => ({ ...withComponents(hit, components), retrievalRank: index + 1 }))
 
   if (!config.rerank) {
     return {

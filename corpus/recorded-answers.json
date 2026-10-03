@@ -3933,6 +3933,36 @@
         "temperature": 0.4,
         "attempt": "baseline"
       }
+    },
+    {
+      "id": "grounded_good:q-032:baseline",
+      "task": "grounded_good",
+      "queryId": "q-032",
+      "input": {
+        "query": "i clicked the reset email late and it says expired, how long is it good for?",
+        "context": [
+          {
+            "docId": "help-password-reset",
+            "title": "Reset a password",
+            "text": "# Reset a password\n\n## Apply the instruction\n\nA password reset link expires 20 minutes after it is issued and can be used once.\n\n## Evidence for support\n\nWhen answering a reset a password question, ask for the handle, action time, and request ID if the page provides one.",
+            "version": "2.1",
+            "updatedAt": "2026-05-21",
+            "acl": "public"
+          }
+        ],
+        "userRole": "public"
+      },
+      "output": {
+        "text": "A password reset link is good for 20 minutes after it is issued [help-password-reset]."
+      },
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "date": "2026-10-02T16:24:14.388Z",
+        "promptTemplateId": "grounded-answer-v1",
+        "temperature": 0.4,
+        "attempt": "baseline"
+      }
     }
   ]
 }

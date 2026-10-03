@@ -47,8 +47,7 @@ test('query-rewrite Level 1 previews only its selected recorded rewrite', async 
 
   const variants = page.getByRole('region', { name: 'Recorded query variants' })
   await expect(variants).toHaveCount(0)
-  const searchInput = page.getByLabel('Search input', { exact: true })
-  await searchInput.selectOption({ index: 1 })
+  await page.getByRole('radiogroup', { name: 'Search input', exact: true }).getByRole('radio').nth(1).check()
   await expect(variants).toBeVisible()
   await expect(variants.getByText(/search input, not answer evidence/i)).toBeVisible()
   await expect(variants.getByText('Rewritten query 1', { exact: true })).toBeVisible()
@@ -70,8 +69,7 @@ test('query-rewrite Level 3 previews parsed multi-query inputs without the JSON 
   await page.getByRole('button', { name: 'To the lab →', exact: true }).click()
   await page.getByRole('button', { name: 'Start the lab', exact: true }).click()
 
-  const searchInputs = page.getByLabel('Search inputs', { exact: true })
-  await searchInputs.selectOption({ index: 1 })
+  await page.getByRole('radiogroup', { name: 'Search inputs', exact: true }).getByRole('radio').nth(1).check()
   const variants = page.getByRole('region', { name: 'Recorded query variants' })
   await expect(variants).toBeVisible()
   await expect(variants.getByText('Query variant 1', { exact: true })).toBeVisible()
@@ -92,13 +90,14 @@ test('context Level 4 compares exact recorded answers across three source orders
   await page.getByRole('button', { name: 'To the lab →', exact: true }).click()
   await page.getByRole('button', { name: 'Start the lab', exact: true }).click()
 
-  const order = page.getByLabel('Recorded source order', { exact: true })
+  const order = page.getByRole('radiogroup', { name: 'Recorded source order', exact: true })
   await expect(page.getByRole('heading', { name: 'Compare three recorded context orders' })).toBeVisible()
   await expect(page.getByText(/Brackenpost sends approved balances on the 15th of each month/i).first()).toBeVisible()
   await expect(page.getByText(/gemini-3\.5-flash-lite/i)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Ship', exact: true })).toBeDisabled()
 
-  await order.selectOption({ label: 'Payout schedule first' })
+  await order.getByRole('radio', { name: 'Payout schedule first', exact: true }).check()
+  await page.getByRole('region', { name: 'Your investigation', exact: true }).getByRole('radio', { name: 'Payout schedule first', exact: true }).check()
   await expect(page.getByText(/Brackenpost sends approved balances on the 15th of each month/i).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Ship', exact: true })).toBeEnabled()
   await page.getByRole('button', { name: 'Ship', exact: true }).click()

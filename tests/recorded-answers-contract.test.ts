@@ -7,7 +7,9 @@ describe('Phase 4 and 5 model recordings', () => {
   it('contains the full planned set and three context orders with Gemini provenance', async () => {
     const file = JSON.parse(await readFile(resolve('corpus/recorded-answers.json'), 'utf8')) as RecordedAnswersFile
     expect(file.schemaVersion).toBe(1)
-    expect(file.records).toHaveLength(147)
+    // Original 147 plus the evidence repair for the password-reset lab.
+    expect(file.records).toHaveLength(148)
+    expect(file.records.find((record) => record.id === 'grounded_good:q-032:baseline')?.input.context?.map((source) => source.docId)).toContain('help-password-reset')
     expect(file.records.filter((record) => record.input.contextOrderVariant).map((record) => record.input.contextOrderVariant).sort()).toEqual([
       'eligibility_first', 'policy_first', 'schedule_first',
     ])

@@ -7,10 +7,15 @@ import { rrf } from '../retrieval/fuse'
 import { mrr, ndcgAtK, precisionAtK, recallAtK } from '../retrieval/metrics'
 import { runPipelineDetailed } from '../retrieval/pipeline'
 import type { DetailedRankedHit, PipelineConfig, PipelineData, PipelineQuery, RetrieverId } from '../retrieval/types'
-import { buildIvfIndex, ivfNeighborRecallAtK, searchIvf } from '../ivf'
+import { buildIvfIndex, ivfNeighborRecallAtK, searchIvfDetailed } from '../ivf'
+import { rankDense } from '../retrieval/dense'
 import { replayRetrievalTrace } from './retrievalTrace'
 import { createSourceSubset, replayCachedRetrieval, retrieveSourceSubset } from './productionEvidence'
 import { getCorpusConfigId } from './config'
+import { evaluateEmbeddingExperiment, type EmbeddingExperimentVariant } from './embedding-experiments'
+import { reviewRecordedRelease } from './release-review'
+import { buildContextDedupCase, buildHistoryRewriteCase } from './context-operations'
+import { retainContextTokens } from './context-text'
 import type {
   EvaluateLabOptions,
   LabAnswerEvidence,
@@ -45,10 +50,13 @@ interface ContextHit {
 interface QueryEvaluation {
   metrics: Map<string, { value: LabMetricValue; evidence: LabMetricEvidence }>
   hits: LabRankedResult[]
+  ivfSearch?: LabEvaluation['ivfSearch']
   answer?: LabAnswerEvidence
   retrievalTrace?: LabExecutedSearch[]
   retrievalDecision?: { action: 'stop' | 'retrieve_again'; applied: boolean }
   cacheReplay?: LabCacheReplay
+  historyRewrite?: LabEvaluation['historyRewrite']
+  contextDedup?: LabEvaluation['contextDedup']
   warnings: string[]
 }
 
@@ -60,7 +68,7 @@ interface PreparedMetadataFilter {
   applyPostFilter(hits: readonly DetailedRankedHit[]): DetailedRankedHit[]
 }
 
-const COUNT_METRICS = new Set(['supportedClaimCount', 'unsupportedClaimCount', 'claimCount', 'goldHitCount', 'retrievedCount', 'stepCount', 'recordedContextCount', 'rerankPairCount'])
+const COUNT_METRICS = new Set(['supportedClaimCount', 'unsupportedClaimCount', 'claimCount', 'goldHitCount', 'contextEvidenceCount', 'duplicateCopiesRemoved', 'retrievedCount', 'stepCount', 'recordedContextCount', 'rerankPairCount'])
 const CONFIG_COUNT_METRICS = new Set(['eligibleCount'])
 const RATE_METRICS = new Set(['recallAtK', 'precisionAtK', 'mrr', 'ndcgAtK', 'faithfulness', 'citationCoverage', 'neighborRecallAtK', 'firstGoldRank', 'firstGoldContextRank', 'firstGoldRecordedContextRank', 'traceGoldCoverage', 'cacheHitRate', 'latencyMs', 'costUsd'])
 const BOOLEAN_METRICS = new Set(['answerable', 'abstained', 'traceComplete', 'manualRecallCorrect', 'manualPrecisionCorrect', 'manualMrrCorrect', 'manualNdcgCorrect'])
@@ -77,6 +85,8 @@ function failure(
   reason: string,
 ): LabEvaluation {
   const goals: LabGoalResult[] = lab.goals.map((goal) => ({
+    scope: goal.scope ?? 'aggregate',
+    blockingQueryIds: goal.scope === 'everyQuery' ? [...lab.queryIds] : [],
     metric: goal.metric,
     label: goal.label,
     op: goal.op,
@@ -95,6 +105,7 @@ function failure(
     activeMetrics: {},
     activeMetricEvidence: {},
     goals,
+    queries: [],
     allGoalsMet: false,
     hits: [],
     warnings: [reason],
@@ -216,15 +227,21 @@ function applyContextBudget(
   bundle: CorpusBundle,
   budgetValue: LabPrimitive | undefined,
   orderValue: LabPrimitive | undefined,
+  orderIds?: readonly string[],
 ): ContextHit[] {
-  const ordered = orderContextHits(hits, bundle, orderValue)
+  let ordered = orderContextHits(hits, bundle, orderValue)
+  if (orderIds !== undefined) {
+    const byId = new Map(hits.map((hit) => [hit.id, hit]))
+    if (orderIds.length !== hits.length || new Set(orderIds).size !== hits.length || orderIds.some((id) => !byId.has(id))) {
+      throw new Error('Context arrangement must contain each retrieved passage exactly once.')
+    }
+    ordered = orderIds.map((id) => byId.get(id)!)
+  }
   let remaining = budgetValue === undefined ? Number.POSITIVE_INFINITY : Math.max(0, Math.floor(finiteNumber(budgetValue, -1)))
   if (remaining < 0) throw new Error(`Unsupported contextBudget ${String(budgetValue)}.`)
   return ordered.map((hit, index) => {
     const text = bundle.data.documents.find((doc) => doc.id === hit.id)?.text ?? ''
-    const tokens = tokenize(text)
-    const includedTokens = Math.min(tokens.length, remaining)
-    const includedText = tokens.slice(0, includedTokens).join(' ')
+    const { includedTokens, includedText } = retainContextTokens(text, remaining)
     if (Number.isFinite(remaining)) remaining = Math.max(0, remaining - includedTokens)
     return { hit, text, includedText, includedTokens, contextRank: index + 1 }
   })
@@ -274,15 +291,48 @@ function runRetrieval(
   bundle: CorpusBundle,
   queryMode: string,
   defaultRetriever: RetrieverId,
-): { hits: DetailedRankedHit[]; neighborRecall?: number; rerankPairs?: number; warning?: string; unavailable?: boolean; eligibleCount: number } {
+): { hits: DetailedRankedHit[]; neighborRecall?: number; ivfCandidateCount?: number; ivfSearch?: LabEvaluation['ivfSearch']; rerankPairs?: number; warning?: string; unavailable?: boolean; eligibleCount: number; historyRewrite?: LabEvaluation['historyRewrite']; contextDedup?: LabEvaluation['contextDedup'] } {
+  if (controls.historyRewrite !== undefined) {
+    const historyCase = buildHistoryRewriteCase(bundle)
+    if (!historyCase.ready) throw new Error(historyCase.reason ?? 'Verified history retrieval contrast is unavailable.')
+    const candidate = historyCase.candidates.find(({ id }) => id === controls.historyRewrite)
+    if (!candidate) throw new Error('The history rewrite is not an authored search input.')
+    return { hits: candidate.hits.map((hit) => ({ id: hit.chunkId, score: hit.score, retrievalRank: hit.rank, keywordScore: hit.score })),
+      eligibleCount: filterByAcl(bundle.data.documents, query.userRole).length, rerankPairs: 0,
+      historyRewrite: { case: historyCase, candidate }, warning: historyCase.provenance.note }
+  }
+  if (controls.contextAssembly !== undefined) {
+    const dedupCase = buildContextDedupCase(bundle)
+    if (!dedupCase.ready || !dedupCase.retrievalConfig) throw new Error(dedupCase.reason ?? 'Verified context assembly evidence is unavailable.')
+    const scenario = dedupCase.scenarios.find(({ id }) => id === controls.contextAssembly)
+    if (!scenario || (controls.dedupPolicy !== 'retain-repeats' && controls.dedupPolicy !== 'collapse-exact-chunk-ids')) throw new Error('The context assembly or deduplication policy is not authored.')
+    const run = scenario.runs[controls.dedupPolicy]
+    return { hits: runPipelineDetailed(dedupCase.retrievalConfig, query, bundle.data).hits,
+      eligibleCount: filterByAcl(bundle.data.documents, query.userRole).length, rerankPairs: 0,
+      contextDedup: { case: dedupCase, scenario, run }, warning: dedupCase.provenance.note }
+  }
   const config = pipelineConfig(controls, query, defaultRetriever)
   const prepared = prepareMetadataFilter(controls, query, bundle, defaultRetriever)
-  const result = (values: { hits: DetailedRankedHit[]; neighborRecall?: number; rerankPairs?: number; warning?: string; unavailable?: boolean }) => ({
+  const result = (values: { hits: DetailedRankedHit[]; neighborRecall?: number; ivfCandidateCount?: number; ivfSearch?: LabEvaluation['ivfSearch']; rerankPairs?: number; warning?: string; unavailable?: boolean }) => ({
     ...values,
     hits: prepared.applyPostFilter(values.hits),
     ...(values.unavailable ? {} : { rerankPairs: values.rerankPairs ?? 0 }),
     eligibleCount: prepared.eligibleCount,
   })
+  if (controls.embeddingVariant !== undefined) {
+    const variant = controls.embeddingVariant
+    const variants: readonly LabPrimitive[] = ['aligned-384', 'query-permuted-384', 'projected-128', 'projected-64']
+    if (!variants.includes(variant)) throw new Error(`Unsupported embedding experiment ${String(variant)}.`)
+    if (queryMode !== 'raw' || config.rerank || controls.ivfProbes !== undefined || controls.indexSnapshot !== undefined || controls.filterTiming !== undefined || controls.docType !== undefined) {
+      throw new Error('Controlled embedding experiments require original-query dense retrieval without reranking or other index operations.')
+    }
+    const experiment = evaluateEmbeddingExperiment({ data: bundle.data, query, role: config.role,
+      goldChunkIds: bundle.goldChunks.get(query.id) ?? new Set(), variant: variant as EmbeddingExperimentVariant, topK: config.topK })
+    return result({ hits: [...experiment.hits], warning: variant === 'query-permuted-384'
+      ? 'This is a constructed coordinate mismatch: only query coordinates are shifted; it is not a second trained model.'
+      : variant === 'aligned-384' ? 'Aligned shipped vectors are unchanged.'
+      : 'This controlled seeded projection transforms query and index together; it is not a separately trained embedding model.' })
+  }
   if (controls.indexSnapshot !== undefined) {
     const documentIds = controls.indexSnapshot === 'before-update'
       ? ['creator-payout-policy-v2']
@@ -315,9 +365,11 @@ function runRetrieval(
     const index = buildIvfIndex(denseDocs, Math.min(8, denseDocs.length))
     const probes = Math.floor(finiteNumber(controls.ivfProbes, 1))
     if (probes < 1 || probes > index.centroids.length) return result({ hits: [], warning: `ivfProbes must be between 1 and ${index.centroids.length}.`, unavailable: true })
-    const ranked = searchIvf(index, query.vector, probes, config.topK)
+    const ranked = searchIvfDetailed(index, query.vector, probes, config.topK)
     return result({
-      hits: ranked.map((hit) => ({ ...hit, meaningScore: hit.score })),
+      hits: ranked.hits.map((hit) => ({ ...hit, meaningScore: hit.score })),
+      ivfCandidateCount: ranked.candidateCount,
+      ivfSearch: { groups: index.centroids.map((_, id) => ({ id, candidateCount: index.assignments.filter((group) => group === id).length, selected: ranked.selectedGroups.includes(id) })), exactNeighborIds: rankDense(index.documents, query.vector).slice(0, config.topK).map(({ id }) => id) },
       neighborRecall: ivfNeighborRecallAtK(index, query.vector, probes, config.topK),
     })
   }
@@ -461,6 +513,10 @@ function makeMetricMap(
   }
 
   const includedTokens = contextHits.reduce((count, contextHit) => count + contextHit.includedTokens, 0)
+  values.set('contextTokenCount', {
+    value: includedTokens,
+    evidence: evidence('measured', 'Included local context', 'Whitespace-separated tokens actually retained after trimming. This is a local text count, not a provider tokenizer or a model context-window measurement.'),
+  })
   const completionTokens = answerRecordValue ? tokenize(answerRecordValue.output.text).length : 200
   const estimate = estimateCost({
     promptTokens: tokenize(query.text).length + 64,
@@ -530,12 +586,13 @@ function queryEvaluation(
   revealGold: boolean,
   recordId: string | undefined,
   defaultRetriever: RetrieverId,
+  contextOrderIds?: readonly string[],
 ): QueryEvaluation {
   const warnings: string[] = []
   const retrieval = runRetrieval(controls, query, bundle, queryMode, defaultRetriever)
   if (retrieval.warning) warnings.push(retrieval.warning)
   const hits = retrieval.hits
-  const contextHits = applyContextBudget(hits, bundle, controls.contextBudget, controls.contextOrder)
+  const contextHits = applyContextBudget(hits, bundle, controls.contextBudget, controls.contextOrder, contextOrderIds)
   const selectedCandidate = answerForMode(queryMode, bundle, query.id, recordId, controls.contextOrder)
   let selectedRecord = selectedCandidate
   if (selectedCandidate && (selectedCandidate.input.context?.length ?? 0) > 0 && controls.aclRole !== undefined &&
@@ -557,6 +614,24 @@ function queryEvaluation(
     warnings.push('Citation requirement is checked against the exact recorded output; it does not alter that output.')
   }
   const metrics = makeMetricMap(query, hits, contextHits, bundle, selectedRecord, retrieval.neighborRecall, pipelineConfig(controls, query, defaultRetriever).topK, controls, retrieval.eligibleCount, retrieval.rerankPairs)
+  if (retrieval.ivfCandidateCount !== undefined) {
+    metrics.set('ivfCandidateCount', { value: retrieval.ivfCandidateCount, evidence: evidence('measured', 'Actual probed IVF groups', 'Number of candidate vectors scored in the selected groups. Excludes centroid routing and the exact-reference scan used to check neighbor recall; this is not elapsed time.') })
+  }
+  if (retrieval.contextDedup) {
+    const { run } = retrieval.contextDedup
+    metrics.set('contextEvidenceCount', { value: run.survivingGoldAnchors.length, evidence: evidence('measured', 'Included constructed context', 'Unique verified source anchors retained after exact duplicate-ID handling and the fixed whitespace-token budget.') })
+    metrics.set('duplicateCopiesRemoved', { value: run.duplicateCopiesRemoved, evidence: evidence('measured', 'Exact chunk-ID deduplication', 'Number of repeated passage copies removed before the fixed context budget is applied.') })
+  }
+  if (lab.id === 'production.d1.lab' && selectedRecord) {
+    const review = reviewRecordedRelease(bundle, `grounded_good:${query.id}:baseline`, selectedRecord.id)
+    metrics.set('releaseReviewReady', { value: review.ready, evidence: evidence('derived', 'Recorded release sample', review.provenance) })
+  }
+  if (typeof controls.embeddingVariant === 'string') {
+    const dimensions = controls.embeddingVariant === 'projected-128' ? 128 : controls.embeddingVariant === 'projected-64' ? 64 : 384
+    const count = bundle.data.documents.filter((document) => document.vector !== undefined).length
+    metrics.set('vectorDimensions', { value: dimensions, evidence: evidence('measured', 'Controlled vector experiment', 'Coordinates per indexed vector after the selected transform.') })
+    metrics.set('vectorCoordinateBytes', { value: count * dimensions, evidence: evidence('measured', 'Controlled vector experiment', `Signed-int8 coordinate payload for ${count} indexed vectors; excludes scale metadata, query vectors, and object overhead.`) })
+  }
   if (lab.kind === 'compute') {
     const calculations = [
       ['recallGuess', 'recallAtK', 'manualRecallCorrect'],
@@ -672,14 +747,14 @@ function queryEvaluation(
       text,
       includedText,
       includedTokens,
-      retrievalRank: Math.max(1, hits.findIndex((candidate) => candidate.id === hit.id) + 1),
+      retrievalRank: hit.retrievalRank ?? Math.max(1, hits.findIndex((candidate) => candidate.id === hit.id) + 1),
       contextRank,
     }
     if (revealGold) result.isGold = bundle.goldChunks.get(query.id)?.has(hit.id) ?? false
     return result
   })
   const recordEvidence = selectedRecord ? answerEvidence(selectedRecord, bundle) : undefined
-  return { metrics, hits: mappedHits, ...(recordEvidence ? { answer: recordEvidence } : {}), ...(retrievalTrace ? { retrievalTrace } : {}), ...(retrievalDecision ? { retrievalDecision } : {}), ...(cacheReplay ? { cacheReplay } : {}), warnings }
+  return { metrics, hits: mappedHits, ...(retrieval.ivfSearch ? { ivfSearch: retrieval.ivfSearch } : {}), ...(recordEvidence ? { answer: recordEvidence } : {}), ...(retrievalTrace ? { retrievalTrace } : {}), ...(retrievalDecision ? { retrievalDecision } : {}), ...(cacheReplay ? { cacheReplay } : {}), ...(retrieval.historyRewrite ? { historyRewrite: retrieval.historyRewrite } : {}), ...(retrieval.contextDedup ? { contextDedup: retrieval.contextDedup } : {}), warnings }
 }
 
 function goalPasses(actual: LabMetricValue, op: string, expected: LabPrimitive): boolean {
@@ -753,6 +828,21 @@ export function evaluateLab(input: LabEvaluationInput): LabEvaluation {
   if (!input.lab.queryIds.includes(input.queryId)) {
     return failure(input.lab, input.queryId, controls, `Query ${input.queryId} is not part of ${input.lab.id}.`)
   }
+  const usesHistoryRewrite = controls.historyRewrite !== undefined
+  const usesContextAssembly = controls.contextAssembly !== undefined
+  const usesDedupPolicy = controls.dedupPolicy !== undefined
+  if (usesHistoryRewrite && (usesContextAssembly || usesDedupPolicy)) {
+    return failure(input.lab, input.queryId, controls, 'History rewrite and context dedup operations must be evaluated in separate labs.')
+  }
+  if (usesContextAssembly !== usesDedupPolicy) {
+    return failure(input.lab, input.queryId, controls, 'Context assembly and deduplication policy must be selected together.')
+  }
+  if (usesHistoryRewrite && input.queryId !== 'q-027') {
+    return failure(input.lab, input.queryId, controls, 'History rewrite evidence is available only for q-027.')
+  }
+  if ((usesContextAssembly || usesDedupPolicy) && input.queryId !== 'q-025') {
+    return failure(input.lab, input.queryId, controls, 'Context dedup evidence is available only for q-025.')
+  }
   const configId = getCorpusConfigId(controls)
   if (!configId) return failure(input.lab, input.queryId, controls, 'Selected chunk controls do not map to a prebuilt corpus configuration.')
   const bundle = input.bundles?.get(configId) ?? (input.bundle?.configId === configId ? input.bundle : undefined)
@@ -770,7 +860,7 @@ export function evaluateLab(input: LabEvaluationInput): LabEvaluation {
     let result: QueryEvaluation
     try {
       const defaultRetriever: RetrieverId = input.lab.worldId === 'vector-search' || input.lab.kind === 'compute' ? 'dense' : 'hybrid'
-      result = queryEvaluation(input.lab, query, queryMode, controls, bundle, input.options?.revealGold === true, selectedRecordId, defaultRetriever)
+      result = queryEvaluation(input.lab, query, queryMode, controls, bundle, input.options?.revealGold === true, selectedRecordId, defaultRetriever, authoredQueryId === input.queryId ? input.options?.contextOrderIds : undefined)
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error)
       return failure(input.lab, input.queryId, controls, reason)
@@ -795,11 +885,40 @@ export function evaluateLab(input: LabEvaluationInput): LabEvaluation {
   })
   const samples = collectSamples(orderedEvaluations)
   const aggregate = aggregateSamples(samples, input.lab.queryIds.length)
-  const goals: LabGoalResult[] = input.lab.goals.map((goal) => {
+  const queries = input.lab.queryIds.map((queryId) => {
+    const result = queryEvaluations.get(queryId)
+    const values = result ? activeMetrics(result) : { metrics: {}, evidence: {} }
+    return {
+      queryId,
+      text: bundle.queries.get(queryId)?.text ?? queryId,
+      metrics: values.metrics,
+      metricEvidence: values.evidence,
+      goals: input.lab.goals.map((goal): LabGoalResult => {
+        const sample = result?.metrics.get(goal.metric)
+        const available = sample !== undefined && sample.evidence.origin !== 'unavailable'
+        const passed = available && goalPasses(sample.value, goal.op, goal.value)
+        return {
+          metric: goal.metric, label: goal.label, op: goal.op, expected: goal.value,
+          scope: goal.scope ?? 'aggregate',
+          blockingQueryIds: passed ? [] : [queryId],
+          ...(sample ? { actual: sample.value } : {}),
+          available, passed,
+          evidence: sample?.evidence ?? evidence('unavailable', 'Lab evaluator', `Metric ${goal.metric} is unavailable for ${queryId}.`),
+        }
+      }),
+    }
+  })
+  const goals: LabGoalResult[] = input.lab.goals.map((goal, index) => {
     const actual = aggregate.metrics[goal.metric]
     const sourceEvidence = aggregate.evidence[goal.metric]
+    const scope = goal.scope ?? 'aggregate'
+    const blockingQueryIds = scope === 'everyQuery'
+      ? queries.filter((query) => !query.goals[index]?.passed).map((query) => query.queryId)
+      : []
     if (actual === undefined || !sourceEvidence) {
       return {
+        scope,
+        blockingQueryIds,
         metric: goal.metric,
         label: goal.label,
         op: goal.op,
@@ -810,13 +929,15 @@ export function evaluateLab(input: LabEvaluationInput): LabEvaluation {
       }
     }
     return {
+      scope,
+      blockingQueryIds,
       metric: goal.metric,
       label: goal.label,
       op: goal.op,
       expected: goal.value,
       actual,
       available: true,
-      passed: goalPasses(actual, goal.op, goal.value),
+      passed: scope === 'everyQuery' ? blockingQueryIds.length === 0 : goalPasses(actual, goal.op, goal.value),
       evidence: sourceEvidence,
     }
   })
@@ -831,12 +952,16 @@ export function evaluateLab(input: LabEvaluationInput): LabEvaluation {
     activeMetrics: activeValues.metrics,
     activeMetricEvidence: activeValues.evidence,
     goals,
+    queries,
     allGoalsMet: goals.length > 0 && goals.every((goal) => goal.available && goal.passed),
     hits: active.hits,
+    ...(active.ivfSearch ? { ivfSearch: active.ivfSearch } : {}),
     ...(active.answer ? { answer: active.answer } : {}),
     ...(active.retrievalTrace ? { retrievalTrace: active.retrievalTrace } : {}),
     ...(active.retrievalDecision ? { retrievalDecision: active.retrievalDecision } : {}),
     ...(active.cacheReplay ? { cacheReplay: active.cacheReplay } : {}),
+    ...(active.historyRewrite ? { historyRewrite: active.historyRewrite } : {}),
+    ...(active.contextDedup ? { contextDedup: active.contextDedup } : {}),
     warnings: [...new Set(warnings)],
   }
 }

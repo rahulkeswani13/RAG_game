@@ -2139,27 +2139,27 @@
       "depth": 4,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "The gold set passes while reports rise for a new product. What follows?",
-      "explanation": "The reported requests may fall outside the current labeled coverage.",
-      "hint1": "What can this production signal establish?",
-      "hint2": "Inspect a sample before assigning a cause.",
-      "reveal": "Use production signals to find cases that need review.",
+      "prompt": "A reviewed live trace finds the right passage, but the answer adds a claim absent from it. Which failure should its label capture?",
+      "explanation": "Label the answer-support failure separately from retrieval coverage.",
+      "hint1": "Compare the retrieved passage with the answer claims.",
+      "hint2": "The needed passage was found; the added claim has no support.",
+      "reveal": "Keep retrieval coverage and claim-support labels separate for this trace.",
       "xpBase": 36,
       "choices": [
-        "The narrow set covers new-product requests because its current score is green.",
-        "A few positive ratings prove that the new product is covered.",
-        "The set may not cover that product, so review and label its cases."
+        "A retrieval miss, because a wrong answer proves search failed",
+        "A latency failure, because reviewing the trace took time",
+        "An unsupported answer claim; retrieval found the needed evidence"
       ],
       "answerIndex": 2,
       "misconceptions": [
-        "eval-queries-match-docs",
+        "wrong-answer-means-retrieval-miss",
         "feedback-is-ground-truth",
         null
       ],
       "rationales": [
-        "Common cases do not establish results for new-product requests.",
-        "A rating alone does not verify retrieved evidence or claim support.",
-        "The reported requests may fall outside the current labeled coverage."
+        "A wrong answer does not prove retrieval missed the source.",
+        "Human review time does not establish the request’s latency.",
+        "The passage was retrieved, but it does not support the added claim."
       ]
     },
     {

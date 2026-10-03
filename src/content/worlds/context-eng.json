@@ -2707,27 +2707,27 @@
       "depth": 5,
       "kind": "quiz",
       "format": "mcq",
-      "prompt": "When the input exceeds its token budget, a good policy trims first…",
-      "explanation": "Preserve answer evidence and source traceability while trimming low-value text.",
-      "hint1": "Which content adds the least query-specific value?",
-      "hint2": "Duplicates and unrelated chunks.",
-      "reveal": "Trim low-value context before necessary evidence or source links.",
+      "prompt": "Two relevant passages have different chunk IDs but repeat the same facts. Which policy balances relevance with new information?",
+      "explanation": "MMR compares relevance and novelty across passages; exact chunk-ID deduplication removes only repeated IDs.",
+      "hint1": "Are these identical IDs or different passages with repeated facts?",
+      "hint2": "The taught novelty policy considers what selected passages already contain.",
+      "reveal": "Use MMR for the relevance–novelty tradeoff; exact-ID deduplication alone cannot make that comparison.",
       "xpBase": 50,
       "choices": [
-        "Duplicate and unrelated chunks before needed evidence",
-        "The only chunk that supports the query at all",
-        "The source chunk itself; its identifier proves the claim"
+        "Use MMR to weigh relevance and novelty against selected passages",
+        "Use exact chunk-ID deduplication to remove all repeated facts",
+        "Drop both passages because their facts overlap"
       ],
       "answerIndex": 0,
       "rationales": [
-        "Remove lower-value text before chunks needed for the answer.",
-        "Dropping the only support can leave generation without evidence.",
-        "An identifier alone does not prove a source supports the claim."
+        "MMR weighs query relevance against overlap with already selected passages.",
+        "Different IDs survive exact-ID deduplication even when their facts overlap.",
+        "Overlap does not justify discarding all evidence for a needed fact."
       ],
       "misconceptions": [
         null,
-        "topk-is-the-context-budget",
-        "citation-proves-support"
+        "exact-dedup-means-diversity",
+        "topk-is-the-context-budget"
       ]
     },
     {

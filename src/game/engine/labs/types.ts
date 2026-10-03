@@ -1,6 +1,13 @@
 import type { LabDefinition, LabGoal, LabPrimitive } from '../../../content/labs/types'
 import type { CorpusBundle, RecordedAnswer, VerifiedClaim } from '../../data/corpusStore'
 import type { DetailedRankedHit } from '../retrieval/types'
+import type {
+  ContextDedupCase,
+  ContextDedupRun,
+  ContextDedupScenario,
+  HistoryRewriteCandidate,
+  HistoryRewriteCase,
+} from './context-operations'
 
 export type LabControlValues = Readonly<Record<string, LabPrimitive>>
 export type LabMetricValue = number | string | boolean
@@ -13,6 +20,9 @@ export interface LabMetricEvidence {
 }
 
 export interface LabGoalResult {
+  scope: 'aggregate' | 'everyQuery'
+  /** Queries blocking an explicitly per-query requirement; empty for aggregates. */
+  blockingQueryIds: string[]
   metric: string
   label: string
   op: LabGoal['op']
@@ -21,6 +31,14 @@ export interface LabGoalResult {
   available: boolean
   passed: boolean
   evidence: LabMetricEvidence
+}
+
+export interface LabQueryEvaluation {
+  queryId: string
+  text: string
+  metrics: Readonly<Record<string, LabMetricValue>>
+  metricEvidence: Readonly<Record<string, LabMetricEvidence>>
+  goals: LabGoalResult[]
 }
 
 export interface LabRankedResult extends DetailedRankedHit {
@@ -72,9 +90,17 @@ export interface LabEvaluation {
   activeMetrics: Readonly<Record<string, LabMetricValue>>
   activeMetricEvidence: Readonly<Record<string, LabMetricEvidence>>
   goals: LabGoalResult[]
+  /** All authored queries, independent of the selected results tab. */
+  queries: LabQueryEvaluation[]
   allGoalsMet: boolean
   hits: LabRankedResult[]
   answer?: LabAnswerEvidence
+  ivfSearch?: {
+    groups: Array<{ id: number; candidateCount: number; selected: boolean }>
+    exactNeighborIds: string[]
+  }
+  historyRewrite?: { case: HistoryRewriteCase; candidate: HistoryRewriteCandidate }
+  contextDedup?: { case: ContextDedupCase; scenario: ContextDedupScenario; run: ContextDedupRun }
   /** Corpus searches actually executed while inspecting a proposed plan. */
   retrievalTrace?: LabExecutedSearch[]
   retrievalDecision?: { action: 'stop' | 'retrieve_again'; applied: boolean }
@@ -83,6 +109,8 @@ export interface LabEvaluation {
 }
 
 export interface EvaluateLabOptions {
+  /** Exact permutation of the active query's retrieved passages, before trimming. */
+  contextOrderIds?: readonly string[]
   /** Reveal anchor matches only after the player ships a passing run. */
   revealGold?: boolean
   /** Select an exact recorded answer for the active query when multiple exist. */

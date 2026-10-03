@@ -52,17 +52,32 @@ const viewerSchema = z.object({
   goals: z.array(goalSchema),
 })
 
-const embeddingSchema = z.object({
-  schemaVersion: z.literal(2),
-  encoding: z.literal('float32-le'),
-  model: z.string().min(1),
-  revision: z.string().min(1),
-  dimension: z.number().int().positive(),
-  normalization: z.literal('mean-l2'),
-  postIds: z.array(z.string().min(1)),
-  viewerIds: z.array(z.string().min(1)),
-  byteLength: z.number().int().positive(),
-})
+const embeddingSchema = z.discriminatedUnion('encoding', [
+  z.object({
+    schemaVersion: z.literal(2),
+    encoding: z.literal('float32-le'),
+    binaryFile: z.literal('embeddings.f32.bin'),
+    model: z.string().min(1),
+    revision: z.string().min(1),
+    dimension: z.number().int().positive(),
+    normalization: z.literal('mean-l2'),
+    postIds: z.array(z.string().min(1)),
+    viewerIds: z.array(z.string().min(1)),
+    byteLength: z.number().int().positive(),
+  }),
+  z.object({
+    schemaVersion: z.literal(3),
+    encoding: z.literal('float16-le'),
+    binaryFile: z.literal('embeddings.f16.bin'),
+    model: z.string().min(1),
+    revision: z.string().min(1),
+    dimension: z.number().int().positive(),
+    normalization: z.literal('mean-l2'),
+    postIds: z.array(z.string().min(1)),
+    viewerIds: z.array(z.string().min(1)),
+    byteLength: z.number().int().positive(),
+  }),
+])
 
 const postsFileSchema = z.object({ schemaVersion: z.literal(1), posts: z.array(postSchema) })
 const accountsFileSchema = z.object({ schemaVersion: z.literal(1), accounts: z.array(accountSchema) })
@@ -94,18 +109,18 @@ async function fetchBuffer(filename: string): Promise<ArrayBuffer> {
 }
 
 async function loadFeedBundle(): Promise<FeedBundle> {
-  const [postsFile, accountsFile, viewersFile, embeddingsFile, embeddingBytes] = await Promise.all([
+  const [postsFile, accountsFile, viewersFile, embeddingsFile] = await Promise.all([
     fetchJson('posts'),
     fetchJson('accounts'),
     fetchJson('viewers'),
     fetchJson('embeddings'),
-    fetchBuffer('embeddings.f32.bin'),
   ])
 
   const posts = postsFileSchema.parse(postsFile).posts
   const accounts = accountsFileSchema.parse(accountsFile).accounts
   const viewerData = viewersFileSchema.parse(viewersFile)
   const metadata = embeddingSchema.parse(embeddingsFile)
+  const embeddingBytes = await fetchBuffer(metadata.binaryFile)
   if (metadata.postIds.length !== posts.length || metadata.postIds.some((id, index) => id !== posts[index]?.id)) {
     throw new Error('Feed post vectors do not match the fictional posts')
   }

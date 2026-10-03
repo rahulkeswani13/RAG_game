@@ -29,8 +29,8 @@ const REQUIRED_MISCONCEPTIONS = [
 
 describe('misconceptions', () => {
   it('publishes a controlled set of unique kebab-case tags with one-sentence descriptions', () => {
-    expect(MISCONCEPTIONS.length).toBeGreaterThanOrEqual(35)
-    expect(MISCONCEPTIONS.length).toBeLessThanOrEqual(50)
+    // The original 50 families plus three reviewed evidence-lab errors.
+    expect(MISCONCEPTIONS).toHaveLength(53)
     expect(MISCONCEPTION_IDS).toEqual(MISCONCEPTIONS.map((entry) => entry.id))
     const seen = new Set<string>()
     for (const entry of MISCONCEPTIONS) {

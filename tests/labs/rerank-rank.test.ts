@@ -34,6 +34,8 @@ describe('measured rerank position', () => {
 
     expect(before.activeMetrics.firstGoldRank).toBe(2)
     expect(after.activeMetrics.firstGoldRank).toBe(1)
+    expect(after.hits[0].retrievalRank).toBe(2)
+    expect(after.hits[0].contextRank).toBe(1)
     expect(after.activeMetricEvidence.firstGoldRank).toMatchObject({ origin: 'measured', source: 'Labeled relevant passages' })
     expect(before.activeMetrics.rerankPairCount).toBe(0)
     expect(after.activeMetrics.rerankPairCount).toBe(10)

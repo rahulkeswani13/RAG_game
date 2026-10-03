@@ -7,6 +7,7 @@ import { runChunkBuild } from './chunk.ts'
 import { EMBEDDING_MODEL, MAX_EMBEDDING_BYTES, runEmbeddingBuild } from './embed.ts'
 import { RERANK_MODEL, runRerankBuild } from './rerank.ts'
 import { parseRuntimeLabArtifacts } from './lab-artifacts.ts'
+import { copyFeedArtifacts } from './copy-feed.ts'
 
 const OUTPUT_DIR = resolve('public/data')
 const MAX_SHIPPED_BYTES = 3_000_000
@@ -58,6 +59,16 @@ async function totalArtifactBytes(outputDir: string): Promise<number> {
   return total
 }
 
+/** Runtime JSON is transported over HTTP; source corpus JSON remains pretty-printed. */
+async function compactRuntimeJson(outputDir: string): Promise<void> {
+  const files = await listFilesRecursively(outputDir)
+  for (const file of files) {
+    if (!file.endsWith('.json') || file === resolve(outputDir, 'manifest.json')) continue
+    const parsed: unknown = JSON.parse(await readFile(file, 'utf8'))
+    await writeFile(file, JSON.stringify(parsed), 'utf8')
+  }
+}
+
 function renderManifest(manifest: DataManifest): Uint8Array {
   return new TextEncoder().encode(`${JSON.stringify(manifest, null, 2)}\n`)
 }
@@ -65,6 +76,7 @@ function renderManifest(manifest: DataManifest): Uint8Array {
 /** Run chunking, embeddings, reranking, and the deterministic manifest budget gate. */
 export async function runDataBuild(options: { outputDir?: string } = {}): Promise<DataManifest> {
   const outputDir = options.outputDir ?? OUTPUT_DIR
+  const feedReport = await copyFeedArtifacts({ destinationDir: resolve(outputDir, 'feed') })
   const chunkResult = await runChunkBuild({ outputDir })
   const embeddingResult = await runEmbeddingBuild({ inputDir: outputDir, outputDir })
   await runRerankBuild({ inputDir: outputDir, outputDir })
@@ -80,9 +92,16 @@ export async function runDataBuild(options: { outputDir?: string } = {}): Promis
     writeFile(resolve(outputDir, 'claims.json'), `${JSON.stringify(labArtifacts.claims, null, 2)}\n`, 'utf8'),
   ])
 
+  const rawEmbeddingBytes = await fileBytes(resolve(outputDir, 'vectors.i8.bin'))
+    + await fileBytes(resolve(outputDir, 'vectors.index.json'))
+  if (rawEmbeddingBytes !== embeddingResult.embeddingBytes) {
+    throw new Error(`Embedding build reported ${embeddingResult.embeddingBytes} bytes but wrote ${rawEmbeddingBytes}`)
+  }
+  await compactRuntimeJson(outputDir)
+
   const embeddingBytes = await fileBytes(resolve(outputDir, 'vectors.i8.bin'))
     + await fileBytes(resolve(outputDir, 'vectors.index.json'))
-  if (embeddingBytes > MAX_EMBEDDING_BYTES || embeddingBytes !== embeddingResult.embeddingBytes) {
+  if (embeddingBytes > MAX_EMBEDDING_BYTES) {
     throw new Error(`Embedding artifacts use ${embeddingBytes} bytes; maximum is ${MAX_EMBEDDING_BYTES}`)
   }
   const manifestBase: DataManifest = {
@@ -134,7 +153,7 @@ export async function runDataBuild(options: { outputDir?: string } = {}): Promis
   for (const path of await listFilesRecursively(outputDir)) measured += await fileBytes(path)
   if (measured !== shippedBytes) throw new Error(`Measured public/data size ${measured} does not match manifest ${shippedBytes}`)
   if (measured > MAX_SHIPPED_BYTES) throw new Error(`Shipped data uses ${measured} bytes; maximum is ${MAX_SHIPPED_BYTES}`)
-  console.log(`data:build wrote ${relative(process.cwd(), outputDir)}: embeddings ${embeddingBytes} bytes, total ${measured} bytes.`)
+  console.log(`data:build wrote ${relative(process.cwd(), outputDir)}: embeddings ${embeddingBytes} bytes, feed float16 ${feedReport.runtimeByteLength} bytes, total ${measured} bytes.`)
   return manifest
 }
 

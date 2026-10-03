@@ -72,6 +72,8 @@ export interface PipelineResult {
 export type PipelineScoreName = 'keyword' | 'meaning' | 'merged' | 'rerank'
 
 export interface DetailedRankedHit extends RankedHit {
+  /** One-based position before the optional second scoring pass. */
+  retrievalRank?: number
   keywordScore?: number
   meaningScore?: number
   mergedScore?: number

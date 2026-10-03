@@ -58,7 +58,7 @@ export const TEACHING_POINTS: readonly TeachingPoint[] = [
   {
     id: 'context-budget', worldId: 'rag-basics', depth: 4, panelIndex: 0,
     term: 'context budget', gloss: 'the amount of that text the model can read for this request',
-    controls: ['contextBudget'], metrics: ['goldHitCount'], resultViews: ['rankedDocuments', 'goldAnchors'],
+    controls: ['contextBudget'], metrics: ['goldHitCount', 'contextTokenCount'], resultViews: ['rankedDocuments', 'goldAnchors'],
   },
   {
     id: 'citation', worldId: 'rag-basics', depth: 4, panelIndex: 0,

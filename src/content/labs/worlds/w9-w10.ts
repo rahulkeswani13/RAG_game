@@ -19,18 +19,20 @@ export const W9_W10_LABS: LabDefinition[] = [
   },
   {
     id: 'faithfulness.d2.lab', worldId: 'faithfulness', depth: 2, kind: 'claimHunt',
-    title: 'Match citations to supported claims',
-    brief: 'Compare two recorded answers for the same eligibility question. Check whether each supported claim cites its actual source passage.',
+    title: 'Check claim support and citations',
+    brief: 'Compare two saved answers to the payout-timing question. Check each recorded claim against the supplied text and its citation.',
     controls: [{ id: 'queryMode', label: 'Recorded answer', options: [
-      { value: 'grounded_bad', label: 'One supplied source' },
-      { value: 'grounded_good', label: 'Two supplied sources' },
+      { value: 'closed_book', label: 'No source supplied' },
+      { value: 'grounded_good', label: 'Sources supplied' },
     ] }],
-    defaults: { queryMode: 'grounded_bad' }, queryIds: ['q-077'],
-    goals: [{ metric: 'citationCoverage', op: 'gte', value: 1, label: 'Cite every supported claim to its source', evidence: 'derived' }],
+    defaults: { queryMode: 'closed_book' }, queryIds: ['q-027'],
+    goals: [
+      { metric: 'citationCoverage', op: 'gte', value: 1, label: 'Cite every supported claim to a matching passage', evidence: 'derived' },
+    ],
     taughtTerms: ['w9-source-support', 'w9-citation-coverage'], scoreColumns: [], resultViews: ['recordedAnswer', 'claimLabels'],
-    hints: [{ text: 'A citation must point to the passage that supports the claim beside it.', taughtTerms: ['w9-citation-coverage'] }],
-    successCopy: 'Every supported claim in this recorded answer cites a passage containing its support.',
-    reveals: [{ text: 'This checks the saved answer and verified claim anchors; it does not generate a new answer or citation.', taughtTerms: ['w9-citation-coverage'] }],
+    hints: [{ text: 'Compare each exact answer claim with its supplied text, then check whether its citation names a passage containing the verified anchor.', taughtTerms: ['w9-citation-coverage'] }],
+    successCopy: 'The selected saved answer is fully supported, and its supported claims cite matching passages.',
+    reveals: [{ text: 'The two recorded outputs differ in both claim support and citation coverage. This checks saved annotations; it does not generate an answer or citation.', taughtTerms: ['w9-citation-coverage'] }],
   },
   {
     id: 'faithfulness.d3.lab', worldId: 'faithfulness', depth: 3, kind: 'claimHunt',
@@ -64,8 +66,8 @@ export const W9_W10_LABS: LabDefinition[] = [
   },
   {
     id: 'faithfulness.d5.lab', worldId: 'faithfulness', depth: 5, kind: 'claimHunt',
-    title: 'Decline when the source is missing',
-    brief: 'Inspect the exact saved response to a public question with no matching source. Confirm that the answer refuses unsupported claims.',
+    title: 'Answer or abstain from the supplied evidence',
+    brief: 'Audit a saved roadmap refusal beside a saved payout answer with supplied sources. Identify the refusal, then check the comparison answer’s claims and exact supporting passages.',
     controls: [{ id: 'queryMode', label: 'Evidence check', options: [
       { value: 'raw', label: 'Retrieval preview only' },
       { value: 'closed_book', label: 'Exact recorded response' },
@@ -73,12 +75,12 @@ export const W9_W10_LABS: LabDefinition[] = [
     defaults: { queryMode: 'raw' }, queryIds: ['q-096'],
     goals: [{ metric: 'abstained', op: 'eq', value: true, label: 'Decline to answer without supporting evidence', evidence: 'derived' }],
     taughtTerms: ['w9-cite-or-stop', 'w9-source-support'], scoreColumns: [], resultViews: ['recordedAnswer'],
-    hints: [{ text: 'The search preview has no answer. Select the exact saved response to check whether it declines.', taughtTerms: ['w9-cite-or-stop'] }],
+    hints: [{ text: 'Compare the retrieval preview with the exact saved response; they are separate artifacts.', taughtTerms: ['w9-cite-or-stop'] }],
     successCopy: 'The recorded response declines to answer when no source supports a factual claim.',
     reveals: [{ text: 'This result is derived from explicit refusal wording in the saved output; it does not re-run a model.', taughtTerms: ['w9-cite-or-stop'] }],
   },
   {
-    id: 'context-eng.d1.lab', worldId: 'context-eng', depth: 1, kind: 'tune',
+    id: 'context-eng.d1.lab', worldId: 'context-eng', depth: 1, activityMode: 'evidencePractice', kind: 'tune',
     title: 'Inspect the selected context',
     brief: 'Compare the exact input context from two saved answers to the same question. The live search preview is separate.',
     controls: [{ id: 'queryMode', label: 'Recorded answer input', options: [
@@ -94,8 +96,8 @@ export const W9_W10_LABS: LabDefinition[] = [
   },
   {
     id: 'context-eng.d2.lab', worldId: 'context-eng', depth: 2, kind: 'order',
-    title: 'Move a needed source out of the middle',
-    brief: 'Reorder the actual retrieved passages for this question. Inspect the source position only; the recorded answer does not change.',
+    title: 'Compare two context orders',
+    brief: 'Reorder the actual retrieved passages for this question. Compare the labeled source position; the recorded answer does not change.',
     controls: [{ id: 'contextOrder', label: 'Passage order', options: [
       { value: 'ranked', label: 'Retrieval order' },
       { value: 'reverse', label: 'Reverse order' },
@@ -103,23 +105,26 @@ export const W9_W10_LABS: LabDefinition[] = [
     defaults: { contextOrder: 'ranked' }, queryIds: ['q-080'],
     goals: [{ metric: 'firstGoldContextRank', op: 'lte', value: 2, label: 'Place a needed passage in the first two positions', evidence: 'measured' }],
     taughtTerms: ['w10-context', 'w10-lost-middle'], scoreColumns: [], resultViews: ['contextOrder'],
-    hints: [{ text: 'The needed passage is fourth in retrieval order. Compare its actual position after reversing these results.', taughtTerms: ['w10-lost-middle'] }],
+    hints: [{ text: 'Trace the labeled passage through the context-order view and compare its position in both arrangements.', taughtTerms: ['w10-lost-middle'] }],
     successCopy: 'The local passage order puts a needed source in position two; no answer behavior is inferred.',
     reveals: [{ text: 'Position effects vary by model and prompt. This exercise measures passage placement, not whether a model used it.', taughtTerms: ['w10-lost-middle'] }],
   },
   {
     id: 'context-eng.d3.lab', worldId: 'context-eng', depth: 3, kind: 'tune',
     title: 'Keep needed evidence within budget',
-    brief: 'Trim the actual retrieved text to a token budget. Check when the needed payment evidence remains in the included context.',
+    brief: 'Keep the full payment anchor while including at most 40 whitespace-separated tokens. Inspect the retained text: too little cuts evidence; more text can exceed the allowance.',
     controls: [{ id: 'contextBudget', label: 'Input token budget', options: [
       { value: 8, label: '8 tokens' }, { value: 32, label: '32 tokens' }, { value: 128, label: '128 tokens' },
     ] }],
     defaults: { contextBudget: 8 }, queryIds: ['q-025'],
-    goals: [{ metric: 'goldHitCount', op: 'gte', value: 1, label: 'Keep at least one needed passage in context', evidence: 'measured' }],
+    goals: [
+      { metric: 'goldHitCount', op: 'gte', value: 1, label: 'Keep at least one needed passage in context', evidence: 'measured' },
+      { metric: 'contextTokenCount', op: 'lte', value: 40, label: 'Include at most 40 whitespace-separated tokens', evidence: 'measured' },
+    ],
     taughtTerms: ['w10-context', 'w10-token-budget'], scoreColumns: [], resultViews: ['rankedDocuments', 'goldAnchors'],
-    hints: [{ text: 'Inspect included text, not only the ranked list. The first budget is too small to preserve a needed anchor.', taughtTerms: ['w10-token-budget'] }],
+    hints: [{ text: 'Inspect the included text after each budget change; a ranked hit may be cut before its needed anchor.', taughtTerms: ['w10-token-budget'] }],
     successCopy: 'The selected token budget preserves a needed passage in the exact included context.',
-    reveals: [{ text: 'The metric checks whether the full labeled passage anchor survives trimming; it does not infer a generated answer.', taughtTerms: ['w10-token-budget'] }],
+    reveals: [{ text: 'Eight tokens cut the anchor; 32 preserve it within the allowance; 128 exceed it. Counts use whitespace tokens, not a provider tokenizer. No answer quality is inferred.', taughtTerms: ['w10-token-budget'] }],
   },
   {
     id: 'context-eng.d4.lab', worldId: 'context-eng', depth: 4, kind: 'order',
@@ -147,27 +152,26 @@ export const W9_W10_LABS: LabDefinition[] = [
     reveals: [{ text: 'All three Gemini answers stated the supported payout date. These single runs show source placement, not an answer-quality effect caused by order.', taughtTerms: ['w10-order-evidence', 'w10-answer-support'] }],
   },
   {
-    id: 'context-eng.d5.lab', worldId: 'context-eng', depth: 5, kind: 'order',
-    title: 'Apply a repeatable context policy',
-    brief: 'Choose a real passage order and token budget for the saved payout question. Preserve its needed source in the final local context.',
+    id: 'context-eng.d5.lab', worldId: 'context-eng', depth: 5, kind: 'trace',
+    title: 'Assemble a bounded context',
+    brief: 'Compare constructed contexts from the same retrieved payout passages under one fixed input budget. Inspect which labeled evidence remains in the included text.',
     controls: [
-      { id: 'contextOrder', label: 'Passage order', options: [
-        { value: 'reverse', label: 'Reverse order' }, { value: 'ranked', label: 'Retrieval order' },
+      { id: 'contextAssembly', label: 'Passage arrangement', options: [
+        { value: 'repeats-before-needed-source', label: 'Repeated passage comes first' },
+        { value: 'needed-source-before-repeats', label: 'Needed passage comes first' },
       ] },
-      { id: 'contextBudget', label: 'Input token budget', options: [
-        { value: 8, label: '8 tokens' }, { value: 32, label: '32 tokens' },
+      { id: 'dedupPolicy', label: 'Duplicate passage handling', options: [
+        { value: 'retain-repeats', label: 'Keep repeated chunk IDs' },
+        { value: 'collapse-exact-chunk-ids', label: 'Keep one copy of each chunk ID' },
       ] },
     ],
-    defaults: { contextOrder: 'reverse', contextBudget: 8 }, queryIds: ['q-025'],
-    goals: [
-      { metric: 'goldHitCount', op: 'gte', value: 1, label: 'Preserve a needed source in the included context', evidence: 'measured' },
-      { metric: 'firstGoldContextRank', op: 'lte', value: 2, label: 'Place that source in the first two positions', evidence: 'measured' },
-    ],
+    defaults: { contextAssembly: 'repeats-before-needed-source', dedupPolicy: 'retain-repeats' }, queryIds: ['q-025'],
+    goals: [{ metric: 'contextEvidenceCount', op: 'gte', value: 1, label: 'Keep a labeled answer passage in the supplied context', evidence: 'measured' }],
     taughtTerms: ['w10-context', 'w10-lost-middle', 'w10-token-budget', 'w10-order-evidence', 'w10-context-policy'],
-    scoreColumns: [], resultViews: ['rankedDocuments', 'contextOrder'],
-    hints: [{ text: 'Use the same source set, then order and trim it. Check the included passage and its actual position.', taughtTerms: ['w10-context-policy'] }],
-    successCopy: 'The selected policy places and preserves a needed source in this question’s local context.',
-    reveals: [{ text: 'This policy is evaluated on one saved corpus question. Test any production rule on labeled questions before release.', taughtTerms: ['w10-context-policy'] }],
+    scoreColumns: [], resultViews: ['rankedDocuments'],
+    hints: [{ text: 'Follow the copies through the same token allowance, then check whether the complete labeled source anchor remains.', taughtTerms: ['w10-context-policy'] }],
+    successCopy: 'The selected assembly keeps a labeled answer passage within the fixed context budget.',
+    reveals: [{ text: 'Deduplicating an early repeat preserves a later q-025 anchor here. With the gold source first, both policies work. This measures included evidence, not answer quality or MMR.', taughtTerms: ['w10-context-policy'] }],
   },
 ]
 
@@ -197,7 +201,7 @@ export const W9_W10_TEACHING_POINTS: TeachingPoint[] = [
     controls: ['contextOrder'], metrics: ['firstGoldContextRank'], resultViews: ['contextOrder'] },
   { id: 'w10-token-budget', worldId: 'context-eng', depth: 3, panelIndex: 0,
     term: 'A token budget', gloss: 'is the input allowance within a model’s context window',
-    controls: ['contextBudget'], metrics: ['goldHitCount'], resultViews: ['rankedDocuments', 'goldAnchors'] },
+    controls: ['contextBudget'], metrics: ['goldHitCount', 'contextTokenCount'], resultViews: ['rankedDocuments', 'goldAnchors'] },
   { id: 'w10-order-evidence', worldId: 'context-eng', depth: 4, panelIndex: 0,
     term: 'position effect', gloss: 'put the most useful chunks in positions the model reads reliably',
     metrics: ['firstGoldContextRank', 'firstGoldRecordedContextRank'] },
@@ -206,7 +210,9 @@ export const W9_W10_TEACHING_POINTS: TeachingPoint[] = [
     metrics: ['costUsd'] },
   { id: 'w10-context-policy', worldId: 'context-eng', depth: 5, panelIndex: 0,
     term: 'A context policy', gloss: 'specifies how to select, order, and trim retrieved chunks before generation',
-    controls: ['contextOrder', 'contextBudget'], metrics: ['goldHitCount'], resultViews: ['rankedDocuments', 'contextOrder'] },
-  { id: 'w10-mmr', worldId: 'context-eng', depth: 5, panelIndex: 0,
+    controls: ['contextOrder', 'contextBudget', 'contextAssembly', 'dedupPolicy'],
+    metrics: ['goldHitCount', 'contextEvidenceCount', 'duplicateCopiesRemoved'],
+    resultViews: ['rankedDocuments', 'contextOrder'] },
+  { id: 'w10-mmr', worldId: 'context-eng', depth: 5, panelIndex: 1,
     term: 'Maximal marginal relevance (MMR)', gloss: 'balances query relevance with novelty against chunks already selected' },
 ]

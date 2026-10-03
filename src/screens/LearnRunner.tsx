@@ -594,7 +594,8 @@ export default function LearnRunner() {
     setLabXpPosted((x) => x + labApplied.xp)
     setLabSolvedThisVisit(true)
     try {
-      recordActivity({ answers: 1, correct: 1, xpEarned: labApplied.xp })
+      const assessedAnswers = step.lab.activityMode === 'guidedDemo' ? 0 : 1
+      recordActivity({ answers: assessedAnswers, correct: assessedAnswers, xpEarned: labApplied.xp })
       if (!realLabSolvedPersisted) {
         recordLabSolved(step.lab.id, {
           bestConfig: labShipDraft.bestConfig,
@@ -771,7 +772,7 @@ export default function LearnRunner() {
       if (
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' ||
-          target.tagName === 'BUTTON' || target.isContentEditable)
+          target.tagName === 'BUTTON' || target.tagName === 'SUMMARY' || target.tagName === 'A' || target.isContentEditable)
       ) return
       event.preventDefault()
       if (realLabIntroPending) completeLabIntro()
@@ -860,9 +861,9 @@ export default function LearnRunner() {
               )}
             </div>
           </div>
-          <div className="mt-6 grid gap-2 text-left">
+          <div className="mt-6 grid grid-cols-1 gap-2 text-left">
             {steps.filter((s) => s.kind === 'quiz' || s.kind === 'scenario').map((s, i) => (
-              <div key={(s as { item: { id: string } }).item.id} className="flex gap-2 rounded-sm border border-line bg-base px-3 py-2">
+              <div key={(s as { item: { id: string } }).item.id} className="flex min-w-0 gap-2 rounded-sm border border-line bg-base px-3 py-2">
                 <span className={results[i] ? 'text-evalmint' : 'text-danger'}>{results[i] ? '✓' : '✗'}</span>
                 <span className="min-w-0 flex-1 truncate font-code text-xs text-hi">{(s as { item: { prompt: string } }).item.prompt}</span>
               </div>
@@ -962,7 +963,7 @@ export default function LearnRunner() {
             {canSkipRealLab && !realLabIntroPending && (
               <p className="mb-3 rounded-sm border border-line bg-base p-3 font-code text-xs leading-relaxed text-mid" role="status">
                 {realLabSolvedPersisted
-                  ? 'You solved this lab before. Try it again from the starting setup, or skip to the questions.'
+                  ? step.lab.activityMode === 'guidedDemo' ? 'You completed this demonstration before. Explore it again, or skip to the questions.' : 'You solved this lab before. Try it again from the starting setup, or skip to the questions.'
                   : 'This level was already cleared. Lab not tried yet; you can skip it and continue.'}
               </p>
             )}
@@ -1142,7 +1143,7 @@ export default function LearnRunner() {
             <Button className="flex-1" onClick={continueRealLab}>Continue →</Button>
           ) : (
             <>
-              <Button className="flex-1" disabled={!labShipDraft?.canShip} onClick={(event) => shipRealLab(event.detail === 0)}>Ship</Button>
+              <Button className="flex-1" disabled={!labShipDraft?.canShip} onClick={(event) => shipRealLab(event.detail === 0)}>{step.lab.activityMode === 'guidedDemo' ? 'Continue' : 'Ship'}</Button>
               {canSkipRealLab && <Button variant="ghost" onClick={skipRealLab}>Skip for now →</Button>}
             </>
           )
@@ -1156,7 +1157,7 @@ export default function LearnRunner() {
         )}
         {step.kind === 'lab' ? (
           <span className="hidden font-code text-[11px] text-mid sm:inline">
-            ⏎ to {realLabIntroPending ? 'start' : realLabLocked ? 'continue' : labShipDraft?.canShip ? 'ship' : 'tune'}
+            ⏎ to {realLabIntroPending ? 'start' : realLabLocked || step.lab.activityMode === 'guidedDemo' ? 'continue' : labShipDraft?.canShip ? 'ship' : step.lab.activityMode === 'evidencePractice' ? 'inspect the evidence' : 'tune'}
           </span>
         ) : (
           <span className="hidden font-code text-[11px] text-mid sm:inline">
