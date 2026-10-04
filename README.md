@@ -5,30 +5,47 @@
 A free, fully static browser game. No backend, no accounts, no tracking — your
 progress lives in your own browser.
 
-| | | |
-|---|---|---|
-| ![Vector Field map](docs/shot-map.png) | ![Depth tower](docs/shot-tower.png) | ![Scenario challenge](docs/shot-lesson.png) |
-| *The Vector Field* | *5-depth tower* | *Fix the pipeline, watch the meters* |
+## Status
+
+On `main` as of October 4, 2026 (merge of PR #33). Phases 0, 1, 3, 4, 5, and 5b of the [10/10 plan](docs/rag-quest-10-10.md) are in. Phase 2's content rewrite is in; the Cloudflare preview for a small tester group is not. The [evidence-backed labs](docs/evidence-backed-labs.md) pass is in: 60 real-data labs over the shipped corpus.
+
+Still open: Phase 6 (problems and daily challenge), Phase 7 (sharing), Phase 8 (feedback and cookieless analytics), and Phase 9 (polish and launch QA).
+
+The default header is Home, Review, Glossary, the day streak, and a system / light / dark theme control. The X feed case study is on. Boss fights, mock interview, readiness, the weekly gauntlet, quests, medals, the locker, combo, spellbook, hints, XP chrome, the mascot, profile, the world gate, the pipeline strip, the simulated ParamLab, live mode, analytics, the problems nav, and the daily challenge stay in the repo behind `src/config/features.ts`.
+
+## Screenshots
+
+Light mode, except the medal cabinet.
+
+| Home · globe | Home · learning path |
+|---|---|
+| ![Home globe](docs/home-globe.png) | ![Learning path](docs/home-journey.png) |
+| Lesson and glossary terms placed by all-MiniLM-L6-v2. | Twelve worlds, five levels each. |
+
+| Production RAG · depth tower | Reranking lab |
+|---|---|
+| ![Production RAG depths](docs/production-depths.png) | ![Reranking lab](docs/lab-rerank.png) |
+| Last world. Levels 1–4 are cleared here so level 5 is open. | World 6, level 5. One setup, two queries, a second-pass control and a candidate-depth slider. |
+
+![Medal cabinet](docs/medals.png)
+
+*Medal cabinet, level, and streak. Hidden at launch. This shot uses the dev preview `?flags=medals,xpUi` and sample progress (level 3, a 7-day streak, 6 of 22 medals).*
 
 ## The game
 
 - **12 worlds** — RAG basics → chunking → embeddings → vector search → hybrid/RRF →
   reranking → query rewriting/HyDE → evaluation → faithfulness → context engineering →
-  agentic RAG → production concerns.
-- **Depth towers**: every concept is playable at 5 altitudes. Each level is more precise. They are not age grades.
-- **Lesson loop (~3 min)**: one production-failure *scenario challenge* (pick the fix, watch recall/faithfulness/latency/cost meters move) + a quiz burst.
-- **Launch surface:** Home, Review, Glossary, Incidents, the streak, and an optional X feed case study. Boss fights, mock interview, Readiness %, weekly gauntlet, daily quests, medals, locker, combo, spellbook, hints, XP chrome, and the mascot stay in the repo behind build-time switches in `src/config/features.ts` (off unless explicitly enabled).
-- **Retention on launch:** streaks and spaced review. The hire-bar systems above still record progress so a switch can turn them back on.
-- **ParamLab**: live sliders for chunk size, top-k, overlap, hybrid mix, and rerank.
-  Run is free; Ship when every goal chip is green.
-- **Hints + spellbook** (switch off at launch): optional three-rung ladder (free hint, then 75% XP, then 50% reveal). Screen has no hints. 30 concept cards unlock on world clear or a miss, and auto-open on a second miss.
-- **Variant packs**: each of the eight interactive widgets (numeric, scatter, buckets, hunt, judge, querylab, stages, cloze) ships three or more different decisions — not noun-swaps.
+  agentic RAG → production RAG.
+- **Five altitudes per world.** Each level adds one idea. They are not age grades.
+- **Level loop:** two teach panels, then a real-data lab, then one scenario and two quiz questions. Labs use the shipped corpus and, where a lab needs an answer, a recorded one. Ship waits until the measured goals and the lab's own checks are met.
+- **Home:** a globe of the course's own lesson and glossary embeddings, then a vertical learning path. All worlds are open. Inside a world, level *n* opens after level *n − 1* is cleared (World 1 opens all five).
+- **Review:** misses return on a spaced schedule. The streak is the retention chrome that is on.
+- **Hints, spellbook, XP, medals, and the simulated ParamLab** stay behind switches. The simulated bench (chunk size, top-k, overlap, hybrid mix, rerank) is not what a level opens on.
 
 ## Stack
 
 Vite · React 19 · TypeScript strict · Tailwind v4 · Zustand (persisted, versioned,
-migrating) · zod · Vitest (40 unit tests) · Playwright (4 e2e). Pure static output —
-no server, ever.
+migrating) · zod · Vitest · Playwright. Pure static output — no server.
 
 ## Run it
 
@@ -62,13 +79,13 @@ SPA fallback ships via `public/_redirects`.
 
 ## Design notes
 
-- **Signature element**: the world map is a projected embedding space — clustered
-  nodes, similarity edges, your avatar-vector drifting toward mastered clusters.
-  The map itself teaches embeddings.
-- Tokens only (`--rq-*`), dark-first with earnable light theme; Bricolage Grotesque /
-  Instrument Sans / JetBrains Mono; motion is transform/opacity-only with custom
-  easing curves, exits faster than entries, nothing enters from scale(0);
-  `prefers-reduced-motion` swaps confetti/shake for static feedback.
+- **Signature element:** the home globe is a real embedding of this course's
+  lessons and glossary terms (all-MiniLM-L6-v2, then PCA). The path under it is
+  the twelve worlds.
+- Tokens only (`--rq-*`). Theme follows the system, or an explicit light or dark
+  choice. Bricolage Grotesque / Instrument Sans / JetBrains Mono. Motion is
+  transform/opacity-only, exits faster than entries, nothing enters from
+  scale(0). `prefers-reduced-motion` is respected.
 - Full keyboard playability (1–9 to answer, ⏎ to submit), ≥44px touch targets,
   visible focus rings.
 
